@@ -6,8 +6,11 @@ import io.ktor.client.call.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Test
 import strikt.api.expectThat
+import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
 import java.io.File
 
@@ -23,6 +26,23 @@ class OpenApiSpecIntegrationTest : BaseTest() {
                 expectThat(body<JsonElement>()).describedAs(
                     "api/openapi.json passt nicht zu den Routen der API. Mit ./gradlew exportOpenApi neu erzeugen.",
                 ).isEqualTo(checkedInSpec)
+            }
+    }
+
+    @Test
+    fun shouldDescribeEveryOperationWithOperationId() = testApp {
+        httpClient.get("/openapi.json")
+            .apply {
+                val paths = body<JsonObject>().getValue("paths").jsonObject
+                val operationsWithoutId = paths.flatMap { (path, pathItem) ->
+                    pathItem.jsonObject
+                        .filterValues { it.jsonObject["operationId"] == null }
+                        .keys
+                        .map { method -> "$method $path" }
+                }
+                expectThat(operationsWithoutId).describedAs(
+                    "Operationen ohne operationId, Route mit describeJson beschreiben",
+                ).isEmpty()
             }
     }
 }

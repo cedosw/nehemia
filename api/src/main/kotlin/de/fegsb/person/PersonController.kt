@@ -34,12 +34,16 @@ class PersonController(private val personRepository: PersonRepository) :
                 val createPersonRequest = call.receive<PersonRequest>()
                 val createdPerson = personRepository.create(createPersonRequest)
                 call.respond(createdPerson)
-            }.describeJson<PersonRequest, PersonModel>("createPerson")
+            }.describeJson<PersonRequest, PersonModel>("createPerson", HttpStatusCode.BadRequest)
             put<Persons.Person> { person ->
                 val updatePersonRequest = call.receive<PersonRequest>()
                 val updatedPerson = personRepository.update(person.id, updatePersonRequest)
                 call.respond(updatedPerson)
-            }.describeJson<PersonRequest, PersonModel>("updatePerson", HttpStatusCode.NotFound)
+            }.describeJson<PersonRequest, PersonModel>(
+                "updatePerson",
+                HttpStatusCode.BadRequest,
+                HttpStatusCode.NotFound,
+            )
             delete<Persons.Person> { person ->
                 val isDeleted = personRepository.deleteById(person.id)
 

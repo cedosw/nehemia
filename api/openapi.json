@@ -634,6 +634,12 @@
                                 }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "text/plain": {}
+                        }
                     }
                 }
             },
@@ -687,6 +693,12 @@
                                     "$ref": "#/components/schemas/PersonModel"
                                 }
                             }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "text/plain": {}
                         }
                     },
                     "404": {
