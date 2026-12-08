@@ -15,6 +15,7 @@ import strikt.assertions.hasSize
 import strikt.assertions.isEqualTo
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
 class EventControllerIntegrationTest : BaseTest() {
@@ -102,8 +103,8 @@ class EventControllerIntegrationTest : BaseTest() {
     }
 
     private fun randomEventRequest(): EventRequest {
-        val now = Clock.System.now()
-        val start = now + 1.hours
+        val nowInWholeSecondsAsPostgresStoresNoNanoseconds = Instant.fromEpochSeconds(Clock.System.now().epochSeconds)
+        val start = nowInWholeSecondsAsPostgresStoresNoNanoseconds + 1.hours
         val end = start + 2.hours
 
         return EventRequest(
