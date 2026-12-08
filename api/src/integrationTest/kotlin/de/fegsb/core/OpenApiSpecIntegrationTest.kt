@@ -33,6 +33,7 @@ class OpenApiSpecIntegrationTest : BaseTest() {
     fun shouldDescribeEveryOperationWithOperationId() = testApp {
         httpClient.get("/openapi.json")
             .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
                 val paths = body<JsonObject>().getValue("paths").jsonObject
                 val operationsWithoutId = paths.flatMap { (path, pathItem) ->
                     pathItem.jsonObject
