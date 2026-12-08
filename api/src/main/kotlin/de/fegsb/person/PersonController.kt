@@ -1,6 +1,7 @@
 package de.fegsb.person
 
 import de.fegsb.core.Controller
+import de.fegsb.core.describeJson
 import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.resources.delete
@@ -9,8 +10,10 @@ import io.ktor.server.resources.post
 import io.ktor.server.resources.put
 import io.ktor.server.response.*
 import io.ktor.server.routing.Route
+import io.ktor.utils.io.ExperimentalKtorApi
 import org.koin.core.component.KoinComponent
 
+@OptIn(ExperimentalKtorApi::class)
 class PersonController(private val personRepository: PersonRepository) :
     KoinComponent,
     Controller {
@@ -19,29 +22,29 @@ class PersonController(private val personRepository: PersonRepository) :
             get<Persons> {
                 val listOfPersons = personRepository.findAll()
                 call.respond(listOfPersons)
-            }
+            }.describeJson<List<PersonModel>>("listPersons")
             get<Persons.Person> { person ->
                 val foundPerson = personRepository.findById(person.id)
 
                 foundPerson?.let {
                     call.respond(it)
                 } ?: call.respond(HttpStatusCode.NotFound)
-            }
+            }.describeJson<PersonModel>("getPerson", HttpStatusCode.NotFound)
             post<Persons> {
                 val createPersonRequest = call.receive<PersonRequest>()
                 val createdPerson = personRepository.create(createPersonRequest)
                 call.respond(createdPerson)
-            }
+            }.describeJson<PersonRequest, PersonModel>("createPerson")
             put<Persons.Person> { person ->
                 val updatePersonRequest = call.receive<PersonRequest>()
                 val updatedPerson = personRepository.update(person.id, updatePersonRequest)
                 call.respond(updatedPerson)
-            }
+            }.describeJson<PersonRequest, PersonModel>("updatePerson", HttpStatusCode.NotFound)
             delete<Persons.Person> { person ->
                 val isDeleted = personRepository.deleteById(person.id)
 
                 call.respond(mapOf("isDeleted" to isDeleted))
-            }
+            }.describeJson<Map<String, Boolean>>("deletePerson")
         }
     }
 }

@@ -11,6 +11,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 - `./gradlew check`: alles, wie CI. Muss in der CI grün sein, bevor ein PR fertig ist. Ticket-Agenten lassen ihn lokal
   nicht laufen, sondern `verify` und die berührten Integrationstests (`.claude/skills/ticket/SKILL.md`, Schritt 7).
 - `./gradlew spotlessApply`: Formatierung automatisch korrigieren.
+- `./gradlew exportOpenApi`: schreibt `api/openapi.json` aus den Routen. Wer Routen, Request- oder Model-Typen ändert, führt
+  ihn aus und committet `api/openapi.json` im selben PR. `OpenApiSpecIntegrationTest` schlägt sonst fehl.
 - `./gradlew run`: Server auf Port 8000, braucht `docker compose up` im Repo-Root.
 
 ## Routing (Controller und Resources)
@@ -25,6 +27,16 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 - Fachliche Fehler werfen Repositories als `EntityNotFoundException` (404) oder `InvalidRequestException` (400) aus
   `core`, `core/configureExceptionHandling.kt` bildet sie zentral auf HTTP ab. Controller fangen keine Exceptions ab.
   Verletzte interne Invarianten sind `error(...)` und bleiben 500.
+
+## OpenAPI
+
+- Die Spec kommt aus den Ktor-Routen (`core/configureDocumentation.kt`, ausgeliefert unter `GET /openapi.json`) und ist
+  Quelle für den Client in `packages/api-client`.
+- Jede Route bekommt direkt hinter ihrem Handler `.describeJson<Response>("operationId", …)` bzw.
+  `.describeJson<Request, Response>("operationId", …)` (`core/describeJson.kt`). Die Fehlerstatus, die der Handler
+  zurückgibt (z. B. `HttpStatusCode.NotFound`), stehen als weitere Argumente dabei. Die `operationId` wird der
+  Funktionsname im Client (`listPersons`, `createUser`).
+- Der Compiler-Plugin von Ktor erkennt `@Resource`-Routen nicht von selbst, deshalb die ausdrückliche Beschreibung.
 
 ## Datenbank (Exposed)
 

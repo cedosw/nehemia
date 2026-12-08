@@ -10,10 +10,15 @@ fun main(args: Array<String>) {
 }
 
 fun Application.module() {
+    configureApiWithoutDatabase()
+    configureDatabase()
+}
+
+fun Application.configureApiWithoutDatabase() {
     configureDependencyInjection()
     configureContentNegotiation()
     configureExceptionHandling()
 //    configureAuthentication()
-    configureDatabase()
     configureRouting()
+    configureDocumentation()
 }
