@@ -1,0 +1,52 @@
+## Projekt
+
+Nehemia ist die Gemeindeverwaltung der FeG Saarbrücken (Freie evangelische Gemeinde, Paketpräfix `de.fegsb`). Sie führt
+Personen und ihre Nutzerkonten mit Rollen, plant Veranstaltungen samt Diensteinteilung, verwaltet Lieder mit Noten und
+Akkorden (inklusive Notenerkennung) und Mediendateien. Backend in Kotlin/Ktor unter `api/`, Web-App in Next.js unter
+`apps/web/`.
+
+Verbindliche Begriffe: `CONTEXT.md`. Entscheidungen: `docs/adr/`.
+Bei Widerspruch zwischen Code-Kommentaren, Tickets und CONTEXT.md gewinnt CONTEXT.md.
+Vor Änderungen an `api/` zuerst `api/CLAUDE.md` lesen, vor Änderungen an `apps/web/` zuerst `apps/web/CLAUDE.md`.
+
+**Bis zum Livegang gibt es keine Bestandsdaten.** Es existiert keine Produktivdatenbank, lokale Daten sind Testdaten.
+Deshalb gibt es keine Datenmigration oder Zuordnung vorhandener Daten, keine Logik, die vorhandene Einträge nachträglich
+korrigiert, und keine Abwärtskompatibilität für alte API-Parameter. Migrationen dürfen leere Tabellen voraussetzen, die
+lokale DB wird bei Bedarf zurückgesetzt. Ab dem Livegang gilt das Gegenteil: Bestandsdaten werden migriert, und
+API-Änderungen bleiben abwärtskompatibel.
+
+## Monorepo
+
+- `api/`: Ktor-Backend, Gradle (`./gradlew verify`, `./gradlew check`)
+- `apps/web/`: Next.js-Web-App
+- `packages/`: geteilte TypeScript-Konfiguration (`typescript-config`, `eslint-config`)
+- `docker-compose.yml`: Postgres und MinIO für die lokale Entwicklung
+- TypeScript-Teil: pnpm-Workspace mit Turborepo, `pnpm turbo run check-types lint test`
+
+## Code
+
+Namen statt Kommentare: Variablen, Funktionen und Klassen werden so benannt, dass sie sich selbst erklären. Ein Kommentar steht nur dort, wo etwas ohne ihn nicht zu verstehen wäre und ein Name dafür unzumutbar lang würde, z. B. ein nicht offensichtlicher Grund. Kommentare, die den Code nacherzählen, gibt es nicht.
+
+## Sprache
+
+Keine Gender-Sonderzeichen im gesamten Projekt, weder in Code, UI-Texten und Fehlermeldungen noch in Dokumentation,
+ADRs und Issues, weil sie die Lesbarkeit verschlechtern. Ausgeschlossen sind Formen mit Doppelpunkt, Sternchen,
+Unterstrich, Schrägstrich oder Binnen-I („Nutzer:innen", „Nutzer*innen", „Nutzer_innen", „Nutzer/-innen",
+„NutzerInnen"). Standard ist das generische Maskulinum („Nutzer", „Mitarbeiter"). Doppelnennungen („Nutzerinnen und
+Nutzer") und Partizipformen („Mitarbeitende") sind erlaubt.
+
+## Agent skills
+
+### Issue tracker
+
+Issues leben als GitHub Issues in `cedosw/nehemia`, verwaltet über die `gh` CLI. Siehe `docs/agents/issue-tracker.md`.
+
+Ein Ticket wird immer mit dem Skill `/ticket <nr>` umgesetzt, fortgesetzt oder abgegeben, nie nach eigenem Ablauf.
+Der Skill startet selbst einen Sonnet-Subagenten mit eigenem Worktree. Mehrere Tickets parallel aus einem Chat
+laufen über den Subagenten `ticket` (`.claude/agents/ticket.md`), pro Ticket eine Instanz. Er folgt demselben Skill.
+Siehe `docs/agents/issue-tracker.md`, Abschnitt „Ablauf“.
+
+### Domain docs
+
+Single-context: ein `CONTEXT.md` + `docs/adr/` im Repo-Root für die gesamte Nehemia-Domäne. Siehe
+`docs/agents/domain.md`.

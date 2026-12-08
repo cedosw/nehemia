@@ -1,0 +1,133 @@
+package de.fegsb.person
+
+import de.fegsb.testApp
+import de.fegsb.testclasses.BaseTest
+import io.ktor.client.call.*
+import io.ktor.client.plugins.resources.*
+import io.ktor.client.request.*
+import io.ktor.http.*
+import kotlinx.datetime.toKotlinLocalDate
+import org.junit.Test
+import strikt.api.expectThat
+import strikt.assertions.containsExactlyInAnyOrder
+import strikt.assertions.hasSize
+import strikt.assertions.isEmpty
+import strikt.assertions.isEqualTo
+import kotlin.uuid.ExperimentalUuidApi
+
+@OptIn(ExperimentalUuidApi::class)
+class PersonControllerIntegrationTest : BaseTest() {
+
+    @Test
+    fun shouldGetPersonList() = testApp {
+        val initialPersons = httpClient.get(Persons())
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+            }.body<List<PersonModel>>()
+
+        val initialSize = initialPersons.size
+
+        val personCount = 3
+
+        repeat(personCount) {
+            httpClient.post(Persons()) { setBody(randomPersonRequest()) }
+        }
+
+        httpClient.get(Persons())
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                expectThat(body<List<PersonModel>>()).hasSize(initialSize + personCount)
+            }
+    }
+
+    @Test
+    fun shouldCreatePerson() = testApp {
+        val personRequest = randomPersonRequest()
+
+        httpClient.post(Persons()) { setBody(personRequest) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                expectThat(body<PersonModel>()) {
+                    get { firstName }.isEqualTo(personRequest.firstName)
+                    get { lastName }.isEqualTo(personRequest.lastName)
+                    get { emailAddresses }.containsExactlyInAnyOrder(personRequest.emailAddresses)
+                    get { phoneNumbers }.containsExactlyInAnyOrder(personRequest.phoneNumbers)
+                    get { birthdate }.isEqualTo(personRequest.birthdate)
+                }
+            }
+    }
+
+    @Test
+    fun shouldUpdatePerson() = testApp {
+        val createPersonRequest = randomPersonRequest()
+        val createdPerson = httpClient.post(Persons()) { setBody(createPersonRequest) }.body<PersonModel>()
+
+        val updatePersonRequest = createPersonRequest.copy(
+            firstName = faker.name().firstName(),
+            lastName = faker.name().lastName(),
+            addressId = createdPerson.address.id,
+        )
+
+        httpClient.put(Persons.Person(createdPerson.id, Persons())) { setBody(updatePersonRequest) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                expectThat(body<PersonModel>()) {
+                    get { firstName }.isEqualTo(updatePersonRequest.firstName)
+                    get { lastName }.isEqualTo(updatePersonRequest.lastName)
+                    get { address.id }.isEqualTo(updatePersonRequest.addressId)
+                    get { address.street }.isEqualTo(createdPerson.address.street)
+                    get { address.streetNo }.isEqualTo(createdPerson.address.streetNo)
+                    get { address.zipCode }.isEqualTo(createdPerson.address.zipCode)
+                    get { address.city }.isEqualTo(createdPerson.address.city)
+                    get { address.countryCode }.isEqualTo(createdPerson.address.countryCode)
+                }
+            }
+    }
+
+    @Test
+    fun shouldDeletePerson() = testApp {
+        val createdPerson = httpClient.post(Persons()) { setBody(randomPersonRequest()) }.body<PersonModel>()
+
+        httpClient.get(Persons.Person(createdPerson.id, Persons()))
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+            }
+
+        httpClient.delete(Persons.Person(createdPerson.id, Persons()))
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                expectThat(body<Map<String, Boolean>>()) {
+                    get { get("isDeleted") }.isEqualTo(true)
+                }
+            }
+
+        httpClient.get(Persons.Person(createdPerson.id, Persons()))
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+            }
+    }
+
+    private fun randomPersonRequest(): PersonRequest = PersonRequest(
+        status = PersonStatus.ACTIVE,
+        isMember = true,
+        gender = Gender.MALE,
+        firstName = faker.name().firstName(),
+        lastName = faker.name().lastName(),
+        birthdate = faker.timeAndDate().birthday().toKotlinLocalDate(),
+        emailAddresses = List((2..5).random()) {
+            faker.internet().emailAddress()
+        },
+        phoneNumbers = List((2..4).random()) { index ->
+            faker.phoneNumber().let {
+                if (index % 2 == 0) it.phoneNumber() else it.cellPhone()
+            }
+        },
+        address = AddressRequest(
+            street = faker.address().streetName(),
+            streetNo = faker.address().streetAddressNumber(),
+            zipCode = faker.address().zipCode(),
+            city = faker.address().city(),
+            countryCode = faker.address().countryCode(),
+        ),
+    )
+}

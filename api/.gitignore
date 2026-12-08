@@ -1,0 +1,8 @@
+.gradle/
+build/
+.kotlin/
+.DS_Store
+!gradle/wrapper/gradle-wrapper.jar
+
+### Local tooling ###
+.mcp.json

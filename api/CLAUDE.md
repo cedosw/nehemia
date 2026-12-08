@@ -1,0 +1,65 @@
+# api/
+
+Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `src/architectureTest/` (Konsist), Stil
+über Spotless/ktlint und detekt. Begründung: `docs/adr/0001-api-architektur-feature-pakete.md`, Teststrategie:
+`docs/adr/0002-teststrategie.md`.
+
+## Befehle
+
+- `./gradlew verify`: Format, detekt, Architektur, Unit-Tests, ohne Docker.
+- `./gradlew integrationTest`: Integrationstests, braucht Docker.
+- `./gradlew check`: alles, wie CI. Muss in der CI grün sein, bevor ein PR fertig ist. Ticket-Agenten lassen ihn lokal
+  nicht laufen, sondern `verify` und die berührten Integrationstests (`.claude/skills/ticket/SKILL.md`, Schritt 7).
+- `./gradlew spotlessApply`: Formatierung automatisch korrigieren.
+- `./gradlew run`: Server auf Port 8000, braucht `docker compose up` im Repo-Root.
+
+## Routing (Controller und Resources)
+
+- Pfade über Ktor-`@Resource`-Klassen (`@Resource("/persons") class Persons`), Routen mit `get`, `post`, `put` und
+  `delete` auf den typisierten Resources.
+- Controller implementieren `de.fegsb.core.Controller` (`registerRoutes(route: Route)`) und `KoinComponent`, ihre
+  Abhängigkeiten kommen über den Konstruktor. Eingetragen werden sie in `core/configureDependencyInjection.kt` mit
+  `singleOf(::FooController) { bind<Controller>() }`.
+- Payload mit `call.receive<FooRequest>()`, Antwort mit `call.respond(...)`, fehlende Einträge mit
+  `HttpStatusCode.NotFound`.
+
+## Datenbank (Exposed)
+
+- Tabellen sind `object`s, die von `de.fegsb.core.db.AbstractTable("table_name")` erben (Name snake_case, Plural).
+  `Table` nur bei zusammengesetztem Primärschlüssel.
+- Strukturierte Daten als `jsonb` mit `Json.Default`, Enums mit `enumerationByName`. Fremdschlüssel nennen `onDelete` und
+  `onUpdate` ausdrücklich.
+- Jede öffentliche Repository-Methode läuft vollständig in `transaction { … }`
+  (`org.jetbrains.exposed.v1.jdbc.transactions.transaction`).
+- Repositories nehmen `…Request` und geben `…Model` zurück, nie Exposed-Typen. Abbildung über private Erweiterungen:
+  `private fun ResultRow.toPerson(): PersonModel` und
+  `private fun PersonTable.mapRequestToStatement(statement: UpdateBuilder<*>, request: PersonRequest)`.
+- Speichern mit `insertAndGetId`.
+- Migrationen unter `src/main/resources/db/migration/` als `V<n>__<beschreibung_in_snake_case>.sql` (Flyway).
+  `MigrationGeneratorMain` erzeugt den Entwurf aus den Tabellen.
+
+## DTOs und Models
+
+- `…Request` für eingehende Daten beim Anlegen und Ändern, `…Model` für Rückgaben von Repository und Controller. Nur
+  diese beiden sind `@Serializable`.
+
+## Tests
+
+- Integrationstests liegen in `src/integrationTest`, heißen `…IntegrationTest` und erben von
+  `de.fegsb.testclasses.BaseTest`. Jeder Test läuft in `testApp { … }` und ruft Endpunkte über `httpClient` mit
+  typisierten Resources auf (`httpClient.get(Persons())`).
+- Assertions nur mit Strikt (`expectThat(...) { ... }`), zuerst den HTTP-Status prüfen, dann den Body.
+- Testdaten mit dem `faker` aus `BaseTest` über Fabrikfunktionen wie `randomPersonRequest()`.
+- Unit-Tests für reine Logik ohne I/O liegen in `src/test` und heißen `…Test`.
+
+## Fachbegriff → Code
+
+| CONTEXT.md | Paket | Klassen |
+|---|---|---|
+| Person, Mitglied, Adresse | `person` | `Person…`, `Address…` |
+| Nutzer, Rolle | `user` | `User…`, `Role…`, `UserRoleTable` |
+| Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
+| Diensteinteilung | `event` | `EventAssignment…` |
+| Lied, Liedanhang | `song` | `Song…`, `SongAsset…` |
+| Notenerkennung | `song.omr` | `OmrJob…` |
+| Mediendatei | `media` | `MediaAsset…` |

@@ -1,40 +1,46 @@
-.gradle
-build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
+# Dependencies
+node_modules
+.pnp
+.pnp.js
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
+# Local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
+# Testing
+coverage
+
+# Turbo
+.turbo
+
+# Vercel
+.vercel
+
+# Build Outputs
+.next/
 out/
-!**/src/main/**/out/
-!**/src/test/**/out/
+build
+dist
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-### VS Code ###
+# IDE
+.idea
 .vscode/
+*.iml
 
+# Misc
+.DS_Store
+*.pem
 
-### Docker data ###
+# Docker data
 .docker_data
+
+# Claude Code Worktrees
+.claude/worktrees/
