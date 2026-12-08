@@ -20,7 +20,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 - Controller implementieren `de.fegsb.core.Controller` (`registerRoutes(route: Route)`) und `KoinComponent`, ihre
   Abhängigkeiten kommen über den Konstruktor. Eingetragen werden sie in `core/configureDependencyInjection.kt` mit
   `singleOf(::FooController) { bind<Controller>() }`.
-- Payload mit `call.receive<FooRequest>()`, Antwort mit `call.respond(...)`, fehlende Einträge mit
+- Payload mit `call.receive<FooRequest>()`, Antwort mit `call.respond(...)`, fehlende Einträge bei `get` mit
   `HttpStatusCode.NotFound`.
 - Fachliche Fehler werfen Repositories als `EntityNotFoundException` (404) oder `InvalidRequestException` (400) aus
   `core`, `core/configureExceptionHandling.kt` bildet sie zentral auf HTTP ab. Controller fangen keine Exceptions ab.
