@@ -1,0 +1,84 @@
+package de.fegsb.core.db
+
+import de.fegsb.event.EventAssignmentTable
+import de.fegsb.event.EventTable
+import de.fegsb.media.MediaAssetTable
+import de.fegsb.person.AddressTable
+import de.fegsb.person.PersonTable
+import de.fegsb.song.SongAssetTable
+import de.fegsb.song.SongTable
+import de.fegsb.song.omr.OmrJobTable
+import de.fegsb.user.RoleTable
+import de.fegsb.user.UserRoleTable
+import de.fegsb.user.UserTable
+import io.ktor.server.engine.*
+import org.flywaydb.core.Flyway
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.migration.jdbc.MigrationUtils
+import org.slf4j.LoggerFactory
+import java.io.File
+import kotlin.system.exitProcess
+
+fun main(args: Array<String>) {
+    val commandLineConfig = CommandLineConfig(args)
+    val applicationConfig = commandLineConfig.environment.config.config("fegsb")
+    val logger = LoggerFactory.getLogger("MigrationGenerator")
+
+    val databaseConfig = DatabaseConfig.extractFromApplicationConfig(applicationConfig)
+
+    Database.connect(
+        databaseConfig.databaseUrl,
+        driver = "org.postgresql.Driver",
+        user = databaseConfig.databaseUser,
+        password = databaseConfig.databasePassword,
+    )
+
+    val (newVersion, sqlContent) = transaction {
+        val flyway = Flyway
+            .configure()
+            .dataSource(databaseConfig.databaseUrl, databaseConfig.databaseUser, databaseConfig.databasePassword)
+            .load()
+
+        val maxVersion = flyway.info().current().version.version.toInt()
+
+        logger.info("Current max migration version is $maxVersion.")
+
+        val statements = MigrationUtils.statementsRequiredForDatabaseMigration(
+            AddressTable,
+            EventTable,
+            EventAssignmentTable,
+            MediaAssetTable,
+            OmrJobTable,
+            PersonTable,
+            RoleTable,
+            SongTable,
+            SongAssetTable,
+            UserTable,
+            UserRoleTable,
+        )
+
+        if (statements.isEmpty()) {
+            logger.info("Your database schema is already up to date.")
+            exitProcess(0)
+        }
+
+        logger.info("Found ${statements.size} differences in database schema.")
+        val newVersion = maxVersion + 1
+        logger.info("Creating new migration file V${newVersion}_migration.sql")
+
+        val sqlContent = buildString {
+            statements.forEach { append("$it; \n\n") }
+        }
+
+        return@transaction Pair(newVersion, sqlContent)
+    }
+
+    File("src/main/resources/db/migration/V${newVersion}__migration.sql").writeText(sqlContent)
+
+    logger.info(
+        "A new migration was successfully created. Please rename it (keep the version of course) to reflect the actual changes.",
+    )
+
+    exitProcess(0)
+}

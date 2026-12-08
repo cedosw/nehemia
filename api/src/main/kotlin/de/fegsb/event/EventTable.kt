@@ -1,0 +1,17 @@
+package de.fegsb.event
+
+import de.fegsb.core.db.AbstractTable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import org.jetbrains.exposed.v1.datetime.datetime
+import org.jetbrains.exposed.v1.json.jsonb
+
+object EventTable : AbstractTable("events") {
+    val type = varchar("type", 50)
+    val startTime = datetime("start_time")
+    val endTime = datetime("end_time")
+    val name = varchar("name", 100).nullable()
+    val location = varchar("location", 100).nullable()
+    val description = text("description").nullable()
+    val sequence = jsonb<Map<String, JsonElement>>("sequence", Json.Default).nullable()
+}
