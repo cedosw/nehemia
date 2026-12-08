@@ -130,6 +130,11 @@ spotless {
     }
 }
 
+// Das Plugin hängt `detekt` (ohne Typauflösung, ohne Baseline) an `check`. Geprüft wird über detektMain in verify.
+tasks.named("detekt") {
+    enabled = false
+}
+
 val verify by tasks.registering {
     group = "verification"
     description =
