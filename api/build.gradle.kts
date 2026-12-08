@@ -130,7 +130,7 @@ spotless {
     }
 }
 
-// Das Plugin hängt `detekt` (ohne Typauflösung, ohne Baseline) an `check`. Geprüft wird über detektMain in verify.
+// Das Plugin hängt `detekt` (ohne Typauflösung) an `check`. Geprüft wird über detektMain in verify.
 tasks.named("detekt") {
     enabled = false
 }

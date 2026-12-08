@@ -33,7 +33,7 @@ class PersonRepository {
     }
 
     fun create(personRequest: PersonRequest): PersonModel = transaction {
-        val addressId = resolveAddressId(personRequest)
+        val addressId = existingOrNewAddressId(personRequest)
 
         val insertedId = PersonTable.insertAndGetId { mapRequestToStatement(it, personRequest, addressId) }
 
@@ -41,13 +41,12 @@ class PersonRepository {
     }
 
     fun update(id: Uuid, personRequest: PersonRequest): PersonModel = transaction {
-        findById(id) ?: throw EntityNotFoundException("Person", id)
+        val addressId = existingOrNewAddressId(personRequest)
 
-        val addressId = resolveAddressId(personRequest)
-
-        PersonTable.update(
+        val updatedRows = PersonTable.update(
             where = { PersonTable.id eq id },
         ) { mapRequestToStatement(it, personRequest, addressId) }
+        if (updatedRows == 0) throw EntityNotFoundException("Person", id)
 
         findById(id) ?: error("Person not found after update.")
     }
@@ -57,7 +56,7 @@ class PersonRepository {
         deletedRows == 1
     }
 
-    private fun resolveAddressId(personRequest: PersonRequest): Uuid = personRequest.addressId
+    private fun existingOrNewAddressId(personRequest: PersonRequest): Uuid = personRequest.addressId
         ?: personRequest.address?.let { address ->
             AddressTable.insertAndGetId { mapRequestToStatement(it, address) }.value
         }

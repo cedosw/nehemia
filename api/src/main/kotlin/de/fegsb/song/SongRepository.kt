@@ -38,11 +38,10 @@ class SongRepository {
     }
 
     fun update(id: Uuid, songRequest: SongRequest): SongModel = transaction {
-        findById(id) ?: throw EntityNotFoundException("Song", id)
-
-        SongTable.update(
+        val updatedRows = SongTable.update(
             where = { SongTable.id eq id },
         ) { mapRequestToStatement(it, songRequest) }
+        if (updatedRows == 0) throw EntityNotFoundException("Song", id)
 
         findById(id) ?: error("Song not found after update.")
     }

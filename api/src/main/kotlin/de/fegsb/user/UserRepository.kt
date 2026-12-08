@@ -43,11 +43,10 @@ class UserRepository {
     }
 
     fun update(id: Uuid, userRequest: UserRequest): UserModel = transaction {
-        findById(id) ?: throw EntityNotFoundException("User", id)
-
-        UserTable.update(
+        val updatedRows = UserTable.update(
             where = { UserTable.id eq id },
         ) { mapRequestToStatement(it, userRequest) }
+        if (updatedRows == 0) throw EntityNotFoundException("User", id)
 
         findById(id) ?: error("User not found after update.")
     }
