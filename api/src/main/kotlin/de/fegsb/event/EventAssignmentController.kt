@@ -2,6 +2,7 @@ package de.fegsb.event
 
 import de.fegsb.core.Controller
 import de.fegsb.core.describeJson
+import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.resources.*
 import io.ktor.server.response.*
@@ -36,7 +37,10 @@ class EventAssignmentController(private val eventAssignmentRepository: EventAssi
                     request = request,
                 )
                 call.respond(updated)
-            }.describeJson<EventAssignmentUpdateRequest, EventAssignmentModel>("updateEventAssignment")
+            }.describeJson<EventAssignmentUpdateRequest, EventAssignmentModel>(
+                "updateEventAssignment",
+                HttpStatusCode.NotFound,
+            )
 
             delete<Events.Event.Assignments.Assignment> { assignment ->
                 val isDeleted = eventAssignmentRepository.delete(

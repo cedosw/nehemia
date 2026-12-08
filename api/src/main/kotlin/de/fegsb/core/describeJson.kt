@@ -15,12 +15,7 @@ inline fun <reified Response : Any> Route.describeJson(operationId: String, vara
             HttpStatusCode.OK {
                 schema = jsonSchema<Response>()
             }
-            errors.forEach { error ->
-                error {
-                    description = error.description
-                    ContentType.Text.Plain()
-                }
-            }
+            describeErrors(errors)
         }
     }
 
@@ -37,11 +32,15 @@ inline fun <reified Request : Any, reified Response : Any> Route.describeJson(
         HttpStatusCode.OK {
             schema = jsonSchema<Response>()
         }
-        errors.forEach { error ->
-            error {
-                description = error.description
-                ContentType.Text.Plain()
-            }
+        describeErrors(errors)
+    }
+}
+
+fun Responses.Builder.describeErrors(errors: Array<out HttpStatusCode>) {
+    errors.forEach { error ->
+        error {
+            description = error.description
+            ContentType.Text.Plain()
         }
     }
 }
