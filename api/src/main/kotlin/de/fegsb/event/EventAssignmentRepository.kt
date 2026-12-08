@@ -1,5 +1,6 @@
 package de.fegsb.event
 
+import de.fegsb.core.EntityNotFoundException
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
@@ -48,7 +49,7 @@ class EventAssignmentRepository {
 
     fun update(eventId: Uuid, userId: Uuid, roleId: Uuid, request: EventAssignmentUpdateRequest): EventAssignmentModel =
         transaction {
-            EventAssignmentTable.update(
+            val updatedRows = EventAssignmentTable.update(
                 where = {
                     (EventAssignmentTable.eventId eq eventId) and
                         (EventAssignmentTable.userId eq userId) and
@@ -57,6 +58,7 @@ class EventAssignmentRepository {
             ) {
                 it[status] = request.status
             }
+            if (updatedRows == 0) throw EntityNotFoundException("EventAssignment", eventId)
             find(eventId, userId, roleId) ?: error("Event assignment not found after update.")
         }
 

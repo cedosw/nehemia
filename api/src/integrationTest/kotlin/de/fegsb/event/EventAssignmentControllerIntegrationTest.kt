@@ -114,6 +114,22 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldRespondNotFoundWhenUpdatingUnknownAssignment() = testApp {
+        val event = createEvent()
+
+        httpClient.patch(
+            Events.Event.Assignments.Assignment(
+                Uuid.random(),
+                Uuid.random(),
+                Events.Event.Assignments(Events.Event(event.id, Events())),
+            ),
+        ) { setBody(EventAssignmentUpdateRequest(status = EventAssignmentStatus.ACCEPTED)) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+            }
+    }
+
+    @Test
     fun shouldDeleteAssignment() = testApp {
         val event = createEvent()
         val user = createUser()

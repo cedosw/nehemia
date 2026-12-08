@@ -36,11 +36,10 @@ class EventRepository {
     }
 
     fun update(id: Uuid, eventRequest: EventRequest): EventModel = transaction {
-        findById(id) ?: throw EntityNotFoundException("Event", id)
-
-        EventTable.update(
+        val updatedRows = EventTable.update(
             where = { EventTable.id eq id },
         ) { mapRequestToStatement(it, eventRequest) }
+        if (updatedRows == 0) throw EntityNotFoundException("Event", id)
 
         findById(id) ?: error("Event not found after update.")
     }
