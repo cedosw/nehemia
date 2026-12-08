@@ -11,6 +11,7 @@ import strikt.api.expectThat
 import strikt.assertions.hasSize
 import strikt.assertions.isEqualTo
 import kotlin.random.Random
+import kotlin.uuid.Uuid
 
 @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
 class SongControllerIntegrationTest : BaseTest() {
@@ -90,6 +91,14 @@ class SongControllerIntegrationTest : BaseTest() {
             }
 
         httpClient.get(Songs.Song(createdSong.id, Songs()))
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+            }
+    }
+
+    @Test
+    fun shouldRespondNotFoundWhenUpdatingUnknownSong() = testApp {
+        httpClient.put(Songs.Song(Uuid.random(), Songs())) { setBody(randomSongRequest()) }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.NotFound)
             }

@@ -1,6 +1,5 @@
 # Nur bewusste Abweichungen von den detekt-Standardregeln (buildUponDefaultConfig = true).
 # Formatierung übernimmt Spotless/ktlint, daher kein detekt-formatting.
-# Befunde im Code von vor der Einführung von detekt stehen in baseline-main.xml und werden per Ticket abgebaut.
 
 style:
   WildcardImport:

@@ -22,6 +22,9 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `singleOf(::FooController) { bind<Controller>() }`.
 - Payload mit `call.receive<FooRequest>()`, Antwort mit `call.respond(...)`, fehlende Einträge mit
   `HttpStatusCode.NotFound`.
+- Fachliche Fehler werfen Repositories als `EntityNotFoundException` (404) oder `InvalidRequestException` (400) aus
+  `core`, `core/configureExceptionHandling.kt` bildet sie zentral auf HTTP ab. Controller fangen keine Exceptions ab.
+  Verletzte interne Invarianten sind `error(...)` und bleiben 500.
 
 ## Datenbank (Exposed)
 

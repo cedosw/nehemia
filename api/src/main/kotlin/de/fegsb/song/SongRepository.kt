@@ -1,5 +1,6 @@
 package de.fegsb.song
 
+import de.fegsb.core.EntityNotFoundException
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
@@ -33,15 +34,17 @@ class SongRepository {
     fun create(songRequest: SongRequest): SongModel = transaction {
         val insertedId = SongTable.insertAndGetId { mapRequestToStatement(it, songRequest) }
 
-        findById(insertedId.value) ?: throw RuntimeException("Not found.")
+        findById(insertedId.value) ?: error("Song not found after insert.")
     }
 
     fun update(id: Uuid, songRequest: SongRequest): SongModel = transaction {
+        findById(id) ?: throw EntityNotFoundException("Song", id)
+
         SongTable.update(
             where = { SongTable.id eq id },
         ) { mapRequestToStatement(it, songRequest) }
 
-        findById(id) ?: throw RuntimeException("Not found.")
+        findById(id) ?: error("Song not found after update.")
     }
 
     fun deleteById(id: Uuid): Boolean = transaction {

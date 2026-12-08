@@ -2,6 +2,7 @@
 
 package de.fegsb.user
 
+import de.fegsb.core.EntityNotFoundException
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
@@ -38,15 +39,17 @@ class UserRepository {
             mapRequestToStatement(it, userRequest)
             it[keycloakId] = Uuid.random()
         }
-        findById(insertedId.value) ?: throw RuntimeException("Not found.")
+        findById(insertedId.value) ?: error("User not found after insert.")
     }
 
     fun update(id: Uuid, userRequest: UserRequest): UserModel = transaction {
+        findById(id) ?: throw EntityNotFoundException("User", id)
+
         UserTable.update(
             where = { UserTable.id eq id },
         ) { mapRequestToStatement(it, userRequest) }
 
-        findById(id) ?: throw RuntimeException("Not found.")
+        findById(id) ?: error("User not found after update.")
     }
 
     fun deleteById(id: Uuid): Boolean = transaction {

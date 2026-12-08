@@ -1,5 +1,6 @@
 package de.fegsb.event
 
+import de.fegsb.core.EntityNotFoundException
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
@@ -31,15 +32,17 @@ class EventRepository {
     fun create(eventRequest: EventRequest): EventModel = transaction {
         val insertedId = EventTable.insertAndGetId { mapRequestToStatement(it, eventRequest) }
 
-        findById(insertedId.value) ?: throw RuntimeException("Not found.")
+        findById(insertedId.value) ?: error("Event not found after insert.")
     }
 
     fun update(id: Uuid, eventRequest: EventRequest): EventModel = transaction {
+        findById(id) ?: throw EntityNotFoundException("Event", id)
+
         EventTable.update(
             where = { EventTable.id eq id },
         ) { mapRequestToStatement(it, eventRequest) }
 
-        findById(id) ?: throw RuntimeException("Not found.")
+        findById(id) ?: error("Event not found after update.")
     }
 
     fun deleteById(id: Uuid): Boolean = transaction {
