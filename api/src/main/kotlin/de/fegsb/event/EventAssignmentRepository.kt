@@ -58,7 +58,7 @@ class EventAssignmentRepository {
             ) {
                 it[status] = request.status
             }
-            if (updatedRows == 0) throw EntityNotFoundException("EventAssignment", eventId)
+            if (updatedRows == 0) throw EntityNotFoundException("EventAssignment", "$eventId/$userId/$roleId")
             find(eventId, userId, roleId) ?: error("Event assignment not found after update.")
         }
 
