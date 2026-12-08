@@ -19,7 +19,8 @@ API-Änderungen bleiben abwärtskompatibel.
 
 - `api/`: Ktor-Backend, Gradle (`./gradlew verify`, `./gradlew check`)
 - `apps/web/`: Next.js-Web-App
-- `packages/`: geteilte TypeScript-Konfiguration (`typescript-config`, `eslint-config`)
+- `packages/`: geteilte TypeScript-Konfiguration (`typescript-config`, `eslint-config`) und `api-client`, der
+  TypeScript-Client, der aus `api/openapi.json` generiert wird
 - `docker-compose.yml`: Postgres und MinIO für die lokale Entwicklung
 - TypeScript-Teil: pnpm-Workspace mit Turborepo, `pnpm turbo run check-types lint test`
 

@@ -21,6 +21,14 @@ kotlin {
     }
 }
 
+ktor {
+    openApi {
+        enabled = true
+        codeInferenceEnabled = true
+        onlyCommented = false
+    }
+}
+
 repositories {
     mavenCentral()
 }
@@ -34,6 +42,7 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.server.resources)
     implementation(libs.ktor.server.status.pages)
+    implementation(libs.ktor.server.routing.openapi)
 
     implementation(libs.koin.ktor)
     implementation(libs.koin.logger.slf4j)
@@ -83,6 +92,7 @@ testing {
             targets.all {
                 testTask.configure {
                     shouldRunAfter(test)
+                    inputs.file("openapi.json").withPropertyName("checkedInOpenApiSpec")
                 }
             }
         }
@@ -144,4 +154,12 @@ val verify by tasks.registering {
 
 tasks.check {
     dependsOn(verify, "integrationTest")
+}
+
+tasks.register<JavaExec>("exportOpenApi") {
+    group = "documentation"
+    description = "Schreibt die OpenAPI-Spec der API nach openapi.json. Nach jeder Routenänderung ausführen."
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass = "de.fegsb.OpenApiExportMainKt"
+    args(layout.projectDirectory.file("openapi.json").asFile.path)
 }
