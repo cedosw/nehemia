@@ -1,5 +1,7 @@
 package de.fegsb.person
 
+import de.fegsb.core.EntityNotFoundException
+import de.fegsb.core.InvalidRequestException
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
@@ -31,37 +33,35 @@ class PersonRepository {
     }
 
     fun create(personRequest: PersonRequest): PersonModel = transaction {
-        val addressId = personRequest.addressId
-            ?: if (personRequest.address != null) {
-                AddressTable.insertAndGetId { mapRequestToStatement(it, personRequest.address) }.value
-            } else {
-                throw RuntimeException("Either an addressId or a new address must be present.")
-            }
+        val addressId = resolveAddressId(personRequest)
 
         val insertedId = PersonTable.insertAndGetId { mapRequestToStatement(it, personRequest, addressId) }
 
-        findById(insertedId.value) ?: throw RuntimeException("Not found.")
+        findById(insertedId.value) ?: error("Person not found after insert.")
     }
 
     fun update(id: Uuid, personRequest: PersonRequest): PersonModel = transaction {
-        val addressId = personRequest.addressId
-            ?: if (personRequest.address != null) {
-                AddressTable.insertAndGetId { mapRequestToStatement(it, personRequest.address) }.value
-            } else {
-                throw RuntimeException("Either an addressId or a new address must be present.")
-            }
+        findById(id) ?: throw EntityNotFoundException("Person", id)
+
+        val addressId = resolveAddressId(personRequest)
 
         PersonTable.update(
             where = { PersonTable.id eq id },
         ) { mapRequestToStatement(it, personRequest, addressId) }
 
-        findById(id) ?: throw RuntimeException("Not found.")
+        findById(id) ?: error("Person not found after update.")
     }
 
     fun deleteById(id: Uuid): Boolean = transaction {
         val deletedRows = PersonTable.deleteWhere { PersonTable.id eq id }
         deletedRows == 1
     }
+
+    private fun resolveAddressId(personRequest: PersonRequest): Uuid = personRequest.addressId
+        ?: personRequest.address?.let { address ->
+            AddressTable.insertAndGetId { mapRequestToStatement(it, address) }.value
+        }
+        ?: throw InvalidRequestException("Either an addressId or a new address must be present.")
 
     private fun PersonTable.mapRequestToStatement(
         statement: UpdateBuilder<*>,

@@ -14,6 +14,7 @@ import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
 import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 class PersonControllerIntegrationTest : BaseTest() {
@@ -105,6 +106,33 @@ class PersonControllerIntegrationTest : BaseTest() {
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.NotFound)
             }
+    }
+
+    @Test
+    fun shouldRespondNotFoundWhenUpdatingUnknownPerson() = testApp {
+        httpClient.put(Persons.Person(Uuid.random(), Persons())) { setBody(randomPersonRequest()) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+            }
+    }
+
+    @Test
+    fun shouldRespondBadRequestWhenCreatingPersonWithoutAddress() = testApp {
+        httpClient.post(Persons()) { setBody(randomPersonRequest().copy(address = null, addressId = null)) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            }
+    }
+
+    @Test
+    fun shouldRespondBadRequestWhenUpdatingPersonWithoutAddress() = testApp {
+        val createdPerson = httpClient.post(Persons()) { setBody(randomPersonRequest()) }.body<PersonModel>()
+
+        httpClient.put(Persons.Person(createdPerson.id, Persons())) {
+            setBody(randomPersonRequest().copy(address = null, addressId = null))
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+        }
     }
 
     private fun randomPersonRequest(): PersonRequest = PersonRequest(

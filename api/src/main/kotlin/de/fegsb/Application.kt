@@ -12,10 +12,8 @@ fun main(args: Array<String>) {
 fun Application.module() {
     configureDependencyInjection()
     configureContentNegotiation()
-//    configureExceptionHandling()
+    configureExceptionHandling()
 //    configureAuthentication()
     configureDatabase()
     configureRouting()
-    configureOtherPlugins()
-    configureDocumentation()
 }

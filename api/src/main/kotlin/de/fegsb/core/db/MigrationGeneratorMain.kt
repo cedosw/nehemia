@@ -77,7 +77,8 @@ fun main(args: Array<String>) {
     File("src/main/resources/db/migration/V${newVersion}__migration.sql").writeText(sqlContent)
 
     logger.info(
-        "A new migration was successfully created. Please rename it (keep the version of course) to reflect the actual changes.",
+        "A new migration was successfully created. " +
+            "Please rename it (keep the version of course) to reflect the actual changes.",
     )
 
     exitProcess(0)

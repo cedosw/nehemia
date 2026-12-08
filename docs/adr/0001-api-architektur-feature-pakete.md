@@ -19,4 +19,4 @@ Grund: Die API wird zu großen Teilen von Agenten weiterentwickelt. Kopplungen, 
 
 Die Regeln sind großteils Namens- und Textregeln (Konsist liest Quelltext). Wer eine Klasse bewusst anders benennt, kann einzelne Regeln umgehen. Das Review fängt diesen Rest ab. Bei Kotlin-Updates sind Konsist (0.17.3) und detekt (2.0 alpha) zu beobachten.
 
-Altbefunde von detekt aus der Zeit vor seiner Einführung stehen in `api/config/detekt/baseline-main.xml` und werden per Ticket abgebaut, neuer Code muss die Regeln einhalten.
+Die detekt-Baseline ist abgebaut, jeder Befund schlägt direkt im Gate an.

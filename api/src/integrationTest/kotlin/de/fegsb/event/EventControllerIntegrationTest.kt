@@ -16,6 +16,7 @@ import strikt.assertions.isEqualTo
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
 class EventControllerIntegrationTest : BaseTest() {
@@ -97,6 +98,14 @@ class EventControllerIntegrationTest : BaseTest() {
             }
 
         httpClient.get(Events.Event(createdEvent.id, Events()))
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+            }
+    }
+
+    @Test
+    fun shouldRespondNotFoundWhenUpdatingUnknownEvent() = testApp {
+        httpClient.put(Events.Event(Uuid.random(), Events())) { setBody(randomEventRequest()) }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.NotFound)
             }

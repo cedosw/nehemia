@@ -43,7 +43,7 @@ class EventAssignmentRepository {
             it[this.roleId] = request.roleId
             it[this.status] = request.status
         }
-        find(eventId, request.userId, request.roleId) ?: throw RuntimeException("Not found after insert.")
+        find(eventId, request.userId, request.roleId) ?: error("Event assignment not found after insert.")
     }
 
     fun update(eventId: Uuid, userId: Uuid, roleId: Uuid, request: EventAssignmentUpdateRequest): EventAssignmentModel =
@@ -57,7 +57,7 @@ class EventAssignmentRepository {
             ) {
                 it[status] = request.status
             }
-            find(eventId, userId, roleId) ?: throw RuntimeException("Not found after update.")
+            find(eventId, userId, roleId) ?: error("Event assignment not found after update.")
         }
 
     fun delete(eventId: Uuid, userId: Uuid, roleId: Uuid): Boolean = transaction {

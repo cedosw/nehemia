@@ -21,6 +21,7 @@ import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
 import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 class UserControllerIntegrationTest : BaseTest() {
 
@@ -117,6 +118,14 @@ class UserControllerIntegrationTest : BaseTest() {
             }
 
         httpClient.get(Users.User(createdUser.id, Users()))
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+            }
+    }
+
+    @Test
+    fun shouldRespondNotFoundWhenUpdatingUnknownUser() = testApp {
+        httpClient.put(Users.User(Uuid.random(), Users())) { setBody(randomUserRequest(createPerson())) }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.NotFound)
             }

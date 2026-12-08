@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.server.resources)
+    implementation(libs.ktor.server.status.pages)
 
     implementation(libs.koin.ktor)
     implementation(libs.koin.logger.slf4j)
@@ -108,7 +109,6 @@ configurations["integrationTestImplementation"].extendsFrom(configurations.imple
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(file("config/detekt/detekt.yml"))
-    baseline = file("config/detekt/baseline.xml")
     parallel = true
 }
 
