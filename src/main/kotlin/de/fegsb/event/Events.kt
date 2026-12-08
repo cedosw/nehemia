@@ -1,0 +1,18 @@
+package de.fegsb.event
+
+import io.ktor.resources.Resource
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+@OptIn(ExperimentalUuidApi::class)
+@Resource("/events")
+class Events {
+    @Resource("/{id}")
+    class Event(val id: Uuid, val events: Events) {
+        @Resource("/assignments")
+        class Assignments(val event: Event) {
+            @Resource("/{userId}/{roleId}")
+            class Assignment(val userId: Uuid, val roleId: Uuid, val assignments: Assignments)
+        }
+    }
+}

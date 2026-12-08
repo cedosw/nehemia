@@ -1,0 +1,151 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
+package de.fegsb.user
+
+import de.fegsb.person.AddressRequest
+import de.fegsb.person.Gender
+import de.fegsb.person.PersonModel
+import de.fegsb.person.PersonRequest
+import de.fegsb.person.PersonStatus
+import de.fegsb.person.Persons
+import de.fegsb.testApp
+import de.fegsb.testclasses.BaseTest
+import io.ktor.client.call.*
+import io.ktor.client.plugins.resources.*
+import io.ktor.client.request.*
+import io.ktor.http.*
+import kotlinx.datetime.toKotlinLocalDate
+import org.junit.Test
+import strikt.api.expectThat
+import strikt.assertions.hasSize
+import strikt.assertions.isEmpty
+import strikt.assertions.isEqualTo
+import kotlin.uuid.ExperimentalUuidApi
+
+class UserControllerTest : BaseTest() {
+
+    @Test
+    fun shouldGetUserList() = testApp {
+        val initialUsers = httpClient.get(Users())
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+            }.body<List<UserModel>>()
+
+        val initialSize = initialUsers.size
+
+        val userCount = 3
+
+        repeat(userCount) {
+            httpClient.post(Users()) { setBody(randomUserRequest(createPerson())) }
+        }
+
+        httpClient.get(Users())
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                expectThat(body<List<UserModel>>()).hasSize(initialSize + userCount)
+            }
+    }
+
+    @Test
+    fun shouldCreateUser() = testApp {
+        val userRequest = randomUserRequest(createPerson())
+
+        httpClient.post(Users()) { setBody(userRequest) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                expectThat(body<UserModel>()) {
+                    get { email }.isEqualTo(userRequest.email)
+                    get { status }.isEqualTo(userRequest.status)
+                    get { personId }.isEqualTo(userRequest.personId)
+                }
+            }
+    }
+
+    @Test
+    fun shouldNotCreateMultipleUsersForSamePerson() = testApp {
+        val person = createPerson()
+        val userRequest = randomUserRequest(person)
+
+        httpClient.post(Users()) { setBody(userRequest) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+            }
+
+        val secondUserRequest = randomUserRequest(person)
+        httpClient.post(Users()) { setBody(secondUserRequest) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.Conflict)
+            }
+    }
+
+    @Test
+    fun shouldUpdateUser() = testApp {
+        val createUserRequest = randomUserRequest(createPerson())
+        val createdUser = httpClient.post(Users()) { setBody(createUserRequest) }.body<UserModel>()
+
+        val updateUserRequest = createUserRequest.copy(
+            email = faker.internet().emailAddress(),
+            status = UserStatus.LOCKED
+        )
+
+        httpClient.put(Users.User(createdUser.id, Users())) { setBody(updateUserRequest) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                expectThat(body<UserModel>()) {
+                    get { email }.isEqualTo(updateUserRequest.email)
+                    get { status }.isEqualTo(updateUserRequest.status)
+                    get { personId }.isEqualTo(updateUserRequest.personId)
+                }
+            }
+    }
+
+    @Test
+    fun shouldDeleteUser() = testApp {
+        val createdUser = httpClient.post(Users()) { setBody(randomUserRequest(createPerson())) }.body<UserModel>()
+
+        httpClient.get(Users.User(createdUser.id, Users()))
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+            }
+
+        httpClient.delete(Users.User(createdUser.id, Users()))
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                expectThat(body<Map<String, Boolean>>()) {
+                    get { get("isDeleted") }.isEqualTo(true)
+                }
+            }
+
+        httpClient.get(Users.User(createdUser.id, Users()))
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+            }
+    }
+
+    private suspend fun io.ktor.server.testing.ApplicationTestBuilder.createPerson(): PersonModel {
+        val personRequest = PersonRequest(
+            status = PersonStatus.ACTIVE,
+            isMember = true,
+            gender = Gender.MALE,
+            firstName = faker.name().firstName(),
+            lastName = faker.name().lastName(),
+            birthdate = faker.timeAndDate().birthday().toKotlinLocalDate(),
+            emailAddresses = emptyList(),
+            phoneNumbers = emptyList(),
+            address = AddressRequest(
+                street = faker.address().streetName(),
+                streetNo = faker.address().streetAddressNumber(),
+                zipCode = faker.address().zipCode(),
+                city = faker.address().city(),
+                countryCode = faker.address().countryCode(),
+            )
+        )
+        return httpClient.post(Persons()) { setBody(personRequest) }.body<PersonModel>()
+    }
+
+    private fun randomUserRequest(personModel: PersonModel): UserRequest = UserRequest(
+        personId = personModel.id,
+        email = faker.internet().emailAddress(),
+        status = UserStatus.ACTIVE,
+    )
+}
