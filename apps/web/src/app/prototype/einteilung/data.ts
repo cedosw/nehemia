@@ -119,3 +119,20 @@ export const VERFUEGBARKEIT_FARBE: Record<Verfuegbarkeit | "offen", string> = {
   nein: "bg-rose-100 text-rose-900",
   offen: "bg-zinc-100 text-zinc-500",
 };
+
+// Letzte Veranstaltung vor Beginn der Abfrage, nur zur Anzeige.
+export const VORHER = {
+  veranstaltung: { id: "v0", titel: "Gottesdienst", datum: "2027-03-21", art: "Gottesdienst" } as Veranstaltung,
+  einteilungen: [
+    { musikerId: "anna", rolle: "Leitung" as Rolle },
+    { musikerId: "ida", rolle: "Piano" as Rolle },
+    { musikerId: "greta", rolle: "Gesang" as Rolle },
+    { musikerId: "noah", rolle: "Schlagzeug" as Rolle },
+  ],
+};
+
+// Variante D: Pflicht ist nur die Leitung, Gesang ist ein Hinweis.
+export const PFLICHT: { rolle: Rolle; schwere: "fehler" | "hinweis" }[] = [
+  { rolle: "Leitung", schwere: "fehler" },
+  { rolle: "Gesang", schwere: "hinweis" },
+];
