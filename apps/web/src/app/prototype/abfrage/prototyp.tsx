@@ -6,11 +6,13 @@ import { leererZustand, type Zustand } from "./daten";
 import { SchrittFuerSchritt } from "./variante-a";
 import { Liste } from "./variante-b";
 import { NurAusnahmen } from "./variante-c";
+import { ListeMitVorauswahl } from "./variante-d";
 
 const varianten = [
   { key: "A", name: "Schritt für Schritt" },
   { key: "B", name: "Liste mit großen Knöpfen" },
   { key: "C", name: "Erst alle, dann Ausnahmen" },
+  { key: "D", name: "B mit Einstieg aus C, Autospeichern" },
 ];
 
 export function Prototyp({ variant }: { variant: string }) {
@@ -43,6 +45,7 @@ export function Prototyp({ variant }: { variant: string }) {
         {varianten[index].key === "A" && <SchrittFuerSchritt {...props} />}
         {varianten[index].key === "B" && <Liste {...props} />}
         {varianten[index].key === "C" && <NurAusnahmen {...props} />}
+        {varianten[index].key === "D" && <ListeMitVorauswahl {...props} />}
       </div>
       {process.env.NODE_ENV !== "production" && (
         <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
