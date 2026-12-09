@@ -14,22 +14,46 @@ _Avoid_: Kontakt, Mitglied (nur für Personen mit Mitgliedschaft)
 Eine Person, die Mitglied der Gemeinde ist.
 
 **Nutzer**:
-Das Konto, mit dem sich eine Person an Nehemia anmeldet. Gehört zu genau einer Person, die Identität liegt in Keycloak. Ein Nutzer ist eingeladen, aktiv, gesperrt oder archiviert und hat Rollen.
-_Avoid_: Benutzer, Account, Person (die Person existiert auch ohne Nutzer)
+Eine Person, die selbst auf Nehemia zugreift, ob per App, Browser oder persönlichem Link. Ein Nutzer ist eingeladen, aktiv, gesperrt oder archiviert, hat Zugänge und Berechtigungen.
+_Avoid_: Benutzer, Account, Konto, Person (die Person existiert auch ohne Nutzer)
+
+**Zugang**:
+Ein Weg, auf dem sich ein Nutzer anmeldet, z. B. ein persönlicher Link, ein gebundenes Gerät oder ein Passkey. Einzeln widerrufbar.
+
+**Berechtigung**:
+Was ein Nutzer in Nehemia tun darf, über das Angeben eigener Verfügbarkeiten hinaus, z. B. einen Bereich planen.
+_Avoid_: Rolle (die Rolle ist eine Aufgabe bei einer Veranstaltung)
+
+**Planer**:
+Ein Nutzer mit der Berechtigung, einen Bereich zu planen: Verfügbarkeitsabfragen stellen und Diensteinteilungen vornehmen.
 
 **Rolle**:
-Eine Aufgabe, die ein Nutzer übernehmen kann, z. B. im Lobpreis oder in der Technik, zusammengefasst in Kategorien. Nutzer werden Veranstaltungen in einer Rolle zugeteilt.
+Eine Aufgabe bei einer Veranstaltung, z. B. Leitung, Piano, Gesang oder Schlagzeug. Gehört zu genau einem Bereich. Eine Person hat die Rollen, die sie übernehmen kann.
+
+**Bereich**:
+Ein Arbeitsbereich der Gemeinde, der Rollen zusammenfasst, z. B. Musik oder Technik.
+_Avoid_: Kategorie (im Code `category`)
+
+**Musiker**:
+Eine Person mit mindestens einer Rolle im Bereich Musik.
 
 **Veranstaltung**:
-Ein Termin der Gemeinde mit Art (z. B. Gottesdienst, Konzert), Beginn, Ende, Ort und Beschreibung. Kann einen Ablauf haben.
-_Avoid_: Termin, Event (im Code `Event`)
+Ein Termin der Gemeinde mit Art (z. B. Gottesdienst, Konzert), Beginn, Ende, Ort und Beschreibung. Kann einen Ablauf haben. Wird unabhängig von Verfügbarkeitsabfragen gepflegt.
+_Avoid_: Termin, Zusatztermin, Event (im Code `Event`)
 
 **Ablauf**:
 Die Abfolge der Programmpunkte einer Veranstaltung, z. B. Predigt oder Lobpreis mit den Liedern.
 
 **Diensteinteilung**:
-Die Zuteilung eines Nutzers in einer Rolle zu einer Veranstaltung. Sie ist unbestätigt, angefragt, zugesagt oder abgelehnt.
+Die Einteilung einer Person in einer Rolle zu einer Veranstaltung. Ist reine Planung: Einladung und Zusage laufen außerhalb von Nehemia.
 _Avoid_: Assignment (im Code `EventAssignment`), Dienstplan (die Gesamtheit aller Diensteinteilungen)
+
+**Verfügbarkeitsabfrage**:
+Die Frage an die Personen eines Bereichs, an welchen Veranstaltungen aus einer festgelegten Liste sie können, mit einer Frist.
+_Avoid_: Umfrage, Planungszeitraum (es gibt keinen Zeitraum, nur die Liste der Veranstaltungen)
+
+**Verfügbarkeit**:
+Die Antwort einer Person zu einer Veranstaltung: ja, wenn nötig oder nein, mit optionalem Kommentar. Solange keine Verfügbarkeit vorliegt, ist die Person für diese Veranstaltung offen.
 
 **Lied**:
 Ein Lied mit Titel, Autor, CCLI-Nummer und Originaltonart. Hat Liedanhänge.
@@ -50,6 +74,11 @@ _Avoid_: Asset (im Code `MediaAsset`)
 ## Relationships
 
 - Ein **Nutzer** gehört zu genau einer **Person**, eine **Person** hat höchstens einen **Nutzer**.
-- Ein **Nutzer** hat beliebig viele **Rollen**.
-- Eine **Diensteinteilung** verbindet einen **Nutzer**, eine **Rolle** und eine **Veranstaltung**.
+- Ein **Nutzer** hat beliebig viele **Zugänge** und **Berechtigungen**. Ein neuer persönlicher Link für dieselbe Person ist ein neuer Zugang, kein neuer Nutzer.
+- **Rollen** beschreiben Aufgaben bei Veranstaltungen, **Berechtigungen** was ein Nutzer in Nehemia darf. Das eine folgt nicht aus dem anderen.
+- Eine **Person** hat beliebig viele **Rollen**, jede **Rolle** gehört zu genau einem **Bereich**.
+- Eine **Diensteinteilung** verbindet eine **Person**, eine **Rolle** und eine **Veranstaltung**. Eine Person kann bei einer Veranstaltung mehrere Diensteinteilungen haben, z. B. Leitung und Gesang.
+- Eine **Diensteinteilung** ist auch gegen eine Verfügbarkeit „nein“ oder ohne passende Rolle möglich, Nehemia warnt dann.
+- Eine **Verfügbarkeitsabfrage** gehört zu genau einem **Bereich** und enthält beliebig viele **Veranstaltungen**. Eine Veranstaltung kann in mehreren Verfügbarkeitsabfragen stehen, die Verfügbarkeiten dazu bleiben dieselben.
+- Eine **Verfügbarkeit** gilt für eine **Person** und eine **Veranstaltung**, nicht für eine Rolle. Zusätzlich kann eine Person pro **Verfügbarkeitsabfrage** einen allgemeinen Kommentar abgeben.
 - Ein **Lied** hat beliebig viele **Liedanhänge**, aus einem PDF-Liedanhang kann eine **Notenerkennung** einen weiteren Liedanhang erzeugen.
