@@ -28,7 +28,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Schlüssel aus dem JWKS des Issuers). `RequireAccountPermission` lässt nur Kontozugänge mit mindestens einer Berechtigung
   durch. Nur Access-Tokens (`typ` `Bearer`) des Clients aus `fegsb.auth.clientId` (`KEYCLOAK_CLIENT_ID`, lokal
   `nehemia-web`) werden angenommen, ID-Tokens und fremde Clients bekommen 401. Für Endpunkte eines Bereichs ruft der
-  Controller zusätzlich `call.requirePlanningPermission(areaId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle.
+  Controller zusätzlich `call.requirePlanningPermission(areaId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle, Personenrollen die Bereiche der hinzukommenden und wegfallenden Rollen.
   Schreibwege auf `/users` verlangen alle Berechtigungen (`call.requireAllPermissions()`, nur der Admin), Lesen reicht
   mit einer Berechtigung. `/openapi.json` ist bewusst ohne Anmeldung erreichbar.
   `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für

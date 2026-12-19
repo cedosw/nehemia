@@ -40,32 +40,20 @@ class PersonRoleRepository {
             .groupBy({ it[PersonRoleTable.personId].value }, { it.toPersonRole() })
     }
 
-    fun findAreaIdsOfChangedRoles(personId: Uuid, request: PersonRolesRequest): Set<Uuid> = transaction {
-        requirePersonExists(personId)
-        val currentRoleIds = PersonRoleTable.selectAll()
-            .where { PersonRoleTable.personId eq personId }
-            .map { it[PersonRoleTable.roleId].value }
-            .toSet()
-        val requestedRoleIds = request.roleIds.toSet()
-        val changedRoleIds = (currentRoleIds - requestedRoleIds) + (requestedRoleIds - currentRoleIds)
-        RoleTable.selectAll()
-            .where { RoleTable.id inList changedRoleIds }
-            .map { it[RoleTable.areaId].value }
-            .toSet()
-    }
-
-    fun replace(personId: Uuid, request: PersonRolesRequest): List<PersonRoleModel> = transaction {
+    fun replace(
+        personId: Uuid,
+        request: PersonRolesRequest,
+        requireAllowedToChangeRolesIn: (areaIds: Set<Uuid>) -> Unit,
+    ): List<PersonRoleModel> = transaction {
         requirePersonExists(personId)
         val roleIds = request.roleIds.toSet()
         requireRolesExist(roleIds)
+        val alreadyAssigned = currentRoleIds(personId)
+        requireAllowedToChangeRolesIn(findAreaIds((alreadyAssigned - roleIds) + (roleIds - alreadyAssigned)))
 
         PersonRoleTable.deleteWhere {
             (PersonRoleTable.personId eq personId) and (PersonRoleTable.roleId notInList roleIds)
         }
-        val alreadyAssigned = PersonRoleTable.selectAll()
-            .where { PersonRoleTable.personId eq personId }
-            .map { it[PersonRoleTable.roleId].value }
-            .toSet()
         try {
             (roleIds - alreadyAssigned).forEach { newRoleId ->
                 PersonRoleTable.insert {
@@ -85,6 +73,16 @@ class PersonRoleRepository {
         }
         findByPersonIds(listOf(personId))[personId].orEmpty()
     }
+
+    private fun currentRoleIds(personId: Uuid): Set<Uuid> = PersonRoleTable.selectAll()
+        .where { PersonRoleTable.personId eq personId }
+        .map { it[PersonRoleTable.roleId].value }
+        .toSet()
+
+    private fun findAreaIds(roleIds: Set<Uuid>): Set<Uuid> = RoleTable.selectAll()
+        .where { RoleTable.id inList roleIds }
+        .map { it[RoleTable.areaId].value }
+        .toSet()
 
     private fun requirePersonExists(personId: Uuid) {
         if (PersonTable.selectAll().where { PersonTable.id eq personId }.empty()) {
