@@ -9,5 +9,9 @@ enum class ProblemCode(val status: HttpStatusCode) {
     METHODE_NICHT_ERLAUBT(HttpStatusCode.MethodNotAllowed),
     MEDIENTYP_NICHT_UNTERSTUETZT(HttpStatusCode.UnsupportedMediaType),
     KONFLIKT(HttpStatusCode.Conflict),
+    BEREICH_HAT_ROLLEN(HttpStatusCode.Conflict),
+    BEREICH_EXISTIERT_BEREITS(HttpStatusCode.Conflict),
+    ROLLE_IN_VERWENDUNG(HttpStatusCode.Conflict),
+    ROLLE_EXISTIERT_BEREITS(HttpStatusCode.Conflict),
     INTERNER_FEHLER(HttpStatusCode.InternalServerError),
 }

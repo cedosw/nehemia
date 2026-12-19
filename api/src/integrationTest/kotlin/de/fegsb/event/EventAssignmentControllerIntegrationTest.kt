@@ -1,5 +1,12 @@
 package de.fegsb.event
 
+import de.fegsb.area.AreaModel
+import de.fegsb.area.AreaRequest
+import de.fegsb.area.AreaTable
+import de.fegsb.area.Areas
+import de.fegsb.area.RoleModel
+import de.fegsb.area.RoleRequest
+import de.fegsb.area.RoleTable
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -7,9 +14,10 @@ import de.fegsb.person.PersonRequest
 import de.fegsb.person.PersonStatus
 import de.fegsb.person.PersonTable
 import de.fegsb.person.Persons
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.testApp
 import de.fegsb.testclasses.BaseTest
-import de.fegsb.user.RoleTable
 import de.fegsb.user.UserStatus
 import de.fegsb.user.UserTable
 import io.ktor.client.call.*
@@ -159,6 +167,27 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
             }
     }
 
+    @Test
+    fun shouldNotDeleteRoleThatIsAssigned() = testApp {
+        val event = createEvent()
+        val user = createUser()
+        val area = httpClient.post(Areas()) { setBody(AreaRequest(faker.job().field() + Uuid.random())) }
+            .body<AreaModel>()
+        val areaResource = Areas.Area(area.id, Areas())
+        val role = httpClient.post(Areas.Area.Roles(areaResource)) { setBody(RoleRequest(faker.job().position())) }
+            .body<RoleModel>()
+        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) {
+            setBody(EventAssignmentCreateRequest(user, role.id))
+        }
+
+        httpClient.delete(Areas.Area.Roles.Role(role.id, Areas.Area.Roles(areaResource)))
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.Conflict)
+                expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.ROLLE_IN_VERWENDUNG)
+            }
+    }
+
     private suspend fun ApplicationTestBuilder.createEvent(): EventModel {
         val now = Clock.System.now()
         val start = now + 1.hours
@@ -209,9 +238,10 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
     }
 
     private fun createRole(): Uuid = transaction {
+        val areaId = AreaTable.insertAndGetId { it[name] = faker.job().field() + Uuid.random() }
         RoleTable.insertAndGetId {
-            it[role] = faker.job().position()
-            it[category] = "Music"
+            it[this.areaId] = areaId
+            it[name] = faker.job().position()
         }.value
     }
 }

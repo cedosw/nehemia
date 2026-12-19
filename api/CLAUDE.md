@@ -78,7 +78,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | CONTEXT.md | Paket | Klassen |
 |---|---|---|
 | Person, Mitglied, Adresse | `person` | `Person…`, `Address…` |
-| Nutzer, Rolle | `user` | `User…`, `Role…`, `UserRoleTable` |
+| Nutzer | `user` | `User…` |
+| Bereich, Rolle, Pflichtrolle | `area` | `Area…`, `Role…` (`mandatory`) |
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
 | Diensteinteilung | `event` | `EventAssignment…` |
 | Lied, Liedanhang | `song` | `Song…`, `SongAsset…` |
