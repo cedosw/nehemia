@@ -40,6 +40,20 @@ class PersonRoleRepository {
             .groupBy({ it[PersonRoleTable.personId].value }, { it.toPersonRole() })
     }
 
+    fun findAreaIdsOfChangedRoles(personId: Uuid, request: PersonRolesRequest): Set<Uuid> = transaction {
+        requirePersonExists(personId)
+        val currentRoleIds = PersonRoleTable.selectAll()
+            .where { PersonRoleTable.personId eq personId }
+            .map { it[PersonRoleTable.roleId].value }
+            .toSet()
+        val requestedRoleIds = request.roleIds.toSet()
+        val changedRoleIds = (currentRoleIds - requestedRoleIds) + (requestedRoleIds - currentRoleIds)
+        RoleTable.selectAll()
+            .where { RoleTable.id inList changedRoleIds }
+            .map { it[RoleTable.areaId].value }
+            .toSet()
+    }
+
     fun replace(personId: Uuid, request: PersonRolesRequest): List<PersonRoleModel> = transaction {
         requirePersonExists(personId)
         val roleIds = request.roleIds.toSet()

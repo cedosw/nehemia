@@ -2,6 +2,7 @@ package de.fegsb.person
 
 import de.fegsb.core.Controller
 import de.fegsb.core.describeJson
+import de.fegsb.core.requirePlanningPermission
 import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.resources.get
@@ -21,7 +22,10 @@ class PersonRoleController(private val personRoleRepository: PersonRoleRepositor
                 call.respond(personRoleRepository.findByPersonId(roles.person.id))
             }.describeJson<List<PersonRoleModel>>("listPersonRoles", HttpStatusCode.NotFound)
             put<Persons.Person.Roles> { roles ->
-                val replaced = personRoleRepository.replace(roles.person.id, call.receive<PersonRolesRequest>())
+                val request = call.receive<PersonRolesRequest>()
+                personRoleRepository.findAreaIdsOfChangedRoles(roles.person.id, request)
+                    .forEach { call.requirePlanningPermission(it) }
+                val replaced = personRoleRepository.replace(roles.person.id, request)
                 call.respond(replaced)
             }.describeJson<PersonRolesRequest, List<PersonRoleModel>>(
                 "replacePersonRoles",

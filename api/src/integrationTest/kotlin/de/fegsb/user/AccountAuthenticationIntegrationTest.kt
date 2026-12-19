@@ -17,6 +17,7 @@ import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRequest
+import de.fegsb.person.PersonRolesRequest
 import de.fegsb.person.PersonStatus
 import de.fegsb.person.Persons
 import de.fegsb.testApp
@@ -298,6 +299,33 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
         }
         planner.delete(Events.Event.Assignments.Assignment(plannerAccount.personId, roleA.id, assignments)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+    }
+
+    @Test
+    fun shouldAllowChangingPersonRolesOnlyForRolesInAreaWithPermission() = testApp {
+        val areaA = createArea()
+        val areaB = createArea()
+        val roleA = createRole(areaA)
+        val roleB = createRole(areaB)
+        val plannerAccount = createAccountUser(UserStatus.ACTIVE, listOf(areaA))
+        val planner = httpClientWithToken(plannerAccount.token())
+        val roles = Persons.Person.Roles(Persons.Person(plannerAccount.personId, Persons()))
+
+        planner.put(roles) { setBody(PersonRolesRequest(listOf(roleA.id))) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+        planner.put(roles) { setBody(PersonRolesRequest(listOf(roleA.id, roleB.id))) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+        }
+
+        httpClient.put(roles) { setBody(PersonRolesRequest(listOf(roleA.id, roleB.id))) }
+        planner.put(roles) { setBody(PersonRolesRequest(listOf(roleA.id))) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+        }
+        planner.put(roles) { setBody(PersonRolesRequest(listOf(roleA.id, roleB.id))) }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
         }
     }
