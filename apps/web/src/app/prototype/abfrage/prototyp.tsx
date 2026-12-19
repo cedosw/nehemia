@@ -12,7 +12,7 @@ const varianten = [
   { key: "A", name: "Schritt für Schritt" },
   { key: "B", name: "Liste mit großen Knöpfen" },
   { key: "C", name: "Erst alle, dann Ausnahmen" },
-  { key: "D", name: "B mit Einstieg aus C, Autospeichern (gewählt)" },
+  { key: "D", name: "gewählt" },
 ];
 
 export function Prototyp({ variant }: { variant: string }) {
@@ -48,15 +48,15 @@ export function Prototyp({ variant }: { variant: string }) {
         {varianten[index].key === "D" && <ListeMitVorauswahl {...props} />}
       </div>
       {process.env.NODE_ENV !== "production" && (
-        <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
+        <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 flex max-w-[95vw] flex-col items-center gap-2">
           {zeigeZustand && (
             <pre className="max-h-64 w-80 overflow-auto rounded-lg bg-black/85 p-2 text-[10px] text-lime-300">
               {JSON.stringify(zustand, null, 1)}
             </pre>
           )}
-          <div className="flex items-center gap-2 rounded-full bg-fuchsia-700 px-3 py-1.5 text-sm text-white shadow-xl">
+          <div className="flex max-w-full items-center gap-2 rounded-full bg-fuchsia-700 px-3 py-1.5 text-sm text-white shadow-xl">
             <button onClick={() => wechsle(-1)} aria-label="Vorige Variante">◀</button>
-            <span className="whitespace-nowrap">
+            <span className="min-w-0 truncate">
               {varianten[index].key} ({varianten[index].name})
             </span>
             <button onClick={() => wechsle(1)} aria-label="Nächste Variante">▶</button>
