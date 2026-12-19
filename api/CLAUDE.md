@@ -22,11 +22,15 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 - Controller implementieren `de.fegsb.core.Controller` (`registerRoutes(route: Route)`) und `KoinComponent`, ihre
   Abhängigkeiten kommen über den Konstruktor. Eingetragen werden sie in `core/configureDependencyInjection.kt` mit
   `singleOf(::FooController) { bind<Controller>() }`.
-- Payload mit `call.receive<FooRequest>()`, Antwort mit `call.respond(...)`, fehlende Einträge bei `get` mit
-  `HttpStatusCode.NotFound`.
-- Fachliche Fehler werfen Repositories als `EntityNotFoundException` (404) oder `InvalidRequestException` (400) aus
-  `core`, `core/configureExceptionHandling.kt` bildet sie zentral auf HTTP ab. Controller fangen keine Exceptions ab.
-  Verletzte interne Invarianten sind `error(...)` und bleiben 500.
+- Payload mit `call.receive<FooRequest>()`, Antwort mit `call.respond(...)`. Fehlende Einträge bei `get` werden als
+  `EntityNotFoundException` geworfen, Controller antworten nie selbst mit einem Fehlerstatus (Architekturtest).
+- Fehler sind Problem Details nach RFC 9457 (`application/problem+json`, `ProblemDetailsModel`) mit stabilem `code`
+  (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `KONFLIKT`, `INTERNER_FEHLER`). Fachliche Fehler werfen
+  Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,
+  `InvalidRequestException` 400, `ConflictException` 409), `core/configureExceptionHandling.kt` bildet sie zentral auf
+  HTTP ab, ebenso unlesbare Anfragen (400), unbekannte Routen (404) und alle anderen Exceptions (500 ohne Exception-Text).
+  Ein neuer Fehlerfall ergänzt höchstens einen `ProblemCode`. Controller fangen keine Exceptions ab. Verletzte interne
+  Invarianten sind `error(...)` und bleiben 500.
 
 ## OpenAPI
 
@@ -34,7 +38,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Quelle für den Client in `packages/api-client`.
 - Jede Route bekommt direkt hinter ihrem Handler `.describeJson<Response>("operationId", …)` bzw.
   `.describeJson<Request, Response>("operationId", …)` (`core/describeJson.kt`). Die Fehlerstatus, die der Handler
-  zurückgibt (z. B. `HttpStatusCode.NotFound`), stehen als weitere Argumente dabei. Die `operationId` wird der
+  auslöst (z. B. `HttpStatusCode.NotFound`), stehen als weitere Argumente dabei. `400` (bei Request-Body) und `500`
+  ergänzt `describeJson` selbst, alle Fehlerantworten verweisen auf `ProblemDetails`. Die `operationId` wird der
   Funktionsname im Client (`listPersons`, `createUser`).
 - Der Compiler-Plugin von Ktor erkennt `@Resource`-Routen nicht von selbst, deshalb die ausdrückliche Beschreibung.
 

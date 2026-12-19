@@ -1,6 +1,7 @@
 package de.fegsb.song
 
 import de.fegsb.core.Controller
+import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.describeJson
 import io.ktor.http.*
 import io.ktor.server.request.*
@@ -24,9 +25,7 @@ class SongController(private val songRepository: SongRepository) :
             get<Songs.Song> { song ->
                 val foundSong = songRepository.findById(song.id)
 
-                foundSong?.let {
-                    call.respond(foundSong)
-                } ?: call.respond(HttpStatusCode.NotFound)
+                call.respond(foundSong ?: throw EntityNotFoundException("Song", song.id))
             }.describeJson<SongModel>("getSong", HttpStatusCode.NotFound)
 
             post<Songs> {

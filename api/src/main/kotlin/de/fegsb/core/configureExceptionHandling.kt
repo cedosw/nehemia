@@ -2,16 +2,42 @@ package de.fegsb.core
 
 import io.ktor.http.*
 import io.ktor.server.application.*
+import io.ktor.server.plugins.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
+import kotlinx.serialization.encodeToString
 
 fun Application.configureExceptionHandling() {
     install(StatusPages) {
-        exception<EntityNotFoundException> { call, cause ->
-            call.respond(HttpStatusCode.NotFound, cause.message.orEmpty())
+        exception<ProblemException> { call, cause ->
+            call.respondProblem(cause.code, cause.message.orEmpty())
         }
-        exception<InvalidRequestException> { call, cause ->
-            call.respond(HttpStatusCode.BadRequest, cause.message.orEmpty())
+        exception<BadRequestException> { call, _ ->
+            call.respondProblem(ProblemCode.UNGUELTIGE_ANFRAGE, "The request could not be read.")
+        }
+        exception<ContentTransformationException> { call, _ ->
+            call.respondProblem(ProblemCode.UNGUELTIGE_ANFRAGE, "The request body could not be read.")
+        }
+        exception<Throwable> { call, cause ->
+            call.application.log.error(
+                "Unexpected error on ${call.request.local.method.value} ${call.request.local.uri}",
+                cause,
+            )
+            call.respondProblem(ProblemCode.INTERNER_FEHLER, "An unexpected error occurred.")
+        }
+        status(HttpStatusCode.NotFound) { call, _ ->
+            call.respondProblem(ProblemCode.NICHT_GEFUNDEN, "Resource not found.")
         }
     }
+}
+
+private suspend fun ApplicationCall.respondProblem(code: ProblemCode, detail: String) {
+    val problem = ProblemDetailsModel(
+        type = "about:blank",
+        title = code.status.description,
+        status = code.status.value,
+        detail = detail,
+        code = code,
+    )
+    respondText(jsonModule.encodeToString(problem), ContentType.Application.ProblemJson, code.status)
 }

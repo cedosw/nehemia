@@ -1,6 +1,7 @@
 package de.fegsb.event
 
 import de.fegsb.core.Controller
+import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.describeJson
 import io.ktor.http.*
 import io.ktor.server.request.*
@@ -24,9 +25,7 @@ class EventController(private val eventRepository: EventRepository) :
             get<Events.Event> { event ->
                 val foundEvent = eventRepository.findById(event.id)
 
-                foundEvent?.let {
-                    call.respond(foundEvent)
-                } ?: call.respond(HttpStatusCode.NotFound)
+                call.respond(foundEvent ?: throw EntityNotFoundException("Event", event.id))
             }.describeJson<EventModel>("getEvent", HttpStatusCode.NotFound)
 
             post<Events> {

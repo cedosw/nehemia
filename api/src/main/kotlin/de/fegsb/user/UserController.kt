@@ -2,7 +2,9 @@
 
 package de.fegsb.user
 
+import de.fegsb.core.ConflictException
 import de.fegsb.core.Controller
+import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.describeJson
 import io.ktor.http.*
 import io.ktor.server.request.*
@@ -27,17 +29,13 @@ class UserController(private val userRepository: UserRepository) :
             get<Users.User> { user ->
                 val foundUser = userRepository.findById(user.id)
 
-                foundUser?.let {
-                    call.respond(it)
-                } ?: call.respond(HttpStatusCode.NotFound)
+                call.respond(foundUser ?: throw EntityNotFoundException("User", user.id))
             }.describeJson<UserModel>("getUser", HttpStatusCode.NotFound)
             post<Users> {
                 val createUserRequest = call.receive<UserRequest>()
 
-                val existingUser = userRepository.findByPersonId(createUserRequest.personId)
-                if (existingUser != null) {
-                    call.respond(HttpStatusCode.Conflict, "Person already has a user account.")
-                    return@post
+                if (userRepository.findByPersonId(createUserRequest.personId) != null) {
+                    throw ConflictException("Person already has a user account.")
                 }
 
                 val createdUser = userRepository.create(createUserRequest)

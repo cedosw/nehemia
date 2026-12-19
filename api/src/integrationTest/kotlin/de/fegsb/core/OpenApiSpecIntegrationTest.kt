@@ -8,6 +8,7 @@ import io.ktor.http.*
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 import strikt.api.expectThat
 import strikt.assertions.isEmpty
@@ -43,6 +44,31 @@ class OpenApiSpecIntegrationTest : BaseTest() {
                 }
                 expectThat(operationsWithoutId).describedAs(
                     "Operationen ohne operationId, Route mit describeJson beschreiben",
+                ).isEmpty()
+            }
+    }
+
+    @Test
+    fun shouldReferenceProblemDetailsInEveryErrorResponse() = testApp {
+        httpClient.get("/openapi.json")
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                val paths = body<JsonObject>().getValue("paths").jsonObject
+                val errorResponsesWithoutProblemDetails = paths.flatMap { (path, pathItem) ->
+                    pathItem.jsonObject.flatMap { (method, operation) ->
+                        operation.jsonObject.getValue("responses").jsonObject
+                            .filterKeys { it.startsWith("4") || it.startsWith("5") }
+                            .filterValues { response ->
+                                val schema = response.jsonObject["content"]?.jsonObject
+                                    ?.get("application/problem+json")?.jsonObject?.get("schema")?.jsonObject
+                                schema?.get("\$ref")?.jsonPrimitive?.content != "#/components/schemas/ProblemDetails"
+                            }
+                            .keys
+                            .map { statusCode -> "$method $path $statusCode" }
+                    }
+                }
+                expectThat(errorResponsesWithoutProblemDetails).describedAs(
+                    "Fehlerantworten ohne Schema ProblemDetails, Route mit describeJson beschreiben",
                 ).isEmpty()
             }
     }
