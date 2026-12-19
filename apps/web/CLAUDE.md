@@ -29,3 +29,16 @@ Die API wird über `@repo/api-client` (`packages/api-client`) aufgerufen, nicht 
 Der Client ist aus `api/openapi.json` generiert (`pnpm turbo run generate`, Ausgabe unter `src/generated/`, nicht
 eingecheckt) und validiert Antworten mit zod. Die Funktionen heißen wie die `operationId` der API (`listPersons`), die
 Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
+
+## Anmeldung und API-Aufrufe
+
+- Anmeldung über Auth.js mit Keycloak (`src/auth.ts`, öffentlicher Client mit PKCE, Sitzung als verschlüsseltes Cookie).
+  `src/proxy.ts` verlangt sie für alle Routen außer `/anmelden`, `/api/auth/`, `/l/` und statische Dateien.
+  `/api/auth/session` ist gesperrt, weil die Sitzung das Access-Token enthält. Abmelden beendet auch die Keycloak-Sitzung.
+- Umgebungsvariablen: `API_URL`, `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `AUTH_SECRET` (siehe `.env.example`).
+- Serverseitige API-Aufrufe: `listPersons(await apiOptions())` (`src/api/apiOptions.ts`, setzt Basis-URL und Token),
+  eingepackt in `callApi(...)` (`src/api/callApi.ts`). `callApi` leitet bei 401 zur Anmeldung und liefert sonst
+  `{ ok, data }` oder `{ ok: false, failure }`. Bei einem Fehler rendert die Seite `<ApiFehler failure={…} />`
+  (403 `KEINE_BERECHTIGUNG` als Seite „Keine Berechtigung“, sonst der Text aus `src/api/errorMessages.ts`, ohne
+  eigenen Text eine allgemeine Meldung). Neue Fehlercodes mit eigenem Text kommen in `errorMessages.ts`.
+- Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation.
