@@ -28,6 +28,7 @@ object TestTokens {
     fun tokenFor(
         accountId: Uuid,
         email: String,
+        emailVerified: Boolean = true,
         givenName: String = "Test",
         familyName: String = "Konto",
         issuer: String = ISSUER,
@@ -37,6 +38,7 @@ object TestTokens {
         .withIssuer(issuer)
         .withSubject(accountId.toString())
         .withClaim("email", email)
+        .withClaim("email_verified", emailVerified)
         .withClaim("given_name", givenName)
         .withClaim("family_name", familyName)
         .withExpiresAt(expiresAt)
@@ -44,7 +46,7 @@ object TestTokens {
 
     fun adminToken(): String = tokenFor(adminAccountId, ADMIN_EMAIL)
 
-    fun foreignKeyPrivate(): RSAPrivateKey = KeyPairGenerator.getInstance("RSA").apply {
+    fun unknownPrivateKey(): RSAPrivateKey = KeyPairGenerator.getInstance("RSA").apply {
         initialize(RSA_KEY_SIZE)
     }.generateKeyPair().private as RSAPrivateKey
 }

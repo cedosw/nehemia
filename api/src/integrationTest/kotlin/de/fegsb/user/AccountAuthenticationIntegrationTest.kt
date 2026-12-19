@@ -30,6 +30,7 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.junit.Test
 import strikt.api.expectThat
 import strikt.assertions.contains
+import strikt.assertions.hasSize
 import strikt.assertions.isEqualTo
 import strikt.assertions.isNotNull
 import strikt.assertions.single
@@ -55,7 +56,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
         val token = TestTokens.tokenFor(
             Uuid.random(),
             TestTokens.ADMIN_EMAIL,
-            privateKey = TestTokens.foreignKeyPrivate(),
+            privateKey = TestTokens.unknownPrivateKey(),
         )
 
         httpClientWithToken(token).get(Persons()).apply {
@@ -127,6 +128,34 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
             get { lastName }.isEqualTo("Konto")
             get { emailAddresses }.contains(TestTokens.ADMIN_EMAIL)
         }
+    }
+
+    @Test
+    fun shouldNotTreatUnverifiedAdminEmailAsAdmin() = testApp {
+        val token = TestTokens.tokenFor(Uuid.random(), TestTokens.ADMIN_EMAIL, emailVerified = false)
+
+        httpClientWithToken(token).get(Persons()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+        }
+    }
+
+    @Test
+    fun shouldAllowAdminToPlanEveryAreaAndNotCreateUserTwice() = testApp {
+        val area = createArea()
+
+        repeat(2) {
+            httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+                setBody(RoleRequest("Rolle " + Uuid.random()))
+            }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
+        }
+
+        expectThat(
+            httpClient.get(Users()).body<List<UserModel>>().filter {
+                it.keycloakId == TestTokens.adminAccountId
+            },
+        )
+            .hasSize(1)
     }
 
     @Test

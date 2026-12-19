@@ -5,4 +5,7 @@ enum class UserStatus {
     ACTIVE,
     LOCKED,
     ARCHIVED,
+    ;
+
+    val isBlocked: Boolean get() = this == LOCKED || this == ARCHIVED
 }

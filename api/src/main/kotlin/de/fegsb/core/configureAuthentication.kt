@@ -58,6 +58,7 @@ private fun Payload.toTokenIdentity(): TokenIdentity? {
         TokenIdentity(
             accountId = accountId,
             email = email,
+            isEmailVerified = getClaim("email_verified").asBoolean() == true,
             givenName = getClaim("given_name").asString(),
             familyName = getClaim("family_name").asString(),
         )
