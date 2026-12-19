@@ -1,6 +1,8 @@
 package de.fegsb.event
 
 import de.fegsb.core.InvalidRequestException
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.ProblemException
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -50,14 +52,12 @@ data class EventSeriesRequest(
     private fun validatePeriod() {
         val endsBeforeStart = to < from
         if (endsBeforeStart) {
-            throw InvalidRequestException("The end of the period must not be before its start.", INVALID_PERIOD)
+            throw InvalidRequestException("The end of the period must not be before its start.")
         }
         if (to > from.plus(1, DateTimeUnit.YEAR)) {
-            throw InvalidRequestException("The period must not be longer than one year.", PERIOD_TOO_LONG)
+            throw ProblemException(ProblemCode.ZEITRAUM_ZU_LANG, "The period must not be longer than one year.")
         }
     }
 }
 
 private const val DAYS_PER_WEEK = 7
-private const val INVALID_PERIOD = "ZEITRAUM_UNGUELTIG"
-private const val PERIOD_TOO_LONG = "ZEITRAUM_ZU_LANG"

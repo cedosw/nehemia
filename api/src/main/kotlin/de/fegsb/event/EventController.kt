@@ -38,7 +38,7 @@ class EventController(private val eventRepository: EventRepository) :
                 val createEventSeriesRequest = call.receive<EventSeriesRequest>()
                 val createdSeries = eventRepository.createSeries(createEventSeriesRequest)
                 call.respond(createdSeries)
-            }.describeJson<EventSeriesRequest, EventSeriesModel>("createEventSeries", HttpStatusCode.BadRequest)
+            }.describeJson<EventSeriesRequest, EventSeriesModel>("createEventSeries")
 
             put<Events.Event> { event ->
                 val updateEventRequest = call.receive<EventRequest>()

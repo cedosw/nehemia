@@ -1,6 +1,7 @@
 package de.fegsb.event
 
-import de.fegsb.core.ErrorModel
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.testApp
 import de.fegsb.testclasses.BaseTest
 import io.ktor.client.call.*
@@ -92,7 +93,8 @@ class EventSeriesIntegrationTest : BaseTest() {
         httpClient.post(Events.Series(Events())) { setBody(request) }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
-                expectThat(body<ErrorModel>().code).isEqualTo("ZEITRAUM_ZU_LANG")
+                expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
+                expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.ZEITRAUM_ZU_LANG)
             }
     }
 
@@ -103,7 +105,7 @@ class EventSeriesIntegrationTest : BaseTest() {
         httpClient.post(Events.Series(Events())) { setBody(request) }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
-                expectThat(body<ErrorModel>().code).isEqualTo("ZEITRAUM_UNGUELTIG")
+                expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
             }
     }
 
@@ -114,6 +116,7 @@ class EventSeriesIntegrationTest : BaseTest() {
         httpClient.post(Events.Series(Events())) { setBody(request) }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+                expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
             }
     }
 
