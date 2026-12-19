@@ -10,7 +10,7 @@ import kotlin.uuid.Uuid
 @Serializable
 data class UserModel(
     val id: Uuid,
-    val keycloakId: Uuid,
+    val keycloakId: Uuid?,
     val personId: Uuid,
     val email: String,
     val status: UserStatus,

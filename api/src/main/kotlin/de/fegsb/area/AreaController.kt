@@ -5,6 +5,7 @@ package de.fegsb.area
 import de.fegsb.core.Controller
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.describeJson
+import de.fegsb.core.requirePlanningPermission
 import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.resources.delete
@@ -33,6 +34,7 @@ class AreaController(private val areaRepository: AreaRepository) :
                 call.respond(createdArea)
             }.describeJson<AreaRequest, AreaModel>("createArea", HttpStatusCode.Conflict)
             put<Areas.Area> { area ->
+                call.requirePlanningPermission(area.id)
                 val updatedArea = areaRepository.update(area.id, call.receive<AreaRequest>())
                 call.respond(updatedArea)
             }.describeJson<AreaRequest, AreaModel>(
@@ -41,6 +43,7 @@ class AreaController(private val areaRepository: AreaRepository) :
                 HttpStatusCode.Conflict,
             )
             delete<Areas.Area> { area ->
+                call.requirePlanningPermission(area.id)
                 call.respond(mapOf("isDeleted" to areaRepository.deleteById(area.id)))
             }.describeJson<Map<String, Boolean>>("deleteArea", HttpStatusCode.Conflict)
         }

@@ -3,6 +3,12 @@
 package de.fegsb.user
 
 import de.fegsb.core.EntityNotFoundException
+import de.fegsb.core.TokenIdentity
+import de.fegsb.person.AddressRequest
+import de.fegsb.person.Gender
+import de.fegsb.person.PersonRepository
+import de.fegsb.person.PersonRequest
+import de.fegsb.person.PersonStatus
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
@@ -15,7 +21,7 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.Uuid
 
-class UserRepository {
+class UserRepository(private val personRepository: PersonRepository) {
     fun findAll(): List<UserModel> = transaction {
         UserTable.selectAll().map { it.toUser() }
     }
@@ -37,9 +43,22 @@ class UserRepository {
     fun create(userRequest: UserRequest): UserModel = transaction {
         val insertedId = UserTable.insertAndGetId {
             mapRequestToStatement(it, userRequest)
-            it[keycloakId] = Uuid.random()
         }
         findById(insertedId.value) ?: error("User not found after insert.")
+    }
+
+    fun signInWithAccount(identity: TokenIdentity, registerIfMissing: Boolean): UserModel? = transaction {
+        val signedInUser = findByKeycloakId(identity.accountId)
+            ?: if (registerIfMissing) bindOrRegisterAccount(identity) else null
+
+        signedInUser?.let { user ->
+            if (user.status == UserStatus.INVITED) {
+                UserTable.update(where = { UserTable.id eq user.id }) { it[status] = UserStatus.ACTIVE }
+                findById(user.id) ?: error("User not found after sign-in.")
+            } else {
+                user
+            }
+        }
     }
 
     fun update(id: Uuid, userRequest: UserRequest): UserModel = transaction {
@@ -54,6 +73,31 @@ class UserRepository {
     fun deleteById(id: Uuid): Boolean = transaction {
         val deletedRows = UserTable.deleteWhere { UserTable.id eq id }
         deletedRows == 1
+    }
+
+    private fun findByKeycloakId(keycloakId: Uuid): UserModel? = UserTable.selectAll()
+        .where { UserTable.keycloakId eq keycloakId }
+        .map { it.toUser() }
+        .firstOrNull()
+
+    private fun bindOrRegisterAccount(identity: TokenIdentity): UserModel {
+        val existingUser = UserTable.selectAll()
+            .where { UserTable.email eq identity.email }
+            .map { it.toUser() }
+            .firstOrNull()
+        if (existingUser != null) {
+            UserTable.update(where = { UserTable.id eq existingUser.id }) { it[keycloakId] = identity.accountId }
+            return findById(existingUser.id) ?: error("User not found after binding the account.")
+        }
+
+        val person = personRepository.create(identity.toPersonRequest())
+        val insertedId = UserTable.insertAndGetId {
+            it[keycloakId] = identity.accountId
+            it[personId] = EntityID(person.id, PersonTable)
+            it[email] = identity.email
+            it[status] = UserStatus.INVITED
+        }
+        return findById(insertedId.value) ?: error("User not found after insert.")
     }
 
     private fun UserTable.mapRequestToStatement(statement: UpdateBuilder<*>, userRequest: UserRequest) {
@@ -72,3 +116,13 @@ class UserRepository {
         updatedAt = this[UserTable.updatedAt],
     )
 }
+
+private fun TokenIdentity.toPersonRequest() = PersonRequest(
+    status = PersonStatus.ACTIVE,
+    isMember = false,
+    gender = Gender.UNKNOWN,
+    firstName = givenName.orEmpty(),
+    lastName = familyName.orEmpty(),
+    emailAddresses = listOf(email),
+    address = AddressRequest(street = "", streetNo = "", zipCode = "", city = "", countryCode = ""),
+)

@@ -1,0 +1,28 @@
+package de.fegsb.user
+
+import de.fegsb.core.AccountResolver
+import de.fegsb.core.AuthenticatedUser
+import de.fegsb.core.ForbiddenException
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.TokenIdentity
+
+class UserAccountResolver(
+    private val userRepository: UserRepository,
+    private val planningPermissionRepository: PlanningPermissionRepository,
+    private val adminEmail: String?,
+) : AccountResolver {
+    override fun resolve(identity: TokenIdentity): AuthenticatedUser {
+        val isAdmin = !adminEmail.isNullOrBlank() && identity.email.equals(adminEmail, ignoreCase = true)
+        val user = userRepository.signInWithAccount(identity, registerIfMissing = isAdmin)
+            ?: return AuthenticatedUser(plannableAreaIds = emptySet(), hasAllPermissions = false)
+
+        if (user.status == UserStatus.LOCKED || user.status == UserStatus.ARCHIVED) {
+            throw ForbiddenException(ProblemCode.NUTZER_GESPERRT, "The user is locked.")
+        }
+
+        return AuthenticatedUser(
+            plannableAreaIds = planningPermissionRepository.findPlannableAreaIds(user.id),
+            hasAllPermissions = isAdmin,
+        )
+    }
+}

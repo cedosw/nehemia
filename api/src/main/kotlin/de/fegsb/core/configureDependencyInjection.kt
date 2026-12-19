@@ -18,9 +18,12 @@ import de.fegsb.person.PersonRoleController
 import de.fegsb.person.PersonRoleRepository
 import de.fegsb.song.SongController
 import de.fegsb.song.SongRepository
+import de.fegsb.user.PlanningPermissionRepository
+import de.fegsb.user.UserAccountResolver
 import de.fegsb.user.UserController
 import de.fegsb.user.UserRepository
 import io.ktor.server.application.*
+import io.ktor.server.config.*
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -54,6 +57,14 @@ val appModule = module {
 
     singleOf(::UserController) { bind<Controller>() }
     singleOf(::UserRepository)
+    singleOf(::PlanningPermissionRepository)
+    single<AccountResolver> {
+        UserAccountResolver(
+            userRepository = get(),
+            planningPermissionRepository = get(),
+            adminEmail = get<ApplicationConfig>().propertyOrNull("auth.adminEmail")?.getString(),
+        )
+    }
 }
 
 fun Application.configureDependencyInjection() {

@@ -28,6 +28,9 @@ fun Application.configureExceptionHandling() {
             )
             call.respondProblem(ProblemCode.INTERNER_FEHLER, "An unexpected error occurred.")
         }
+        status(HttpStatusCode.Unauthorized) { call, _ ->
+            call.respondProblem(ProblemCode.NICHT_ANGEMELDET, "A valid bearer token is required.")
+        }
         status(HttpStatusCode.NotFound) { call, _ ->
             call.respondProblem(ProblemCode.NICHT_GEFUNDEN, "Resource not found.")
         }

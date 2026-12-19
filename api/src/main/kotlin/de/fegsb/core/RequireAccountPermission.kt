@@ -1,0 +1,30 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
+package de.fegsb.core
+
+import io.ktor.server.application.*
+import io.ktor.server.auth.*
+import io.ktor.util.*
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+private val AuthenticatedUserKey = AttributeKey<AuthenticatedUser>("AuthenticatedUser")
+
+val RequireAccountPermission = createRouteScopedPlugin("RequireAccountPermission", ::RequireAccountPermissionConfig) {
+    val accountResolver = pluginConfig.accountResolver
+    on(AuthenticationChecked) { call ->
+        val identity = call.principal<TokenIdentity>() ?: return@on
+        val user = accountResolver.resolve(identity)
+        if (!user.hasAnyPermission()) {
+            throw ForbiddenException(ProblemCode.KEINE_BERECHTIGUNG, "The account has no permission.")
+        }
+        call.attributes.put(AuthenticatedUserKey, user)
+    }
+}
+
+fun ApplicationCall.requirePlanningPermission(areaId: Uuid) {
+    val user = attributes[AuthenticatedUserKey]
+    if (!user.mayPlan(areaId)) {
+        throw ForbiddenException(ProblemCode.KEINE_BERECHTIGUNG, "The account may not plan area $areaId.")
+    }
+}

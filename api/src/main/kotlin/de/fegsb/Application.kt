@@ -18,7 +18,7 @@ fun Application.configureApiWithoutDatabase() {
     configureDependencyInjection()
     configureContentNegotiation()
     configureExceptionHandling()
-//    configureAuthentication()
+    configureAuthentication()
     configureRouting()
     configureDocumentation()
 }
