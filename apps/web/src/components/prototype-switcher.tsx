@@ -33,11 +33,11 @@ export function PrototypeSwitcher({ variants }: { variants: { key: string; name:
 
   const variant = variants[index]!;
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-fuchsia-700 px-4 py-2 text-sm text-white shadow-xl">
+    <div className="fixed bottom-4 left-1/2 z-50 flex max-w-[95vw] -translate-x-1/2 items-center gap-3 rounded-full bg-fuchsia-700 px-4 py-2 text-sm text-white shadow-xl">
       <button onClick={() => gehe(-1)} className="px-2 text-lg" aria-label="Vorherige Variante">
         ←
       </button>
-      <span className="font-mono">
+      <span className="min-w-0 truncate font-mono">
         {variant.key} ({variant.name})
       </span>
       <button onClick={() => gehe(1)} className="px-2 text-lg" aria-label="Nächste Variante">

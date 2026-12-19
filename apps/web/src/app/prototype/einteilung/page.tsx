@@ -12,7 +12,7 @@ import { VariantC } from "./variant-c";
 import { VariantD } from "./variant-d";
 
 const VARIANTEN = [
-  { key: "D", name: "Raster mit Fokus-Leiste (A + C), gewählt" },
+  { key: "D", name: "gewählt" },
   { key: "A", name: "Raster Musiker × Veranstaltungen" },
   { key: "B", name: "Besetzungsliste pro Veranstaltung" },
   { key: "C", name: "Eine Veranstaltung im Fokus" },
