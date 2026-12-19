@@ -33,12 +33,16 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
 ## Anmeldung und API-Aufrufe
 
 - Anmeldung über Auth.js mit Keycloak (`src/auth.ts`, öffentlicher Client mit PKCE, Sitzung als verschlüsseltes Cookie).
-  `src/proxy.ts` verlangt sie für alle Routen außer `/anmelden`, `/api/auth/`, `/l/` und statische Dateien.
+  `src/proxy.ts` verlangt sie für alle Routen außer `/anmelden`, `/api/auth/`, `/l/` und statische Dateien (`/_next/static`, `/_next/image`, `favicon.ico`, ausgenommen über Präfix, nicht über die
+  Endung). Das Layout von `(planer)` leitet ohne Sitzung selbst zur Anmeldung.
   `/api/auth/session` ist gesperrt, weil die Sitzung das Access-Token enthält. Abmelden beendet auch die Keycloak-Sitzung.
 - Umgebungsvariablen: `API_URL`, `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `AUTH_SECRET` (siehe `.env.example`).
 - Serverseitige API-Aufrufe: `listPersons(await apiOptions())` (`src/api/apiOptions.ts`, setzt Basis-URL und Token),
-  eingepackt in `callApi(...)` (`src/api/callApi.ts`). `callApi` leitet bei 401 zur Anmeldung und liefert sonst
+  eingepackt in `callApi(...)` (`src/api/callApi.ts`). `callApi` leitet bei 401 auf `/anmelden?erneut=1` (Keycloak zeigt dann das Anmeldeformular, damit ein dauerhaft abgelehntes
+  Token keine Schleife erzeugt) und liefert sonst
   `{ ok, data }` oder `{ ok: false, failure }`. Bei einem Fehler rendert die Seite `<ApiFehler failure={…} />`
   (403 `KEINE_BERECHTIGUNG` als Seite „Keine Berechtigung“, sonst der Text aus `src/api/errorMessages.ts`, ohne
   eigenen Text eine allgemeine Meldung). Neue Fehlercodes mit eigenem Text kommen in `errorMessages.ts`.
+- Das Access-Token wird im Proxy und in Server Components erneuert. Das setzt nicht rotierende Refresh-Tokens voraus:
+  Im Keycloak-Realm ist `revokeRefreshToken` aus.
 - Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation.

@@ -6,7 +6,7 @@ describe('safeRedirectTarget', () => {
         expect(safeRedirectTarget('/abfragen?seite=2')).toBe('/abfragen?seite=2')
     })
 
-    it.each([null, '', 'https://boese.example', '//boese.example', '/\\boese.example', 'abfragen'])(
+    it.each([null, '', 'https://boese.example', '//boese.example', '/\\boese.example', '/\t/boese.example', '/\n/boese.example', 'abfragen'])(
         'fällt bei %j auf die Startseite zurück',
         (callbackUrl) => {
             expect(safeRedirectTarget(callbackUrl)).toBe('/')

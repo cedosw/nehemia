@@ -1,5 +1,6 @@
 import type { ApiFailure } from '@/api/callApi'
 import { errorMessageFor, forbiddenCode } from '@/api/errorMessages'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { KeineBerechtigung } from '@/components/KeineBerechtigung'
 
 export function ApiFehler({ failure }: { failure: ApiFailure }) {
@@ -7,8 +8,8 @@ export function ApiFehler({ failure }: { failure: ApiFailure }) {
         return <KeineBerechtigung />
     }
     return (
-        <p role="alert" className="m-6 rounded-lg border border-destructive/40 bg-card p-4 text-destructive">
-            {errorMessageFor(failure.code)}
-        </p>
+        <Alert variant="destructive" className="m-6 w-auto">
+            <AlertDescription className="text-destructive">{errorMessageFor(failure.code)}</AlertDescription>
+        </Alert>
     )
 }

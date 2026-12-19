@@ -3,7 +3,13 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import {
+    NavigationMenu,
+    NavigationMenuItem,
+    NavigationMenuLink,
+    NavigationMenuList,
+    navigationMenuTriggerStyle,
+} from '@/components/ui/navigation-menu'
 
 const links = [
     { href: '/abfragen', label: 'Abfragen' },
@@ -16,24 +22,27 @@ export function Navigation({ userName, signOutAction }: { userName: string; sign
     const pathname = usePathname()
     return (
         <header className="border-b border-border bg-card">
-            <nav aria-label="Hauptnavigation" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
                 <span className="text-lg font-semibold">Nehemia</span>
-                <ul className="flex flex-wrap gap-1">
-                    {links.map(({ href, label }) => {
-                        const isActive = pathname === href || pathname?.startsWith(`${href}/`)
-                        return (
-                            <li key={href}>
-                                <Link
-                                    href={href}
-                                    aria-current={isActive ? 'page' : undefined}
-                                    className={cn('rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-muted', isActive && 'bg-accent text-accent-foreground')}
-                                >
-                                    {label}
-                                </Link>
-                            </li>
-                        )
-                    })}
-                </ul>
+                <NavigationMenu aria-label="Hauptnavigation" className="flex-none">
+                    <NavigationMenuList className="flex-wrap gap-1">
+                        {links.map(({ href, label }) => {
+                            const isActive = pathname === href || pathname?.startsWith(`${href}/`)
+                            return (
+                                <NavigationMenuItem key={href}>
+                                    <NavigationMenuLink
+                                        active={isActive}
+                                        aria-current={isActive ? 'page' : undefined}
+                                        render={<Link href={href} />}
+                                        className={navigationMenuTriggerStyle()}
+                                    >
+                                        {label}
+                                    </NavigationMenuLink>
+                                </NavigationMenuItem>
+                            )
+                        })}
+                    </NavigationMenuList>
+                </NavigationMenu>
                 <div className="ml-auto flex items-center gap-3">
                     <span className="text-sm text-muted-foreground">{userName}</span>
                     <form action={signOutAction}>
@@ -42,7 +51,7 @@ export function Navigation({ userName, signOutAction }: { userName: string; sign
                         </Button>
                     </form>
                 </div>
-            </nav>
+            </div>
         </header>
     )
 }

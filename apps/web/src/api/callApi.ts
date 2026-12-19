@@ -1,4 +1,6 @@
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { callbackUrlHeader } from '@/auth/callbackUrlHeader'
 
 export type ApiFailure = {
     status: number
@@ -16,6 +18,11 @@ function codeOf(error: unknown) {
     return undefined
 }
 
+async function signInAgainUrl() {
+    const callbackUrl = (await headers()).get(callbackUrlHeader) ?? '/'
+    return `/anmelden?${new URLSearchParams({ erneut: '1', callbackUrl })}`
+}
+
 export async function callApi<T>(request: PromiseLike<ClientResult<T>>): Promise<ApiOutcome<T>> {
     let result: ClientResult<T>
     try {
@@ -25,7 +32,7 @@ export async function callApi<T>(request: PromiseLike<ClientResult<T>>): Promise
     }
     const status = result.response?.status ?? 0
     if (status === 401) {
-        redirect('/anmelden')
+        redirect(await signInAgainUrl())
     }
     if (result.error !== undefined || result.response?.ok === false) {
         return { ok: false, failure: { status, code: codeOf(result.error) } }

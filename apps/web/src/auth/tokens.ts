@@ -55,7 +55,8 @@ export async function renewIfExpired(
         return stored
     }
     try {
-        return await renew(stored.refreshToken)
+        const renewed = await renew(stored.refreshToken)
+        return { ...renewed, idToken: renewed.idToken ?? stored.idToken }
     } catch {
         return { ...stored, error: 'RefreshTokenError' }
     }
@@ -69,8 +70,11 @@ export async function endKeycloakSession(issuer: string, clientId: string, idTok
     url.searchParams.set('id_token_hint', idToken)
     url.searchParams.set('client_id', clientId)
     try {
-        await fetch(url)
-    } catch {
-        // Keycloak nicht erreichbar: die lokale Abmeldung darf trotzdem nicht scheitern
+        const response = await fetch(url)
+        if (!response.ok) {
+            console.error(`Keycloak-Sitzung konnte nicht beendet werden (${response.status})`)
+        }
+    } catch (error) {
+        console.error('Keycloak-Sitzung konnte nicht beendet werden, Keycloak nicht erreichbar', error)
     }
 }

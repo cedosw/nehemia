@@ -1,10 +1,12 @@
 import { listPersons } from '@repo/api-client'
 import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ApiFehler } from '@/components/ApiFehler'
 import { server } from '@/test/server'
 import { callApi, type ApiOutcome } from './callApi'
+
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'x-callback-url': '/personen?seite=2' }) }))
 
 const baseUrl = 'http://api.test'
 
@@ -69,10 +71,12 @@ describe('API-Fehler', () => {
         expect(screen.getByRole('alert').textContent).toBe('Das hat nicht geklappt. Bitte später erneut versuchen.')
     })
 
-    it('leitet bei 401 zur Anmeldung weiter', async () => {
+    it('leitet bei 401 zur erneuten Anmeldung mit Formular und zurück zur aktuellen Seite', async () => {
         server.use(http.get(`${baseUrl}/api/v1/persons`, () => problem(401, 'NICHT_ANGEMELDET')))
 
-        await expect(callApi(listPersons({ baseUrl }))).rejects.toMatchObject({ digest: expect.stringContaining('/anmelden') })
+        await expect(callApi(listPersons({ baseUrl }))).rejects.toMatchObject({
+            digest: expect.stringContaining('/anmelden?erneut=1&callbackUrl=%2Fpersonen%3Fseite%3D2'),
+        })
     })
 
     it('liefert bei Erfolg die Daten', async () => {
