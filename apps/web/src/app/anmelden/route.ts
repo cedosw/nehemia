@@ -1,8 +1,8 @@
 import type { NextRequest } from 'next/server'
 import { signIn } from '@/auth'
-import { safeRedirectTarget } from '@/auth/redirectTarget'
+import { signInRequestFrom } from '@/auth/signInRequest'
 
 export async function GET(request: NextRequest) {
-    const redirectTo = safeRedirectTarget(request.nextUrl.searchParams.get('callbackUrl'))
-    await signIn('keycloak', { redirectTo })
+    const { redirectTo, authorizationParams } = signInRequestFrom(request.nextUrl.searchParams)
+    await signIn('keycloak', { redirectTo }, authorizationParams)
 }

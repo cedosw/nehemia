@@ -3,14 +3,8 @@ import Keycloak from 'next-auth/providers/keycloak'
 import { keycloakConfig } from '@/auth/config'
 import { endKeycloakSession, refreshTokenSet, renewIfExpired, type StoredTokens } from '@/auth/tokens'
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
-    providers: [
-        Keycloak({
-            issuer: process.env.KEYCLOAK_ISSUER,
-            clientId: process.env.KEYCLOAK_CLIENT_ID,
-            client: { token_endpoint_auth_method: 'none' },
-        }),
-    ],
+export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
+    providers: [Keycloak({ ...keycloakConfig(), client: { token_endpoint_auth_method: 'none' } })],
     session: { strategy: 'jwt' },
     callbacks: {
         async jwt({ token, account }) {
@@ -42,4 +36,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             }
         },
     },
-})
+}))

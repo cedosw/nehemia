@@ -50,6 +50,22 @@ describe('renewIfExpired', () => {
         expect(result).toEqual(renewed)
     })
 
+    it('behält das ID-Token, wenn die Erneuerung keines liefert', async () => {
+        const withIdToken: StoredTokens = { ...expired, idToken: 'alte-id' }
+
+        const result = await renewIfExpired(withIdToken, () => Promise.resolve(renewed), now)
+
+        expect(result).toEqual({ ...renewed, idToken: 'alte-id' })
+    })
+
+    it('übernimmt ein neues ID-Token aus der Erneuerung', async () => {
+        const withIdToken: StoredTokens = { ...expired, idToken: 'alte-id' }
+
+        const result = await renewIfExpired(withIdToken, () => Promise.resolve({ ...renewed, idToken: 'neue-id' }), now)
+
+        expect(result.idToken).toBe('neue-id')
+    })
+
     it('erneuert ein Token kurz vor Ablauf', async () => {
         const almostExpired = { ...stillValid, expiresAt: nowInSeconds + 10 }
 
