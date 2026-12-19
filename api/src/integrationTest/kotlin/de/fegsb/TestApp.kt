@@ -19,6 +19,8 @@ fun MapApplicationConfig.updateConfig(
     put("fegsb.auth.clientId", TestTokens.CLIENT_ID)
     put("fegsb.auth.publicKey", TestTokens.publicKeyBase64)
     put("fegsb.auth.adminEmail", adminEmail)
+    put("fegsb.web.url", "http://web.test")
+    put("fegsb.link.key", TestTokens.linkKeyBase64)
 }
 
 fun testApp(adminEmail: String = TestTokens.ADMIN_EMAIL, block: suspend ApplicationTestBuilder.() -> Unit) {

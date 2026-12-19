@@ -6,10 +6,14 @@ import com.auth0.jwk.JwkProviderBuilder
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
 import com.auth0.jwt.interfaces.Payload
+import io.ktor.http.auth.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 import io.ktor.server.config.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
+import org.koin.ktor.ext.getKoin
 import java.net.URI
 import java.security.KeyFactory
 import java.security.interfaces.RSAPublicKey
@@ -20,6 +24,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 const val ACCOUNT_AUTHENTICATION = "account"
+const val LINK_AUTHENTICATION = "link"
 
 const val ACCESS_TOKEN_TYPE = "Bearer"
 const val TOKEN_TYPE_CLAIM = "typ"
@@ -35,9 +40,32 @@ fun Application.configureAuthentication() {
     val issuer = authConfig.property("issuer").getString()
     val clientId = authConfig.property("clientId").getString()
 
+    val linkResolver: LinkResolver = getKoin().get()
+
     install(Authentication) {
+        bearer(LINK_AUTHENTICATION) {
+            realm = "Nehemia"
+            authenticate { credential -> LinkToken(credential.token) }
+        }
         jwt(ACCOUNT_AUTHENTICATION) {
             realm = "Nehemia"
+            challenge { defaultScheme, realm ->
+                val presentedToken = call.request.parseAuthorizationHeader()
+                    ?.let { it as? HttpAuthHeader.Single }
+                    ?.takeIf { it.authScheme.equals(defaultScheme, ignoreCase = true) }
+                    ?.blob
+                if (presentedToken != null && linkResolver.isValidToken(LinkToken(presentedToken))) {
+                    throw ForbiddenException(
+                        ProblemCode.KEINE_BERECHTIGUNG,
+                        "A personal link gives no permissions.",
+                    )
+                }
+                call.respond(
+                    UnauthorizedResponse(
+                        HttpAuthHeader.Parameterized(defaultScheme, mapOf(HttpAuthHeader.Parameters.Realm to realm)),
+                    ),
+                )
+            }
             val fixedPublicKey = authConfig.propertyOrNull("publicKey")?.getString()
             if (fixedPublicKey != null) {
                 verifier(

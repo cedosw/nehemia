@@ -34,9 +34,16 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für
   `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Tests nutzen `TestTokens` (eigener Schlüssel, `fegsb.auth.publicKey`),
   `httpClient` meldet sich als Admin an, `httpClientWithToken(token)` als anderes Konto oder ohne Token.
+- Persönlicher Link: Ein Controller mit `override val authentication = LINK_AUTHENTICATION` (`MeController`, Pfad
+  `/me`) läuft hinter dem Bearer-Token des Links statt hinter dem JWT, `RequireLink` löst ihn über `LinkResolver`
+  (`UserLinkResolver`) auf (`call.linkIdentity()`, 401 `LINK_UNGUELTIG`, 403 `NUTZER_GESPERRT`, erste Nutzung setzt
+  `INVITED` auf `ACTIVE`). Ein gültiger Link-Token auf einem Endpunkt mit JWT antwortet 403 `KEINE_BERECHTIGUNG`
+  (Challenge in `configureAuthentication.kt`). Gespeichert werden nur SHA-256-Hash und der mit AES-GCM verschlüsselte
+  Link (`PersonalLinkCipher`, Schlüssel `NEHEMIA_LINK_KEY`, 32 Byte als Base64, Pflicht beim Start). Die Adresse
+  der Web-App für `{url}/l/{token}` kommt aus `NEHEMIA_WEB_URL`.
 - Fehler sind Problem Details nach RFC 9457 (`application/problem+json`, `ProblemDetailsModel`) mit stabilem `code`
   (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `METHODE_NICHT_ERLAUBT`, `MEDIENTYP_NICHT_UNTERSTUETZT`,
-  `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `NICHT_ANGEMELDET` (401), `KEINE_BERECHTIGUNG` und `NUTZER_GESPERRT` (403),
+  `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `NICHT_ANGEMELDET` und `LINK_UNGUELTIG` (401), `KEINE_BERECHTIGUNG` und `NUTZER_GESPERRT` (403),
   `INTERNER_FEHLER` und die Fachcodes `BEREICH_HAT_ROLLEN`,
   `BEREICH_EXISTIERT_BEREITS`, `ROLLE_IN_VERWENDUNG`, `ROLLE_EXISTIERT_BEREITS`, `DIENSTEINTEILUNG_EXISTIERT_BEREITS`, alle 409). Fachliche Fehler werfen
   Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,

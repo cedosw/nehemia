@@ -24,6 +24,8 @@ object TestTokens {
 
     val publicKeyBase64: String = Base64.getEncoder().encodeToString(keyPair.public.encoded)
 
+    val linkKeyBase64: String = Base64.getEncoder().encodeToString(ByteArray(32) { it.toByte() })
+
     val adminAccountId: Uuid = Uuid.random()
 
     fun tokenFor(

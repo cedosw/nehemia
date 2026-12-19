@@ -10,6 +10,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.util.Base64
 import kotlin.system.exitProcess
 
 private val prettyJson = Json(from = jsonModule) {
@@ -23,6 +24,8 @@ fun main(args: Array<String>) {
             "fegsb.version" to "openapi-export",
             "fegsb.auth.issuer" to "http://localhost/realms/openapi-export",
             "fegsb.auth.clientId" to "openapi-export",
+            "fegsb.web.url" to "http://localhost",
+            "fegsb.link.key" to Base64.getEncoder().encodeToString(ByteArray(32)),
         )
     }
     val server = embeddedServer(Netty, environment, configure = { connector { port = 0 } }) {
