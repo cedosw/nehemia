@@ -4,6 +4,7 @@ package de.fegsb.area
 
 import de.fegsb.core.Controller
 import de.fegsb.core.describeJson
+import de.fegsb.core.requirePlanningPermission
 import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.resources.delete
@@ -25,6 +26,7 @@ class RoleController(private val roleRepository: RoleRepository) :
                 call.respond(roleRepository.findByAreaId(roles.area.id))
             }.describeJson<List<RoleModel>>("listRoles", HttpStatusCode.NotFound)
             post<Areas.Area.Roles> { roles ->
+                call.requirePlanningPermission(roles.area.id)
                 val createdRole = roleRepository.create(roles.area.id, call.receive<RoleRequest>())
                 call.respond(createdRole)
             }.describeJson<RoleRequest, RoleModel>(
@@ -33,6 +35,7 @@ class RoleController(private val roleRepository: RoleRepository) :
                 HttpStatusCode.Conflict,
             )
             put<Areas.Area.Roles.Role> { role ->
+                call.requirePlanningPermission(role.roles.area.id)
                 val updatedRole = roleRepository.update(role.roles.area.id, role.roleId, call.receive<RoleRequest>())
                 call.respond(updatedRole)
             }.describeJson<RoleRequest, RoleModel>(
@@ -41,6 +44,7 @@ class RoleController(private val roleRepository: RoleRepository) :
                 HttpStatusCode.Conflict,
             )
             delete<Areas.Area.Roles.Role> { role ->
+                call.requirePlanningPermission(role.roles.area.id)
                 val isDeleted = roleRepository.delete(role.roles.area.id, role.roleId)
                 call.respond(mapOf("isDeleted" to isDeleted))
             }.describeJson<Map<String, Boolean>>("deleteRole", HttpStatusCode.Conflict)

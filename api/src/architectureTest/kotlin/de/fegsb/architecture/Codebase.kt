@@ -14,8 +14,8 @@ const val TEST_ADR = "Siehe docs/adr/0002-teststrategie.md."
 val FEATURE_DEPENDENCIES: Map<String, Set<String>> = mapOf(
     "area" to emptySet(),
     "person" to setOf("area"),
-    "user" to setOf("person"),
-    "event" to setOf("person", "area"),
+    "user" to setOf("person", "area"),
+    "event" to setOf("person", "user", "area"),
     "song" to emptySet(),
     "media" to emptySet(),
 )

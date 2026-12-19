@@ -19,7 +19,10 @@ private val prettyJson = Json(from = jsonModule) {
 fun main(args: Array<String>) {
     val target = File(args.single())
     val environment = applicationEnvironment {
-        config = MapApplicationConfig("fegsb.version" to "openapi-export")
+        config = MapApplicationConfig(
+            "fegsb.version" to "openapi-export",
+            "fegsb.auth.issuer" to "http://localhost/realms/openapi-export",
+        )
     }
     val server = embeddedServer(Netty, environment, configure = { connector { port = 0 } }) {
         configureApiWithoutDatabase()

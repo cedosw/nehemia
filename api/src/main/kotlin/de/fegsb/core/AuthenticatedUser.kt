@@ -1,0 +1,12 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
+package de.fegsb.core
+
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+class AuthenticatedUser(private val plannableAreaIds: Set<Uuid>, private val hasAllPermissions: Boolean) {
+    fun hasAnyPermission(): Boolean = hasAllPermissions || plannableAreaIds.isNotEmpty()
+
+    fun mayPlan(areaId: Uuid): Boolean = hasAllPermissions || areaId in plannableAreaIds
+}

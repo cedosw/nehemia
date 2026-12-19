@@ -14,24 +14,22 @@ import net.datafaker.Faker
 
 abstract class BaseTest {
 
-    companion object {
-        const val BEARER_TEST_TOKEN = "ultimate-test-token"
-    }
-
     val faker get(): Faker = Faker()
 
     val ApplicationTestBuilder.httpClient
-        get(): HttpClient = createClient {
-            install(Resources)
-            install(ContentNegotiation) {
-                json(jsonModule)
-                json(jsonModule, Application.ProblemJson)
-            }
+        get(): HttpClient = httpClientWithToken(TestTokens.adminToken())
 
-            defaultRequest {
-                url("/api/v1/")
-                contentType(Application.Json)
-                bearerAuth(BEARER_TEST_TOKEN)
-            }
+    fun ApplicationTestBuilder.httpClientWithToken(token: String?): HttpClient = createClient {
+        install(Resources)
+        install(ContentNegotiation) {
+            json(jsonModule)
+            json(jsonModule, Application.ProblemJson)
         }
+
+        defaultRequest {
+            url("/api/v1/")
+            contentType(Application.Json)
+            token?.let { bearerAuth(it) }
+        }
+    }
 }

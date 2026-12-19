@@ -11,9 +11,32 @@ Gemeindeverwaltung der FeG Saarbrücken.
 ## Lokal starten
 
 ```bash
-docker compose up -d        # Postgres und MinIO
+docker compose up -d        # Postgres, MinIO und Keycloak
 cd api && ./gradlew run     # API auf http://localhost:8000
 pnpm install && pnpm dev    # Web-App auf http://localhost:3000
 ```
 
 Begriffe: `CONTEXT.md`. Entscheidungen: `docs/adr/`. Arbeitsablauf mit Claude Code: `docs/agents/issue-tracker.md`.
+
+## Anmeldung (Keycloak)
+
+Die API verlangt für `/api/v1/*` ein Bearer-Token eines Kontozugangs aus Keycloak (`docs/adr/0004-*`). `docker compose up`
+startet Keycloak auf http://localhost:8180 (Admin-Konsole: `admin` / `admin0815`) und importiert den Entwicklungs-Realm
+`nehemia` aus `keycloak/nehemia-realm.json`: Client `nehemia-web`, Selbstregistrierung aus, Testkonto
+`planer@nehemia.local` mit Passwort `planer`.
+
+Die API liest die Einstellungen aus Umgebungsvariablen:
+
+| Variable | Bedeutung | Standard (lokal) |
+|---|---|---|
+| `KEYCLOAK_ISSUER` | Issuer des Realms, daraus ergibt sich die Adresse der Schlüssel | `http://localhost:8180/realms/nehemia` |
+| `NEHEMIA_ADMIN_EMAIL` | Kontozugang mit dieser E-Mail hat alle Berechtigungen, Person und Nutzer werden beim ersten Aufruf angelegt | `planer@nehemia.local` |
+
+Token des Testkontos holen und die API aufrufen:
+
+```bash
+TOKEN=$(curl -s http://localhost:8180/realms/nehemia/protocol/openid-connect/token \
+  -d grant_type=password -d client_id=nehemia-web \
+  -d username=planer@nehemia.local -d password=planer | jq -r .access_token)
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8000/api/v1/persons
+```

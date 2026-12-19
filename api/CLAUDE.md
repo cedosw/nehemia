@@ -24,11 +24,18 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `singleOf(::FooController) { bind<Controller>() }`.
 - Payload mit `call.receive<FooRequest>()`, Antwort mit `call.respond(...)`. Fehlende Einträge bei `get` werden als
   `EntityNotFoundException` geworfen, Controller verwenden keinen Fehlerstatus außer als Argument von `describeJson` (Architekturtest).
+- Anmeldung: `/api/v1/*` verlangt ein Keycloak-JWT (`core/configureAuthentication.kt`, Issuer aus `fegsb.auth.issuer`,
+  Schlüssel aus dem JWKS des Issuers). `RequireAccountPermission` lässt nur Kontozugänge mit mindestens einer Berechtigung
+  durch. Für Endpunkte eines Bereichs ruft der Controller zusätzlich `call.requirePlanningPermission(areaId)` auf.
+  `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für
+  `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Tests nutzen `TestTokens` (eigener Schlüssel, `fegsb.auth.publicKey`),
+  `httpClient` meldet sich als Admin an, `httpClientWithToken(token)` als anderes Konto oder ohne Token.
 - Fehler sind Problem Details nach RFC 9457 (`application/problem+json`, `ProblemDetailsModel`) mit stabilem `code`
   (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `METHODE_NICHT_ERLAUBT`, `MEDIENTYP_NICHT_UNTERSTUETZT`,
-  `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `INTERNER_FEHLER` und die Fachcodes `BEREICH_HAT_ROLLEN`,
-  `BEREICH_EXISTIERT_BEREITS`, `ROLLE_IN_VERWENDUNG`, `ROLLE_EXISTIERT_BEREITS`, `DIENSTEINTEILUNG_EXISTIERT_BEREITS`, alle 409). Fachliche Fehler
-  werfen Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,
+  `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `NICHT_ANGEMELDET` (401), `KEINE_BERECHTIGUNG` und `NUTZER_GESPERRT` (403),
+  `INTERNER_FEHLER` und die Fachcodes `BEREICH_HAT_ROLLEN`,
+  `BEREICH_EXISTIERT_BEREITS`, `ROLLE_IN_VERWENDUNG`, `ROLLE_EXISTIERT_BEREITS`, `DIENSTEINTEILUNG_EXISTIERT_BEREITS`, alle 409). Fachliche Fehler werfen
+  Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,
   `InvalidRequestException` 400, `ConflictException` 409), `core/configureExceptionHandling.kt` bildet sie zentral auf
   HTTP ab, ebenso unlesbare Anfragen (400), unbekannte Routen (404), falsche Methode (405), falschen Content-Type (415) und alle anderen Exceptions (500 ohne Exception-Text).
   Ein neuer Fehlerfall ergänzt höchstens einen `ProblemCode`. Controller fangen keine Exceptions ab. Verletzte interne
@@ -80,7 +87,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 |---|---|---|
 | Person, Mitglied, Adresse | `person` | `Person…`, `Address…` |
 | Rollen einer Person | `person` | `PersonRole…` (`person_roles`) |
-| Nutzer | `user` | `User…` |
+| Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“) |
 | Bereich, Rolle, Pflichtrolle | `area` | `Area…`, `Role…` (`mandatory`) |
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
 | Diensteinteilung | `event` | `EventAssignment…` (`event_assignments`, ohne Status) |

@@ -13,7 +13,21 @@ import kotlinx.serialization.json.*
 private const val ANY_JSON_SCHEMA_TITLE = "kotlinx.serialization.json.JsonElement"
 
 fun Application.createOpenApiSpec(): JsonElement {
-    val document = OpenApiDoc(info = OpenApiInfo("Nehemia API", "1.0.0")) + routingRoot.descendants()
+    val document = OpenApiDoc(
+        info = OpenApiInfo("Nehemia API", "1.0.0"),
+        components = Components(
+            securitySchemes = mapOf(
+                ACCOUNT_AUTHENTICATION to ReferenceOr.Value(
+                    HttpSecurityScheme(
+                        scheme = "bearer",
+                        bearerFormat = "JWT",
+                        description = "Access token of an account from Keycloak.",
+                    ),
+                ),
+            ),
+        ),
+        security = listOf(mapOf(ACCOUNT_AUTHENTICATION to emptyList())),
+    ) + routingRoot.descendants()
     return jsonModule.encodeToJsonElement(document).withAnyJsonSchemas()
 }
 

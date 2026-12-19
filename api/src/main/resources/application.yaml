@@ -19,3 +19,7 @@ fegsb:
     database: "$DB_DATBASE:feg_sb"
     username: "$DB_USERNAME:feg_sb"
     password: "$DB_PASSWORD:feg_sb"
+
+  auth:
+    issuer: "$KEYCLOAK_ISSUER:http://localhost:8180/realms/nehemia"
+    adminEmail: "$NEHEMIA_ADMIN_EMAIL:planer@nehemia.local"

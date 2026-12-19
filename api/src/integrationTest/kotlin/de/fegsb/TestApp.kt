@@ -1,6 +1,7 @@
 package de.fegsb
 
 import de.fegsb.testclasses.SingletonTestContainers
+import de.fegsb.testclasses.TestTokens
 import io.ktor.server.config.*
 import io.ktor.server.testing.*
 import org.testcontainers.containers.PostgreSQLContainer
@@ -11,6 +12,9 @@ fun MapApplicationConfig.updateConfig(databaseContainer: PostgreSQLContainer<*>?
     put("fegsb.db.database", databaseContainer?.databaseName ?: "")
     put("fegsb.db.username", databaseContainer?.username ?: "")
     put("fegsb.db.password", databaseContainer?.password ?: "")
+    put("fegsb.auth.issuer", TestTokens.ISSUER)
+    put("fegsb.auth.publicKey", TestTokens.publicKeyBase64)
+    put("fegsb.auth.adminEmail", TestTokens.ADMIN_EMAIL)
 }
 
 fun testApp(block: suspend ApplicationTestBuilder.() -> Unit) {

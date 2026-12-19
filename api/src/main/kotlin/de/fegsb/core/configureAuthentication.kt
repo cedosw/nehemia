@@ -1,0 +1,70 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
+package de.fegsb.core
+
+import com.auth0.jwk.JwkProviderBuilder
+import com.auth0.jwt.JWT
+import com.auth0.jwt.algorithms.Algorithm
+import com.auth0.jwt.interfaces.Payload
+import io.ktor.server.application.*
+import io.ktor.server.auth.*
+import io.ktor.server.auth.jwt.*
+import io.ktor.server.config.*
+import java.net.URI
+import java.security.KeyFactory
+import java.security.interfaces.RSAPublicKey
+import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
+import java.util.concurrent.TimeUnit
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+const val ACCOUNT_AUTHENTICATION = "account"
+
+private const val CLOCK_LEEWAY_SECONDS = 5L
+private const val JWKS_CACHE_SIZE = 10L
+private const val JWKS_CACHE_HOURS = 24L
+private const val JWKS_REQUESTS_PER_MINUTE = 10L
+
+fun Application.configureAuthentication() {
+    val authConfig = environment.config.config("fegsb.auth")
+    val issuer = authConfig.property("issuer").getString()
+
+    install(Authentication) {
+        jwt(ACCOUNT_AUTHENTICATION) {
+            realm = "Nehemia"
+            val fixedPublicKey = authConfig.propertyOrNull("publicKey")?.getString()
+            if (fixedPublicKey != null) {
+                verifier(
+                    JWT.require(Algorithm.RSA256(fixedPublicKey.toRsaPublicKey(), null)).withIssuer(issuer).build(),
+                )
+            } else {
+                val jwksUrl = URI("${issuer.trimEnd('/')}/protocol/openid-connect/certs").toURL()
+                val jwkProvider = JwkProviderBuilder(jwksUrl)
+                    .cached(JWKS_CACHE_SIZE, JWKS_CACHE_HOURS, TimeUnit.HOURS)
+                    .rateLimited(JWKS_REQUESTS_PER_MINUTE, 1, TimeUnit.MINUTES)
+                    .build()
+                verifier(jwkProvider, issuer) { acceptLeeway(CLOCK_LEEWAY_SECONDS) }
+            }
+            validate { credential -> credential.payload.toTokenIdentity() }
+        }
+    }
+}
+
+private fun Payload.toTokenIdentity(): TokenIdentity? {
+    val accountId = subject?.let { runCatching { Uuid.parse(it) }.getOrNull() }
+    val email = getClaim("email").asString()
+    return if (accountId != null && email != null) {
+        TokenIdentity(
+            accountId = accountId,
+            email = email,
+            givenName = getClaim("given_name").asString(),
+            familyName = getClaim("family_name").asString(),
+        )
+    } else {
+        null
+    }
+}
+
+private fun String.toRsaPublicKey(): RSAPublicKey =
+    KeyFactory.getInstance("RSA").generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(this))) as RSAPublicKey

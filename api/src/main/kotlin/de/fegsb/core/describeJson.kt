@@ -37,7 +37,12 @@ inline fun <reified Request : Any, reified Response : Any> Route.describeJson(
 }
 
 fun Responses.Builder.describeErrors(errors: List<HttpStatusCode>) {
-    (errors + HttpStatusCode.InternalServerError).distinct().sortedBy { it.value }.forEach { error ->
+    val alwaysPossible = listOf(
+        HttpStatusCode.Unauthorized,
+        HttpStatusCode.Forbidden,
+        HttpStatusCode.InternalServerError,
+    )
+    (errors + alwaysPossible).distinct().sortedBy { it.value }.forEach { error ->
         error {
             description = error.description
             ContentType.Application.ProblemJson {
