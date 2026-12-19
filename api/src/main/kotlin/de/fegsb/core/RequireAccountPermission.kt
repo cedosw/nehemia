@@ -40,3 +40,8 @@ fun ApplicationCall.requireAllPermissions() {
         throw ForbiddenException(ProblemCode.KEINE_BERECHTIGUNG, "The account does not have all permissions.")
     }
 }
+
+fun ApplicationCall.mayPlan(areaId: Uuid): Boolean = attributes[AuthenticatedUserKey].mayPlan(areaId)
+
+fun ApplicationCall.authenticatedUserId(): Uuid =
+    attributes[AuthenticatedUserKey].userId ?: error("An authenticated account with permissions has a user.")

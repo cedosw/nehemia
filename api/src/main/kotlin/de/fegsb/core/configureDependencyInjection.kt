@@ -6,6 +6,10 @@ import de.fegsb.area.AreaController
 import de.fegsb.area.AreaRepository
 import de.fegsb.area.RoleController
 import de.fegsb.area.RoleRepository
+import de.fegsb.availability.AvailabilityPlanningRepository
+import de.fegsb.availability.AvailabilityRequestController
+import de.fegsb.availability.AvailabilityRequestEventRepository
+import de.fegsb.availability.AvailabilityRequestRepository
 import de.fegsb.core.db.DatabaseFactory
 import de.fegsb.core.db.PostgresDatabaseFactory
 import de.fegsb.event.EventAssignmentController
@@ -59,6 +63,11 @@ val appModule = module {
 
     singleOf(::RoleController) { bind<Controller>() }
     singleOf(::RoleRepository)
+
+    singleOf(::AvailabilityRequestController) { bind<Controller>() }
+    singleOf(::AvailabilityRequestEventRepository)
+    singleOf(::AvailabilityRequestRepository)
+    singleOf(::AvailabilityPlanningRepository)
 
     singleOf(::UserController) { bind<Controller>() }
     singleOf(::UserRepository)
