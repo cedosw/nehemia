@@ -27,8 +27,8 @@ class PersonalLinkController(private val personalLinkRepository: PersonalLinkRep
             }.describeJson<PersonalLinkModel>("getPersonalLink", HttpStatusCode.NotFound)
             delete<PersonalLinks> { personalLinks ->
                 val isRevoked = personalLinkRepository.revokeForPerson(personalLinks.personId)
-                call.respond(mapOf("isRevoked" to isRevoked))
-            }.describeJson<Map<String, Boolean>>("revokePersonalLink", HttpStatusCode.NotFound)
+                call.respond(PersonalLinkRevocationModel(isRevoked))
+            }.describeJson<PersonalLinkRevocationModel>("revokePersonalLink", HttpStatusCode.NotFound)
         }
     }
 }
