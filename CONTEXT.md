@@ -14,11 +14,23 @@ _Avoid_: Kontakt, Mitglied (nur für Personen mit Mitgliedschaft)
 Eine Person, die Mitglied der Gemeinde ist.
 
 **Nutzer**:
-Eine Person, die selbst auf Nehemia zugreift, ob per App, Browser oder persönlichem Link. Ein Nutzer ist eingeladen, aktiv, gesperrt oder archiviert, hat Zugänge und Berechtigungen.
+Eine Person, die selbst auf Nehemia zugreift, ob per App, Browser oder persönlichem Link. Ein Nutzer ist eingeladen (noch kein Zugang benutzt), aktiv oder gesperrt (alle Zugänge wirkungslos) und hat Zugänge und Berechtigungen.
 _Avoid_: Benutzer, Account, Konto, Person (die Person existiert auch ohne Nutzer)
 
 **Zugang**:
-Ein Weg, auf dem sich ein Nutzer anmeldet, z. B. ein persönlicher Link, ein gebundenes Gerät oder ein Passkey. Einzeln widerrufbar.
+Ein Weg, auf dem sich ein Nutzer anmeldet: ein persönlicher Link, ein gebundenes Gerät oder ein Kontozugang. Einzeln widerrufbar.
+
+**Persönlicher Link**:
+Ein Zugang, der nur erlaubt, die eigenen Verfügbarkeiten zu sehen und anzugeben, im Browser oder zum Binden eines Geräts. Gilt, bis der Planer ihn widerruft; ein Nutzer hat höchstens einen gültigen persönlichen Link.
+_Avoid_: Magic Link, Einladungslink
+
+**Gebundenes Gerät**:
+Ein Zugang für die App auf einem Gerät, entstanden durch Öffnen des persönlichen Links in der App. Erlaubt dasselbe wie der persönliche Link und gilt bis zum Widerruf, auch wenn der Link ersetzt wird.
+_Avoid_: Token, Gerätetoken
+
+**Kontozugang**:
+Ein Zugang mit E-Mail und Passwort, optional mit zweitem Faktor oder Passkey. Nur über ihn wirken Berechtigungen. Ein Nutzer hat höchstens einen Kontozugang.
+_Avoid_: Konto, Account, Login
 
 **Berechtigung**:
 Was ein Nutzer in Nehemia tun darf, über das Angeben eigener Verfügbarkeiten hinaus, z. B. einen Bereich planen.
@@ -79,6 +91,9 @@ _Avoid_: Asset (im Code `MediaAsset`)
 
 - Ein **Nutzer** gehört zu genau einer **Person**, eine **Person** hat höchstens einen **Nutzer**.
 - Ein **Nutzer** hat beliebig viele **Zugänge** und **Berechtigungen**. Ein neuer persönlicher Link für dieselbe Person ist ein neuer Zugang, kein neuer Nutzer.
+- Ein **Nutzer** entsteht, wenn für seine Person der erste persönliche Link erzeugt oder ein Kontozugang angelegt wird.
+- Ein **persönlicher Link** kann beliebig viele **Geräte binden**. Ein neuer Link macht den alten ungültig, die gebundenen Geräte bleiben, außer der Planer meldet sie dabei mit ab.
+- Einen **Kontozugang** hat nur, wer mindestens eine **Berechtigung** hat. Persönlicher Link und gebundenes Gerät geben nie Berechtigungen, auch wenn der Nutzer welche hat.
 - **Rollen** beschreiben Aufgaben bei Veranstaltungen, **Berechtigungen** was ein Nutzer in Nehemia darf. Das eine folgt nicht aus dem anderen.
 - Eine **Person** hat beliebig viele **Rollen**, jede **Rolle** gehört zu genau einem **Bereich**.
 - Eine **Diensteinteilung** verbindet eine **Person**, eine **Rolle** und eine **Veranstaltung**. Eine Person kann bei einer Veranstaltung mehrere Diensteinteilungen haben, z. B. Leitung und Gesang.
