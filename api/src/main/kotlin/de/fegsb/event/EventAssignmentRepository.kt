@@ -1,14 +1,16 @@
 package de.fegsb.event
 
 import de.fegsb.area.RoleTable
-import de.fegsb.core.ConflictException
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.ProblemException
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -16,9 +18,13 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+private const val UNIQUE_VIOLATION_STATE = "23505"
+private val REFERENCE_VIOLATION_STATES = setOf("23001", "23503")
+
 @OptIn(ExperimentalUuidApi::class)
 class EventAssignmentRepository {
     fun findByEventId(eventId: Uuid): List<EventAssignmentModel> = transaction {
+        requireEventExists(eventId)
         EventAssignmentTable
             .selectAll()
             .where { EventAssignmentTable.eventId eq eventId }
@@ -38,9 +44,7 @@ class EventAssignmentRepository {
     }
 
     fun create(eventId: Uuid, request: EventAssignmentCreateRequest): EventAssignmentModel = transaction {
-        if (EventTable.selectAll().where { EventTable.id eq eventId }.empty()) {
-            throw EntityNotFoundException("Event", eventId)
-        }
+        requireEventExists(eventId)
         if (PersonTable.selectAll().where { PersonTable.id eq request.personId }.empty()) {
             throw InvalidRequestException("Unknown person ${request.personId}.")
         }
@@ -48,13 +52,24 @@ class EventAssignmentRepository {
             throw InvalidRequestException("Unknown role ${request.roleId}.")
         }
         if (find(eventId, request.personId, request.roleId) != null) {
-            throw ConflictException("Person ${request.personId} is already assigned to role ${request.roleId}.")
+            throw assignmentAlreadyExists(request)
         }
 
-        EventAssignmentTable.insert {
-            it[this.eventId] = EntityID(eventId, EventTable)
-            it[personId] = EntityID(request.personId, PersonTable)
-            it[roleId] = EntityID(request.roleId, RoleTable)
+        try {
+            EventAssignmentTable.insert {
+                it[this.eventId] = EntityID(eventId, EventTable)
+                it[personId] = EntityID(request.personId, PersonTable)
+                it[roleId] = EntityID(request.roleId, RoleTable)
+            }
+        } catch (exception: ExposedSQLException) {
+            throw when (exception.sqlState) {
+                UNIQUE_VIOLATION_STATE -> assignmentAlreadyExists(request)
+
+                in REFERENCE_VIOLATION_STATES ->
+                    InvalidRequestException("Person ${request.personId} or role ${request.roleId} no longer exists.")
+
+                else -> exception
+            }
         }
         find(eventId, request.personId, request.roleId) ?: error("Event assignment not found after insert.")
     }
@@ -67,6 +82,17 @@ class EventAssignmentRepository {
         }
         deletedRows > 0
     }
+
+    private fun requireEventExists(eventId: Uuid) {
+        if (EventTable.selectAll().where { EventTable.id eq eventId }.empty()) {
+            throw EntityNotFoundException("Event", eventId)
+        }
+    }
+
+    private fun assignmentAlreadyExists(request: EventAssignmentCreateRequest) = ProblemException(
+        ProblemCode.DIENSTEINTEILUNG_EXISTIERT_BEREITS,
+        "Person ${request.personId} is already assigned to role ${request.roleId}.",
+    )
 
     private fun ResultRow.toEventAssignment(): EventAssignmentModel = EventAssignmentModel(
         eventId = this[EventAssignmentTable.eventId].value,

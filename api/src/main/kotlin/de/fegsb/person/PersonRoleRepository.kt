@@ -2,6 +2,7 @@ package de.fegsb.person
 
 import de.fegsb.area.AreaTable
 import de.fegsb.area.RoleTable
+import de.fegsb.core.ConflictException
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -10,12 +11,16 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.notInList
+import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+
+private const val UNIQUE_VIOLATION_STATE = "23505"
+private val REFERENCE_VIOLATION_STATES = setOf("23001", "23503")
 
 @OptIn(ExperimentalUuidApi::class)
 class PersonRoleRepository {
@@ -47,10 +52,21 @@ class PersonRoleRepository {
             .where { PersonRoleTable.personId eq personId }
             .map { it[PersonRoleTable.roleId].value }
             .toSet()
-        (roleIds - alreadyAssigned).forEach { newRoleId ->
-            PersonRoleTable.insert {
-                it[this.personId] = EntityID(personId, PersonTable)
-                it[roleId] = EntityID(newRoleId, RoleTable)
+        try {
+            (roleIds - alreadyAssigned).forEach { newRoleId ->
+                PersonRoleTable.insert {
+                    it[this.personId] = EntityID(personId, PersonTable)
+                    it[roleId] = EntityID(newRoleId, RoleTable)
+                }
+            }
+        } catch (exception: ExposedSQLException) {
+            throw when (exception.sqlState) {
+                UNIQUE_VIOLATION_STATE -> ConflictException("Roles of person $personId were changed concurrently.")
+
+                in REFERENCE_VIOLATION_STATES ->
+                    InvalidRequestException("Person $personId or one of the roles no longer exists.")
+
+                else -> exception
             }
         }
         findByPersonIds(listOf(personId))[personId].orEmpty()

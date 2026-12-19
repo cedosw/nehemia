@@ -1,13 +1,11 @@
 package de.fegsb.event
 
 import de.fegsb.area.RoleTable
-import de.fegsb.core.db.AbstractTable
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ReferenceOption
-import kotlin.uuid.ExperimentalUuidApi
+import org.jetbrains.exposed.v1.core.Table
 
-@OptIn(ExperimentalUuidApi::class)
-object EventAssignmentTable : AbstractTable("event_assignments") {
+object EventAssignmentTable : Table("event_assignments") {
     val eventId =
         reference("event_id", EventTable, onDelete = ReferenceOption.CASCADE, onUpdate = ReferenceOption.RESTRICT)
     val personId =
@@ -15,7 +13,5 @@ object EventAssignmentTable : AbstractTable("event_assignments") {
     val roleId =
         reference("role_id", RoleTable, onDelete = ReferenceOption.RESTRICT, onUpdate = ReferenceOption.RESTRICT)
 
-    init {
-        uniqueIndex(eventId, personId, roleId)
-    }
+    override val primaryKey = PrimaryKey(eventId, personId, roleId)
 }
