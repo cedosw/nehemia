@@ -29,7 +29,7 @@ export function ListeMitVorauswahl(props: VarianteProps) {
           <button onClick={() => setAnsicht("abfrage")} className="rounded-xl border-2 border-stone-300 bg-white p-4 text-left">
             <b>{abfrage.titel}</b>
             <span className="block text-base text-stone-600">bitte bis {abfrage.frist}</span>
-            <span className={`mt-1 block text-base font-semibold ${beantwortet === veranstaltungen.length ? "text-green-800" : "text-amber-800"}`}>
+            <span className={`mt-1 block text-base font-semibold ${beantwortet === veranstaltungen.length ? "text-green-800" : "text-sky-800"}`}>
               {beantwortet} von {veranstaltungen.length} beantwortet
             </span>
           </button>
@@ -56,7 +56,6 @@ function Abfrage({ zustand, setZustand, zurueck }: VarianteProps & { zurueck: ()
   const [kommentarOffen, setKommentarOffen] = useState<Record<string, boolean>>({});
   const [gespeichert, setGespeichert] = useState(false);
   const hatAntworten = Object.keys(zustand.antworten).length > 0;
-  const [einstiegGezeigt, setEinstiegGezeigt] = useState(hatAntworten);
   const offen = veranstaltungen.filter((v) => !zustand.antworten[v.id]).length;
 
   function speichere(neu: typeof zustand) {
@@ -66,7 +65,6 @@ function Abfrage({ zustand, setZustand, zurueck }: VarianteProps & { zurueck: ()
 
   function alleAuf(a: Antwort) {
     speichere({ ...zustand, antworten: Object.fromEntries(veranstaltungen.map((v) => [v.id, a])) });
-    setEinstiegGezeigt(true);
   }
 
   return (
@@ -79,35 +77,26 @@ function Abfrage({ zustand, setZustand, zurueck }: VarianteProps & { zurueck: ()
         </p>
       </header>
 
-      {!einstiegGezeigt ? (
-        <div className="flex flex-col gap-3 p-4">
-          <p className="font-semibold">Es geht um {veranstaltungen.length} Termine. Wie sieht es bei dir aus?</p>
-          <button onClick={() => alleAuf("ja")} className="rounded-xl border-2 border-green-600 bg-white p-4 text-left">
-            <b>Ich kann meistens</b>
-            <span className="block text-base text-stone-600">Alle Termine stehen auf „Ja“, du änderst nur die Ausnahmen.</span>
-          </button>
-          <button onClick={() => alleAuf("nein")} className="rounded-xl border-2 border-red-600 bg-white p-4 text-left">
-            <b>Ich kann diesmal kaum</b>
-            <span className="block text-base text-stone-600">Alle Termine stehen auf „Nein“, du änderst nur die Ausnahmen.</span>
-          </button>
-          <button onClick={() => setEinstiegGezeigt(true)} className="rounded-xl border-2 border-stone-400 bg-white p-4 text-left">
-            <b>Ganz unterschiedlich</b>
-            <span className="block text-base text-stone-600">Du gibst jeden Termin einzeln an.</span>
-          </button>
-        </div>
-      ) : (
+      {(
         <>
-          <div className={`sticky top-0 z-10 px-4 py-3 text-base font-semibold ${offen === 0 ? "bg-green-100 text-green-900" : "bg-amber-100 text-amber-900"}`}>
+          <div className={`sticky top-0 z-10 px-4 py-3 text-base font-semibold ${offen === 0 ? "bg-green-100 text-green-900" : "bg-sky-50 text-sky-900"}`}>
             {offen === 0 ? "Fertig, alles beantwortet ✓" : `Noch ${offen} ${offen === 1 ? "Termin" : "Termine"} offen`}
             <span className="block text-sm font-normal">
               Jede Antwort wird sofort gespeichert{gespeichert ? " ✓" : ""}. Ändern geht auch nach der Frist, bis {abfrage.planer} die Planung abschließt.
             </span>
           </div>
+          {!hatAntworten && (
+            <p className="px-4 pt-3 text-sm text-stone-500">
+              Kannst du fast immer oder fast nie?{" "}
+              <button onClick={() => alleAuf("ja")} className="underline">Alle auf Ja</button> ·{" "}
+              <button onClick={() => alleAuf("nein")} className="underline">Alle auf Nein</button>, dann nur die Ausnahmen ändern.
+            </p>
+          )}
           <ul className="flex flex-col gap-3 p-3">
             {veranstaltungen.map((v) => {
               const gewaehlt = zustand.antworten[v.id];
               return (
-                <li key={v.id} className={`rounded-xl border-2 bg-white p-3 ${gewaehlt ? "border-stone-200" : "border-amber-400"}`}>
+                <li key={v.id} className={`rounded-xl border-2 bg-white p-3 ${gewaehlt ? "border-stone-200" : "border-sky-300"}`}>
                   <div className="mb-2">
                     <span className="font-bold">{v.wochentag}, {v.datum}</span>
                     <span className="block text-base text-stone-600">
