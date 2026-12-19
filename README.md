@@ -30,7 +30,7 @@ Die API liest die Einstellungen aus Umgebungsvariablen:
 | Variable | Bedeutung | Standard (lokal) |
 |---|---|---|
 | `KEYCLOAK_ISSUER` | Issuer des Realms, daraus ergibt sich die Adresse der Schlüssel | `http://localhost:8180/realms/nehemia` |
-| `NEHEMIA_ADMIN_EMAIL` | Kontozugang mit dieser E-Mail hat alle Berechtigungen, Person und Nutzer werden beim ersten Aufruf angelegt | `planer@nehemia.local` |
+| `NEHEMIA_ADMIN_EMAIL` | Kontozugang mit dieser (verifizierten) E-Mail hat alle Berechtigungen, Person und Nutzer werden beim ersten Aufruf angelegt | nicht gesetzt, lokal `NEHEMIA_ADMIN_EMAIL=planer@nehemia.local ./gradlew run` |
 
 Token des Testkontos holen und die API aufrufen:
 

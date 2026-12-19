@@ -22,4 +22,4 @@ fegsb:
 
   auth:
     issuer: "$KEYCLOAK_ISSUER:http://localhost:8180/realms/nehemia"
-    adminEmail: "$NEHEMIA_ADMIN_EMAIL:planer@nehemia.local"
+    adminEmail: "$?NEHEMIA_ADMIN_EMAIL"
