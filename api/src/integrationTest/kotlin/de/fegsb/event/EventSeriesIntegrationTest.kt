@@ -97,6 +97,27 @@ class EventSeriesIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldRespondBadRequestWhenPeriodEndsBeforeItStarts() = testApp {
+        val request = randomSeriesRequest().copy(from = LocalDate(2026, 5, 31), to = LocalDate(2026, 4, 1))
+
+        httpClient.post(Events.Series(Events())) { setBody(request) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+                expectThat(body<ErrorModel>().code).isEqualTo("ZEITRAUM_UNGUELTIG")
+            }
+    }
+
+    @Test
+    fun shouldRespondBadRequestWhenDurationIsNotPositive() = testApp {
+        val request = randomSeriesRequest().copy(durationMinutes = 0)
+
+        httpClient.post(Events.Series(Events())) { setBody(request) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            }
+    }
+
+    @Test
     fun shouldAcceptPeriodOfExactlyOneYear() = testApp {
         val request = randomSeriesRequest().copy(from = LocalDate(2026, 4, 1), to = LocalDate(2027, 4, 1))
 

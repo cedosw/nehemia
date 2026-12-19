@@ -31,7 +31,7 @@ data class EventSeriesRequest(
         if (durationMinutes <= 0) throw InvalidRequestException("The duration must be positive.")
     }
 
-    fun dates(): List<LocalDate> {
+    fun occurrenceDates(): List<LocalDate> {
         val daysUntilFirst = (weekday.isoDayNumber - from.dayOfWeek.isoDayNumber + DAYS_PER_WEEK) % DAYS_PER_WEEK
         return generateSequence(from.plus(daysUntilFirst, DateTimeUnit.DAY)) { it.plus(1, DateTimeUnit.WEEK) }
             .takeWhile { it <= to }
@@ -48,9 +48,8 @@ data class EventSeriesRequest(
     )
 
     private fun validatePeriod() {
-        if (to <
-            from
-        ) {
+        val endsBeforeStart = to < from
+        if (endsBeforeStart) {
             throw InvalidRequestException("The end of the period must not be before its start.", INVALID_PERIOD)
         }
         if (to > from.plus(1, DateTimeUnit.YEAR)) {

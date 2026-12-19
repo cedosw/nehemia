@@ -37,23 +37,20 @@ class EventRepository {
         findById(insertedId.value) ?: error("Event not found after insert.")
     }
 
-    fun createSeries(request: EventSeriesRequest): EventSeriesModel {
+    fun createSeries(request: EventSeriesRequest): EventSeriesModel = transaction {
         request.validate()
-
-        return transaction {
-            val created = mutableListOf<EventModel>()
-            val skipped = mutableListOf<EventModel>()
-            request.dates().forEach { date ->
-                val startTime = LocalDateTime(date, request.startTime)
-                val existing = findByTypeAndStartTime(request.type, startTime)
-                if (existing != null) {
-                    skipped += existing
-                } else {
-                    created += create(request.toEventRequest(startTime))
-                }
+        val created = mutableListOf<EventModel>()
+        val skipped = mutableListOf<EventModel>()
+        request.occurrenceDates().forEach { date ->
+            val startTime = LocalDateTime(date, request.startTime)
+            val existing = findByTypeAndStartTime(request.type, startTime)
+            if (existing != null) {
+                skipped += existing
+            } else {
+                created += create(request.toEventRequest(startTime))
             }
-            EventSeriesModel(created, skipped)
         }
+        EventSeriesModel(created, skipped)
     }
 
     fun update(id: Uuid, eventRequest: EventRequest): EventModel = transaction {
