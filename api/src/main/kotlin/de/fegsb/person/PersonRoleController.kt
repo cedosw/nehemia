@@ -22,10 +22,12 @@ class PersonRoleController(private val personRoleRepository: PersonRoleRepositor
                 call.respond(personRoleRepository.findByPersonId(roles.person.id))
             }.describeJson<List<PersonRoleModel>>("listPersonRoles", HttpStatusCode.NotFound)
             put<Persons.Person.Roles> { roles ->
-                val request = call.receive<PersonRolesRequest>()
-                personRoleRepository.findAreaIdsOfChangedRoles(roles.person.id, request)
-                    .forEach { call.requirePlanningPermission(it) }
-                val replaced = personRoleRepository.replace(roles.person.id, request)
+                val replaced = personRoleRepository.replace(
+                    roles.person.id,
+                    call.receive<PersonRolesRequest>(),
+                ) { areaIds ->
+                    areaIds.forEach { call.requirePlanningPermission(it) }
+                }
                 call.respond(replaced)
             }.describeJson<PersonRolesRequest, List<PersonRoleModel>>(
                 "replacePersonRoles",
