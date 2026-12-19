@@ -23,6 +23,7 @@ import kotlin.uuid.ExperimentalUuidApi
 class AvailabilityRequestController(
     private val availabilityRequestRepository: AvailabilityRequestRepository,
     private val availabilityPlanningRepository: AvailabilityPlanningRepository,
+    private val startedListener: AvailabilityRequestStartedListener,
 ) : KoinComponent,
     Controller {
     override fun registerRoutes(route: Route) {
@@ -37,6 +38,7 @@ class AvailabilityRequestController(
                     createdByUserId = call.authenticatedUserId(),
                     requireAllowedToPlan = call::requirePlanningPermission,
                 )
+                startedListener.onStarted(created)
                 call.respond(created)
             }.describeJson<AvailabilityRequestCreateRequest, AvailabilityRequestModel>(
                 "createAvailabilityRequest",
