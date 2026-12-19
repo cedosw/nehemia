@@ -20,7 +20,7 @@ class EventAssignmentController(private val eventAssignmentRepository: EventAssi
             get<Events.Event.Assignments> { assignments ->
                 val list = eventAssignmentRepository.findByEventId(assignments.event.id)
                 call.respond(list)
-            }.describeJson<List<EventAssignmentModel>>("listEventAssignments")
+            }.describeJson<List<EventAssignmentModel>>("listEventAssignments", HttpStatusCode.NotFound)
 
             post<Events.Event.Assignments> { assignments ->
                 val request = call.receive<EventAssignmentCreateRequest>()

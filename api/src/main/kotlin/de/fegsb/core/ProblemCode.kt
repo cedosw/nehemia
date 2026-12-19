@@ -13,5 +13,6 @@ enum class ProblemCode(val status: HttpStatusCode) {
     BEREICH_EXISTIERT_BEREITS(HttpStatusCode.Conflict),
     ROLLE_IN_VERWENDUNG(HttpStatusCode.Conflict),
     ROLLE_EXISTIERT_BEREITS(HttpStatusCode.Conflict),
+    DIENSTEINTEILUNG_EXISTIERT_BEREITS(HttpStatusCode.Conflict),
     INTERNER_FEHLER(HttpStatusCode.InternalServerError),
 }
