@@ -13,13 +13,11 @@ import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRequest
+import de.fegsb.person.PersonRoleModel
 import de.fegsb.person.PersonStatus
-import de.fegsb.person.PersonTable
 import de.fegsb.person.Persons
 import de.fegsb.testApp
 import de.fegsb.testclasses.BaseTest
-import de.fegsb.user.UserStatus
-import de.fegsb.user.UserTable
 import io.ktor.client.call.*
 import io.ktor.client.plugins.resources.*
 import io.ktor.client.request.*
@@ -29,11 +27,11 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonPrimitive
-import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.junit.Test
 import strikt.api.expectThat
+import strikt.assertions.containsExactlyInAnyOrder
 import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
@@ -48,136 +46,164 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
     @Test
     fun shouldGetAssignmentList() = testApp {
         val event = createEvent()
-        val user1 = createUser()
-        val user2 = createUser()
+        val person1 = createPerson()
+        val person2 = createPerson()
         val role = createRole()
+        val assignments = Events.Event.Assignments(Events.Event(event.id, Events()))
 
-        httpClient.get(Events.Event.Assignments(Events.Event(event.id, Events())))
-            .apply {
-                expectThat(status).isEqualTo(HttpStatusCode.OK)
-                expectThat(body<List<EventAssignmentModel>>()).isEmpty()
-            }
+        httpClient.get(assignments).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<List<EventAssignmentModel>>()).isEmpty()
+        }
 
-        val request1 = EventAssignmentCreateRequest(user1, role)
-        val request2 = EventAssignmentCreateRequest(user2, role)
+        httpClient.post(assignments) { setBody(EventAssignmentCreateRequest(person1, role)) }
+        httpClient.post(assignments) { setBody(EventAssignmentCreateRequest(person2, role)) }
 
-        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) { setBody(request1) }
-        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) { setBody(request2) }
-
-        httpClient.get(Events.Event.Assignments(Events.Event(event.id, Events())))
-            .apply {
-                expectThat(status).isEqualTo(HttpStatusCode.OK)
-                expectThat(body<List<EventAssignmentModel>>()).hasSize(2)
-            }
+        httpClient.get(assignments).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<List<EventAssignmentModel>>()).hasSize(2)
+        }
     }
 
     @Test
-    fun shouldCreateAssignment() = testApp {
+    fun shouldCreateAssignmentForPersonWithoutUser() = testApp {
         val event = createEvent()
-        val user = createUser()
+        val person = createPerson()
         val role = createRole()
 
-        val request = EventAssignmentCreateRequest(user, role)
-
-        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) { setBody(request) }
-            .apply {
-                expectThat(status).isEqualTo(HttpStatusCode.OK)
-                expectThat(body<EventAssignmentModel>()) {
-                    get { eventId }.isEqualTo(event.id)
-                    get { userId }.isEqualTo(user)
-                    get { roleId }.isEqualTo(role)
-                    get { status }.isEqualTo(EventAssignmentStatus.UNCONFIRMED)
-                }
+        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) {
+            setBody(EventAssignmentCreateRequest(person, role))
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<EventAssignmentModel>()) {
+                get { eventId }.isEqualTo(event.id)
+                get { personId }.isEqualTo(person)
+                get { roleId }.isEqualTo(role)
             }
+        }
     }
 
     @Test
-    fun shouldUpdateAssignment() = testApp {
+    fun shouldCreateTwoAssignmentsForSamePersonAtSameEvent() = testApp {
         val event = createEvent()
-        val user = createUser()
-        val role = createRole()
+        val person = createPerson()
+        val leadership = createRole()
+        val vocals = createRole()
+        val assignments = Events.Event.Assignments(Events.Event(event.id, Events()))
 
-        val createRequest = EventAssignmentCreateRequest(user, role)
-        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) { setBody(createRequest) }
-            .body<EventAssignmentModel>()
+        httpClient.post(assignments) { setBody(EventAssignmentCreateRequest(person, leadership)) }
+            .apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
+        httpClient.post(assignments) { setBody(EventAssignmentCreateRequest(person, vocals)) }
+            .apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
 
-        val updateRequest = EventAssignmentUpdateRequest(status = EventAssignmentStatus.ACCEPTED)
-
-        httpClient.patch(
-            Events.Event.Assignments.Assignment(
-                user,
-                role,
-                Events.Event.Assignments(Events.Event(event.id, Events())),
-            ),
-        ) { setBody(updateRequest) }
-            .apply {
-                expectThat(status).isEqualTo(HttpStatusCode.OK)
-                expectThat(body<EventAssignmentModel>()) {
-                    get { eventId }.isEqualTo(event.id)
-                    get { userId }.isEqualTo(user)
-                    get { roleId }.isEqualTo(role)
-                    get { status }.isEqualTo(EventAssignmentStatus.ACCEPTED)
-                }
-            }
+        httpClient.get(assignments).apply {
+            expectThat(
+                body<List<EventAssignmentModel>>().map {
+                    it.roleId
+                },
+            ).containsExactlyInAnyOrder(leadership, vocals)
+        }
     }
 
     @Test
-    fun shouldRespondNotFoundWhenUpdatingUnknownAssignment() = testApp {
+    fun shouldCreateAssignmentWithRoleThePersonDoesNotHave() = testApp {
         val event = createEvent()
+        val person = createPerson()
+        val role = createRole()
 
-        httpClient.patch(
-            Events.Event.Assignments.Assignment(
-                Uuid.random(),
-                Uuid.random(),
-                Events.Event.Assignments(Events.Event(event.id, Events())),
-            ),
-        ) { setBody(EventAssignmentUpdateRequest(status = EventAssignmentStatus.ACCEPTED)) }
-            .apply {
-                expectThat(status).isEqualTo(HttpStatusCode.NotFound)
-            }
+        httpClient.get(Persons.Person.Roles(Persons.Person(person, Persons()))).apply {
+            expectThat(body<List<PersonRoleModel>>()).isEmpty()
+        }
+        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) {
+            setBody(EventAssignmentCreateRequest(person, role))
+        }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
+    }
+
+    @Test
+    fun shouldRespondConflictForDuplicateAssignment() = testApp {
+        val event = createEvent()
+        val person = createPerson()
+        val role = createRole()
+        val assignments = Events.Event.Assignments(Events.Event(event.id, Events()))
+        httpClient.post(assignments) { setBody(EventAssignmentCreateRequest(person, role)) }
+
+        httpClient.post(assignments) { setBody(EventAssignmentCreateRequest(person, role)) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Conflict)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KONFLIKT)
+        }
+    }
+
+    @Test
+    fun shouldRespondNotFoundForUnknownEvent() = testApp {
+        val person = createPerson()
+        val role = createRole()
+
+        httpClient.post(Events.Event.Assignments(Events.Event(Uuid.random(), Events()))) {
+            setBody(EventAssignmentCreateRequest(person, role))
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.NICHT_GEFUNDEN)
+        }
+    }
+
+    @Test
+    fun shouldRespondBadRequestForUnknownPerson() = testApp {
+        val event = createEvent()
+        val role = createRole()
+
+        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) {
+            setBody(EventAssignmentCreateRequest(Uuid.random(), role))
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+        }
+    }
+
+    @Test
+    fun shouldRespondBadRequestForUnknownRole() = testApp {
+        val event = createEvent()
+        val person = createPerson()
+
+        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) {
+            setBody(EventAssignmentCreateRequest(person, Uuid.random()))
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+        }
     }
 
     @Test
     fun shouldDeleteAssignment() = testApp {
         val event = createEvent()
-        val user = createUser()
+        val person = createPerson()
         val role = createRole()
+        val assignments = Events.Event.Assignments(Events.Event(event.id, Events()))
+        httpClient.post(assignments) { setBody(EventAssignmentCreateRequest(person, role)) }
 
-        val createRequest = EventAssignmentCreateRequest(user, role)
-        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) { setBody(createRequest) }
-
-        httpClient.delete(
-            Events.Event.Assignments.Assignment(
-                user,
-                role,
-                Events.Event.Assignments(Events.Event(event.id, Events())),
-            ),
-        )
-            .apply {
-                expectThat(status).isEqualTo(HttpStatusCode.OK)
-                expectThat(body<Map<String, Boolean>>()) {
-                    get { get("isDeleted") }.isEqualTo(true)
-                }
+        httpClient.delete(Events.Event.Assignments.Assignment(person, role, assignments)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<Map<String, Boolean>>()) {
+                get { get("isDeleted") }.isEqualTo(true)
             }
+        }
 
-        httpClient.get(Events.Event.Assignments(Events.Event(event.id, Events())))
-            .apply {
-                expectThat(status).isEqualTo(HttpStatusCode.OK)
-                expectThat(body<List<EventAssignmentModel>>()).isEmpty()
-            }
+        httpClient.get(assignments).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<List<EventAssignmentModel>>()).isEmpty()
+        }
     }
 
     @Test
     fun shouldNotDeleteRoleThatIsAssigned() = testApp {
         val event = createEvent()
-        val user = createUser()
+        val person = createPerson()
         val area = httpClient.post(Areas()) { setBody(AreaRequest(faker.job().field() + Uuid.random())) }
             .body<AreaModel>()
         val areaResource = Areas.Area(area.id, Areas())
         val role = httpClient.post(Areas.Area.Roles(areaResource)) { setBody(RoleRequest(faker.job().position())) }
             .body<RoleModel>()
         httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) {
-            setBody(EventAssignmentCreateRequest(user, role.id))
+            setBody(EventAssignmentCreateRequest(person, role.id))
         }
 
         httpClient.delete(Areas.Area.Roles.Role(role.id, Areas.Area.Roles(areaResource)))
@@ -207,7 +233,7 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
         return httpClient.post(Events()) { setBody(request) }.body()
     }
 
-    private suspend fun ApplicationTestBuilder.createUser(): Uuid {
+    private suspend fun ApplicationTestBuilder.createPerson(): Uuid {
         val personRequest = PersonRequest(
             status = PersonStatus.ACTIVE,
             isMember = true,
@@ -226,15 +252,7 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
             ),
         )
         val person = httpClient.post(Persons()) { setBody(personRequest) }.body<PersonModel>()
-
-        return transaction {
-            UserTable.insertAndGetId {
-                it[keycloakId] = Uuid.random()
-                it[personId] = EntityID(person.id, PersonTable)
-                it[email] = person.emailAddresses.first()
-                it[status] = UserStatus.ACTIVE
-            }.value
-        }
+        return person.id
     }
 
     private fun createRole(): Uuid = transaction {

@@ -6,6 +6,7 @@ import de.fegsb.event.EventAssignmentTable
 import de.fegsb.event.EventTable
 import de.fegsb.media.MediaAssetTable
 import de.fegsb.person.AddressTable
+import de.fegsb.person.PersonRoleTable
 import de.fegsb.person.PersonTable
 import de.fegsb.song.SongAssetTable
 import de.fegsb.song.SongTable
@@ -51,6 +52,7 @@ fun main(args: Array<String>) {
             EventAssignmentTable,
             MediaAssetTable,
             OmrJobTable,
+            PersonRoleTable,
             PersonTable,
             RoleTable,
             SongTable,

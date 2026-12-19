@@ -6,5 +6,8 @@ import kotlin.uuid.Uuid
 @Resource("/persons")
 class Persons {
     @Resource("/{id}")
-    class Person(val id: Uuid, val persons: Persons)
+    class Person(val id: Uuid, val persons: Persons) {
+        @Resource("/roles")
+        class Roles(val person: Person)
+    }
 }

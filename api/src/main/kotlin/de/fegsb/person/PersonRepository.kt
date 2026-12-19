@@ -15,12 +15,16 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-class PersonRepository {
+class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
     fun findAll(): List<PersonModel> = transaction {
         PersonTable
             .innerJoin(AddressTable)
             .selectAll()
-            .map { it.toPerson() }
+            .toList()
+            .let { rows ->
+                val rolesByPersonId = personRoleRepository.findByPersonIds(rows.map { it[PersonTable.id].value })
+                rows.map { it.toPerson(rolesByPersonId[it[PersonTable.id].value].orEmpty()) }
+            }
     }
 
     fun findById(id: Uuid): PersonModel? = transaction {
@@ -28,8 +32,8 @@ class PersonRepository {
             .innerJoin(AddressTable)
             .selectAll()
             .where { PersonTable.id eq id }
-            .map { it.toPerson() }
             .firstOrNull()
+            ?.let { it.toPerson(personRoleRepository.findByPersonIds(listOf(id))[id].orEmpty()) }
     }
 
     fun create(personRequest: PersonRequest): PersonModel = transaction {
@@ -88,7 +92,7 @@ class PersonRepository {
         statement[countryCode] = addressRequest.countryCode
     }
 
-    private fun ResultRow.toPerson(): PersonModel = PersonModel(
+    private fun ResultRow.toPerson(roles: List<PersonRoleModel>): PersonModel = PersonModel(
         id = this[PersonTable.id].value,
         status = this[PersonTable.status],
         isMember = this[PersonTable.isMember],
@@ -100,6 +104,7 @@ class PersonRepository {
         emailAddresses = this[PersonTable.emailAddresses],
         phoneNumbers = this[PersonTable.phoneNumbers],
         attributes = this[PersonTable.attributes],
+        roles = roles,
         createdAt = this[PersonTable.createdAt],
         updatedAt = this[PersonTable.updatedAt],
         address = AddressModel(

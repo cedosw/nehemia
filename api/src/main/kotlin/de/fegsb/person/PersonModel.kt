@@ -22,4 +22,5 @@ data class PersonModel(
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
     val address: AddressModel,
+    val roles: List<PersonRoleModel>,
 )

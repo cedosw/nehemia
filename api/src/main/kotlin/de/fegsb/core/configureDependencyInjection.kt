@@ -14,6 +14,8 @@ import de.fegsb.event.EventController
 import de.fegsb.event.EventRepository
 import de.fegsb.person.PersonController
 import de.fegsb.person.PersonRepository
+import de.fegsb.person.PersonRoleController
+import de.fegsb.person.PersonRoleRepository
 import de.fegsb.song.SongController
 import de.fegsb.song.SongRepository
 import de.fegsb.user.UserController
@@ -32,6 +34,8 @@ val appModule = module {
 
     singleOf(::PersonRepository)
     singleOf(::PersonController) { bind<Controller>() }
+    singleOf(::PersonRoleRepository)
+    singleOf(::PersonRoleController) { bind<Controller>() }
 
     singleOf(::SongController) { bind<Controller>() }
     singleOf(::SongRepository)

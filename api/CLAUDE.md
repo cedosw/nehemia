@@ -79,10 +79,11 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | CONTEXT.md | Paket | Klassen |
 |---|---|---|
 | Person, Mitglied, Adresse | `person` | `Person…`, `Address…` |
+| Rollen einer Person | `person` | `PersonRole…` (`person_roles`) |
 | Nutzer | `user` | `User…` |
 | Bereich, Rolle, Pflichtrolle | `area` | `Area…`, `Role…` (`mandatory`) |
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
-| Diensteinteilung | `event` | `EventAssignment…` |
+| Diensteinteilung | `event` | `EventAssignment…` (`event_assignments`, ohne Status) |
 | Lied, Liedanhang | `song` | `Song…`, `SongAsset…` |
 | Notenerkennung | `song.omr` | `OmrJob…` |
 | Mediendatei | `media` | `MediaAsset…` |

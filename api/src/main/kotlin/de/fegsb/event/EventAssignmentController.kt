@@ -26,26 +26,16 @@ class EventAssignmentController(private val eventAssignmentRepository: EventAssi
                 val request = call.receive<EventAssignmentCreateRequest>()
                 val created = eventAssignmentRepository.create(assignments.event.id, request)
                 call.respond(created)
-            }.describeJson<EventAssignmentCreateRequest, EventAssignmentModel>("createEventAssignment")
-
-            patch<Events.Event.Assignments.Assignment> { assignment ->
-                val request = call.receive<EventAssignmentUpdateRequest>()
-                val updated = eventAssignmentRepository.update(
-                    eventId = assignment.assignments.event.id,
-                    userId = assignment.userId,
-                    roleId = assignment.roleId,
-                    request = request,
-                )
-                call.respond(updated)
-            }.describeJson<EventAssignmentUpdateRequest, EventAssignmentModel>(
-                "updateEventAssignment",
+            }.describeJson<EventAssignmentCreateRequest, EventAssignmentModel>(
+                "createEventAssignment",
                 HttpStatusCode.NotFound,
+                HttpStatusCode.Conflict,
             )
 
             delete<Events.Event.Assignments.Assignment> { assignment ->
                 val isDeleted = eventAssignmentRepository.delete(
                     eventId = assignment.assignments.event.id,
-                    userId = assignment.userId,
+                    personId = assignment.personId,
                     roleId = assignment.roleId,
                 )
                 call.respond(mapOf("isDeleted" to isDeleted))
