@@ -27,8 +27,7 @@ class PersonalLinkRepository(
         val person = personRepository.findById(personId) ?: throw EntityNotFoundException("Person", personId)
         lockPerson(personId)
 
-        val userId = UserTable.selectAll().where { UserTable.personId eq personId }.firstOrNull()
-            ?.get(UserTable.id)?.value
+        val userId = findUserId(personId)
             ?: UserTable.insertAndGetId {
                 it[UserTable.personId] = EntityID(personId, PersonTable)
                 it[email] = person.emailAddresses.firstOrNull().orEmpty()
@@ -58,17 +57,13 @@ class PersonalLinkRepository(
 
     fun revokeForPerson(personId: Uuid): Boolean = transaction {
         if (personRepository.findById(personId) == null) throw EntityNotFoundException("Person", personId)
-        val userId = UserTable.selectAll().where { UserTable.personId eq personId }.firstOrNull()
-            ?.get(UserTable.id)?.value
+        val userId = findUserId(personId)
         userId != null && revokeValidLinks(userId) > 0
     }
 
-    fun signInWithToken(token: String): UserModel? = transaction {
+    fun resolveAndActivate(token: String): UserModel? = transaction {
         val userId = (PersonalLinkTable innerJoin UserTable).selectAll()
-            .where {
-                (PersonalLinkTable.tokenHash eq PersonalLinkToken.hash(token)) and
-                    PersonalLinkTable.revokedAt.isNull()
-            }
+            .where { isValidTokenCondition(token) }
             .firstOrNull()
             ?.get(UserTable.id)?.value
         userId?.let { id ->
@@ -80,13 +75,14 @@ class PersonalLinkRepository(
     }
 
     fun isValidToken(token: String): Boolean = transaction {
-        PersonalLinkTable.selectAll()
-            .where {
-                (PersonalLinkTable.tokenHash eq PersonalLinkToken.hash(token)) and
-                    PersonalLinkTable.revokedAt.isNull()
-            }
-            .any()
+        PersonalLinkTable.selectAll().where { isValidTokenCondition(token) }.any()
     }
+
+    private fun isValidTokenCondition(token: String) =
+        (PersonalLinkTable.tokenHash eq PersonalLinkToken.hash(token)) and PersonalLinkTable.revokedAt.isNull()
+
+    private fun findUserId(personId: Uuid): Uuid? =
+        UserTable.selectAll().where { UserTable.personId eq personId }.firstOrNull()?.get(UserTable.id)?.value
 
     private fun lockPerson(personId: Uuid) {
         PersonTable.selectAll().where { PersonTable.id eq personId }.forUpdate().toList()

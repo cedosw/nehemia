@@ -99,6 +99,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Person, Mitglied, Adresse | `person` | `Person…`, `Address…` |
 | Rollen einer Person | `person` | `PersonRole…` (`person_roles`) |
 | Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“) |
+| Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model, Cipher, Token), `Me…` (Endpunkte unter `/me`) |
 | Bereich, Rolle, Pflichtrolle | `area` | `Area…`, `Role…` (`mandatory`) |
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
 | Diensteinteilung | `event` | `EventAssignment…` (`event_assignments`, ohne Status) |

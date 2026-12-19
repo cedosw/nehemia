@@ -8,7 +8,7 @@ import de.fegsb.core.ProblemCode
 
 class UserLinkResolver(private val personalLinkRepository: PersonalLinkRepository) : LinkResolver {
     override fun resolve(token: LinkToken): LinkIdentity? {
-        val user = personalLinkRepository.signInWithToken(token.value) ?: return null
+        val user = personalLinkRepository.resolveAndActivate(token.value) ?: return null
         if (user.status.isBlocked) {
             throw ForbiddenException(ProblemCode.NUTZER_GESPERRT, "The user is locked.")
         }

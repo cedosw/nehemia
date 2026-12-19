@@ -893,10 +893,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "additionalProperties": {
-                                        "type": "boolean"
-                                    }
+                                    "$ref": "#/components/schemas/PersonalLinkRevocationModel"
                                 }
                             }
                         }
@@ -3576,6 +3573,18 @@
                     },
                     "createdAt": {
                         "type": "string"
+                    }
+                }
+            },
+            "PersonalLinkRevocationModel": {
+                "type": "object",
+                "title": "de.fegsb.user.PersonalLinkRevocationModel",
+                "required": [
+                    "isRevoked"
+                ],
+                "properties": {
+                    "isRevoked": {
+                        "type": "boolean"
                     }
                 }
             },

@@ -99,7 +99,7 @@ class PersonalLinkIntegrationTest : BaseTest() {
         val revoked = httpClient.delete(PersonalLinks(person.id))
 
         expectThat(revoked.status).isEqualTo(HttpStatusCode.OK)
-        expectThat(revoked.body<Map<String, Boolean>>()).isEqualTo(mapOf("isRevoked" to true))
+        expectThat(revoked.body<PersonalLinkRevocationModel>()).isEqualTo(PersonalLinkRevocationModel(true))
         httpClientWithToken(tokenOf(link)).get(Me()).expectInvalidLink()
         httpClient.get(PersonalLinks(person.id)).apply {
             expectThat(status).isEqualTo(HttpStatusCode.NotFound)
@@ -113,7 +113,7 @@ class PersonalLinkIntegrationTest : BaseTest() {
         val response = httpClient.delete(PersonalLinks(person.id))
 
         expectThat(response.status).isEqualTo(HttpStatusCode.OK)
-        expectThat(response.body<Map<String, Boolean>>()).isEqualTo(mapOf("isRevoked" to false))
+        expectThat(response.body<PersonalLinkRevocationModel>()).isEqualTo(PersonalLinkRevocationModel(false))
     }
 
     @Test
