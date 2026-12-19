@@ -46,6 +46,10 @@ Eine Aufgabe bei einer Veranstaltung, z. B. Leitung, Piano, Gesang oder Schlagze
 Ein Arbeitsbereich der Gemeinde, der Rollen zusammenfasst, z. B. Musik oder Technik.
 _Avoid_: Kategorie (im Code `category`)
 
+**Pflichtrolle**:
+Eine Rolle eines Bereichs, die bei jeder Veranstaltung seiner Verfügbarkeitsabfragen besetzt sein soll, z. B. Leitung bei Musik. Fehlt sie, warnt Nehemia.
+_Avoid_: Soll-Besetzung, Mindestbesetzung
+
 **Musiker**:
 Eine Person mit mindestens einer Rolle im Bereich Musik.
 
@@ -65,7 +69,7 @@ Die Frage an die Personen eines Bereichs, an welchen Veranstaltungen aus einer f
 _Avoid_: Umfrage, Planungszeitraum (es gibt keinen Zeitraum, nur die Liste der Veranstaltungen)
 
 **Verfügbarkeit**:
-Die Antwort einer Person zu einer Veranstaltung: ja, wenn nötig oder nein, mit optionalem Kommentar. Solange keine Verfügbarkeit vorliegt, ist die Person für diese Veranstaltung offen.
+Die Antwort einer Person zu einer Veranstaltung: ja, wenn nötig oder nein, mit optionalem Kommentar. Heißt auch in der Oberfläche überall „wenn nötig“. Solange keine Verfügbarkeit vorliegt, ist die Person für diese Veranstaltung offen.
 
 **Benachrichtigung**:
 Eine Nachricht von Nehemia an eine Person zu einer Verfügbarkeitsabfrage, beim Start oder als Erinnerung. Kommt als Push in der App oder als E-Mail.
@@ -98,6 +102,7 @@ _Avoid_: Asset (im Code `MediaAsset`)
 - Eine **Person** hat beliebig viele **Rollen**, jede **Rolle** gehört zu genau einem **Bereich**.
 - Eine **Diensteinteilung** verbindet eine **Person**, eine **Rolle** und eine **Veranstaltung**. Eine Person kann bei einer Veranstaltung mehrere Diensteinteilungen haben, z. B. Leitung und Gesang.
 - Eine **Diensteinteilung** ist auch gegen eine Verfügbarkeit „nein“ oder ohne passende Rolle möglich, Nehemia warnt dann.
+- Ein **Bereich** hat beliebig viele **Pflichtrollen**, jede aus seinen eigenen Rollen. Ist eine Pflichtrolle bei einer Veranstaltung nicht besetzt, warnt Nehemia.
 - Eine **Verfügbarkeitsabfrage** gehört zu genau einem **Bereich** und enthält beliebig viele **Veranstaltungen**. Eine Veranstaltung kann in mehreren Verfügbarkeitsabfragen stehen, die Verfügbarkeiten dazu bleiben dieselben.
 - Eine **Verfügbarkeit** gilt für eine **Person** und eine **Veranstaltung**, nicht für eine Rolle. Zusätzlich kann eine Person pro **Verfügbarkeitsabfrage** einen allgemeinen Kommentar abgeben.
 - Eine **Person** ist für eine **Verfügbarkeitsabfrage** offen, solange ihr zu mindestens einer Veranstaltung der Abfrage eine Verfügbarkeit fehlt. Erinnerungen gehen nur an Personen, die offen sind.
