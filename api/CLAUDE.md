@@ -26,7 +26,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `EntityNotFoundException` geworfen, Controller verwenden keinen Fehlerstatus außer als Argument von `describeJson` (Architekturtest).
 - Fehler sind Problem Details nach RFC 9457 (`application/problem+json`, `ProblemDetailsModel`) mit stabilem `code`
   (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `METHODE_NICHT_ERLAUBT`, `MEDIENTYP_NICHT_UNTERSTUETZT`,
-  `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `INTERNER_FEHLER`). Fachliche Fehler werfen
+  `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `INTERNER_FEHLER` und die Fachcodes `BEREICH_HAT_ROLLEN`,
+  `BEREICH_EXISTIERT_BEREITS`, `ROLLE_IN_VERWENDUNG`, `ROLLE_EXISTIERT_BEREITS`, alle 409). Fachliche Fehler werfen
   Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,
   `InvalidRequestException` 400, `ConflictException` 409), `core/configureExceptionHandling.kt` bildet sie zentral auf
   HTTP ab, ebenso unlesbare Anfragen (400), unbekannte Routen (404), falsche Methode (405), falschen Content-Type (415) und alle anderen Exceptions (500 ohne Exception-Text).
