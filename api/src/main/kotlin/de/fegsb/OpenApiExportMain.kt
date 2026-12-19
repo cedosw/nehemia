@@ -22,6 +22,7 @@ fun main(args: Array<String>) {
         config = MapApplicationConfig(
             "fegsb.version" to "openapi-export",
             "fegsb.auth.issuer" to "http://localhost/realms/openapi-export",
+            "fegsb.auth.clientId" to "openapi-export",
         )
     }
     val server = embeddedServer(Netty, environment, configure = { connector { port = 0 } }) {

@@ -6,6 +6,7 @@ import de.fegsb.core.ConflictException
 import de.fegsb.core.Controller
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.describeJson
+import de.fegsb.core.requireAllPermissions
 import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.resources.*
@@ -32,6 +33,7 @@ class UserController(private val userRepository: UserRepository) :
                 call.respond(foundUser ?: throw EntityNotFoundException("User", user.id))
             }.describeJson<UserModel>("getUser", HttpStatusCode.NotFound)
             post<Users> {
+                call.requireAllPermissions()
                 val createUserRequest = call.receive<UserRequest>()
 
                 if (userRepository.findByPersonId(createUserRequest.personId) != null) {
@@ -42,11 +44,13 @@ class UserController(private val userRepository: UserRepository) :
                 call.respond(createdUser)
             }.describeJson<UserRequest, UserModel>("createUser", HttpStatusCode.Conflict)
             put<Users.User> { user ->
+                call.requireAllPermissions()
                 val updateUserRequest = call.receive<UserRequest>()
                 val updatedUser = userRepository.update(user.id, updateUserRequest)
                 call.respond(updatedUser)
             }.describeJson<UserRequest, UserModel>("updateUser", HttpStatusCode.NotFound)
             delete<Users.User> { user ->
+                call.requireAllPermissions()
                 val isDeleted = userRepository.deleteById(user.id)
 
                 call.respond(mapOf("isDeleted" to isDeleted))

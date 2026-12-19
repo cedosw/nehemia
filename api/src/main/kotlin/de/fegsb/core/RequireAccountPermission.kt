@@ -28,3 +28,9 @@ fun ApplicationCall.requirePlanningPermission(areaId: Uuid) {
         throw ForbiddenException(ProblemCode.KEINE_BERECHTIGUNG, "The account may not plan area $areaId.")
     }
 }
+
+fun ApplicationCall.requireAllPermissions() {
+    if (!attributes[AuthenticatedUserKey].mayManageUsers()) {
+        throw ForbiddenException(ProblemCode.KEINE_BERECHTIGUNG, "The account does not have all permissions.")
+    }
+}

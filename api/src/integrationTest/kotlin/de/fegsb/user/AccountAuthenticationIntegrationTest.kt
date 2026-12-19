@@ -5,9 +5,14 @@ package de.fegsb.user
 import de.fegsb.area.AreaModel
 import de.fegsb.area.AreaRequest
 import de.fegsb.area.Areas
+import de.fegsb.area.RoleModel
 import de.fegsb.area.RoleRequest
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
+import de.fegsb.event.EventAssignmentCreateRequest
+import de.fegsb.event.EventModel
+import de.fegsb.event.EventRequest
+import de.fegsb.event.Events
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -23,6 +28,11 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.testing.ApplicationTestBuilder
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
@@ -30,14 +40,19 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.junit.Test
 import strikt.api.expectThat
 import strikt.assertions.contains
+import strikt.assertions.containsExactly
 import strikt.assertions.hasSize
 import strikt.assertions.isEqualTo
 import strikt.assertions.isNotNull
 import strikt.assertions.single
 import strikt.assertions.startsWith
 import java.util.Date
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+
+private const val CONCURRENT_FIRST_CALLS = 5
 
 class AccountAuthenticationIntegrationTest : BaseTest() {
 
@@ -67,6 +82,24 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
     @Test
     fun shouldRespondUnauthorizedForTokenOfOtherIssuer() = testApp {
         val token = TestTokens.tokenFor(Uuid.random(), TestTokens.ADMIN_EMAIL, issuer = "http://evil.test/realms/x")
+
+        httpClientWithToken(token).get(Persons()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Unauthorized)
+        }
+    }
+
+    @Test
+    fun shouldRespondUnauthorizedForIdToken() = testApp {
+        val token = TestTokens.tokenFor(Uuid.random(), TestTokens.ADMIN_EMAIL, tokenType = "ID")
+
+        httpClientWithToken(token).get(Persons()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Unauthorized)
+        }
+    }
+
+    @Test
+    fun shouldRespondUnauthorizedForTokenOfOtherClient() = testApp {
+        val token = TestTokens.tokenFor(Uuid.random(), TestTokens.ADMIN_EMAIL, clientId = "other-client")
 
         httpClientWithToken(token).get(Persons()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Unauthorized)
@@ -127,6 +160,48 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
             get { firstName }.isEqualTo("Test")
             get { lastName }.isEqualTo("Konto")
             get { emailAddresses }.contains(TestTokens.ADMIN_EMAIL)
+        }
+    }
+
+    @Test
+    fun shouldCreateAdminOnlyOnceForConcurrentFirstCalls() {
+        val adminEmail = faker.internet().emailAddress()
+        testApp(adminEmail) {
+            val adminClient = httpClientWithToken(TestTokens.tokenFor(Uuid.random(), adminEmail))
+
+            val statuses = coroutineScope {
+                List(CONCURRENT_FIRST_CALLS) { async { adminClient.get(Persons()).status } }.awaitAll()
+            }
+
+            expectThat(statuses).containsExactly(List(CONCURRENT_FIRST_CALLS) { HttpStatusCode.OK })
+            expectThat(adminClient.get(Users()).body<List<UserModel>>().filter { it.email == adminEmail }).hasSize(1)
+        }
+    }
+
+    @Test
+    fun shouldBindAdminAccountToExistingUserIgnoringEmailCase() {
+        val adminEmail = faker.internet().emailAddress().lowercase()
+        var invitedUserId: Uuid? = null
+        testApp {
+            invitedUserId = createAccountUser(
+                UserStatus.INVITED,
+                plannableAreas = emptyList(),
+                email = adminEmail,
+                accountId = null,
+            ).userId
+        }
+        val accountId = Uuid.random()
+
+        testApp(adminEmail) {
+            val adminClient = httpClientWithToken(TestTokens.tokenFor(accountId, adminEmail.uppercase()))
+            adminClient.get(Persons()).apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+            }
+
+            expectThat(adminClient.get(Users.User(checkNotNull(invitedUserId), Users())).body<UserModel>()) {
+                get { keycloakId }.isEqualTo(accountId)
+                get { status }.isEqualTo(UserStatus.ACTIVE)
+            }
         }
     }
 
@@ -198,8 +273,76 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
         }
     }
 
-    private class AccountUser(val userId: Uuid, val accountId: Uuid, val email: String) {
-        fun token(): String = TestTokens.tokenFor(accountId, email)
+    @Test
+    fun shouldAllowAssigningOnlyForRoleInAreaWithPermission() = testApp {
+        val areaA = createArea()
+        val areaB = createArea()
+        val roleA = createRole(areaA)
+        val roleB = createRole(areaB)
+        val event = httpClient.post(Events()) { setBody(newEventRequest()) }.body<EventModel>()
+        val assignments = Events.Event.Assignments(Events.Event(event.id, Events()))
+        val plannerAccount = createAccountUser(UserStatus.ACTIVE, listOf(areaA))
+        val planner = httpClientWithToken(plannerAccount.token())
+
+        planner.post(assignments) { setBody(EventAssignmentCreateRequest(plannerAccount.personId, roleA.id)) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+        planner.post(assignments) { setBody(EventAssignmentCreateRequest(plannerAccount.personId, roleB.id)) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+        }
+
+        httpClient.post(assignments) { setBody(EventAssignmentCreateRequest(plannerAccount.personId, roleB.id)) }
+        planner.delete(Events.Event.Assignments.Assignment(plannerAccount.personId, roleB.id, assignments)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+        }
+        planner.delete(Events.Event.Assignments.Assignment(plannerAccount.personId, roleA.id, assignments)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+    }
+
+    @Test
+    fun shouldAllowOnlyAdminToChangeUsersButPlannerToReadThem() = testApp {
+        val plannerAccount = createAccountUser(UserStatus.ACTIVE, listOf(createArea()))
+        val planner = httpClientWithToken(plannerAccount.token())
+        val request = UserRequest(plannerAccount.personId, plannerAccount.email, UserStatus.LOCKED)
+        val userResource = Users.User(plannerAccount.userId, Users())
+
+        planner.get(Users()).apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
+        planner.post(Users()) { setBody(request) }.apply { expectForbiddenWithoutPermission() }
+        planner.put(userResource) { setBody(request) }.apply { expectForbiddenWithoutPermission() }
+        planner.delete(userResource).apply { expectForbiddenWithoutPermission() }
+
+        expectThat(httpClient.get(userResource).body<UserModel>().status).isEqualTo(UserStatus.ACTIVE)
+    }
+
+    private suspend fun HttpResponse.expectForbiddenWithoutPermission() {
+        expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+        expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+    }
+
+    private suspend fun ApplicationTestBuilder.createRole(area: AreaModel): RoleModel =
+        httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+            setBody(RoleRequest("Rolle " + Uuid.random()))
+        }
+            .body()
+
+    private fun newEventRequest(): EventRequest {
+        val start = Clock.System.now() + 1.hours
+        return EventRequest(
+            name = faker.app().name(),
+            type = "SERVICE",
+            startTime = start.toLocalDateTime(TimeZone.UTC),
+            endTime = (start + 2.hours).toLocalDateTime(TimeZone.UTC),
+            location = faker.address().fullAddress(),
+            description = faker.lorem().paragraph(),
+            sequence = emptyMap(),
+        )
+    }
+
+    private class AccountUser(val userId: Uuid, val personId: Uuid, val accountId: Uuid?, val email: String) {
+        fun token(): String = TestTokens.tokenFor(checkNotNull(accountId), email)
     }
 
     private suspend fun ApplicationTestBuilder.createArea(): AreaModel =
@@ -208,6 +351,8 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
     private suspend fun ApplicationTestBuilder.createAccountUser(
         status: UserStatus,
         plannableAreas: List<AreaModel>,
+        email: String = faker.internet().emailAddress(),
+        accountId: Uuid? = Uuid.random(),
     ): AccountUser {
         val person = httpClient.post(Persons()) {
             setBody(
@@ -227,8 +372,6 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
                 ),
             )
         }.body<PersonModel>()
-        val accountId = Uuid.random()
-        val email = faker.internet().emailAddress()
         val userId = transaction {
             val insertedUserId = UserTable.insertAndGetId {
                 it[keycloakId] = accountId
@@ -244,6 +387,6 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
             }
             insertedUserId.value
         }
-        return AccountUser(userId, accountId, email)
+        return AccountUser(userId, person.id, accountId, email)
     }
 }
