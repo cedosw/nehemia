@@ -6,8 +6,4 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 @Serializable
-data class EventAssignmentCreateRequest(
-    val userId: Uuid,
-    val roleId: Uuid,
-    val status: EventAssignmentStatus = EventAssignmentStatus.UNCONFIRMED,
-)
+data class EventAssignmentCreateRequest(val personId: Uuid, val roleId: Uuid)

@@ -14,8 +14,8 @@ class Events {
     class Event(val id: Uuid, val events: Events) {
         @Resource("/assignments")
         class Assignments(val event: Event) {
-            @Resource("/{userId}/{roleId}")
-            class Assignment(val userId: Uuid, val roleId: Uuid, val assignments: Assignments)
+            @Resource("/{personId}/{roleId}")
+            class Assignment(val personId: Uuid, val roleId: Uuid, val assignments: Assignments)
         }
     }
 }

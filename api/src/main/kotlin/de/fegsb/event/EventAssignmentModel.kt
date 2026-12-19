@@ -6,9 +6,4 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 @Serializable
-data class EventAssignmentModel(
-    val eventId: Uuid,
-    val userId: Uuid,
-    val roleId: Uuid,
-    val status: EventAssignmentStatus,
-)
+data class EventAssignmentModel(val eventId: Uuid, val personId: Uuid, val roleId: Uuid)
