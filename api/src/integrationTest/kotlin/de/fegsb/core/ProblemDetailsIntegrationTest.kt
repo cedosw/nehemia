@@ -23,6 +23,7 @@ import io.ktor.server.testing.*
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Test
 import strikt.api.expectThat
+import strikt.assertions.contains
 import strikt.assertions.isEqualTo
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -124,7 +125,7 @@ class ProblemDetailsIntegrationTest : BaseTest() {
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.InternalServerError)
                 expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
-                expectThat(bodyAsText().contains(secretExceptionText)).isEqualTo(false)
+                expectThat(bodyAsText()).not().contains(secretExceptionText)
                 expectThat(body<ProblemDetailsModel>()) {
                     get { code }.isEqualTo(ProblemCode.INTERNER_FEHLER)
                     get { status }.isEqualTo(500)
