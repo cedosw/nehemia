@@ -39,13 +39,13 @@ class RoleRepository {
     }
 
     fun update(areaId: Uuid, id: Uuid, request: RoleRequest): RoleModel = transaction {
+        findInArea(areaId, id) ?: throw EntityNotFoundException("Role", id)
         requireValidName(request)
         requireNameFree(areaId, request.name, ownId = id)
-        val updatedRows = RoleTable.update(where = { (RoleTable.id eq id) and (RoleTable.areaId eq areaId) }) {
+        RoleTable.update(where = { (RoleTable.id eq id) and (RoleTable.areaId eq areaId) }) {
             it[name] = request.name.trim()
             it[mandatory] = request.mandatory
         }
-        if (updatedRows == 0) throw EntityNotFoundException("Role", id)
         findInArea(areaId, id) ?: error("Role not found after update.")
     }
 
