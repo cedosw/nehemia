@@ -1,7 +1,9 @@
 package de.fegsb.event
 
 import de.fegsb.core.EntityNotFoundException
+import kotlinx.datetime.LocalDateTime
 import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
@@ -35,6 +37,25 @@ class EventRepository {
         findById(insertedId.value) ?: error("Event not found after insert.")
     }
 
+    fun createSeries(request: EventSeriesRequest): EventSeriesModel {
+        request.validate()
+
+        return transaction {
+            val created = mutableListOf<EventModel>()
+            val skipped = mutableListOf<EventModel>()
+            request.dates().forEach { date ->
+                val startTime = LocalDateTime(date, request.startTime)
+                val existing = findByTypeAndStartTime(request.type, startTime)
+                if (existing != null) {
+                    skipped += existing
+                } else {
+                    created += create(request.toEventRequest(startTime))
+                }
+            }
+            EventSeriesModel(created, skipped)
+        }
+    }
+
     fun update(id: Uuid, eventRequest: EventRequest): EventModel = transaction {
         val updatedRows = EventTable.update(
             where = { EventTable.id eq id },
@@ -48,6 +69,12 @@ class EventRepository {
         val deletedRows = EventTable.deleteWhere { EventTable.id eq id }
         deletedRows == 1
     }
+
+    private fun findByTypeAndStartTime(type: String, startTime: LocalDateTime): EventModel? = EventTable
+        .selectAll()
+        .where { (EventTable.type eq type) and (EventTable.startTime eq startTime) }
+        .map { it.toEvent() }
+        .firstOrNull()
 
     private fun EventTable.mapRequestToStatement(statement: UpdateBuilder<*>, eventRequest: EventRequest) {
         statement[name] = eventRequest.name

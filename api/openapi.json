@@ -994,6 +994,38 @@
                 }
             }
         },
+        "/api/v1/events/series": {
+            "post": {
+                "operationId": "createEventSeries",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EventSeriesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EventSeriesModel"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "text/plain": {}
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/persons": {
             "post": {
                 "operationId": "createPerson",
@@ -1637,6 +1669,195 @@
                             "null"
                         ],
                         "additionalProperties": {}
+                    }
+                }
+            },
+            "EventSeriesRequest": {
+                "type": "object",
+                "title": "de.fegsb.event.EventSeriesRequest",
+                "required": [
+                    "from",
+                    "to",
+                    "weekday",
+                    "startTime",
+                    "durationMinutes",
+                    "type"
+                ],
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "weekday": {
+                        "type": "string",
+                        "enum": [
+                            "MONDAY",
+                            "TUESDAY",
+                            "WEDNESDAY",
+                            "THURSDAY",
+                            "FRIDAY",
+                            "SATURDAY",
+                            "SUNDAY"
+                        ]
+                    },
+                    "startTime": {
+                        "type": "string"
+                    },
+                    "durationMinutes": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "location": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "EventSeriesModel": {
+                "type": "object",
+                "title": "de.fegsb.event.EventSeriesModel",
+                "required": [
+                    "created",
+                    "skipped"
+                ],
+                "properties": {
+                    "created": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "title": "de.fegsb.event.EventModel",
+                            "required": [
+                                "id",
+                                "type",
+                                "startTime",
+                                "endTime",
+                                "createdAt",
+                                "updatedAt"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "type": {
+                                    "type": "string"
+                                },
+                                "startTime": {
+                                    "type": "string"
+                                },
+                                "endTime": {
+                                    "type": "string"
+                                },
+                                "location": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "description": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "sequence": {
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "additionalProperties": {}
+                                },
+                                "createdAt": {
+                                    "type": "string"
+                                },
+                                "updatedAt": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "skipped": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "title": "de.fegsb.event.EventModel",
+                            "required": [
+                                "id",
+                                "type",
+                                "startTime",
+                                "endTime",
+                                "createdAt",
+                                "updatedAt"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "type": {
+                                    "type": "string"
+                                },
+                                "startTime": {
+                                    "type": "string"
+                                },
+                                "endTime": {
+                                    "type": "string"
+                                },
+                                "location": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "description": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "sequence": {
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "additionalProperties": {}
+                                },
+                                "createdAt": {
+                                    "type": "string"
+                                },
+                                "updatedAt": {
+                                    "type": "string"
+                                }
+                            }
+                        }
                     }
                 }
             },
