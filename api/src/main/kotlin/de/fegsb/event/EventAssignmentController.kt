@@ -1,7 +1,9 @@
 package de.fegsb.event
 
+import de.fegsb.area.RoleRepository
 import de.fegsb.core.Controller
 import de.fegsb.core.describeJson
+import de.fegsb.core.requirePlanningPermission
 import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.resources.*
@@ -12,8 +14,10 @@ import org.koin.core.component.KoinComponent
 import kotlin.uuid.ExperimentalUuidApi
 
 @OptIn(ExperimentalUuidApi::class, ExperimentalKtorApi::class)
-class EventAssignmentController(private val eventAssignmentRepository: EventAssignmentRepository) :
-    KoinComponent,
+class EventAssignmentController(
+    private val eventAssignmentRepository: EventAssignmentRepository,
+    private val roleRepository: RoleRepository,
+) : KoinComponent,
     Controller {
     override fun registerRoutes(route: Route) {
         route.apply {
@@ -24,6 +28,7 @@ class EventAssignmentController(private val eventAssignmentRepository: EventAssi
 
             post<Events.Event.Assignments> { assignments ->
                 val request = call.receive<EventAssignmentCreateRequest>()
+                roleRepository.findAreaId(request.roleId)?.let { call.requirePlanningPermission(it) }
                 val created = eventAssignmentRepository.create(assignments.event.id, request)
                 call.respond(created)
             }.describeJson<EventAssignmentCreateRequest, EventAssignmentModel>(
@@ -33,6 +38,7 @@ class EventAssignmentController(private val eventAssignmentRepository: EventAssi
             )
 
             delete<Events.Event.Assignments.Assignment> { assignment ->
+                roleRepository.findAreaId(assignment.roleId)?.let { call.requirePlanningPermission(it) }
                 val isDeleted = eventAssignmentRepository.delete(
                     eventId = assignment.assignments.event.id,
                     personId = assignment.personId,

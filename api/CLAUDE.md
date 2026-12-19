@@ -26,7 +26,11 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `EntityNotFoundException` geworfen, Controller verwenden keinen Fehlerstatus außer als Argument von `describeJson` (Architekturtest).
 - Anmeldung: `/api/v1/*` verlangt ein Keycloak-JWT (`core/configureAuthentication.kt`, Issuer aus `fegsb.auth.issuer`,
   Schlüssel aus dem JWKS des Issuers). `RequireAccountPermission` lässt nur Kontozugänge mit mindestens einer Berechtigung
-  durch. Für Endpunkte eines Bereichs ruft der Controller zusätzlich `call.requirePlanningPermission(areaId)` auf.
+  durch. Nur Access-Tokens (`typ` `Bearer`) des Clients aus `fegsb.auth.clientId` (`KEYCLOAK_CLIENT_ID`, lokal
+  `nehemia-web`) werden angenommen, ID-Tokens und fremde Clients bekommen 401. Für Endpunkte eines Bereichs ruft der
+  Controller zusätzlich `call.requirePlanningPermission(areaId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle.
+  Schreibwege auf `/users` verlangen alle Berechtigungen (`call.requireAllPermissions()`, nur der Admin), Lesen reicht
+  mit einer Berechtigung. `/openapi.json` ist bewusst ohne Anmeldung erreichbar.
   `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für
   `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Tests nutzen `TestTokens` (eigener Schlüssel, `fegsb.auth.publicKey`),
   `httpClient` meldet sich als Admin an, `httpClientWithToken(token)` als anderes Konto oder ohne Token.

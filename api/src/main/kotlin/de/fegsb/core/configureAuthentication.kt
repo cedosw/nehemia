@@ -21,6 +21,10 @@ import kotlin.uuid.Uuid
 
 const val ACCOUNT_AUTHENTICATION = "account"
 
+const val ACCESS_TOKEN_TYPE = "Bearer"
+const val TOKEN_TYPE_CLAIM = "typ"
+const val AUTHORIZED_PARTY_CLAIM = "azp"
+
 private const val CLOCK_LEEWAY_SECONDS = 5L
 private const val JWKS_CACHE_SIZE = 10L
 private const val JWKS_CACHE_HOURS = 24L
@@ -29,6 +33,7 @@ private const val JWKS_REQUESTS_PER_MINUTE = 10L
 fun Application.configureAuthentication() {
     val authConfig = environment.config.config("fegsb.auth")
     val issuer = authConfig.property("issuer").getString()
+    val clientId = authConfig.property("clientId").getString()
 
     install(Authentication) {
         jwt(ACCOUNT_AUTHENTICATION) {
@@ -36,7 +41,11 @@ fun Application.configureAuthentication() {
             val fixedPublicKey = authConfig.propertyOrNull("publicKey")?.getString()
             if (fixedPublicKey != null) {
                 verifier(
-                    JWT.require(Algorithm.RSA256(fixedPublicKey.toRsaPublicKey(), null)).withIssuer(issuer).build(),
+                    JWT.require(Algorithm.RSA256(fixedPublicKey.toRsaPublicKey(), null))
+                        .withIssuer(issuer)
+                        .withClaim(TOKEN_TYPE_CLAIM, ACCESS_TOKEN_TYPE)
+                        .withClaim(AUTHORIZED_PARTY_CLAIM, clientId)
+                        .build(),
                 )
             } else {
                 val jwksUrl = URI("${issuer.trimEnd('/')}/protocol/openid-connect/certs").toURL()
@@ -44,7 +53,11 @@ fun Application.configureAuthentication() {
                     .cached(JWKS_CACHE_SIZE, JWKS_CACHE_HOURS, TimeUnit.HOURS)
                     .rateLimited(JWKS_REQUESTS_PER_MINUTE, 1, TimeUnit.MINUTES)
                     .build()
-                verifier(jwkProvider, issuer) { acceptLeeway(CLOCK_LEEWAY_SECONDS) }
+                verifier(jwkProvider, issuer) {
+                    acceptLeeway(CLOCK_LEEWAY_SECONDS)
+                    withClaim(TOKEN_TYPE_CLAIM, ACCESS_TOKEN_TYPE)
+                    withClaim(AUTHORIZED_PARTY_CLAIM, clientId)
+                }
             }
             validate { credential -> credential.payload.toTokenIdentity() }
         }

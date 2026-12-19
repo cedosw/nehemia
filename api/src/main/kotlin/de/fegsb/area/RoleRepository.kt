@@ -26,6 +26,10 @@ class RoleRepository {
         RoleTable.selectAll().where { RoleTable.areaId eq areaId }.orderBy(RoleTable.name).map { it.toRole() }
     }
 
+    fun findAreaId(roleId: Uuid): Uuid? = transaction {
+        RoleTable.selectAll().where { RoleTable.id eq roleId }.map { it[RoleTable.areaId].value }.firstOrNull()
+    }
+
     fun create(areaId: Uuid, request: RoleRequest): RoleModel = transaction {
         requireAreaExists(areaId)
         requireValidName(request)

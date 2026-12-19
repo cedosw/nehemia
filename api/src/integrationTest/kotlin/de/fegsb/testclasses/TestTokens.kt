@@ -14,6 +14,7 @@ import kotlin.uuid.Uuid
 
 object TestTokens {
     const val ISSUER = "http://keycloak.test/realms/nehemia"
+    const val CLIENT_ID = "nehemia-web"
     const val ADMIN_EMAIL = "admin@nehemia.test"
 
     private const val RSA_KEY_SIZE = 2048
@@ -32,11 +33,15 @@ object TestTokens {
         givenName: String = "Test",
         familyName: String = "Konto",
         issuer: String = ISSUER,
+        tokenType: String = "Bearer",
+        clientId: String = CLIENT_ID,
         privateKey: RSAPrivateKey = keyPair.private as RSAPrivateKey,
         expiresAt: Date = Date(System.currentTimeMillis() + TOKEN_VALIDITY_MILLIS),
     ): String = JWT.create()
         .withIssuer(issuer)
         .withSubject(accountId.toString())
+        .withClaim("typ", tokenType)
+        .withClaim("azp", clientId)
         .withClaim("email", email)
         .withClaim("email_verified", emailVerified)
         .withClaim("given_name", givenName)

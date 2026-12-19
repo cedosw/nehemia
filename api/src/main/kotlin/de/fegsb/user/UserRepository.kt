@@ -13,13 +13,17 @@ import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
+import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.Uuid
+
+private const val UNIQUE_VIOLATION_STATE = "23505"
 
 class UserRepository(private val personRepository: PersonRepository) {
     fun findAll(): List<UserModel> = transaction {
@@ -47,17 +51,26 @@ class UserRepository(private val personRepository: PersonRepository) {
         findById(insertedId.value) ?: error("User not found after insert.")
     }
 
-    fun signInWithAccount(identity: TokenIdentity, registerIfMissing: Boolean): UserModel? = transaction {
-        val signedInUser = findByKeycloakId(identity.accountId)
-            ?: if (registerIfMissing) bindOrRegisterAccount(identity) else null
+    fun signInWithAccount(identity: TokenIdentity, registerIfMissing: Boolean): UserModel? {
+        fun signInInTransaction(): UserModel? = transaction {
+            val signedInUser = findByKeycloakId(identity.accountId)
+                ?: if (registerIfMissing) bindOrRegisterAccount(identity) else null
 
-        signedInUser?.let { user ->
-            if (user.status == UserStatus.INVITED) {
-                UserTable.update(where = { UserTable.id eq user.id }) { it[status] = UserStatus.ACTIVE }
-                findById(user.id) ?: error("User not found after sign-in.")
-            } else {
-                user
+            signedInUser?.let { user ->
+                if (user.status == UserStatus.INVITED) {
+                    UserTable.update(where = { UserTable.id eq user.id }) { it[status] = UserStatus.ACTIVE }
+                    findById(user.id) ?: error("User not found after sign-in.")
+                } else {
+                    user
+                }
             }
+        }
+
+        return try {
+            signInInTransaction()
+        } catch (exception: ExposedSQLException) {
+            if (exception.sqlState != UNIQUE_VIOLATION_STATE) throw exception
+            signInInTransaction()
         }
     }
 
@@ -82,7 +95,7 @@ class UserRepository(private val personRepository: PersonRepository) {
 
     private fun bindOrRegisterAccount(identity: TokenIdentity): UserModel {
         val existingUser = UserTable.selectAll()
-            .where { UserTable.email eq identity.email }
+            .where { UserTable.email.lowerCase() eq identity.email.lowercase() }
             .map { it.toUser() }
             .firstOrNull()
         if (existingUser != null) {

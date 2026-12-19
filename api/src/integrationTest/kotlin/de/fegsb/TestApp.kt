@@ -6,22 +6,26 @@ import io.ktor.server.config.*
 import io.ktor.server.testing.*
 import org.testcontainers.containers.PostgreSQLContainer
 
-fun MapApplicationConfig.updateConfig(databaseContainer: PostgreSQLContainer<*>?) {
+fun MapApplicationConfig.updateConfig(
+    databaseContainer: PostgreSQLContainer<*>?,
+    adminEmail: String = TestTokens.ADMIN_EMAIL,
+) {
     put("fegsb.db.host", databaseContainer?.host ?: "localhost")
     put("fegsb.db.port", (databaseContainer?.getMappedPort(5432) ?: "1").toString())
     put("fegsb.db.database", databaseContainer?.databaseName ?: "")
     put("fegsb.db.username", databaseContainer?.username ?: "")
     put("fegsb.db.password", databaseContainer?.password ?: "")
     put("fegsb.auth.issuer", TestTokens.ISSUER)
+    put("fegsb.auth.clientId", TestTokens.CLIENT_ID)
     put("fegsb.auth.publicKey", TestTokens.publicKeyBase64)
-    put("fegsb.auth.adminEmail", TestTokens.ADMIN_EMAIL)
+    put("fegsb.auth.adminEmail", adminEmail)
 }
 
-fun testApp(block: suspend ApplicationTestBuilder.() -> Unit) {
+fun testApp(adminEmail: String = TestTokens.ADMIN_EMAIL, block: suspend ApplicationTestBuilder.() -> Unit) {
     testApplication {
         application {
             (environment.config as MapApplicationConfig).apply {
-                updateConfig(SingletonTestContainers.POSTGRES_DB)
+                updateConfig(SingletonTestContainers.POSTGRES_DB, adminEmail)
             }
 
             module()

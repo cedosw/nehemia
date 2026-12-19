@@ -38,6 +38,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -48,7 +68,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "listSongs",
@@ -66,6 +91,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -76,7 +121,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/songs/{id}": {
@@ -122,6 +172,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -142,7 +212,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "deleteSong",
@@ -180,6 +255,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -190,7 +285,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "getSong",
@@ -225,6 +325,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -245,7 +365,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/persons/{id}/roles": {
@@ -294,6 +419,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -314,7 +459,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "listPersonRoles",
@@ -352,6 +502,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -372,7 +542,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/persons/{id}": {
@@ -418,6 +593,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -438,7 +633,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "deletePerson",
@@ -476,6 +676,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -486,7 +706,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "getPerson",
@@ -521,6 +746,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -541,7 +786,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/persons": {
@@ -577,6 +827,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -587,7 +857,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "listPersons",
@@ -605,6 +880,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -615,7 +910,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/users": {
@@ -651,6 +951,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "409": {
                         "description": "Conflict",
                         "content": {
@@ -671,7 +991,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "listUsers",
@@ -689,6 +1014,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -699,7 +1044,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/users/{id}": {
@@ -745,6 +1095,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -765,7 +1135,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "deleteUser",
@@ -803,6 +1178,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -813,7 +1208,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "getUser",
@@ -848,6 +1248,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -868,7 +1288,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/areas/{id}/roles": {
@@ -914,6 +1339,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -944,7 +1389,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "listRoles",
@@ -982,6 +1432,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -1002,7 +1472,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/areas/{id}/roles/{roleId}": {
@@ -1056,6 +1531,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -1086,7 +1581,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "deleteRole",
@@ -1132,6 +1632,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "409": {
                         "description": "Conflict",
                         "content": {
@@ -1152,7 +1672,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/areas/{id}": {
@@ -1198,6 +1723,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -1228,7 +1773,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "deleteArea",
@@ -1266,6 +1816,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "409": {
                         "description": "Conflict",
                         "content": {
@@ -1286,7 +1856,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "getArea",
@@ -1321,6 +1896,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -1341,7 +1936,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/areas": {
@@ -1377,6 +1977,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "409": {
                         "description": "Conflict",
                         "content": {
@@ -1397,7 +2017,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "listAreas",
@@ -1415,6 +2040,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -1425,7 +2070,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/events/{id}/assignments": {
@@ -1471,6 +2121,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -1501,7 +2171,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "listEventAssignments",
@@ -1539,6 +2214,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -1559,7 +2254,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/events/{id}/assignments/{personId}/{roleId}": {
@@ -1615,6 +2315,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -1625,7 +2345,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/events/{id}": {
@@ -1671,6 +2396,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -1691,7 +2436,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "deleteEvent",
@@ -1729,6 +2479,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -1739,7 +2509,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "getEvent",
@@ -1774,6 +2549,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "content": {
@@ -1794,7 +2589,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/events": {
@@ -1830,6 +2630,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -1840,7 +2660,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             },
             "get": {
                 "operationId": "listEvents",
@@ -1858,6 +2683,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -1868,7 +2713,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         },
         "/api/v1/events/series": {
@@ -1904,6 +2754,26 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -1914,7 +2784,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
             }
         }
     },
@@ -2042,6 +2917,9 @@
                             "NICHT_GEFUNDEN",
                             "UNGUELTIGE_ANFRAGE",
                             "ZEITRAUM_ZU_LANG",
+                            "NICHT_ANGEMELDET",
+                            "KEINE_BERECHTIGUNG",
+                            "NUTZER_GESPERRT",
                             "METHODE_NICHT_ERLAUBT",
                             "MEDIENTYP_NICHT_UNTERSTUETZT",
                             "KONFLIKT",
@@ -2167,7 +3045,8 @@
                         "type": "string",
                         "enum": [
                             "MALE",
-                            "FEMALE"
+                            "FEMALE",
+                            "UNKNOWN"
                         ]
                     },
                     "title": {
@@ -2305,7 +3184,8 @@
                         "type": "string",
                         "enum": [
                             "MALE",
-                            "FEMALE"
+                            "FEMALE",
+                            "UNKNOWN"
                         ]
                     },
                     "firstName": {
@@ -2390,7 +3270,6 @@
                 "title": "de.fegsb.user.UserModel",
                 "required": [
                     "id",
-                    "keycloakId",
                     "personId",
                     "email",
                     "status",
@@ -2402,7 +3281,10 @@
                         "type": "string"
                     },
                     "keycloakId": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "personId": {
                         "type": "string"
@@ -2415,8 +3297,7 @@
                         "enum": [
                             "INVITED",
                             "ACTIVE",
-                            "LOCKED",
-                            "ARCHIVED"
+                            "LOCKED"
                         ]
                     },
                     "createdAt": {
@@ -2447,8 +3328,7 @@
                         "enum": [
                             "INVITED",
                             "ACTIVE",
-                            "LOCKED",
-                            "ARCHIVED"
+                            "LOCKED"
                         ]
                     }
                 }
@@ -2863,6 +3743,19 @@
                     }
                 }
             }
+        },
+        "securitySchemes": {
+            "account": {
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "description": "Access token of an account from Keycloak.",
+                "type": "http"
+            }
         }
-    }
+    },
+    "security": [
+        {
+            "account": []
+        }
+    ]
 }
