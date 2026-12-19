@@ -2,6 +2,10 @@
 
 package de.fegsb.core
 
+import de.fegsb.area.AreaController
+import de.fegsb.area.AreaRepository
+import de.fegsb.area.RoleController
+import de.fegsb.area.RoleRepository
 import de.fegsb.core.db.DatabaseFactory
 import de.fegsb.core.db.PostgresDatabaseFactory
 import de.fegsb.event.EventAssignmentController
@@ -37,6 +41,12 @@ val appModule = module {
 
     singleOf(::EventAssignmentController) { bind<Controller>() }
     singleOf(::EventAssignmentRepository)
+
+    singleOf(::AreaController) { bind<Controller>() }
+    singleOf(::AreaRepository)
+
+    singleOf(::RoleController) { bind<Controller>() }
+    singleOf(::RoleRepository)
 
     singleOf(::UserController) { bind<Controller>() }
     singleOf(::UserRepository)

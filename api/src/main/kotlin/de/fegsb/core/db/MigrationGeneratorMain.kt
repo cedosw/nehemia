@@ -1,5 +1,7 @@
 package de.fegsb.core.db
 
+import de.fegsb.area.AreaTable
+import de.fegsb.area.RoleTable
 import de.fegsb.event.EventAssignmentTable
 import de.fegsb.event.EventTable
 import de.fegsb.media.MediaAssetTable
@@ -8,8 +10,6 @@ import de.fegsb.person.PersonTable
 import de.fegsb.song.SongAssetTable
 import de.fegsb.song.SongTable
 import de.fegsb.song.omr.OmrJobTable
-import de.fegsb.user.RoleTable
-import de.fegsb.user.UserRoleTable
 import de.fegsb.user.UserTable
 import io.ktor.server.engine.*
 import org.flywaydb.core.Flyway
@@ -46,6 +46,7 @@ fun main(args: Array<String>) {
 
         val statements = MigrationUtils.statementsRequiredForDatabaseMigration(
             AddressTable,
+            AreaTable,
             EventTable,
             EventAssignmentTable,
             MediaAssetTable,
@@ -55,7 +56,6 @@ fun main(args: Array<String>) {
             SongTable,
             SongAssetTable,
             UserTable,
-            UserRoleTable,
         )
 
         if (statements.isEmpty()) {

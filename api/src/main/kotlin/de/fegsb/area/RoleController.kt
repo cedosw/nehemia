@@ -1,0 +1,51 @@
+@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+
+package de.fegsb.area
+
+import de.fegsb.core.Controller
+import de.fegsb.core.describeJson
+import io.ktor.http.*
+import io.ktor.server.request.*
+import io.ktor.server.resources.delete
+import io.ktor.server.resources.get
+import io.ktor.server.resources.post
+import io.ktor.server.resources.put
+import io.ktor.server.response.*
+import io.ktor.server.routing.Route
+import io.ktor.utils.io.ExperimentalKtorApi
+import org.koin.core.component.KoinComponent
+
+@OptIn(ExperimentalKtorApi::class)
+class RoleController(private val roleRepository: RoleRepository) :
+    KoinComponent,
+    Controller {
+    override fun registerRoutes(route: Route) {
+        route.apply {
+            get<Areas.Area.Roles> { roles ->
+                call.respond(roleRepository.findByAreaId(roles.area.id))
+            }.describeJson<List<RoleModel>>("listRoles", HttpStatusCode.NotFound)
+            post<Areas.Area.Roles> { roles ->
+                val createdRole = roleRepository.create(roles.area.id, call.receive<RoleRequest>())
+                call.respond(createdRole)
+            }.describeJson<RoleRequest, RoleModel>(
+                "createRole",
+                HttpStatusCode.BadRequest,
+                HttpStatusCode.NotFound,
+                HttpStatusCode.Conflict,
+            )
+            put<Areas.Area.Roles.Role> { role ->
+                val updatedRole = roleRepository.update(role.roles.area.id, role.roleId, call.receive<RoleRequest>())
+                call.respond(updatedRole)
+            }.describeJson<RoleRequest, RoleModel>(
+                "updateRole",
+                HttpStatusCode.BadRequest,
+                HttpStatusCode.NotFound,
+                HttpStatusCode.Conflict,
+            )
+            delete<Areas.Area.Roles.Role> { role ->
+                val isDeleted = roleRepository.delete(role.roles.area.id, role.roleId)
+                call.respond(mapOf("isDeleted" to isDeleted))
+            }.describeJson<Map<String, Boolean>>("deleteRole", HttpStatusCode.Conflict)
+        }
+    }
+}
