@@ -25,7 +25,7 @@ Ein Zugang, der nur erlaubt, die eigenen Verfügbarkeiten zu sehen und anzugeben
 _Avoid_: Magic Link, Einladungslink
 
 **Gebundenes Gerät**:
-Ein Zugang für die App auf einem Gerät, entstanden durch Öffnen des persönlichen Links in der App. Erlaubt dasselbe wie der persönliche Link und gilt bis zum Widerruf, auch wenn der Link ersetzt wird.
+Ein Zugang für die App auf einem Gerät, entstanden durch Öffnen des persönlichen Links in der App. Erlaubt dasselbe wie der persönliche Link und gilt bis zum Widerruf, auch wenn der Link ersetzt wird. Widerrufen kann es der Planer oder der Nutzer selbst, indem er sich in der App abmeldet.
 _Avoid_: Token, Gerätetoken
 
 **Kontozugang**:
@@ -61,7 +61,7 @@ Die Einteilung einer Person in einer Rolle zu einer Veranstaltung. Ist reine Pla
 _Avoid_: Assignment (im Code `EventAssignment`), Dienstplan (die Gesamtheit aller Diensteinteilungen)
 
 **Verfügbarkeitsabfrage**:
-Die Frage an die Personen eines Bereichs, an welchen Veranstaltungen aus einer festgelegten Liste sie können, mit einer Frist.
+Die Frage an die Personen eines Bereichs, an welchen Veranstaltungen aus einer festgelegten Liste sie können, mit einer Frist. Läuft, bis der Planer sie abschließt, meist nach der Frist, wenn er die Diensteinteilung vorgenommen hat.
 _Avoid_: Umfrage, Planungszeitraum (es gibt keinen Zeitraum, nur die Liste der Veranstaltungen)
 
 **Verfügbarkeit**:
@@ -101,4 +101,5 @@ _Avoid_: Asset (im Code `MediaAsset`)
 - Eine **Verfügbarkeitsabfrage** gehört zu genau einem **Bereich** und enthält beliebig viele **Veranstaltungen**. Eine Veranstaltung kann in mehreren Verfügbarkeitsabfragen stehen, die Verfügbarkeiten dazu bleiben dieselben.
 - Eine **Verfügbarkeit** gilt für eine **Person** und eine **Veranstaltung**, nicht für eine Rolle. Zusätzlich kann eine Person pro **Verfügbarkeitsabfrage** einen allgemeinen Kommentar abgeben.
 - Eine **Person** ist für eine **Verfügbarkeitsabfrage** offen, solange ihr zu mindestens einer Veranstaltung der Abfrage eine Verfügbarkeit fehlt. Erinnerungen gehen nur an Personen, die offen sind.
+- Die **Frist** steuert nur die Erinnerungen. Eine Verfügbarkeit lässt sich angeben und ändern, solange mindestens eine nicht abgeschlossene **Verfügbarkeitsabfrage** ihre Veranstaltung enthält. Spätere Absagen laufen außerhalb von Nehemia.
 - Ein **Lied** hat beliebig viele **Liedanhänge**, aus einem PDF-Liedanhang kann eine **Notenerkennung** einen weiteren Liedanhang erzeugen.
