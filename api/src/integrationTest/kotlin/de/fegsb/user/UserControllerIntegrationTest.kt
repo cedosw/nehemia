@@ -2,6 +2,8 @@
 
 package de.fegsb.user
 
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -76,6 +78,11 @@ class UserControllerIntegrationTest : BaseTest() {
         httpClient.post(Users()) { setBody(secondUserRequest) }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.Conflict)
+                expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
+                expectThat(body<ProblemDetailsModel>()) {
+                    get { code }.isEqualTo(ProblemCode.KONFLIKT)
+                    get { status }.isEqualTo(409)
+                }
             }
     }
 

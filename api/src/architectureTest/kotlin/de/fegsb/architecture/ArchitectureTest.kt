@@ -139,9 +139,8 @@ class ArchitectureTest {
     fun `Controller antworten Fehler nicht selbst`(): Unit {
         files.filter { it.hasSuffix("Controller") }.assertFalse(
             additionalMessage = "Fehlerantworten entstehen zentral als Problem Details: fachliche Exception aus core " +
-                "werfen statt call.respond(HttpStatusCode…). $ADR",
-        ) { file -> RESPOND_WITH_STATUS.containsMatchIn(file.text) }
+                "werfen statt einen Fehlerstatus in einem Controller zu verwenden (erlaubt nur als Argument von " +
+                "describeJson). $ADR",
+        ) { file -> errorStatusReferences(file.text).isNotEmpty() }
     }
 }
-
-private val RESPOND_WITH_STATUS = Regex("""\.respond\w*\(\s*HttpStatusCode\.""")

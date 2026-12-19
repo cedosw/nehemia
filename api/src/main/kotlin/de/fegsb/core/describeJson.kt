@@ -15,7 +15,7 @@ inline fun <reified Response : Any> Route.describeJson(operationId: String, vara
             HttpStatusCode.OK {
                 schema = jsonSchema<Response>()
             }
-            describeErrors(errors.toList())
+            describeErrors(errors.toList() + badRequestWhenPathHasParameter())
         }
     }
 
@@ -46,3 +46,6 @@ fun Responses.Builder.describeErrors(errors: List<HttpStatusCode>) {
         }
     }
 }
+
+fun Route.badRequestWhenPathHasParameter(): List<HttpStatusCode> =
+    if (toString().contains('{')) listOf(HttpStatusCode.BadRequest) else emptyList()

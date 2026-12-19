@@ -72,4 +72,22 @@ class OpenApiSpecIntegrationTest : BaseTest() {
                 ).isEmpty()
             }
     }
+
+    @Test
+    fun shouldDescribeBadRequestForEveryOperationWithPathParameter() = testApp {
+        httpClient.get("/openapi.json")
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                val paths = body<JsonObject>().getValue("paths").jsonObject
+                val operationsWithoutBadRequest = paths.filterKeys { it.contains('{') }.flatMap { (path, pathItem) ->
+                    pathItem.jsonObject
+                        .filterValues { it.jsonObject.getValue("responses").jsonObject["400"] == null }
+                        .keys
+                        .map { method -> "$method $path" }
+                }
+                expectThat(operationsWithoutBadRequest).describedAs(
+                    "Operationen mit Pfad-Parametern ohne 400-Antwort, Route mit describeJson beschreiben",
+                ).isEmpty()
+            }
+    }
 }
