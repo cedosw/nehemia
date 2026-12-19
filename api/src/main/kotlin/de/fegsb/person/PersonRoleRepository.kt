@@ -53,7 +53,7 @@ class PersonRoleRepository {
                 it[roleId] = EntityID(newRoleId, RoleTable)
             }
         }
-        findByPersonId(personId)
+        findByPersonIds(listOf(personId))[personId].orEmpty()
     }
 
     private fun requirePersonExists(personId: Uuid) {
