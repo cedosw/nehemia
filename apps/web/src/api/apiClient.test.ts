@@ -15,6 +15,7 @@ const maria: PersonModel = {
     emailAddresses: ['maria@example.org'],
     phoneNumbers: [],
     attributes: {},
+    roles: [],
     createdAt: '2026-01-01T10:00:00',
     updatedAt: '2026-01-01T10:00:00',
     address: {
@@ -34,6 +35,20 @@ describe('API-Client', () => {
         const result = await listPersons({ baseUrl })
 
         expect(result.data).toEqual([maria])
+    })
+
+    it('sendet das Token des Planers als Bearer-Token', async () => {
+        let authorization: string | null = null
+        server.use(
+            http.get(`${baseUrl}/api/v1/persons`, ({ request }) => {
+                authorization = request.headers.get('Authorization')
+                return HttpResponse.json([])
+            }),
+        )
+
+        await listPersons({ baseUrl, auth: 'planer-token' })
+
+        expect(authorization).toBe('Bearer planer-token')
     })
 
     it('verwirft Antworten, die nicht zum Vertrag der API passen', async () => {
