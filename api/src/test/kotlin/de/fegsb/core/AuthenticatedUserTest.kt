@@ -15,7 +15,7 @@ class AuthenticatedUserTest {
 
     @Test
     fun shouldPlanOnlyAreaWithPermission() {
-        val user = AuthenticatedUser(plannableAreaIds = setOf(areaA), hasAllPermissions = false)
+        val user = AuthenticatedUser(userId = Uuid.random(), plannableAreaIds = setOf(areaA), hasAllPermissions = false)
 
         expectThat(user.mayPlan(areaA)).isTrue()
         expectThat(user.mayPlan(areaB)).isFalse()
@@ -23,21 +23,21 @@ class AuthenticatedUserTest {
 
     @Test
     fun shouldHaveNoPermissionWithoutAreas() {
-        val user = AuthenticatedUser(plannableAreaIds = emptySet(), hasAllPermissions = false)
+        val user = AuthenticatedUser(userId = Uuid.random(), plannableAreaIds = emptySet(), hasAllPermissions = false)
 
         expectThat(user.hasAnyPermission()).isFalse()
     }
 
     @Test
     fun shouldHaveAnyPermissionWithOneArea() {
-        val user = AuthenticatedUser(plannableAreaIds = setOf(areaA), hasAllPermissions = false)
+        val user = AuthenticatedUser(userId = Uuid.random(), plannableAreaIds = setOf(areaA), hasAllPermissions = false)
 
         expectThat(user.hasAnyPermission()).isTrue()
     }
 
     @Test
     fun shouldPlanEveryAreaWithAllPermissions() {
-        val user = AuthenticatedUser(plannableAreaIds = emptySet(), hasAllPermissions = true)
+        val user = AuthenticatedUser(userId = Uuid.random(), plannableAreaIds = emptySet(), hasAllPermissions = true)
 
         expectThat(user.hasAnyPermission()).isTrue()
         expectThat(user.mayPlan(areaB)).isTrue()

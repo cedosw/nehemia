@@ -1,0 +1,16 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
+package de.fegsb.availability
+
+import kotlinx.datetime.LocalDateTime
+import kotlinx.serialization.Serializable
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+@Serializable
+data class AvailabilityRequestCreateRequest(
+    val areaId: Uuid,
+    val title: String,
+    val deadline: LocalDateTime,
+    val eventIds: List<Uuid>,
+)
