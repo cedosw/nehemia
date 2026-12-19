@@ -7,6 +7,8 @@ import de.fegsb.area.Areas
 import de.fegsb.area.RoleModel
 import de.fegsb.area.RoleRequest
 import de.fegsb.area.RoleTable
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -14,8 +16,6 @@ import de.fegsb.person.PersonRequest
 import de.fegsb.person.PersonStatus
 import de.fegsb.person.PersonTable
 import de.fegsb.person.Persons
-import de.fegsb.core.ProblemCode
-import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.testApp
 import de.fegsb.testclasses.BaseTest
 import de.fegsb.user.UserStatus
@@ -184,7 +184,7 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.Conflict)
                 expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
-            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.ROLLE_IN_VERWENDUNG)
+                expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.ROLLE_IN_VERWENDUNG)
             }
     }
 

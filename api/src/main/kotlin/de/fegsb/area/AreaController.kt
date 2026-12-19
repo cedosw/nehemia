@@ -31,13 +31,12 @@ class AreaController(private val areaRepository: AreaRepository) :
             post<Areas> {
                 val createdArea = areaRepository.create(call.receive<AreaRequest>())
                 call.respond(createdArea)
-            }.describeJson<AreaRequest, AreaModel>("createArea", HttpStatusCode.BadRequest, HttpStatusCode.Conflict)
+            }.describeJson<AreaRequest, AreaModel>("createArea", HttpStatusCode.Conflict)
             put<Areas.Area> { area ->
                 val updatedArea = areaRepository.update(area.id, call.receive<AreaRequest>())
                 call.respond(updatedArea)
             }.describeJson<AreaRequest, AreaModel>(
                 "updateArea",
-                HttpStatusCode.BadRequest,
                 HttpStatusCode.NotFound,
                 HttpStatusCode.Conflict,
             )

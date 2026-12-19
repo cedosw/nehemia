@@ -56,7 +56,12 @@ class AreaRepository {
             val sameName = AreaTable.name eq name.trim()
             if (ownId == null) sameName else sameName and (AreaTable.id neq ownId)
         }
-        if (!sameNameQuery.empty()) throw ProblemException(ProblemCode.BEREICH_EXISTIERT_BEREITS, "Area $name already exists.")
+        if (!sameNameQuery.empty()) {
+            throw ProblemException(
+                ProblemCode.BEREICH_EXISTIERT_BEREITS,
+                "Area $name already exists.",
+            )
+        }
     }
 
     private fun ResultRow.toArea(): AreaModel = AreaModel(

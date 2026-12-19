@@ -29,7 +29,6 @@ class RoleController(private val roleRepository: RoleRepository) :
                 call.respond(createdRole)
             }.describeJson<RoleRequest, RoleModel>(
                 "createRole",
-                HttpStatusCode.BadRequest,
                 HttpStatusCode.NotFound,
                 HttpStatusCode.Conflict,
             )
@@ -38,7 +37,6 @@ class RoleController(private val roleRepository: RoleRepository) :
                 call.respond(updatedRole)
             }.describeJson<RoleRequest, RoleModel>(
                 "updateRole",
-                HttpStatusCode.BadRequest,
                 HttpStatusCode.NotFound,
                 HttpStatusCode.Conflict,
             )
