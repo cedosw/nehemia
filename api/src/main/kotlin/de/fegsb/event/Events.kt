@@ -7,6 +7,9 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalUuidApi::class)
 @Resource("/events")
 class Events {
+    @Resource("/series")
+    class Series(val events: Events)
+
     @Resource("/{id}")
     class Event(val id: Uuid, val events: Events) {
         @Resource("/assignments")
