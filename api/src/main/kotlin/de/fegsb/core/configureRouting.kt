@@ -12,13 +12,20 @@ fun Application.configureRouting() {
     val controllers: List<Controller> = getKoin().getAll<Controller>()
 
     val accountResolver: AccountResolver = getKoin().get()
+    val linkResolver: LinkResolver = getKoin().get()
 
     routing {
         route("/api") {
             route("/v1") {
                 authenticate(ACCOUNT_AUTHENTICATION) {
                     install(RequireAccountPermission) { this.accountResolver = accountResolver }
-                    controllers.forEach {
+                    controllers.filter { it.authentication == ACCOUNT_AUTHENTICATION }.forEach {
+                        it.registerRoutes(this)
+                    }
+                }
+                authenticate(LINK_AUTHENTICATION) {
+                    install(RequireLink) { this.linkResolver = linkResolver }
+                    controllers.filter { it.authentication == LINK_AUTHENTICATION }.forEach {
                         it.registerRoutes(this)
                     }
                 }

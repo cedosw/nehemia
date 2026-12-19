@@ -18,9 +18,14 @@ import de.fegsb.person.PersonRoleController
 import de.fegsb.person.PersonRoleRepository
 import de.fegsb.song.SongController
 import de.fegsb.song.SongRepository
+import de.fegsb.user.MeController
+import de.fegsb.user.PersonalLinkCipher
+import de.fegsb.user.PersonalLinkController
+import de.fegsb.user.PersonalLinkRepository
 import de.fegsb.user.PlanningPermissionRepository
 import de.fegsb.user.UserAccountResolver
 import de.fegsb.user.UserController
+import de.fegsb.user.UserLinkResolver
 import de.fegsb.user.UserRepository
 import io.ktor.server.application.*
 import io.ktor.server.config.*
@@ -58,6 +63,18 @@ val appModule = module {
     singleOf(::UserController) { bind<Controller>() }
     singleOf(::UserRepository)
     singleOf(::PlanningPermissionRepository)
+    single { PersonalLinkCipher(get<ApplicationConfig>().propertyOrNull("link.key")?.getString()) }
+    single {
+        PersonalLinkRepository(
+            personRepository = get(),
+            userRepository = get(),
+            cipher = get(),
+            webUrl = get<ApplicationConfig>().property("web.url").getString(),
+        )
+    }
+    singleOf(::PersonalLinkController) { bind<Controller>() }
+    singleOf(::MeController) { bind<Controller>() }
+    singleOf(::UserLinkResolver) { bind<LinkResolver>() }
     single<AccountResolver> {
         UserAccountResolver(
             userRepository = get(),

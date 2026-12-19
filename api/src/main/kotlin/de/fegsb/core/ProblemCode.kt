@@ -7,6 +7,7 @@ enum class ProblemCode(val status: HttpStatusCode) {
     UNGUELTIGE_ANFRAGE(HttpStatusCode.BadRequest),
     ZEITRAUM_ZU_LANG(HttpStatusCode.BadRequest),
     NICHT_ANGEMELDET(HttpStatusCode.Unauthorized),
+    LINK_UNGUELTIG(HttpStatusCode.Unauthorized),
     KEINE_BERECHTIGUNG(HttpStatusCode.Forbidden),
     NUTZER_GESPERRT(HttpStatusCode.Forbidden),
     METHODE_NICHT_ERLAUBT(HttpStatusCode.MethodNotAllowed),
