@@ -11,8 +11,10 @@ import de.fegsb.person.PersonRequest
 import de.fegsb.person.PersonStatus
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
@@ -95,7 +97,9 @@ class UserRepository(private val personRepository: PersonRepository) {
 
     private fun bindOrRegisterAccount(identity: TokenIdentity): UserModel {
         val existingUser = UserTable.selectAll()
-            .where { UserTable.email.lowerCase() eq identity.email.lowercase() }
+            .where {
+                (UserTable.email.lowerCase() eq identity.email.lowercase()) and UserTable.keycloakId.isNull()
+            }
             .map { it.toUser() }
             .firstOrNull()
         if (existingUser != null) {
