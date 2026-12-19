@@ -134,4 +134,14 @@ class ArchitectureTest {
                 file.classes().any { it.hasAnnotationWithName("Resource") }
         }
     }
+
+    @Test
+    fun `Controller antworten Fehler nicht selbst`(): Unit {
+        files.filter { it.hasSuffix("Controller") }.assertFalse(
+            additionalMessage = "Fehlerantworten entstehen zentral als Problem Details: fachliche Exception aus core " +
+                "werfen statt call.respond(HttpStatusCode…). $ADR",
+        ) { file -> RESPOND_WITH_STATUS.containsMatchIn(file.text) }
+    }
 }
+
+private val RESPOND_WITH_STATUS = Regex("""\.respond\w*\(\s*HttpStatusCode\.""")

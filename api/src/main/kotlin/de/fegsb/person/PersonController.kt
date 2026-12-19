@@ -1,6 +1,7 @@
 package de.fegsb.person
 
 import de.fegsb.core.Controller
+import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.describeJson
 import io.ktor.http.*
 import io.ktor.server.request.*
@@ -26,9 +27,7 @@ class PersonController(private val personRepository: PersonRepository) :
             get<Persons.Person> { person ->
                 val foundPerson = personRepository.findById(person.id)
 
-                foundPerson?.let {
-                    call.respond(it)
-                } ?: call.respond(HttpStatusCode.NotFound)
+                call.respond(foundPerson ?: throw EntityNotFoundException("Person", person.id))
             }.describeJson<PersonModel>("getPerson", HttpStatusCode.NotFound)
             post<Persons> {
                 val createPersonRequest = call.receive<PersonRequest>()

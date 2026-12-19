@@ -25,6 +25,7 @@ abstract class BaseTest {
             install(Resources)
             install(ContentNegotiation) {
                 json(jsonModule)
+                json(jsonModule, Application.ProblemJson)
             }
 
             defaultRequest {
