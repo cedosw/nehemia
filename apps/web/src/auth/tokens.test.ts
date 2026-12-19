@@ -89,6 +89,12 @@ describe('endKeycloakSession', () => {
         expect(received?.searchParams.get('client_id')).toBe('nehemia-web')
     })
 
+    it('wirft nicht, wenn Keycloak nicht erreichbar ist', async () => {
+        server.use(http.get(`${issuer}/protocol/openid-connect/logout`, () => HttpResponse.error()))
+
+        await endKeycloakSession(issuer, 'nehemia-web', 'id-token')
+    })
+
     it('ruft Keycloak nicht auf, wenn es kein ID-Token gibt', async () => {
         await endKeycloakSession(issuer, 'nehemia-web', undefined)
     })

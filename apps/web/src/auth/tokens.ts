@@ -68,5 +68,9 @@ export async function endKeycloakSession(issuer: string, clientId: string, idTok
     const url = new URL(logoutEndpoint(issuer))
     url.searchParams.set('id_token_hint', idToken)
     url.searchParams.set('client_id', clientId)
-    await fetch(url)
+    try {
+        await fetch(url)
+    } catch {
+        // Keycloak nicht erreichbar: die lokale Abmeldung darf trotzdem nicht scheitern
+    }
 }

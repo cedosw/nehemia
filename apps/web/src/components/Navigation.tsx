@@ -17,7 +17,7 @@ export function Navigation({ userName, signOutAction }: { userName: string; sign
     return (
         <header className="border-b border-border bg-card">
             <nav aria-label="Hauptnavigation" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
-                <span className="font-heading text-lg font-semibold">Nehemia</span>
+                <span className="text-lg font-semibold">Nehemia</span>
                 <ul className="flex flex-wrap gap-1">
                     {links.map(({ href, label }) => {
                         const isActive = pathname === href || pathname?.startsWith(`${href}/`)
