@@ -23,12 +23,13 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Abhängigkeiten kommen über den Konstruktor. Eingetragen werden sie in `core/configureDependencyInjection.kt` mit
   `singleOf(::FooController) { bind<Controller>() }`.
 - Payload mit `call.receive<FooRequest>()`, Antwort mit `call.respond(...)`. Fehlende Einträge bei `get` werden als
-  `EntityNotFoundException` geworfen, Controller antworten nie selbst mit einem Fehlerstatus (Architekturtest).
+  `EntityNotFoundException` geworfen, Controller verwenden keinen Fehlerstatus außer als Argument von `describeJson` (Architekturtest).
 - Fehler sind Problem Details nach RFC 9457 (`application/problem+json`, `ProblemDetailsModel`) mit stabilem `code`
-  (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `KONFLIKT`, `INTERNER_FEHLER`). Fachliche Fehler werfen
+  (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `METHODE_NICHT_ERLAUBT`, `MEDIENTYP_NICHT_UNTERSTUETZT`,
+  `KONFLIKT`, `INTERNER_FEHLER`). Fachliche Fehler werfen
   Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,
   `InvalidRequestException` 400, `ConflictException` 409), `core/configureExceptionHandling.kt` bildet sie zentral auf
-  HTTP ab, ebenso unlesbare Anfragen (400), unbekannte Routen (404) und alle anderen Exceptions (500 ohne Exception-Text).
+  HTTP ab, ebenso unlesbare Anfragen (400), unbekannte Routen (404), falsche Methode (405), falschen Content-Type (415) und alle anderen Exceptions (500 ohne Exception-Text).
   Ein neuer Fehlerfall ergänzt höchstens einen `ProblemCode`. Controller fangen keine Exceptions ab. Verletzte interne
   Invarianten sind `error(...)` und bleiben 500.
 

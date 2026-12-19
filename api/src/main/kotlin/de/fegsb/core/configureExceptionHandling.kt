@@ -15,6 +15,9 @@ fun Application.configureExceptionHandling() {
         exception<BadRequestException> { call, _ ->
             call.respondProblem(ProblemCode.UNGUELTIGE_ANFRAGE, "The request could not be read.")
         }
+        exception<UnsupportedMediaTypeException> { call, _ ->
+            call.respondProblem(ProblemCode.MEDIENTYP_NICHT_UNTERSTUETZT, "The content type is not supported.")
+        }
         exception<ContentTransformationException> { call, _ ->
             call.respondProblem(ProblemCode.UNGUELTIGE_ANFRAGE, "The request body could not be read.")
         }
@@ -27,6 +30,12 @@ fun Application.configureExceptionHandling() {
         }
         status(HttpStatusCode.NotFound) { call, _ ->
             call.respondProblem(ProblemCode.NICHT_GEFUNDEN, "Resource not found.")
+        }
+        status(HttpStatusCode.UnsupportedMediaType) { call, _ ->
+            call.respondProblem(ProblemCode.MEDIENTYP_NICHT_UNTERSTUETZT, "The content type is not supported.")
+        }
+        status(HttpStatusCode.MethodNotAllowed) { call, _ ->
+            call.respondProblem(ProblemCode.METHODE_NICHT_ERLAUBT, "The method is not allowed for this resource.")
         }
     }
 }

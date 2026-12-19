@@ -1,5 +1,7 @@
 package de.fegsb.person
 
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.testApp
 import de.fegsb.testclasses.BaseTest
 import io.ktor.client.call.*
@@ -105,6 +107,13 @@ class PersonControllerIntegrationTest : BaseTest() {
         httpClient.get(Persons.Person(createdPerson.id, Persons()))
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+                expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
+                expectThat(body<ProblemDetailsModel>()) {
+                    get { code }.isEqualTo(ProblemCode.NICHT_GEFUNDEN)
+                    get { status }.isEqualTo(404)
+                    get { type }.isEqualTo("about:blank")
+                    get { title }.isEqualTo("Not Found")
+                }
             }
     }
 
@@ -113,6 +122,7 @@ class PersonControllerIntegrationTest : BaseTest() {
         httpClient.put(Persons.Person(Uuid.random(), Persons())) { setBody(randomPersonRequest()) }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+                expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.NICHT_GEFUNDEN)
             }
     }
 
@@ -121,6 +131,8 @@ class PersonControllerIntegrationTest : BaseTest() {
         httpClient.post(Persons()) { setBody(randomPersonRequest().copy(address = null, addressId = null)) }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+                expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
+                expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
             }
     }
 
@@ -132,6 +144,7 @@ class PersonControllerIntegrationTest : BaseTest() {
             setBody(randomPersonRequest().copy(address = null, addressId = null))
         }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
         }
     }
 
