@@ -9,7 +9,7 @@ export function ApiFehler({ failure }: { failure: ApiFailure }) {
     }
     return (
         <Alert variant="destructive" className="m-6 w-auto">
-            <AlertDescription className="text-destructive">{errorMessageFor(failure.code)}</AlertDescription>
+            <AlertDescription>{errorMessageFor(failure.code)}</AlertDescription>
         </Alert>
     )
 }
