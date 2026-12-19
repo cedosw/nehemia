@@ -6,20 +6,62 @@ import type { VarianteProps } from "./prototyp";
 
 const knoepfe: Record<Antwort, { text: string; zeichen: string; farbe: string; aktiv: string }> = {
   ja: { text: "Ja", zeichen: "✓", farbe: "border-green-600 text-green-800", aktiv: "bg-green-600 text-white border-green-600" },
-  "wenn-noetig": { text: "Notfalls", zeichen: "~", farbe: "border-amber-500 text-amber-800", aktiv: "bg-amber-500 text-white border-amber-500" },
+  "wenn-noetig": { text: "Wenn nötig", zeichen: "~", farbe: "border-amber-500 text-amber-800", aktiv: "bg-amber-500 text-white border-amber-500" },
   nein: { text: "Nein", zeichen: "✕", farbe: "border-red-600 text-red-800", aktiv: "bg-red-600 text-white border-red-600" },
 };
 
-export function ListeMitVorauswahl({ zustand, setZustand }: VarianteProps) {
+export function ListeMitVorauswahl(props: VarianteProps) {
+  const [ansicht, setAnsicht] = useState<"uebersicht" | "abfrage" | "keine">("uebersicht");
+  const beantwortet = veranstaltungen.filter((v) => props.zustand.antworten[v.id]).length;
+
+  if (ansicht === "abfrage") return <Abfrage {...props} zurueck={() => setAnsicht("uebersicht")} />;
+
+  return (
+    <div className="flex flex-col">
+      <header className="bg-stone-900 p-5 text-white">
+        <h1 className="text-2xl font-bold">Hallo {abfrage.person}</h1>
+        <p className="mt-1 text-stone-300">Hier fragt {abfrage.planer} ab, wann du bei der Musik dabei sein kannst.</p>
+      </header>
+      <div className="flex flex-col gap-3 p-4">
+        {ansicht === "keine" ? (
+          <p className="rounded-xl bg-white p-4 text-stone-600">Gerade keine offene Abfrage. Du bekommst Bescheid, sobald es eine neue gibt.</p>
+        ) : (
+          <button onClick={() => setAnsicht("abfrage")} className="rounded-xl border-2 border-stone-300 bg-white p-4 text-left">
+            <b>{abfrage.titel}</b>
+            <span className="block text-base text-stone-600">bitte bis {abfrage.frist}</span>
+            <span className={`mt-1 block text-base font-semibold ${beantwortet === veranstaltungen.length ? "text-green-800" : "text-amber-800"}`}>
+              {beantwortet} von {veranstaltungen.length} beantwortet
+            </span>
+          </button>
+        )}
+        <button onClick={() => setAnsicht(ansicht === "keine" ? "uebersicht" : "keine")} className="self-start text-xs text-fuchsia-700 underline">
+          Prototyp: {ansicht === "keine" ? "laufende Abfrage zeigen" : "Zustand ohne laufende Abfrage zeigen"}
+        </button>
+        <AppHinweis />
+      </div>
+    </div>
+  );
+}
+
+function AppHinweis() {
+  return (
+    <p className="mt-4 rounded-xl border border-stone-200 p-3 text-base text-stone-600">
+      Lieber als App mit Erinnerung aufs Handy? <a className="underline">App Store</a> · <a className="underline">Google Play</a>
+      <span className="block text-sm">Danach diesen Link einmal in der App öffnen.</span>
+    </p>
+  );
+}
+
+function Abfrage({ zustand, setZustand, zurueck }: VarianteProps & { zurueck: () => void }) {
   const [kommentarOffen, setKommentarOffen] = useState<Record<string, boolean>>({});
-  const [gespeichertUm, setGespeichertUm] = useState<number | null>(null);
+  const [gespeichert, setGespeichert] = useState(false);
   const hatAntworten = Object.keys(zustand.antworten).length > 0;
   const [einstiegGezeigt, setEinstiegGezeigt] = useState(hatAntworten);
   const offen = veranstaltungen.filter((v) => !zustand.antworten[v.id]).length;
 
   function speichere(neu: typeof zustand) {
     setZustand(neu);
-    setGespeichertUm(Date.now());
+    setGespeichert(true);
   }
 
   function alleAuf(a: Antwort) {
@@ -30,7 +72,8 @@ export function ListeMitVorauswahl({ zustand, setZustand }: VarianteProps) {
   return (
     <div className="flex flex-col">
       <header className="bg-stone-900 p-5 text-white">
-        <h1 className="text-2xl font-bold">Hallo {abfrage.person}</h1>
+        <button onClick={zurueck} className="mb-2 text-base text-stone-300">‹ Alle Abfragen</button>
+        <h1 className="text-2xl font-bold">{abfrage.titel}</h1>
         <p className="mt-1 text-stone-300">
           Wann kannst du bei der Musik dabei sein? Frage von {abfrage.planer}, bitte bis <b className="text-white">{abfrage.frist}</b>.
         </p>
@@ -57,7 +100,7 @@ export function ListeMitVorauswahl({ zustand, setZustand }: VarianteProps) {
           <div className={`sticky top-0 z-10 px-4 py-3 text-base font-semibold ${offen === 0 ? "bg-green-100 text-green-900" : "bg-amber-100 text-amber-900"}`}>
             {offen === 0 ? "Fertig, alles beantwortet ✓" : `Noch ${offen} ${offen === 1 ? "Termin" : "Termine"} offen`}
             <span className="block text-sm font-normal">
-              Jede Antwort wird sofort gespeichert{gespeichertUm ? " ✓" : ""}. Ändern geht bis {abfrage.frist}.
+              Jede Antwort wird sofort gespeichert{gespeichert ? " ✓" : ""}. Ändern geht auch nach der Frist, bis {abfrage.planer} die Planung abschließt.
             </span>
           </div>
           <ul className="flex flex-col gap-3 p-3">
@@ -109,6 +152,7 @@ export function ListeMitVorauswahl({ zustand, setZustand }: VarianteProps) {
                 />
               </label>
             </li>
+            <li><AppHinweis /></li>
           </ul>
         </>
       )}

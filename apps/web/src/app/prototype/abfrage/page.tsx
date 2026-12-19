@@ -3,5 +3,5 @@ import { Prototyp } from "./prototyp";
 
 export default async function Page({ searchParams }: PageProps<"/prototype/abfrage">) {
   const { variant } = await searchParams;
-  return <Prototyp variant={typeof variant === "string" ? variant : "A"} />;
+  return <Prototyp variant={typeof variant === "string" ? variant : "D"} />;
 }

@@ -12,7 +12,7 @@ const varianten = [
   { key: "A", name: "Schritt für Schritt" },
   { key: "B", name: "Liste mit großen Knöpfen" },
   { key: "C", name: "Erst alle, dann Ausnahmen" },
-  { key: "D", name: "B mit Einstieg aus C, Autospeichern" },
+  { key: "D", name: "B mit Einstieg aus C, Autospeichern (gewählt)" },
 ];
 
 export function Prototyp({ variant }: { variant: string }) {
