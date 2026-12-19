@@ -40,7 +40,8 @@ _Avoid_: Rolle (die Rolle ist eine Aufgabe bei einer Veranstaltung)
 Ein Nutzer mit der Berechtigung, einen Bereich zu planen: Verfügbarkeitsabfragen stellen und Diensteinteilungen vornehmen.
 
 **Rolle**:
-Eine Aufgabe bei einer Veranstaltung, z. B. Leitung, Piano, Gesang oder Schlagzeug. Gehört zu genau einem Bereich. Eine Person hat die Rollen, die sie übernehmen kann.
+Eine Aufgabe bei einer Veranstaltung, z. B. Leitung, Piano, Gesang oder Schlagzeug. Gehört zu genau einem Bereich. Eine Person hat die Rollen, die sie übernehmen kann, auch ohne Nutzer zu sein.
+_Avoid_: Berechtigung, Recht (was ein Nutzer in Nehemia darf, ist eine Berechtigung)
 
 **Bereich**:
 Ein Arbeitsbereich der Gemeinde, der Rollen zusammenfasst, z. B. Musik oder Technik.
