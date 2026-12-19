@@ -18,6 +18,11 @@ Next.js-App (App Router, React Compiler, Tailwind 4). Teststrategie: `docs/adr/0
 
 UI-Texte sind Deutsch.
 
+## Design
+
+Vor jeder Änderung an der Oberfläche `DESIGN.md` lesen. Komponenten kommen aus shadcn (`src/components/ui/`, ergänzen mit
+`pnpm dlx shadcn@latest add <name>`), Farben nur über Tokens aus `src/app/globals.css`, nie als feste Werte.
+
 ## API-Client
 
 Die API wird über `@repo/api-client` (`packages/api-client`) aufgerufen, nicht über handgeschriebene Typen oder `fetch`.
