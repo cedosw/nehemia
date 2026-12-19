@@ -131,8 +131,21 @@ export const VORHER = {
   ],
 };
 
-// Variante D: Pflicht ist nur die Leitung, Gesang ist ein Hinweis.
-export const PFLICHT: { rolle: Rolle; schwere: "fehler" | "hinweis" }[] = [
-  { rolle: "Leitung", schwere: "fehler" },
-  { rolle: "Gesang", schwere: "hinweis" },
-];
+// Variante D: Pflichtrollen des Bereichs Musik (am Bereich gepflegt), fehlt eine, warnt Nehemia.
+export const PFLICHTROLLEN: Rolle[] = ["Leitung"];
+
+export type Kanal = "push" | "email" | "manuell";
+// Abgeleiteter Kanal: Push, wenn ein Gerät beim letzten App-Start die Erlaubnis gemeldet hat, sonst E-Mail, sonst manuell.
+const KANAELE: Record<string, Kanal> = { clara: "email", greta: "email", katrin: "email", olga: "manuell", paul: "email" };
+export function kanal(musikerId: string): Kanal {
+  return KANAELE[musikerId] ?? "push";
+}
+export const KANAL_ANZEIGE: Record<Kanal, { zeichen: string; text: string }> = {
+  push: { zeichen: "📱", text: "Push (App, Erlaubnis beim letzten Start)" },
+  email: { zeichen: "✉", text: "E-Mail" },
+  manuell: { zeichen: "✋", text: "manuell: weder App noch E-Mail, Link selbst weitergeben" },
+};
+
+export function allgemeinerKommentar(musikerId: string) {
+  return KOMMENTARE[`${musikerId}:*`];
+}

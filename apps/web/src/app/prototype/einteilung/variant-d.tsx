@@ -1,12 +1,15 @@
 // PROTOTYP (Ticket #17), Wegwerfcode. Variante D: Raster aus A plus Fokus-Seitenleiste aus C (Klick auf den
-// Spaltenkopf), Spalte mit der letzten Veranstaltung vor der Abfrage, Warnung nur bei fehlender Leitung (Gesang: Hinweis).
+// Spaltenkopf), Spalte mit der letzten Veranstaltung vor der Abfrage, Warnung bei fehlender Pflichtrolle, Erinnern und Abschließen.
 "use client";
 
 import { useState } from "react";
 import {
   ABFRAGE,
   MUSIKER,
-  PFLICHT,
+  PFLICHTROLLEN,
+  KANAL_ANZEIGE,
+  allgemeinerKommentar,
+  kanal,
   ROLLEN,
   VERANSTALTUNGEN,
   VERFUEGBARKEIT_FARBE,
@@ -25,13 +28,17 @@ const SPALTEN: (Verfuegbarkeit | "offen")[] = ["ja", "wenn_noetig", "offen", "ne
 
 function fehlendePflicht(api: EinteilungenApi, veranstaltungId: string) {
   const rollen = api.besetzung(veranstaltungId).map((e) => e.rolle);
-  return PFLICHT.filter((p) => !rollen.includes(p.rolle));
+  return PFLICHTROLLEN.filter((r) => !rollen.includes(r));
 }
 
 export function VariantD({ api }: { api: EinteilungenApi }) {
   const [fokus, setFokus] = useState<string | null>(null);
   const [offeneZelle, setOffeneZelle] = useState<string | null>(null);
   const [nurOhneAntwort, setNurOhneAntwort] = useState(false);
+  const [abgeschlossen, setAbgeschlossen] = useState(false);
+  const [erinnert, setErinnert] = useState<string | null>(null);
+  const offeneMusiker = MUSIKER.filter((m) => hatGeantwortet(m.id) !== "ja");
+  const offenNachKanal = (k: string) => offeneMusiker.filter((m) => kanal(m.id) === k).length;
   const geantwortet = MUSIKER.filter((m) => hatGeantwortet(m.id) === "ja").length;
   const zeilen = nurOhneAntwort ? MUSIKER.filter((m) => hatGeantwortet(m.id) !== "ja") : MUSIKER;
 
@@ -48,7 +55,35 @@ export function VariantD({ api }: { api: EinteilungenApi }) {
             nur Musiker mit fehlenden Antworten
           </label>
           <span className="text-xs text-zinc-500">Spaltenkopf anklicken: Veranstaltung im Fokus</span>
+          {!abgeschlossen && (
+            <span className="ml-auto flex gap-2">
+              <button
+                onClick={() =>
+                  setErinnert(
+                    `Erinnerung an ${offeneMusiker.length - offenNachKanal("manuell")} offene Musiker gesendet (${offenNachKanal("push")} Push, ${offenNachKanal("email")} E-Mail). ${offenNachKanal("manuell")} ohne Kanal: selbst Bescheid geben.`,
+                  )
+                }
+                className="rounded border px-3 py-1 hover:bg-zinc-100"
+              >
+                Jetzt erinnern ({offeneMusiker.length} offen)
+              </button>
+              <button
+                onClick={() => {
+                  if (confirm("Abfrage abschließen? Musiker können danach keine Verfügbarkeiten mehr ändern, die Abfrage verschwindet bei ihnen.")) setAbgeschlossen(true);
+                }}
+                className="rounded bg-zinc-900 px-3 py-1 text-white"
+              >
+                Abfrage abschließen
+              </button>
+            </span>
+          )}
         </header>
+        {erinnert && !abgeschlossen && <p className="mb-3 rounded bg-sky-50 p-2 text-sky-900">{erinnert}</p>}
+        {abgeschlossen && (
+          <p className="mb-3 rounded bg-zinc-800 p-2 text-white">
+            Abgeschlossen. Verfügbarkeiten sind eingefroren, Diensteinteilungen bleiben änderbar. Spätere Absagen laufen über Worshiptools.
+          </p>
+        )}
 
         <div className="overflow-x-auto">
           <table className="border-separate border-spacing-0.5">
@@ -61,7 +96,6 @@ export function VariantD({ api }: { api: EinteilungenApi }) {
                 </th>
                 {VERANSTALTUNGEN.map((v) => {
                   const fehlend = fehlendePflicht(api, v.id);
-                  const fehler = fehlend.filter((p) => p.schwere === "fehler");
                   return (
                     <th key={v.id} className="w-24 align-bottom font-normal">
                       <button
@@ -71,9 +105,9 @@ export function VariantD({ api }: { api: EinteilungenApi }) {
                         <div className="font-medium">{datumKurz(v.datum)}</div>
                         <div className="truncate text-xs text-zinc-500">{v.titel}</div>
                         <div
-                          className={`mt-1 mb-1 rounded text-xs ${fehler.length ? "bg-rose-600 text-white" : fehlend.length ? "bg-amber-300" : "bg-emerald-600 text-white"}`}
+                          className={`mt-1 mb-1 rounded text-xs ${fehlend.length ? "bg-rose-600 text-white" : "bg-emerald-600 text-white"}`}
                         >
-                          {fehlend.length ? `ohne ${fehlend.map((p) => p.rolle).join(", ")}` : "✓"}
+                          {fehlend.length ? `ohne ${fehlend.join(", ")}` : "✓"}
                         </div>
                       </button>
                     </th>
@@ -85,11 +119,17 @@ export function VariantD({ api }: { api: EinteilungenApi }) {
             <tbody>
               {zeilen.map((m) => {
                 const status = hatGeantwortet(m.id);
+                const allgemein = allgemeinerKommentar(m.id);
                 const vorher = VORHER.einteilungen.filter((e) => e.musikerId === m.id).map((e) => KUERZEL[e.rolle]);
                 return (
                   <tr key={m.id}>
                     <th className="sticky left-0 bg-white pr-3 text-left font-normal whitespace-nowrap">
-                      <div className="font-medium">{m.name}</div>
+                      <div className="font-medium">
+                        <span title={KANAL_ANZEIGE[kanal(m.id)].text} className="mr-1">{KANAL_ANZEIGE[kanal(m.id)].zeichen}</span>
+                        {m.name}
+                        {allgemein && <span title={allgemein} className="ml-1">💬</span>}
+                      </div>
+                      {allgemein && <div className="max-w-48 truncate text-xs italic text-zinc-600">„{allgemein}“</div>}
                       <div className="text-xs text-zinc-500">
                         {m.rollen.join(", ")}
                         {status === "nein" && <span className="ml-1 text-rose-700">· keine Antwort</span>}
