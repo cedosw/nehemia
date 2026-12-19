@@ -55,6 +55,10 @@ _Avoid_: Umfrage, Planungszeitraum (es gibt keinen Zeitraum, nur die Liste der V
 **Verfügbarkeit**:
 Die Antwort einer Person zu einer Veranstaltung: ja, wenn nötig oder nein, mit optionalem Kommentar. Solange keine Verfügbarkeit vorliegt, ist die Person für diese Veranstaltung offen.
 
+**Benachrichtigung**:
+Eine Nachricht von Nehemia an eine Person zu einer Verfügbarkeitsabfrage, beim Start oder als Erinnerung. Kommt als Push in der App oder als E-Mail.
+_Avoid_: Notification, Mitteilung
+
 **Lied**:
 Ein Lied mit Titel, Autor, CCLI-Nummer und Originaltonart. Hat Liedanhänge.
 _Avoid_: Song (im Code `Song`)
@@ -81,4 +85,5 @@ _Avoid_: Asset (im Code `MediaAsset`)
 - Eine **Diensteinteilung** ist auch gegen eine Verfügbarkeit „nein“ oder ohne passende Rolle möglich, Nehemia warnt dann.
 - Eine **Verfügbarkeitsabfrage** gehört zu genau einem **Bereich** und enthält beliebig viele **Veranstaltungen**. Eine Veranstaltung kann in mehreren Verfügbarkeitsabfragen stehen, die Verfügbarkeiten dazu bleiben dieselben.
 - Eine **Verfügbarkeit** gilt für eine **Person** und eine **Veranstaltung**, nicht für eine Rolle. Zusätzlich kann eine Person pro **Verfügbarkeitsabfrage** einen allgemeinen Kommentar abgeben.
+- Eine **Person** ist für eine **Verfügbarkeitsabfrage** offen, solange ihr zu mindestens einer Veranstaltung der Abfrage eine Verfügbarkeit fehlt. Erinnerungen gehen nur an Personen, die offen sind.
 - Ein **Lied** hat beliebig viele **Liedanhänge**, aus einem PDF-Liedanhang kann eine **Notenerkennung** einen weiteren Liedanhang erzeugen.
