@@ -25,9 +25,11 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 import org.junit.Test
 import strikt.api.expectThat
 import strikt.assertions.isEqualTo
@@ -66,11 +68,26 @@ class PersonPauseIntegrationTest : BaseTest() {
     @Test
     fun shouldIgnorePauseWhoseEndHasPassed() = testApp {
         val person = createPerson()
+        transaction {
+            PersonTable.update({ PersonTable.id eq person.id }) {
+                it[isPaused] = true
+                it[pausedUntil] = PersonPauseModel.today().minus(1, DateTimeUnit.DAY)
+            }
+        }
+
+        expectThat(httpClient.get(personOf(person)).body<PersonModel>().pause).isNull()
+    }
+
+    @Test
+    fun shouldRejectPauseWhoseEndIsInThePast() = testApp {
+        val person = createPerson()
 
         httpClient.put(pauseOf(person)) {
             setBody(PersonPauseRequest(PersonPauseModel.today().minus(1, DateTimeUnit.DAY)))
-        }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
-
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+        }
         expectThat(httpClient.get(personOf(person)).body<PersonModel>().pause).isNull()
     }
 
