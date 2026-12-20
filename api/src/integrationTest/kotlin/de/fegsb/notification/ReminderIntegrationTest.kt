@@ -10,8 +10,10 @@ import de.fegsb.area.RoleRequest
 import de.fegsb.availability.AvailabilityAnswer
 import de.fegsb.availability.AvailabilityRequestCreateRequest
 import de.fegsb.availability.AvailabilityRequestModel
+import de.fegsb.availability.AvailabilityRequestTable
 import de.fegsb.availability.AvailabilityRequests
 import de.fegsb.availability.AvailabilityTable
+import de.fegsb.availability.NotificationChannel
 import de.fegsb.event.EventModel
 import de.fegsb.event.EventRequest
 import de.fegsb.event.EventTable
@@ -50,6 +52,7 @@ import org.koin.core.context.GlobalContext
 import strikt.api.expectThat
 import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
+import kotlin.concurrent.thread
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -146,6 +149,41 @@ class ReminderIntegrationTest : BaseTest() {
 
         sendDueReminders(request.secondDueTime())
         expectThat(remindersOf(open, request)).hasSize(1)
+    }
+
+    @Test
+    fun shouldSendExactlyOneMailPerPersonWhenTwoRunsHappenConcurrently() = testApp {
+        val setup = createSetup()
+        val open = createPersonWithLink(setup.role)
+        val request = createRequest(setup, deadlineInDays = 30)
+
+        val runs = List(2) { thread { sendDueReminders(request.firstDueTime()) } }
+        runs.forEach { it.join() }
+
+        expectThat(remindersOf(open, request)).hasSize(1)
+        expectThat(reminderMailsOf(open)).hasSize(1)
+    }
+
+    @Test
+    fun shouldNotSendWhenLogEntryForDueTimeAlreadyExists() = testApp {
+        val setup = createSetup()
+        val open = createPersonWithLink(setup.role)
+        val request = createRequest(setup, deadlineInDays = 30)
+        transaction {
+            NotificationTable.insert {
+                it[personId] = EntityID(open.id, PersonTable)
+                it[requestId] = EntityID(request.id, AvailabilityRequestTable)
+                it[kind] = NotificationKind.REMINDER
+                it[channel] = NotificationChannel.EMAIL
+                it[result] = NotificationResult.SENT
+                it[reminderDueAt] = ReminderSchedule.dueTimes(request.deadline).first()
+            }
+        }
+
+        sendDueReminders(request.firstDueTime())
+
+        expectThat(remindersOf(open, request)).hasSize(1)
+        expectThat(reminderMailsOf(open)).isEmpty()
     }
 
     private fun AvailabilityRequestModel.firstDueTime(): Instant =
