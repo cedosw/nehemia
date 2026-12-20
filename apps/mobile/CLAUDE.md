@@ -20,8 +20,9 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
   Gerät noch gilt. `GERAET_UNGUELTIG` löscht den Token und zeigt den Startbildschirm mit Hinweis.
 - `src/api/`: Aufrufe über `@repo/api-client` (`deviceApi.ts`). Die Endpunkte unter `/me` deklarieren ihr
   Sicherheitsschema nicht in `openapi.json`, deshalb steht der Bearer-Token dort in `headers`, nicht in `auth`.
-- `src/availability/`: UI-freie Logik der Verfügbarkeitsabfrage (Zählen offener Termine, Datumsformat, `useAutosave` mit
-  Warteschlange je Termin und verzögertem Speichern von Anmerkungen). `formatDate.ts` ist eine Kopie aus der Web-App.
+- `src/availability/`: UI-freie Logik der Verfügbarkeitsabfrage (`useAutosave` mit Warteschlange je Termin und
+  verzögertem Speichern von Anmerkungen). Datumsformat und Zählen offener Termine liegen im Paket `@repo/availability`,
+  das auch die Web-Abfrageseite nutzt.
   Die Startansicht (`HomeScreen`) lädt die Abfragen bei jedem Fokus und per Ziehen, der Bildschirm `abfrage/[id]` speichert
   jede Antwort sofort.
 - `src/test/`: Test-Setup. `fakeApi.ts` ersetzt `fetch` (`respondTo('GET', '/api/v1/me', …)`), ein Aufruf ohne Antwort

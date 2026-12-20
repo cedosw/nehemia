@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
+import { countOpenEvents, formatDateWithWeekday, formatTime, openEventsText } from '@repo/availability'
 import { saveAvailabilityAction, saveGeneralCommentAction, type AvailabilityAnswer, type SaveResult } from '../../actions'
 
 const commentSaveDelayMs = 600
@@ -100,7 +100,7 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
     const plannerAsObject = request.plannerName ?? 'deinen Planer'
     const plannerAsDativeObject = request.plannerName ?? 'deinem Planer'
 
-    const openCount = request.events.filter((event) => entries[event.eventId].answer === null).length
+    const openCount = countOpenEvents(request.events.map((event) => entries[event.eventId].answer))
     const nothingAnswered = request.events.length > 0 && openCount === request.events.length
 
     function setStatus(key: string, status: SaveStatus | undefined) {
@@ -182,7 +182,7 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
                 className={cn('sticky top-0 z-10 -mx-4 space-y-1 px-4 py-3', openCount === 0 ? 'bg-verfuegbar-ja text-verfuegbar-ja-foreground' : 'bg-primary text-primary-foreground')}
                 role="status"
             >
-                <p className="font-medium">{openCount === 0 ? 'Fertig, alles beantwortet ✓' : `Noch ${openCount} ${openCount === 1 ? 'Termin' : 'Termine'} offen`}</p>
+                <p className="font-medium">{openEventsText(openCount)}</p>
                 <p className="text-sm">Jede Antwort wird sofort gespeichert. Ändern geht auch nach der Frist, bis {plannerAsSubject} die Planung abschließt.</p>
             </div>
 

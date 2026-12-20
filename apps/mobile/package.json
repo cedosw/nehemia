@@ -15,6 +15,7 @@
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo-google-fonts/source-serif-4": "^0.4.2",
     "@repo/api-client": "workspace:*",
+    "@repo/availability": "workspace:*",
     "@repo/design-tokens": "workspace:*",
     "@rn-primitives/slot": "^1.5.2",
     "class-variance-authority": "^0.7.1",

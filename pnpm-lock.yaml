@@ -190,6 +190,9 @@ importers:
       '@repo/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@repo/availability':
+        specifier: workspace:*
+        version: link:../../packages/availability
       '@repo/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
@@ -326,6 +329,9 @@ importers:
       '@repo/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@repo/availability':
+        specifier: workspace:*
+        version: link:../../packages/availability
       '@repo/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
@@ -427,6 +433,24 @@ importers:
       typescript:
         specifier: ^5
         version: 5.8.2
+
+  packages/availability:
+    devDependencies:
+      '@repo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      eslint:
+        specifier: ^9
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: ^5
+        version: 5.8.2
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@31.0.1)(msw@2.15.0(@types/node@20.19.43)(typescript@5.8.2))(vite@8.4.1(@types/node@20.19.43)(jiti@2.7.0)(terser@5.51.4))
 
   packages/design-tokens: {}
 
@@ -9663,7 +9687,7 @@ snapshots:
     optionalDependencies:
       babel-plugin-react-compiler: 1.0.0
 
-  '@vitest/mocker@5.1.2(msw@2.15.0(@types/node@20.19.43)(typescript@5.8.2))(vite@8.4.1(@types/node@20.19.43)(jiti@2.7.0)(terser@5.51.4))':
+  '@vitest/mocker@5.1.2(msw@2.15.0(typescript@5.8.2))(vite@8.4.1(jiti@2.7.0)(terser@5.51.4))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
@@ -14363,7 +14387,7 @@ snapshots:
   vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(jsdom@31.0.1)(msw@2.15.0(@types/node@20.19.43)(typescript@5.8.2))(vite@8.4.1(@types/node@20.19.43)(jiti@2.7.0)(terser@5.51.4)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(msw@2.15.0(@types/node@20.19.43)(typescript@5.8.2))(vite@8.4.1(@types/node@20.19.43)(jiti@2.7.0)(terser@5.51.4))
+      '@vitest/mocker': 5.1.2(msw@2.15.0(typescript@5.8.2))(vite@8.4.1(jiti@2.7.0)(terser@5.51.4))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0

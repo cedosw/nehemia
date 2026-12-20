@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
 import type { StoredDevice } from '@/binding/storedDevice'
-import { formatDateWithWeekday } from '@/availability/formatDate'
+import { formatDateWithWeekday } from '@repo/availability'
 
 type Requests = { status: 'loading' } | { status: 'loaded'; requests: MyAvailabilityRequestSummaryModel[] } | { status: 'failed'; failure: ApiFailure }
 
