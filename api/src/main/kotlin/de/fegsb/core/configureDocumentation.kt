@@ -28,7 +28,7 @@ fun Application.createOpenApiSpec(): JsonElement {
         ),
         security = listOf(mapOf(ACCOUNT_AUTHENTICATION to emptyList())),
     ) + routingRoot.descendants()
-    return jsonModule.encodeToJsonElement(document).withAnyJsonSchemas()
+    return jsonModule.encodeToJsonElement(document).withAnyJsonSchemas().withNullInNullableEnums()
 }
 
 fun Application.configureDocumentation() {
@@ -48,6 +48,23 @@ private fun JsonElement.withAnyJsonSchemas(): JsonElement = when (this) {
         }
 
     is JsonArray -> JsonArray(map { it.withAnyJsonSchemas() })
+
+    else -> this
+}
+
+private fun JsonElement.withNullInNullableEnums(): JsonElement = when (this) {
+    is JsonObject -> {
+        val withNullInChildren = mapValues { (_, value) -> value.withNullInNullableEnums() }
+        val values = this["enum"] as? JsonArray
+        val isNullable = (this["type"] as? JsonArray)?.contains(JsonPrimitive("null")) == true
+        if (isNullable && values != null && JsonNull !in values) {
+            JsonObject(withNullInChildren + ("enum" to JsonArray(values + JsonNull)))
+        } else {
+            JsonObject(withNullInChildren)
+        }
+    }
+
+    is JsonArray -> JsonArray(map { it.withNullInNullableEnums() })
 
     else -> this
 }

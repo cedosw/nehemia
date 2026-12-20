@@ -4985,7 +4985,8 @@
                         ],
                         "enum": [
                             "MALE",
-                            "FEMALE"
+                            "FEMALE",
+                            null
                         ]
                     },
                     "title": {
@@ -5129,7 +5130,8 @@
                         ],
                         "enum": [
                             "MALE",
-                            "FEMALE"
+                            "FEMALE",
+                            null
                         ]
                     },
                     "title": {
@@ -6421,7 +6423,8 @@
                                     "enum": [
                                         "YES",
                                         "IF_NEEDED",
-                                        "NO"
+                                        "NO",
+                                        null
                                     ]
                                 },
                                 "comment": {
@@ -6512,7 +6515,8 @@
                         "enum": [
                             "YES",
                             "IF_NEEDED",
-                            "NO"
+                            "NO",
+                            null
                         ]
                     },
                     "comment": {
