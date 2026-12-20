@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { createEventAction, deleteEventAction, updateEventAction } from './actions'
 import { defaultEventType, eventTypeSuggestions, toInputValue, type EventFormValues } from './eventInput'
 import { Feld } from './Feld'
+import { eventSubject } from './eventSubject'
 import { LoeschenMitRueckfrage } from './LoeschenMitRueckfrage'
 
 function initialValues(event: EventModel | undefined): EventFormValues {
@@ -102,7 +103,7 @@ export function Veranstaltungsformular({ event }: { event?: EventModel }) {
                 <Button type="button" variant="ghost" onClick={() => router.push('/veranstaltungen')}>
                     Abbrechen
                 </Button>
-                {event && <LoeschenMitRueckfrage subject="Veranstaltung" onConfirm={() => remove(event.id)} />}
+                {event && <LoeschenMitRueckfrage subject={eventSubject(event)} onConfirm={() => remove(event.id)} />}
             </div>
         </form>
     )

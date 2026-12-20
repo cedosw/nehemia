@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { deleteEventAction } from './actions'
+import { eventSubject } from './eventSubject'
 import { LoeschenMitRueckfrage } from './LoeschenMitRueckfrage'
 import { SonntageAnlegen } from './SonntageAnlegen'
 
@@ -26,7 +27,7 @@ function EventRow({ event, onDelete }: { event: EventModel; onDelete: () => void
             <span className="min-w-28 text-sm text-muted-foreground">{event.type}</span>
             <span className="text-sm text-muted-foreground">{event.location}</span>
             <span className="ml-auto">
-                <LoeschenMitRueckfrage subject={`Veranstaltung ${title} am ${formatDateWithWeekday(event.startTime)}`} onConfirm={onDelete} />
+                <LoeschenMitRueckfrage subject={eventSubject(event)} onConfirm={onDelete} />
             </span>
         </li>
     )

@@ -121,9 +121,19 @@ describe('Veranstaltungsliste', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Veranstaltung Ostern am So., 5. April 2026 löschen' }))
         expect(deletedId).toBeUndefined()
-        fireEvent.click(screen.getByRole('button', { name: 'Ja, löschen' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Löschen' }))
 
         await waitFor(() => expect(screen.queryByText('Ostern')).toBeNull())
         expect(deletedId).toBe('e1')
+    })
+
+    it('zeigt in der Rückfrage Titel und Datum und löscht bei Abbrechen nichts', () => {
+        render(<Veranstaltungsliste today={today} initialEvents={[event('e1', '2026-04-05T10:00:00', { name: 'Ostern' })]} />)
+
+        fireEvent.click(screen.getByRole('button', { name: 'Veranstaltung Ostern am So., 5. April 2026 löschen' }))
+        expect(screen.getByRole('alertdialog', { name: 'Veranstaltung Ostern am So., 5. April 2026 löschen?' })).toBeDefined()
+        fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }))
+
+        expect(screen.getByText('Ostern')).toBeDefined()
     })
 })
