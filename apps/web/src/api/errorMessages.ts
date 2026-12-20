@@ -5,9 +5,9 @@ const messagesByCode: Record<string, string> = {
     UNGUELTIGE_ANFRAGE: 'Die Eingaben sind ungültig.',
     NUTZER_GESPERRT: 'Der Zugang ist gesperrt.',
     KONFLIKT: 'Der Eintrag wurde zwischenzeitlich geändert.',
-    BEREICH_HAT_ROLLEN: 'Der Bereich hat noch Rollen und kann nicht gelöscht werden.',
+    BEREICH_HAT_ROLLEN: 'Der Bereich hat noch Rollen.',
     BEREICH_EXISTIERT_BEREITS: 'Einen Bereich mit diesem Namen gibt es schon.',
-    ROLLE_IN_VERWENDUNG: 'Die Rolle ist noch in Verwendung und kann nicht gelöscht werden.',
+    ROLLE_IN_VERWENDUNG: 'Die Rolle ist Personen oder Diensteinteilungen zugeordnet.',
     ROLLE_EXISTIERT_BEREITS: 'Eine Rolle mit diesem Namen gibt es in diesem Bereich schon.',
     DIENSTEINTEILUNG_EXISTIERT_BEREITS: 'Die Person ist für diese Rolle bei der Veranstaltung schon eingeteilt.',
 }

@@ -1,0 +1,146 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { describe, expect, it, vi } from 'vitest'
+import { server } from '@/test/server'
+import { Bereichsverwaltung } from './Bereichsverwaltung'
+
+vi.mock('@/api/apiOptions', () => ({ apiOptions: async () => ({ baseUrl: 'http://api.test' }) }))
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
+
+const baseUrl = 'http://api.test/api/v1'
+const timestamps = { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
+
+function area(id: string, name: string) {
+    return { id, name, ...timestamps }
+}
+
+function role(id: string, areaId: string, name: string, mandatory = false) {
+    return { id, areaId, name, mandatory, ...timestamps }
+}
+
+function problem(status: number, code: string) {
+    return HttpResponse.json(
+        { type: 'about:blank', title: 'Fehler', status, detail: 'Fehler', code },
+        { status, headers: { 'Content-Type': 'application/problem+json' } },
+    )
+}
+
+function fillIn(field: HTMLElement, text: string) {
+    fireEvent.change(field, { target: { value: text } })
+}
+
+function click(element: HTMLElement) {
+    fireEvent.click(element)
+}
+
+describe('Bereichsverwaltung', () => {
+    it('legt den Bereich Musik mit den Rollen Leitung, Piano, Gesang an und markiert Leitung als Pflichtrolle', async () => {
+        let leitungRequest: unknown
+        server.use(
+            http.post(`${baseUrl}/areas`, async ({ request }) => {
+                expect(await request.json()).toEqual({ name: 'Musik' })
+                return HttpResponse.json(area('a1', 'Musik'), { status: 201 })
+            }),
+            http.post(`${baseUrl}/areas/a1/roles`, async ({ request }) => {
+                const { name } = (await request.json()) as { name: string }
+                return HttpResponse.json(role(`r-${name}`, 'a1', name), { status: 201 })
+            }),
+            http.put(`${baseUrl}/areas/a1/roles/r-Leitung`, async ({ request }) => {
+                leitungRequest = await request.json()
+                return HttpResponse.json(role('r-Leitung', 'a1', 'Leitung', true))
+            }),
+        )
+        render(<Bereichsverwaltung initialAreas={[]} />)
+
+        fillIn(screen.getByRole('textbox', { name: 'Name des neuen Bereichs' }), 'Musik')
+        click(screen.getByRole('button', { name: 'Bereich anlegen' }))
+        await screen.findByText('Musik')
+
+        for (const name of ['Leitung', 'Piano', 'Gesang']) {
+            fillIn(screen.getByRole('textbox', { name: 'Neue Rolle in Musik' }), name)
+            click(screen.getByRole('button', { name: 'Rolle anlegen' }))
+            await screen.findByText(name)
+        }
+        click(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' }))
+
+        await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'true'))
+        expect(leitungRequest).toEqual({ name: 'Leitung', mandatory: true })
+        expect(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'false')
+        expect(screen.getByRole('checkbox', { name: 'Gesang ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'false')
+    })
+
+    it('zeigt beim Löschen eines Bereichs mit Rollen die Meldung zu BEREICH_HAT_ROLLEN', async () => {
+        server.use(http.delete(`${baseUrl}/areas/a1`, () => problem(409, 'BEREICH_HAT_ROLLEN')))
+        render(
+            <Bereichsverwaltung
+                initialAreas={[{ area: area('a1', 'Musik'), roles: [role('r1', 'a1', 'Leitung', true)] }]}
+            />,
+        )
+
+        click(screen.getByRole('button', { name: 'Bereich Musik löschen' }))
+
+        expect((await screen.findByRole('alert')).textContent).toBe('Der Bereich hat noch Rollen.')
+        expect(screen.getByText('Musik')).toBeDefined()
+    })
+
+    it('zeigt beim Löschen einer Rolle in Verwendung die Meldung zu ROLLE_IN_VERWENDUNG', async () => {
+        server.use(http.delete(`${baseUrl}/areas/a1/roles/r1`, () => problem(409, 'ROLLE_IN_VERWENDUNG')))
+        render(
+            <Bereichsverwaltung
+                initialAreas={[{ area: area('a1', 'Musik'), roles: [role('r1', 'a1', 'Leitung')] }]}
+            />,
+        )
+
+        click(screen.getByRole('button', { name: 'Rolle Leitung löschen' }))
+
+        expect((await screen.findByRole('alert')).textContent).toBe(
+            'Die Rolle ist Personen oder Diensteinteilungen zugeordnet.',
+        )
+        expect(screen.getByText('Leitung')).toBeDefined()
+    })
+
+    it('entfernt einen gelöschten Bereich ohne Rollen aus der Liste', async () => {
+        server.use(http.delete(`${baseUrl}/areas/a1`, () => HttpResponse.json({ isDeleted: true })))
+        render(<Bereichsverwaltung initialAreas={[{ area: area('a1', 'Technik'), roles: [] }]} />)
+
+        click(screen.getByRole('button', { name: 'Bereich Technik löschen' }))
+
+        await waitFor(() => expect(screen.queryByText('Technik')).toBeNull())
+    })
+
+    it('zeigt den neuen Namen einer umbenannten Rolle sofort in der Liste', async () => {
+        server.use(
+            http.put(`${baseUrl}/areas/a1/roles/r1`, async ({ request }) => {
+                expect(await request.json()).toEqual({ name: 'Klavier', mandatory: false })
+                return HttpResponse.json(role('r1', 'a1', 'Klavier'))
+            }),
+        )
+        render(
+            <Bereichsverwaltung
+                initialAreas={[{ area: area('a1', 'Musik'), roles: [role('r1', 'a1', 'Piano')] }]}
+            />,
+        )
+
+        click(screen.getByRole('button', { name: 'Rolle Piano umbenennen' }))
+        const input = screen.getByRole('textbox', { name: 'Neuer Name für Rolle Piano' })
+        fillIn(input, 'Klavier')
+        click(screen.getByRole('button', { name: 'Speichern' }))
+
+        const list = within(screen.getByRole('list'))
+        await list.findByText('Klavier')
+        expect(list.queryByText('Piano')).toBeNull()
+    })
+
+    it('zeigt den neuen Namen eines umbenannten Bereichs sofort', async () => {
+        server.use(http.put(`${baseUrl}/areas/a1`, () => HttpResponse.json(area('a1', 'Band'))))
+        render(<Bereichsverwaltung initialAreas={[{ area: area('a1', 'Musik'), roles: [] }]} />)
+
+        click(screen.getByRole('button', { name: 'Bereich Musik umbenennen' }))
+        const input = screen.getByRole('textbox', { name: 'Neuer Name für Bereich Musik' })
+        fillIn(input, 'Band')
+        click(screen.getByRole('button', { name: 'Speichern' }))
+
+        await screen.findByText('Band')
+        expect(screen.queryByText('Musik')).toBeNull()
+    })
+})
