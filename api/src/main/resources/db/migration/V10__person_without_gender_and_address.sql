@@ -1,0 +1,3 @@
+ALTER TABLE persons
+    ALTER COLUMN gender DROP NOT NULL,
+    ALTER COLUMN address_id DROP NOT NULL;

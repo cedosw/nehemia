@@ -1,7 +1,7 @@
 package de.fegsb.person
 
 import de.fegsb.core.EntityNotFoundException
-import de.fegsb.core.InvalidRequestException
+import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
@@ -18,7 +18,7 @@ import kotlin.uuid.Uuid
 class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
     fun findAll(): List<PersonModel> = transaction {
         PersonTable
-            .innerJoin(AddressTable)
+            .join(AddressTable, JoinType.LEFT, PersonTable.addressId, AddressTable.id)
             .selectAll()
             .toList()
             .let { rows ->
@@ -29,7 +29,7 @@ class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
 
     fun findById(id: Uuid): PersonModel? = transaction {
         PersonTable
-            .innerJoin(AddressTable)
+            .join(AddressTable, JoinType.LEFT, PersonTable.addressId, AddressTable.id)
             .selectAll()
             .where { PersonTable.id eq id }
             .firstOrNull()
@@ -60,16 +60,15 @@ class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
         deletedRows == 1
     }
 
-    private fun existingOrNewAddressId(personRequest: PersonRequest): Uuid = personRequest.addressId
+    private fun existingOrNewAddressId(personRequest: PersonRequest): Uuid? = personRequest.addressId
         ?: personRequest.address?.let { address ->
             AddressTable.insertAndGetId { mapRequestToStatement(it, address) }.value
         }
-        ?: throw InvalidRequestException("Either an addressId or a new address must be present.")
 
     private fun PersonTable.mapRequestToStatement(
         statement: UpdateBuilder<*>,
         personRequest: PersonRequest,
-        referenceAddressId: Uuid,
+        referenceAddressId: Uuid?,
     ) {
         statement[status] = personRequest.status
         statement[isMember] = personRequest.isMember
@@ -81,7 +80,7 @@ class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
         statement[emailAddresses] = personRequest.emailAddresses
         statement[phoneNumbers] = personRequest.phoneNumbers
         statement[attributes] = personRequest.attributes
-        statement[addressId] = EntityID(referenceAddressId, AddressTable)
+        statement[addressId] = referenceAddressId?.let { EntityID(it, AddressTable) }
     }
 
     private fun AddressTable.mapRequestToStatement(statement: UpdateBuilder<*>, addressRequest: AddressRequest) {
@@ -107,13 +106,15 @@ class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
         roles = roles,
         createdAt = this[PersonTable.createdAt],
         updatedAt = this[PersonTable.updatedAt],
-        address = AddressModel(
-            id = this[AddressTable.id].value,
-            street = this[AddressTable.street],
-            streetNo = this[AddressTable.streetNo],
-            zipCode = this[AddressTable.zipCode],
-            city = this[AddressTable.city],
-            countryCode = this[AddressTable.countryCode],
-        ),
+        address = this[PersonTable.addressId]?.let {
+            AddressModel(
+                id = it.value,
+                street = this[AddressTable.street],
+                streetNo = this[AddressTable.streetNo],
+                zipCode = this[AddressTable.zipCode],
+                city = this[AddressTable.city],
+                countryCode = this[AddressTable.countryCode],
+            )
+        },
     )
 }

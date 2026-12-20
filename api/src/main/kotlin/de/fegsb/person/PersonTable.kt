@@ -10,7 +10,7 @@ import org.jetbrains.exposed.v1.json.jsonb
 object PersonTable : AbstractTable("persons") {
     val status = enumerationByName<PersonStatus>("status", 20).default(PersonStatus.ACTIVE)
     val isMember = bool("is_member")
-    val gender = enumerationByName<Gender>("gender", 10)
+    val gender = enumerationByName<Gender>("gender", 10).nullable()
     val title = varchar("title", 20).nullable()
     val firstName = varchar("first_name", 100)
     val lastName = varchar("last_name", 100)
@@ -24,5 +24,5 @@ object PersonTable : AbstractTable("persons") {
         AddressTable,
         onDelete = ReferenceOption.RESTRICT,
         onUpdate = ReferenceOption.CASCADE,
-    )
+    ).nullable()
 }
