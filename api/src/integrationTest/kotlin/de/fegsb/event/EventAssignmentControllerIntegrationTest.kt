@@ -14,7 +14,6 @@ import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRequest
 import de.fegsb.person.PersonRoleModel
-import de.fegsb.person.PersonStatus
 import de.fegsb.person.Persons
 import de.fegsb.testApp
 import de.fegsb.testclasses.BaseTest
@@ -245,7 +244,6 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
 
     private suspend fun ApplicationTestBuilder.createPerson(): Uuid {
         val personRequest = PersonRequest(
-            status = PersonStatus.ACTIVE,
             isMember = true,
             gender = Gender.MALE,
             firstName = faker.name().firstName(),

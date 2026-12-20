@@ -28,6 +28,8 @@ import de.fegsb.notification.ReminderScheduler
 import de.fegsb.notification.SmtpMailSender
 import de.fegsb.notification.SmtpSettings
 import de.fegsb.person.PersonController
+import de.fegsb.person.PersonPauseController
+import de.fegsb.person.PersonPauseRepository
 import de.fegsb.person.PersonRepository
 import de.fegsb.person.PersonRoleController
 import de.fegsb.person.PersonRoleRepository
@@ -61,8 +63,10 @@ val appModule = module {
     singleOf(::PostgresDatabaseFactory) { bind<DatabaseFactory>() }
 
     singleOf(::PersonRepository)
+    singleOf(::PersonPauseRepository)
     singleOf(::PersonController) { bind<Controller>() }
     singleOf(::PersonRoleRepository)
+    singleOf(::PersonPauseController) { bind<Controller>() }
     singleOf(::PersonRoleController) { bind<Controller>() }
 
     singleOf(::SongController) { bind<Controller>() }

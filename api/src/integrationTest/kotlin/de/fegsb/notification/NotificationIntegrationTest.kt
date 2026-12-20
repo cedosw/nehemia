@@ -23,9 +23,9 @@ import de.fegsb.ministry.RoleRequest
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
+import de.fegsb.person.PersonPauseRequest
 import de.fegsb.person.PersonRequest
 import de.fegsb.person.PersonRolesRequest
-import de.fegsb.person.PersonStatus
 import de.fegsb.person.PersonTable
 import de.fegsb.person.Persons
 import de.fegsb.testApp
@@ -137,6 +137,23 @@ class NotificationIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldNotifyPausedPersonNeitherWhenRequestStartsNorOnReminder() = testApp {
+        val setup = createSetup()
+        val notPaused = createPerson(setup.role, email = uniqueEmail())
+        val paused = createPerson(setup.role, email = uniqueEmail())
+        httpClient.put(pauseOf(paused)) { setBody(PersonPauseRequest()) }
+        val request = createRequest(setup)
+        notificationsOf(notPaused, expectedCount = 1)
+
+        val response = httpClient.post(AvailabilityRequestReminders(request.id))
+
+        expectThat(response.body<ReminderModel>()).isEqualTo(ReminderModel(emailCount = 0, manualCount = 1))
+        notificationsOf(notPaused, expectedCount = 2)
+        expectThat(notificationsOf(paused, expectedCount = 0)).isEmpty()
+        expectThat(TestMailServer.messagesTo(paused.emailAddresses.single())).isEmpty()
+    }
+
+    @Test
     fun shouldRespondConflictWhenRemindingClosedRequest() = testApp {
         val setup = createSetup()
         val request = createRequest(setup)
@@ -244,6 +261,8 @@ class NotificationIntegrationTest : BaseTest() {
         )
     }
 
+    private fun pauseOf(person: PersonModel) = Persons.Person.Pause(Persons.Person(person.id, Persons()))
+
     private fun MimeMessage.plainText(): String = ((content as MimeMultipart).getBodyPart(0).content as String)
 
     private fun uniqueEmail(): String = "${Uuid.random()}@mail.test"
@@ -311,7 +330,6 @@ class NotificationIntegrationTest : BaseTest() {
         val person = httpClient.post(Persons()) {
             setBody(
                 PersonRequest(
-                    status = PersonStatus.ACTIVE,
                     isMember = true,
                     gender = Gender.FEMALE,
                     firstName = faker.name().firstName(),

@@ -14,7 +14,6 @@ import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRequest
 import de.fegsb.person.PersonRolesRequest
-import de.fegsb.person.PersonStatus
 import de.fegsb.person.Persons
 import de.fegsb.testApp
 import de.fegsb.testclasses.BaseTest
@@ -139,7 +138,7 @@ class UserStatusIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldKeepRolesAndPersonStatusWhenArchiving() = testApp {
+    fun shouldKeepRolesAndPauseWhenArchiving() = testApp {
         val ministry = createMinistry()
         val role = httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
             setBody(RoleRequest("Rolle " + Uuid.random()))
@@ -155,7 +154,7 @@ class UserStatusIntegrationTest : BaseTest() {
 
         val after = httpClient.get(Persons.Person(person.id, Persons())).body<PersonModel>()
         expectThat(after.roles).isEqualTo(before.roles)
-        expectThat(after.status).isEqualTo(before.status)
+        expectThat(after.pause).isEqualTo(before.pause)
     }
 
     @Test
@@ -234,7 +233,6 @@ class UserStatusIntegrationTest : BaseTest() {
     private suspend fun ApplicationTestBuilder.createPerson(): PersonModel = httpClient.post(Persons()) {
         setBody(
             PersonRequest(
-                status = PersonStatus.ACTIVE,
                 isMember = true,
                 gender = Gender.FEMALE,
                 firstName = faker.name().firstName(),

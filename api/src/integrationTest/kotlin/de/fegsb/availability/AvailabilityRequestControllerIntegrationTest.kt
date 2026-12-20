@@ -17,9 +17,10 @@ import de.fegsb.ministry.RoleRequest
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
+import de.fegsb.person.PersonPauseModel
+import de.fegsb.person.PersonPauseRequest
 import de.fegsb.person.PersonRequest
 import de.fegsb.person.PersonRolesRequest
-import de.fegsb.person.PersonStatus
 import de.fegsb.person.PersonTable
 import de.fegsb.person.Persons
 import de.fegsb.testApp
@@ -34,8 +35,10 @@ import io.ktor.client.plugins.resources.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.server.testing.ApplicationTestBuilder
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.jdbc.insert
@@ -197,6 +200,32 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
             )
         }
         expectThat(planning.events.map { it.id }).containsExactly(events.map { it.id })
+    }
+
+    @Test
+    fun shouldShowPausedPersonWithPauseAndUntilAndAllowAssigningThem() = testApp {
+        val ministry = createMinistry()
+        val role = createRole(ministry)
+        val event = createEvent(daysAhead = 1)
+        val pausedUntil = PersonPauseModel.today().plus(30, DateTimeUnit.DAY)
+        val pausedWithEnd = createPerson(listOf(role))
+        val pausedWithoutEnd = createPerson(listOf(role))
+        val notPaused = createPerson(listOf(role))
+        httpClient.put(pauseOf(pausedWithEnd)) { setBody(PersonPauseRequest(pausedUntil)) }
+        httpClient.put(pauseOf(pausedWithoutEnd)) { setBody(PersonPauseRequest()) }
+        val request = createRequest(ministry, listOf(event))
+
+        assign(event, pausedWithEnd, role)
+
+        val planning = httpClient.getPlanning(request)
+        expectThat(planning.persons.associate { it.id to it.pause }).isEqualTo(
+            mapOf(
+                pausedWithEnd.id to PersonPauseModel(pausedUntil),
+                pausedWithoutEnd.id to PersonPauseModel(null),
+                notPaused.id to null,
+            ),
+        )
+        expectThat(planning.assignments.map { it.personId }).containsExactly(pausedWithEnd.id)
     }
 
     @Test
@@ -390,7 +419,6 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
         val person = httpClient.post(Persons()) {
             setBody(
                 PersonRequest(
-                    status = PersonStatus.ACTIVE,
                     isMember = true,
                     gender = Gender.FEMALE,
                     firstName = faker.name().firstName(),
@@ -410,6 +438,8 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
         }
         return person
     }
+
+    private fun pauseOf(person: PersonModel) = Persons.Person.Pause(Persons.Person(person.id, Persons()))
 
     private suspend fun ApplicationTestBuilder.createRequest(
         ministry: MinistryModel,

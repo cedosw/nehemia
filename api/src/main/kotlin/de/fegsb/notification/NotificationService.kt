@@ -11,7 +11,6 @@ import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
 import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRepository
-import de.fegsb.person.PersonStatus
 import de.fegsb.user.UserRepository
 import kotlinx.datetime.LocalDateTime
 import org.slf4j.LoggerFactory
@@ -32,7 +31,7 @@ class NotificationService(
         val plannerName = findPlannerName(request)
         val personIds = availabilityPlanningRepository.getPlanning(request.id) {}.persons.map { it.id }
         notificationDispatcher.sendInBackground(
-            findActivePersons(personIds),
+            findNotPausedPersons(personIds),
             request.id,
             NotificationKind.REQUEST_STARTED,
         ) { recipient ->
@@ -47,7 +46,7 @@ class NotificationService(
         }
         val openPersons = planning.persons.filter { it.responseStatus != AvailabilityResponseStatus.COMPLETE }
         val channelByPersonId = openPersons.associate { it.id to it.channel }
-        val recipients = findActivePersons(openPersons.map { it.id })
+        val recipients = findNotPausedPersons(openPersons.map { it.id })
         notificationDispatcher.sendInBackground(recipients, requestId, NotificationKind.REMINDER) { recipient ->
             mailComposer.reminder(recipient, planning.request)
         }
@@ -72,7 +71,7 @@ class NotificationService(
         val openPersonIds = planning.persons
             .filter { it.responseStatus != AvailabilityResponseStatus.COMPLETE }
             .map { it.id }
-        findActivePersons(openPersonIds)
+        findNotPausedPersons(openPersonIds)
             .forEach { person ->
                 try {
                     notificationDispatcher.sendReminderOnce(person, request.id, dueTime) { recipient ->
@@ -94,9 +93,9 @@ class NotificationService(
         )
     }
 
-    private fun findActivePersons(personIds: List<Uuid>): List<PersonModel> = personIds
+    private fun findNotPausedPersons(personIds: List<Uuid>): List<PersonModel> = personIds
         .mapNotNull { personRepository.findById(it) }
-        .filter { it.status == PersonStatus.ACTIVE }
+        .filter { it.pause == null }
 
     private fun findPlannerName(request: AvailabilityRequestModel): String? = request.createdByUserId
         ?.let { userRepository.findById(it) }

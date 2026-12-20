@@ -10,7 +10,6 @@ import kotlin.uuid.Uuid
 data class PersonRequest(
     val firstName: String,
     val lastName: String,
-    val status: PersonStatus = PersonStatus.ACTIVE,
     val isMember: Boolean = false,
     val gender: Gender? = null,
     val title: String? = null,

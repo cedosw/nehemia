@@ -9,7 +9,7 @@ import kotlin.uuid.Uuid
 @Serializable
 data class PersonModel(
     val id: Uuid,
-    val status: PersonStatus,
+    val pause: PersonPauseModel?,
     val isMember: Boolean,
     val gender: Gender?,
     val title: String?,

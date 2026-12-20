@@ -8,7 +8,6 @@ import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRequest
-import de.fegsb.person.PersonStatus
 import de.fegsb.person.Persons
 import de.fegsb.testApp
 import de.fegsb.testclasses.BaseTest
@@ -189,7 +188,6 @@ class UserControllerIntegrationTest : BaseTest() {
 
     private suspend fun io.ktor.server.testing.ApplicationTestBuilder.createPerson(): PersonModel {
         val personRequest = PersonRequest(
-            status = PersonStatus.ACTIVE,
             isMember = true,
             gender = Gender.MALE,
             firstName = faker.name().firstName(),

@@ -114,6 +114,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | CONTEXT.md | Paket | Klassen |
 |---|---|---|
 | Person, Mitglied, Adresse | `person` | `Person…`, `Address…` |
+| Pausiert | `person` | `PersonPause…` (`persons.is_paused`, `persons.paused_until`, `/persons/{id}/pause`) |
 | Rollen einer Person | `person` | `PersonRole…` (`person_roles`) |
 | Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“) |
 | Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model, Cipher, Token), `Me…` (Endpunkte unter `/me`) |
