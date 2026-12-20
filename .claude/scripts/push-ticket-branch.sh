@@ -13,7 +13,7 @@ worktree="$repo_root/.claude/worktrees/ticket-$nr"
 [[ -d "$worktree" ]] || fail "kein Worktree $worktree"
 
 branch=$(git -C "$worktree" symbolic-ref --quiet --short HEAD) || fail "im Worktree ist kein Branch ausgecheckt"
-[[ "$branch" =~ ^(api|web|docs)/$nr-[a-z0-9-]+$ ]] \
+[[ "$branch" =~ ^(api|web|app|docs)/$nr-[a-z0-9-]+$ ]] \
   || fail "Branch '$branch' ist kein Ticket-Branch für #$nr (<bereich>/$nr-<slug>)"
 
 git -C "$worktree" fetch --quiet origin
