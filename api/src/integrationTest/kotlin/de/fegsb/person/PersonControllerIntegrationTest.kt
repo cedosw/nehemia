@@ -216,7 +216,7 @@ class PersonControllerIntegrationTest : BaseTest() {
 
         httpClient.put(Persons.Person(createdPerson.id, Persons())) {
             setBody(randomPersonRequest().copy(address = null, addressId = null))
-        }
+        }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
 
         expectThat(addressRowExists(addressId)).isEqualTo(false)
     }
@@ -226,9 +226,11 @@ class PersonControllerIntegrationTest : BaseTest() {
         val createdPerson = httpClient.post(Persons()) { setBody(randomPersonRequest()) }.body<PersonModel>()
         val oldAddressId = createdPerson.address!!.id
 
-        val updatedPerson = httpClient.put(Persons.Person(createdPerson.id, Persons())) {
+        val updateResponse = httpClient.put(Persons.Person(createdPerson.id, Persons())) {
             setBody(randomPersonRequest())
-        }.body<PersonModel>()
+        }
+        expectThat(updateResponse.status).isEqualTo(HttpStatusCode.OK)
+        val updatedPerson = updateResponse.body<PersonModel>()
 
         expectThat(updatedPerson.address?.id).isNotNull().isNotEqualTo(oldAddressId)
         expectThat(addressRowExists(oldAddressId)).isEqualTo(false)
@@ -239,6 +241,7 @@ class PersonControllerIntegrationTest : BaseTest() {
         val createdPerson = httpClient.post(Persons()) { setBody(randomPersonRequest()) }.body<PersonModel>()
 
         httpClient.delete(Persons.Person(createdPerson.id, Persons()))
+            .apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
 
         expectThat(addressRowExists(createdPerson.address!!.id)).isEqualTo(false)
     }
@@ -252,11 +255,12 @@ class PersonControllerIntegrationTest : BaseTest() {
         }.body<PersonModel>()
 
         httpClient.delete(Persons.Person(firstPerson.id, Persons()))
+            .apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
         expectThat(addressRowExists(sharedAddressId)).isEqualTo(true)
 
         httpClient.put(Persons.Person(secondPerson.id, Persons())) {
             setBody(randomPersonRequest().copy(address = null, addressId = null))
-        }
+        }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
         expectThat(addressRowExists(sharedAddressId)).isEqualTo(false)
     }
 
