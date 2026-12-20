@@ -20,9 +20,8 @@ UI-Texte sind Deutsch.
 
 ## Design
 
-Vor jeder Änderung an der Oberfläche `DESIGN.md` lesen. Komponenten kommen aus shadcn (`src/components/ui/`, ergänzen mit
-`pnpm dlx shadcn@latest add <name>`), Farben nur über Tokens aus `src/app/globals.css`, nie als feste Werte. `pnpm turbo run lint` prüft das (Regel `design/nur-farb-tokens` in
-`eslint-rules/`, `src/components/ui/` ausgenommen): jedes String-Literal und jeder Template-String ist geprüft, auch Konstanten und Objekte. Zusammengesetzte Klassen wie `bg-${farbe}-500` sind nicht erkennbar und verboten. Feste Farbwerte (`bg-[#…]`), Farbklassen der
+Vor jeder Änderung an der Oberfläche `DESIGN.md` und `packages/design-tokens/DESIGN.md` lesen. Komponenten kommen aus shadcn (`src/components/ui/`, ergänzen mit
+`pnpm dlx shadcn@latest add <name>`), Farben nur über Tokens aus `packages/design-tokens/theme.css` (eingebunden in `src/app/globals.css`, das keine eigenen Farbwerte enthält), nie als feste Werte. `pnpm turbo run lint` prüft das (Regel `design/nur-farb-tokens` aus `@repo/eslint-config/design-tokens`, `src/components/ui/` ausgenommen): jedes String-Literal und jeder Template-String ist geprüft, auch Konstanten und Objekte. Zusammengesetzte Klassen wie `bg-${farbe}-500` sind nicht erkennbar und verboten. Feste Farbwerte (`bg-[#…]`), Farbklassen der
 Tailwind-Standardpalette (`text-blue-600`) und Farbeigenschaften in `style` schlagen fehl.
 
 ## API-Client
@@ -35,10 +34,10 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
 ## Anmeldung und API-Aufrufe
 
 - Anmeldung über Auth.js mit Keycloak (`src/auth.ts`, öffentlicher Client mit PKCE, Sitzung als verschlüsseltes Cookie).
-  `src/proxy.ts` verlangt sie für alle Routen außer `/anmelden`, `/api/auth/`, `/l/` und statische Dateien (`/_next/static`, `/_next/image`, `favicon.ico`, ausgenommen über Präfix, nicht über die
+  `src/proxy.ts` verlangt sie für alle Routen außer `/anmelden`, `/api/auth/`, `/l/`, `/.well-known/` und statische Dateien (`/_next/static`, `/_next/image`, `favicon.ico`, ausgenommen über Präfix, nicht über die
   Endung). Das Layout von `(planer)` leitet ohne Sitzung selbst zur Anmeldung.
   `/api/auth/session` ist gesperrt, weil die Sitzung das Access-Token enthält. Abmelden beendet auch die Keycloak-Sitzung.
-- Umgebungsvariablen: `API_URL`, `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `AUTH_SECRET` (siehe `.env.example`).
+- Umgebungsvariablen: `API_URL`, `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `AUTH_SECRET` (siehe `.env.example`). Optional `APPLE_TEAM_ID` und `ANDROID_CERT_SHA256_FINGERPRINTS` für die App Links (siehe unten).
 - Serverseitige API-Aufrufe: `listPersons(await apiOptions())` (`src/api/apiOptions.ts`, setzt Basis-URL und Token),
   eingepackt in `callApi(...)` (`src/api/callApi.ts`). `callApi` leitet bei 401 auf `/anmelden?erneut=1` (Keycloak zeigt dann das Anmeldeformular, damit ein dauerhaft abgelehntes
   Token keine Schleife erzeugt) und liefert sonst
@@ -51,3 +50,9 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
 - Die Abfrageseite für Mitarbeiter liegt unter `src/app/l/[token]/` (persönlicher Link, ohne Anmeldung). Sie reicht den Token als Bearer an
   die API (`linkOptions`, `callApiWithoutSignIn`, kein Redirect bei 401) und speichert über Server Actions. Optional `APP_STORE_URL`
   und `PLAY_STORE_URL` für den App-Hinweis.
+
+## Universal Links und App Links
+
+`/.well-known/apple-app-site-association` und `/.well-known/assetlinks.json` (Route Handler unter `src/app/.well-known/`,
+Werte aus `src/appLinks/appLinksConfig.ts`) melden die App `de.fegsb.nehemia` für Links unter `/l/*`. Ohne
+`APPLE_TEAM_ID` bzw. `ANDROID_CERT_SHA256_FINGERPRINTS` antworten sie mit 404.

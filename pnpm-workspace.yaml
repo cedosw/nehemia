@@ -2,7 +2,10 @@ packages:
   - "apps/*"
   - "packages/*"
 allowBuilds:
+  '@parcel/watcher': false
   esbuild: true
   msw: false
   sharp: false
   unrs-resolver: true
+overrides:
+  lightningcss: 1.30.1

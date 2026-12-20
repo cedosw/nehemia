@@ -1,0 +1,12 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+@import "@repo/design-tokens/theme.css";
+
+@theme inline {
+    --font-sans: Inter_400Regular;
+    --font-sans-medium: Inter_500Medium;
+    --font-sans-semibold: Inter_600SemiBold;
+    --font-heading: SourceSerif4_600SemiBold;
+}
