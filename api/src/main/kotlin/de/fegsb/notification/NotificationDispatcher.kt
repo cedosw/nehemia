@@ -3,6 +3,7 @@ package de.fegsb.notification
 import de.fegsb.availability.NotificationChannel
 import de.fegsb.person.PersonModel
 import de.fegsb.user.PersonalLinkRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.slf4j.LoggerFactory
@@ -24,8 +25,13 @@ class NotificationDispatcher(
     ) {
         backgroundScope.launch {
             persons.forEach { person ->
-                runCatching { send(person, requestId, kind, composeMail) }
-                    .onFailure { logger.error("Notification {} to person {} failed.", kind, person.id, it) }
+                try {
+                    send(person, requestId, kind, composeMail)
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
+                    logger.error("Notification {} to person {} failed.", kind, person.id, exception)
+                }
             }
         }
     }
