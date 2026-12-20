@@ -45,3 +45,7 @@ export function bindThisDevice(linkToken: string, deviceName: string) {
 export function signOutThisDevice(deviceToken: string) {
     return callApi(signOutDevice({ baseUrl: apiBaseUrl, headers: bearer(deviceToken) }))
 }
+
+export function isDeviceRevoked(failure: ApiFailure) {
+    return failure.code === 'GERAET_UNGUELTIG'
+}

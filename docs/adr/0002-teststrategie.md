@@ -19,3 +19,9 @@ Die Web-App prüft sich mit `pnpm turbo run check-types lint test --filter=web`,
 ## Consequences
 
 Integrationstests brauchen Docker und sind langsamer. `verify` bleibt schnell, `check` umfasst beides.
+
+## App
+
+Die App (`apps/mobile`) testet mit Jest (`jest-expo`) und React Native Testing Library, Abläufe über `renderRouter` von
+Expo Router. Die API wird wie im Web nur auf Höhe von `fetch` ersetzt, aber nicht mit MSW, das unter Jest nicht läuft
+(ESM), sondern mit `src/test/fakeApi.ts`. Nur `expo-secure-store` wird als Fremdmodul gemockt.

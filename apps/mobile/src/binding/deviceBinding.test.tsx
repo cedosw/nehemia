@@ -122,6 +122,21 @@ describe('Gerät auf einen anderen Mitarbeiter umstellen', () => {
     })
 })
 
+describe('Umstellen, wenn das neue Binden scheitert', () => {
+    it('vergisst das bereits abgemeldete alte Gerät', async () => {
+        answerAsEmployees()
+        respondTo('POST', '/api/v1/me/devices', problem(500, 'INTERNER_FEHLER'))
+        await saveStoredDevice(annasDevice)
+
+        await renderApp('/l/link-ben')
+        await fireEvent.press(await screen.findByText('Umstellen'))
+
+        expect(await screen.findByText('Das Gerät ist nicht verbunden')).toBeOnTheScreen()
+        expect(requests.map((request) => request.method)).toEqual(['GET', 'GET', 'DELETE', 'POST'])
+        expect(await loadStoredDevice()).toBeUndefined()
+    })
+})
+
 describe('Abmelden', () => {
     it('widerruft das Gerät und führt zum Startbildschirm', async () => {
         answerAsEmployees()
