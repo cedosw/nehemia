@@ -1,8 +1,10 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
+import type { NextAuthRequest } from 'next-auth'
 import { auth } from '@/auth'
 import { callbackUrlHeader } from '@/auth/callbackUrlHeader'
+import { urlOnRequestHost } from '@/auth/requestOrigin'
 
-export default auth((request) => {
+const requireSignIn: (request: NextAuthRequest, event: NextFetchEvent) => Response = (request) => {
     const callbackUrl = request.nextUrl.pathname + request.nextUrl.search
     const isSignedIn = request.auth !== null && request.auth.error === undefined
     if (isSignedIn) {
@@ -10,10 +12,16 @@ export default auth((request) => {
         requestHeaders.set(callbackUrlHeader, callbackUrl)
         return NextResponse.next({ request: { headers: requestHeaders } })
     }
-    const signInUrl = new URL('/anmelden', request.nextUrl)
+    const signInUrl = urlOnRequestHost(request, '/anmelden')
     signInUrl.searchParams.set('callbackUrl', callbackUrl)
     return NextResponse.redirect(signInUrl)
-})
+}
+
+const handleRequest = auth(requireSignIn)
+
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
+    return (await handleRequest)(request, event)
+}
 
 export const config = {
     matcher: ['/((?!api/auth/|anmelden$|l/|\\.well-known/|_next/static/|_next/image|favicon.ico).*)'],

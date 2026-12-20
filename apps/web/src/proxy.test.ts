@@ -1,8 +1,14 @@
+import { NextRequest } from 'next/server'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/auth', () => ({ auth: (handler: unknown) => handler }))
+vi.mock('@/auth', () => ({
+    auth: (handler: (request: unknown, event: unknown) => unknown) =>
+        Promise.resolve((request: object, event: unknown) => handler(Object.assign(request, { auth: null }), event)),
+}))
 
-const { config } = await import('./proxy')
+const { config, proxy } = await import('./proxy')
+
+const event = { waitUntil: vi.fn() } as unknown as Parameters<typeof proxy>[1]
 
 const protectedByProxy = new RegExp(`^${config.matcher[0]}$`)
 
@@ -20,4 +26,15 @@ describe('Matcher des Proxys', () => {
             expect(protectedByProxy.test(path)).toBe(false)
         },
     )
+})
+
+describe('proxy', () => {
+    it('leitet ohne Anmeldung auf den Host der Anfrage um', async () => {
+        const request = new NextRequest('http://localhost:3000/personen?seite=2', { headers: { host: 'devbox:3000' } })
+
+        const response = await proxy(request, event)
+
+        expect(response?.status).toBe(307)
+        expect(response?.headers.get('location')).toBe('http://devbox:3000/anmelden?callbackUrl=%2Fpersonen%3Fseite%3D2')
+    })
 })
