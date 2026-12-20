@@ -2,6 +2,8 @@ import type { ApiFailure } from '@/api/deviceApi'
 
 const messagesByCode: Record<string, string> = {
     LINK_UNGUELTIG: 'Dieser Link gilt nicht mehr. Frag den Planer nach einem neuen Link.',
+    ABFRAGE_ABGESCHLOSSEN: 'Diese Abfrage ist abgeschlossen. Deine Antworten lassen sich nicht mehr ändern.',
+    GERAET_UNGUELTIG: 'Dieses Gerät ist nicht mehr angemeldet. Öffne deinen persönlichen Link noch einmal.',
     NUTZER_GESPERRT: 'Dein Zugang ist gesperrt. Melde dich beim Planer.',
 }
 

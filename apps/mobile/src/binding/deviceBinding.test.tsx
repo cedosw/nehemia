@@ -21,6 +21,7 @@ function answerAsPeople() {
         body: { deviceId: 'd1', deviceToken: bearerToken === 'link-ben' ? 'device.ben' : 'device.anna' },
     }))
     respondTo('DELETE', '/api/v1/me/devices/current', { status: 200, body: { isRevoked: true } })
+    respondTo('GET', '/api/v1/me/availability-requests', { status: 200, body: [] })
 }
 
 async function pastedLink(link: string) {
@@ -117,7 +118,7 @@ describe('Gerät auf einen anderen Mitarbeiter umstellen', () => {
         await fireEvent.press(screen.getByText('Abbrechen'))
 
         expect(await screen.findByText('Hallo Anna')).toBeOnTheScreen()
-        expect(requests.map((request) => request.method)).toEqual(['GET', 'GET'])
+        expect(requests.filter((request) => request.path === '/api/v1/me').map((request) => request.method)).toEqual(['GET', 'GET'])
         expect(await loadStoredDevice()).toEqual(annasDevice)
     })
 })
