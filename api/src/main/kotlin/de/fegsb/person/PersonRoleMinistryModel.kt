@@ -6,4 +6,4 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 @Serializable
-data class PersonRoleAreaModel(val id: Uuid, val name: String)
+data class PersonRoleMinistryModel(val id: Uuid, val name: String)

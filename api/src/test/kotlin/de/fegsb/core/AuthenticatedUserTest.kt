@@ -10,36 +10,48 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 class AuthenticatedUserTest {
-    private val areaA = Uuid.random()
-    private val areaB = Uuid.random()
+    private val ministryA = Uuid.random()
+    private val ministryB = Uuid.random()
 
     @Test
-    fun shouldPlanOnlyAreaWithPermission() {
-        val user = AuthenticatedUser(userId = Uuid.random(), plannableAreaIds = setOf(areaA), hasAllPermissions = false)
+    fun shouldPlanOnlyMinistryWithPermission() {
+        val user =
+            AuthenticatedUser(
+                userId = Uuid.random(),
+                plannableMinistryIds = setOf(ministryA),
+                hasAllPermissions = false,
+            )
 
-        expectThat(user.mayPlan(areaA)).isTrue()
-        expectThat(user.mayPlan(areaB)).isFalse()
+        expectThat(user.mayPlan(ministryA)).isTrue()
+        expectThat(user.mayPlan(ministryB)).isFalse()
     }
 
     @Test
-    fun shouldHaveNoPermissionWithoutAreas() {
-        val user = AuthenticatedUser(userId = Uuid.random(), plannableAreaIds = emptySet(), hasAllPermissions = false)
+    fun shouldHaveNoPermissionWithoutMinistries() {
+        val user =
+            AuthenticatedUser(userId = Uuid.random(), plannableMinistryIds = emptySet(), hasAllPermissions = false)
 
         expectThat(user.hasAnyPermission()).isFalse()
     }
 
     @Test
-    fun shouldHaveAnyPermissionWithOneArea() {
-        val user = AuthenticatedUser(userId = Uuid.random(), plannableAreaIds = setOf(areaA), hasAllPermissions = false)
+    fun shouldHaveAnyPermissionWithOneMinistry() {
+        val user =
+            AuthenticatedUser(
+                userId = Uuid.random(),
+                plannableMinistryIds = setOf(ministryA),
+                hasAllPermissions = false,
+            )
 
         expectThat(user.hasAnyPermission()).isTrue()
     }
 
     @Test
-    fun shouldPlanEveryAreaWithAllPermissions() {
-        val user = AuthenticatedUser(userId = Uuid.random(), plannableAreaIds = emptySet(), hasAllPermissions = true)
+    fun shouldPlanEveryMinistryWithAllPermissions() {
+        val user =
+            AuthenticatedUser(userId = Uuid.random(), plannableMinistryIds = emptySet(), hasAllPermissions = true)
 
         expectThat(user.hasAnyPermission()).isTrue()
-        expectThat(user.mayPlan(areaB)).isTrue()
+        expectThat(user.mayPlan(ministryB)).isTrue()
     }
 }

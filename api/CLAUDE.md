@@ -28,8 +28,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Schlüssel aus dem JWKS des Issuers). `RequireAccountPermission` lässt nur Kontozugänge mit mindestens einer Berechtigung
   durch. Nur Access-Tokens (`typ` `Bearer`) des Clients aus `fegsb.auth.clientId` (`KEYCLOAK_CLIENT_ID`, lokal
   `nehemia-web`) werden angenommen, ID-Tokens und fremde Clients bekommen 401. Für Endpunkte eines Bereichs ruft der
-  Controller zusätzlich `call.requirePlanningPermission(areaId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle, Personenrollen die Bereiche der hinzukommenden und wegfallenden Rollen.
-  Schreibwege auf `/users` und das Anlegen von Bereichen (`POST /areas`) verlangen alle Berechtigungen
+  Controller zusätzlich `call.requirePlanningPermission(ministryId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle, Personenrollen die Bereiche der hinzukommenden und wegfallenden Rollen.
+  Schreibwege auf `/users` und das Anlegen von Bereichen (`POST /ministries`) verlangen alle Berechtigungen
   (`call.requireAllPermissions()`, nur der Admin), Lesen reicht mit einer Berechtigung. `/openapi.json` ist bewusst ohne Anmeldung erreichbar.
   `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für
   `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Ein unbekannter Kontozugang wird nur bei bestätigter E-Mail an genau einen
@@ -45,7 +45,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Lässt sich ein gespeicherter Link nicht entschlüsseln (anderer Schlüssel), loggt die API einen Fehler und behandelt ihn beim Abrufen als nicht vorhanden. Der Token gilt weiter.
   Die Adresse der Web-App für `{url}/l/{token}` kommt aus `NEHEMIA_WEB_URL`. Erzeugen, Abrufen und Widerrufen eines Links
   dürfen der Admin und Planer mit „Bereich planen“ für mindestens einen Bereich, in dem die Person eine Rolle hat
-  (`call.requirePlanningPermissionInAnyOf(areaIds)`), eine Person ohne Rolle nur der Admin.
+  (`call.requirePlanningPermissionInAnyOf(ministryIds)`), eine Person ohne Rolle nur der Admin.
 - Gebundenes Gerät: `POST /me/devices` (nur mit Link) liefert einmalig den Gerätetoken (`device.<Base64-URL>`, gespeichert nur als
   Hash). Er gilt als Bearer auf allen `/me`-Endpunkten wie der Link (`LinkIdentity.deviceId`), ungültig oder widerrufen ist
   401 `GERAET_UNGUELTIG`. `PUT`/`DELETE /me/devices/current` verlangen ihn (`call.requireDevice()`). Ein neuer Link
@@ -117,7 +117,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“) |
 | Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model, Cipher, Token), `Me…` (Endpunkte unter `/me`) |
 | Gebundenes Gerät | `user` | `BoundDevice…` (`bound_devices`), `DeviceToken`, `MeDevice…` (unter `/me/devices`), `PersonDevice…` (Planer) |
-| Bereich, Rolle, Pflichtrolle | `area` | `Area…`, `Role…` (`mandatory`) |
+| Bereich, Rolle, Pflichtrolle | `ministry` | `Ministry…`, `Role…` (`mandatory`) |
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
 | Diensteinteilung | `event` | `EventAssignment…` (`event_assignments`, ohne Status) |
 | Verfügbarkeitsabfrage, Verfügbarkeit | `availability` | `AvailabilityRequest…` (`availability_requests`, `availability_request_events`, `availability_request_comments`), `Availability…` (`availabilities`), `Planning…` (Planungsansicht und Warnungen), `My…` (Endpunkte des Mitarbeiters unter `/me`, persönlicher Link) |

@@ -1,4 +1,4 @@
-package de.fegsb.area
+package de.fegsb.ministry
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
@@ -9,7 +9,7 @@ import kotlin.uuid.Uuid
 @Serializable
 data class RoleModel(
     val id: Uuid,
-    val areaId: Uuid,
+    val ministryId: Uuid,
     val name: String,
     val mandatory: Boolean,
     val createdAt: LocalDateTime,

@@ -40,7 +40,7 @@ class NotificationService(
         }
     }
 
-    fun remind(requestId: Uuid, requireAllowedToPlan: (areaId: Uuid) -> Unit): ReminderModel {
+    fun remind(requestId: Uuid, requireAllowedToPlan: (ministryId: Uuid) -> Unit): ReminderModel {
         val planning = availabilityPlanningRepository.getPlanning(requestId, requireAllowedToPlan)
         if (planning.request.closedAt != null) {
             throw ProblemException(ProblemCode.ABFRAGE_ABGESCHLOSSEN, "Availability request $requestId is closed.")

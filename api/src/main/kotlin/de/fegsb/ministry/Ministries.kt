@@ -1,14 +1,14 @@
-package de.fegsb.area
+package de.fegsb.ministry
 
 import io.ktor.resources.*
 import kotlin.uuid.Uuid
 
-@Resource("/areas")
-class Areas {
+@Resource("/ministries")
+class Ministries {
     @Resource("/{id}")
-    class Area(val id: Uuid, val areas: Areas) {
+    class Ministry(val id: Uuid, val ministries: Ministries) {
         @Resource("/roles")
-        class Roles(val area: Area) {
+        class Roles(val ministry: Ministry) {
             @Resource("/{roleId}")
             class Role(val roleId: Uuid, val roles: Roles)
         }

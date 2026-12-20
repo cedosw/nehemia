@@ -29,8 +29,8 @@ class NotificationController(
             )
 
             post<PersonalLinkMails> { mails ->
-                val areaIds = personRoleRepository.findByPersonId(mails.personId).map { it.area.id }
-                call.requirePlanningPermissionInAnyOf(areaIds)
+                val ministryIds = personRoleRepository.findByPersonId(mails.personId).map { it.ministry.id }
+                call.requirePlanningPermissionInAnyOf(ministryIds)
                 call.respond(notificationService.sendPersonalLink(mails.personId))
             }.describeJson<NotificationModel>("sendPersonalLink", HttpStatusCode.NotFound)
         }

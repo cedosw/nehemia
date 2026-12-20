@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalUuidApi::class)
 
-package de.fegsb.area
+package de.fegsb.ministry
 
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
@@ -21,42 +21,42 @@ import strikt.assertions.isTrue
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-class AreaControllerIntegrationTest : BaseTest() {
+class MinistryControllerIntegrationTest : BaseTest() {
 
     @Test
-    fun shouldCreateRenameListAndDeleteArea() = testApp {
-        val created = createArea()
-        val areaResource = Areas.Area(created.id, Areas())
+    fun shouldCreateRenameListAndDeleteMinistry() = testApp {
+        val created = createMinistry()
+        val ministryResource = Ministries.Ministry(created.id, Ministries())
 
-        httpClient.get(Areas()).apply {
+        httpClient.get(Ministries()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
-            expectThat(body<List<AreaModel>>().map { it.id }).contains(created.id)
+            expectThat(body<List<MinistryModel>>().map { it.id }).contains(created.id)
         }
 
         val newName = "Neu " + Uuid.random()
-        httpClient.put(areaResource) { setBody(AreaRequest(newName)) }.apply {
+        httpClient.put(ministryResource) { setBody(MinistryRequest(newName)) }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
-            expectThat(body<AreaModel>()).get { name }.isEqualTo(newName)
+            expectThat(body<MinistryModel>()).get { name }.isEqualTo(newName)
         }
-        httpClient.get(areaResource).apply {
+        httpClient.get(ministryResource).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
-            expectThat(body<AreaModel>()).get { name }.isEqualTo(newName)
+            expectThat(body<MinistryModel>()).get { name }.isEqualTo(newName)
         }
 
-        httpClient.delete(areaResource).apply {
+        httpClient.delete(ministryResource).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
             expectThat(body<Map<String, Boolean>>()).get { get("isDeleted") }.isEqualTo(true)
         }
-        httpClient.get(areaResource).apply {
+        httpClient.get(ministryResource).apply {
             expectThat(status).isEqualTo(HttpStatusCode.NotFound)
         }
     }
 
     @Test
-    fun shouldRejectDuplicateAreaName() = testApp {
-        val created = createArea()
+    fun shouldRejectDuplicateMinistryName() = testApp {
+        val created = createMinistry()
 
-        httpClient.post(Areas()) { setBody(AreaRequest(created.name)) }.apply {
+        httpClient.post(Ministries()) { setBody(MinistryRequest(created.name)) }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.Conflict)
             expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.BEREICH_EXISTIERT_BEREITS)
@@ -64,25 +64,27 @@ class AreaControllerIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldRejectBlankAreaName() = testApp {
-        httpClient.post(Areas()) { setBody(AreaRequest("  ")) }.apply {
+    fun shouldRejectBlankMinistryName() = testApp {
+        httpClient.post(Ministries()) { setBody(MinistryRequest("  ")) }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
         }
     }
 
     @Test
-    fun shouldRespondNotFoundWhenUpdatingUnknownArea() = testApp {
-        httpClient.put(Areas.Area(Uuid.random(), Areas())) { setBody(AreaRequest("Unbekannt")) }.apply {
+    fun shouldRespondNotFoundWhenUpdatingUnknownMinistry() = testApp {
+        httpClient.put(Ministries.Ministry(Uuid.random(), Ministries())) {
+            setBody(MinistryRequest("Unbekannt"))
+        }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.NotFound)
         }
     }
 
     @Test
-    fun shouldNotDeleteAreaWithRoles() = testApp {
-        val area = createArea()
-        createRole(area)
+    fun shouldNotDeleteMinistryWithRoles() = testApp {
+        val ministry = createMinistry()
+        createRole(ministry)
 
-        httpClient.delete(Areas.Area(area.id, Areas())).apply {
+        httpClient.delete(Ministries.Ministry(ministry.id, Ministries())).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Conflict)
             expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.BEREICH_HAT_ROLLEN)
@@ -91,20 +93,22 @@ class AreaControllerIntegrationTest : BaseTest() {
 
     @Test
     fun shouldCreateRoleAndToggleMandatory() = testApp {
-        val area = createArea()
-        val roles = Areas.Area.Roles(Areas.Area(area.id, Areas()))
+        val ministry = createMinistry()
+        val roles = Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))
         val request = RoleRequest(name = "Piano " + Uuid.random(), mandatory = true)
 
         val created = httpClient.post(roles) { setBody(request) }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
         }.body<RoleModel>()
         expectThat(created) {
-            get { areaId }.isEqualTo(area.id)
+            get { ministryId }.isEqualTo(ministry.id)
             get { name }.isEqualTo(request.name)
             get { mandatory }.isTrue()
         }
 
-        httpClient.put(Areas.Area.Roles.Role(created.id, roles)) { setBody(request.copy(mandatory = false)) }.apply {
+        httpClient.put(Ministries.Ministry.Roles.Role(created.id, roles)) {
+            setBody(request.copy(mandatory = false))
+        }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
             expectThat(body<RoleModel>()).get { mandatory }.isFalse()
         }
@@ -114,50 +118,58 @@ class AreaControllerIntegrationTest : BaseTest() {
             expectThat(body<List<RoleModel>>().map { it.id }).containsExactly(created.id)
         }
 
-        httpClient.delete(Areas.Area.Roles.Role(created.id, roles)).apply {
+        httpClient.delete(Ministries.Ministry.Roles.Role(created.id, roles)).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
             expectThat(body<Map<String, Boolean>>()).get { get("isDeleted") }.isEqualTo(true)
         }
     }
 
     @Test
-    fun shouldRejectDuplicateRoleNameInSameAreaButAllowItInAnother() = testApp {
-        val area = createArea()
-        val otherArea = createArea()
-        val role = createRole(area)
+    fun shouldRejectDuplicateRoleNameInSameMinistryButAllowItInAnother() = testApp {
+        val ministry = createMinistry()
+        val otherMinistry = createMinistry()
+        val role = createRole(ministry)
 
-        httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) { setBody(RoleRequest(role.name)) }.apply {
+        httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
+            setBody(RoleRequest(role.name))
+        }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.Conflict)
             expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.ROLLE_EXISTIERT_BEREITS)
         }
 
-        httpClient.post(Areas.Area.Roles(Areas.Area(otherArea.id, Areas()))) { setBody(RoleRequest(role.name)) }
+        httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(otherMinistry.id, Ministries()))) {
+            setBody(RoleRequest(role.name))
+        }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.OK)
             }
     }
 
     @Test
-    fun shouldRespondNotFoundForRoleOfOtherArea() = testApp {
-        val area = createArea()
-        val otherArea = createArea()
-        val role = createRole(area)
-        val rolesOfOtherArea = Areas.Area.Roles(Areas.Area(otherArea.id, Areas()))
+    fun shouldRespondNotFoundForRoleOfOtherMinistry() = testApp {
+        val ministry = createMinistry()
+        val otherMinistry = createMinistry()
+        val role = createRole(ministry)
+        val rolesOfOtherMinistry = Ministries.Ministry.Roles(Ministries.Ministry(otherMinistry.id, Ministries()))
 
-        httpClient.put(Areas.Area.Roles.Role(role.id, rolesOfOtherArea)) { setBody(RoleRequest("Anders")) }.apply {
+        httpClient.put(Ministries.Ministry.Roles.Role(role.id, rolesOfOtherMinistry)) {
+            setBody(RoleRequest("Anders"))
+        }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.NotFound)
         }
-        httpClient.post(Areas.Area.Roles(Areas.Area(Uuid.random(), Areas()))) { setBody(RoleRequest("Anders")) }.apply {
+        httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(Uuid.random(), Ministries()))) {
+            setBody(RoleRequest("Anders"))
+        }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.NotFound)
         }
     }
 
-    private suspend fun ApplicationTestBuilder.createArea(): AreaModel =
-        httpClient.post(Areas()) { setBody(AreaRequest("Bereich " + Uuid.random())) }.body()
+    private suspend fun ApplicationTestBuilder.createMinistry(): MinistryModel =
+        httpClient.post(Ministries()) { setBody(MinistryRequest("Bereich " + Uuid.random())) }.body()
 
-    private suspend fun ApplicationTestBuilder.createRole(area: AreaModel): RoleModel =
-        httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+    private suspend fun ApplicationTestBuilder.createRole(ministry: MinistryModel): RoleModel =
+        httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
             setBody(RoleRequest("Rolle " + Uuid.random()))
         }.body()
 }

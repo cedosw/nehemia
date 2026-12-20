@@ -1,4 +1,4 @@
-package de.fegsb.area
+package de.fegsb.ministry
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
@@ -7,4 +7,4 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 @Serializable
-data class AreaModel(val id: Uuid, val name: String, val createdAt: LocalDateTime, val updatedAt: LocalDateTime)
+data class MinistryModel(val id: Uuid, val name: String, val createdAt: LocalDateTime, val updatedAt: LocalDateTime)

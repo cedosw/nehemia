@@ -2,14 +2,14 @@
 
 package de.fegsb.user
 
-import de.fegsb.area.AreaModel
-import de.fegsb.area.AreaRequest
-import de.fegsb.area.Areas
-import de.fegsb.area.RoleModel
-import de.fegsb.area.RoleRequest
 import de.fegsb.availability.MyAvailabilityRequests
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
+import de.fegsb.ministry.Ministries
+import de.fegsb.ministry.MinistryModel
+import de.fegsb.ministry.MinistryRequest
+import de.fegsb.ministry.RoleModel
+import de.fegsb.ministry.RoleRequest
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -216,15 +216,15 @@ class BoundDeviceIntegrationTest : BaseTest() {
 
     @Test
     fun shouldListDevicesForPlannerAndRevokeOne() = testApp {
-        val area = createArea()
-        val person = createPersonWithRoleIn(area)
+        val ministry = createMinistry()
+        val person = createPersonWithRoleIn(ministry)
         val link = tokenOfNewLink(person)
         val first = bindDeviceWith(link)
         val second = bindDeviceWith(link)
         httpClientWithToken(second.deviceToken).put(MeDevices.Current(MeDevices())) {
             setBody(BoundDevicePushRequest("ExponentPushToken[xyz]", true))
         }
-        val planner = httpClientWithToken(createPlannerToken(listOf(area)))
+        val planner = httpClientWithToken(createPlannerToken(listOf(ministry)))
 
         val devices = planner.get(PersonDevices(person.id)).body<List<BoundDeviceModel>>()
         expectThat(devices.map { it.id }).containsExactly(first.deviceId, second.deviceId)
@@ -262,10 +262,10 @@ class BoundDeviceIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldRespondForbiddenForPlannerOfOtherAreaOnDeviceEndpoints() = testApp {
-        val person = createPersonWithRoleIn(createArea())
+    fun shouldRespondForbiddenForPlannerOfOtherMinistryOnDeviceEndpoints() = testApp {
+        val person = createPersonWithRoleIn(createMinistry())
         val binding = bindDevice(person)
-        val planner = httpClientWithToken(createPlannerToken(listOf(createArea())))
+        val planner = httpClientWithToken(createPlannerToken(listOf(createMinistry())))
 
         listOf(
             planner.get(PersonDevices(person.id)),
@@ -319,12 +319,12 @@ class BoundDeviceIntegrationTest : BaseTest() {
     private suspend fun ApplicationTestBuilder.bindDeviceWith(linkToken: String): BoundDeviceBindingModel =
         httpClientWithToken(linkToken).post(MeDevices()) { setBody(BoundDeviceBindRequest("Gerät")) }.body()
 
-    private suspend fun ApplicationTestBuilder.createArea(): AreaModel =
-        httpClient.post(Areas()) { setBody(AreaRequest("Bereich " + Uuid.random())) }.body()
+    private suspend fun ApplicationTestBuilder.createMinistry(): MinistryModel =
+        httpClient.post(Ministries()) { setBody(MinistryRequest("Bereich " + Uuid.random())) }.body()
 
-    private suspend fun ApplicationTestBuilder.createPersonWithRoleIn(area: AreaModel): PersonModel {
+    private suspend fun ApplicationTestBuilder.createPersonWithRoleIn(ministry: MinistryModel): PersonModel {
         val person = createPerson()
-        val role = httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+        val role = httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
             setBody(RoleRequest("Rolle " + Uuid.random()))
         }.body<RoleModel>()
         httpClient.put(Persons.Person.Roles(Persons.Person(person.id, Persons()))) {
@@ -333,7 +333,7 @@ class BoundDeviceIntegrationTest : BaseTest() {
         return person
     }
 
-    private suspend fun ApplicationTestBuilder.createPlannerToken(plannableAreas: List<AreaModel>): String {
+    private suspend fun ApplicationTestBuilder.createPlannerToken(plannableMinistries: List<MinistryModel>): String {
         val person = createPerson()
         val accountId = Uuid.random()
         val email = faker.internet().emailAddress()
@@ -344,10 +344,10 @@ class BoundDeviceIntegrationTest : BaseTest() {
                 it[this.email] = email
                 it[status] = UserStatus.ACTIVE
             }
-            plannableAreas.forEach { area ->
+            plannableMinistries.forEach { ministry ->
                 PlanningPermissionTable.insert {
                     it[this.userId] = userId
-                    it[areaId] = EntityID(area.id, de.fegsb.area.AreaTable)
+                    it[ministryId] = EntityID(ministry.id, de.fegsb.ministry.MinistryTable)
                 }
             }
         }

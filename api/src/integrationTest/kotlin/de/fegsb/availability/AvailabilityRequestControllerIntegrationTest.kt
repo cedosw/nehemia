@@ -2,18 +2,18 @@
 
 package de.fegsb.availability
 
-import de.fegsb.area.AreaModel
-import de.fegsb.area.AreaRequest
-import de.fegsb.area.AreaTable
-import de.fegsb.area.Areas
-import de.fegsb.area.RoleModel
-import de.fegsb.area.RoleRequest
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.event.EventAssignmentCreateRequest
 import de.fegsb.event.EventModel
 import de.fegsb.event.EventRequest
 import de.fegsb.event.Events
+import de.fegsb.ministry.Ministries
+import de.fegsb.ministry.MinistryModel
+import de.fegsb.ministry.MinistryRequest
+import de.fegsb.ministry.MinistryTable
+import de.fegsb.ministry.RoleModel
+import de.fegsb.ministry.RoleRequest
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -68,16 +68,16 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
 
     @Test
     fun shouldCreateListUpdateAndDeleteRequestWithThreeEvents() = testApp {
-        val area = createArea()
+        val ministry = createMinistry()
         val events = (1..3).map { createEvent(daysAhead = it) }
         val deadline = LocalDateTime(2030, 1, 15, 18, 0)
 
         val created = httpClient.post(requests) {
-            setBody(AvailabilityRequestCreateRequest(area.id, " Sommer ", deadline, events.map { it.id }))
+            setBody(AvailabilityRequestCreateRequest(ministry.id, " Sommer ", deadline, events.map { it.id }))
         }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }.body<AvailabilityRequestModel>()
 
         expectThat(created) {
-            get { areaId }.isEqualTo(area.id)
+            get { ministryId }.isEqualTo(ministry.id)
             get { title }.isEqualTo("Sommer")
             get { this.deadline }.isEqualTo(deadline)
             get { createdByUserId }.isNotNull()
@@ -116,15 +116,15 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
 
     @Test
     fun shouldRejectInvalidRequests() = testApp {
-        val area = createArea()
+        val ministry = createMinistry()
         val event = createEvent()
-        val valid = AvailabilityRequestCreateRequest(area.id, "Titel", now(), listOf(event.id))
+        val valid = AvailabilityRequestCreateRequest(ministry.id, "Titel", now(), listOf(event.id))
 
         listOf(
             valid.copy(title = " "),
             valid.copy(eventIds = emptyList()),
             valid.copy(eventIds = listOf(Uuid.random())),
-            valid.copy(areaId = Uuid.random()),
+            valid.copy(ministryId = Uuid.random()),
         ).forEach { invalid ->
             httpClient.post(requests) { setBody(invalid) }.apply {
                 expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
@@ -134,20 +134,20 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldRespondForbiddenForPlannerOfOtherAreaAndListOnlyOwnRequests() = testApp {
-        val areaA = createArea()
-        val areaB = createArea()
+    fun shouldRespondForbiddenForPlannerOfOtherMinistryAndListOnlyOwnRequests() = testApp {
+        val ministryA = createMinistry()
+        val ministryB = createMinistry()
         val event = createEvent()
-        val requestA = createRequest(areaA, listOf(event))
-        val requestB = createRequest(areaB, listOf(event))
-        val planner = httpClientWithToken(createPlannerToken(areaA))
+        val requestA = createRequest(ministryA, listOf(event))
+        val requestB = createRequest(ministryB, listOf(event))
+        val planner = httpClientWithToken(createPlannerToken(ministryA))
         val resourceB = AvailabilityRequests.Request(requestB.id, requests)
 
         planner.get(requests).apply {
             expectThat(body<List<AvailabilityRequestModel>>().map { it.id }).containsExactly(requestA.id)
         }
         planner.post(requests) {
-            setBody(AvailabilityRequestCreateRequest(areaB.id, "Titel", now(), listOf(event.id)))
+            setBody(AvailabilityRequestCreateRequest(ministryB.id, "Titel", now(), listOf(event.id)))
         }.apply { expectForbidden() }
         planner.get(resourceB).apply { expectForbidden() }
         planner.put(resourceB) {
@@ -158,20 +158,20 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
         planner.get(AvailabilityRequests.Request.Planning(resourceB)).apply { expectForbidden() }
 
         planner.post(requests) {
-            setBody(AvailabilityRequestCreateRequest(areaA.id, "Titel", now(), listOf(event.id)))
+            setBody(AvailabilityRequestCreateRequest(ministryA.id, "Titel", now(), listOf(event.id)))
         }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
     }
 
     @Test
     fun shouldShowResponseStatusPerPerson() = testApp {
-        val area = createArea()
-        val role = createRole(area)
+        val ministry = createMinistry()
+        val role = createRole(ministry)
         val events = (1..2).map { createEvent(daysAhead = it) }
         val silent = createPerson(listOf(role))
         val partial = createPerson(listOf(role))
         val complete = createPerson(listOf(role))
-        val withoutRoleInArea = createPerson(emptyList())
-        val request = createRequest(area, events)
+        val withoutRoleInMinistry = createPerson(emptyList())
+        val request = createRequest(ministry, events)
         answer(partial, events[0], AvailabilityAnswer.YES)
         answer(complete, events[0], AvailabilityAnswer.IF_NEEDED, comment = "nur abends")
         answer(complete, events[1], AvailabilityAnswer.NO)
@@ -180,7 +180,7 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
         val planning = httpClient.getPlanning(request)
 
         expectThat(planning.persons.map { it.id }).containsExactlyInAnyOrder(silent.id, partial.id, complete.id)
-        expectThat(planning.persons.map { it.id }).doesNotContain(withoutRoleInArea.id)
+        expectThat(planning.persons.map { it.id }).doesNotContain(withoutRoleInMinistry.id)
         expectThat(planning.persons.first { it.id == silent.id }) {
             get { responseStatus }.isEqualTo(AvailabilityResponseStatus.NONE)
             get { availabilities }.isEmpty()
@@ -201,13 +201,13 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
 
     @Test
     fun shouldWarnAboutUnfilledMandatoryRoleUntilAssigned() = testApp {
-        val area = createArea()
-        val leadership = createRole(area, mandatory = true)
-        val vocals = createRole(area)
+        val ministry = createMinistry()
+        val leadership = createRole(ministry, mandatory = true)
+        val vocals = createRole(ministry)
         val event = createEvent()
         val leader = createPerson(listOf(leadership))
         val singer = createPerson(listOf(vocals))
-        val request = createRequest(area, listOf(event))
+        val request = createRequest(ministry, listOf(event))
         assign(event, singer, vocals)
 
         expectThat(httpClient.getPlanning(request).warnings).containsExactly(
@@ -221,13 +221,13 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
 
     @Test
     fun shouldWarnAboutAssignmentDespiteNoAndWithoutMatchingRole() = testApp {
-        val area = createArea()
-        val piano = createRole(area)
-        val drums = createRole(area)
+        val ministry = createMinistry()
+        val piano = createRole(ministry)
+        val drums = createRole(ministry)
         val event = createEvent()
         val unavailable = createPerson(listOf(piano))
         val wrongRole = createPerson(listOf(piano))
-        val request = createRequest(area, listOf(event))
+        val request = createRequest(ministry, listOf(event))
         answer(unavailable, event, AvailabilityAnswer.NO)
         answer(wrongRole, event, AvailabilityAnswer.YES)
         assign(event, unavailable, piano)
@@ -244,18 +244,18 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldShowLastEventBeforeFirstEventOfRequestWithAssignmentsInArea() = testApp {
-        val area = createArea()
-        val otherArea = createArea()
-        val role = createRole(area)
-        val roleInOtherArea = createRole(otherArea)
+    fun shouldShowLastEventBeforeFirstEventOfRequestWithAssignmentsInMinistry() = testApp {
+        val ministry = createMinistry()
+        val otherMinistry = createMinistry()
+        val role = createRole(ministry)
+        val roleInOtherMinistry = createRole(otherMinistry)
         val earlier = createEvent(daysAhead = 1, baseTime = FAR_FUTURE)
         val previous = createEvent(daysAhead = 2, baseTime = FAR_FUTURE)
         val first = createEvent(daysAhead = 3, baseTime = FAR_FUTURE)
         val person = createPerson(listOf(role))
         assign(previous, person, role)
-        assign(previous, person, roleInOtherArea)
-        val request = createRequest(area, listOf(first))
+        assign(previous, person, roleInOtherMinistry)
+        val request = createRequest(ministry, listOf(first))
 
         val planning = httpClient.getPlanning(request)
 
@@ -268,19 +268,19 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
 
     @Test
     fun shouldHaveNoPreviousEventWhenNothingComesBefore() = testApp {
-        val area = createArea()
-        val request = createRequest(area, listOf(createEvent(baseTime = FAR_PAST)))
+        val ministry = createMinistry()
+        val request = createRequest(ministry, listOf(createEvent(baseTime = FAR_PAST)))
 
         expectThat(httpClient.getPlanning(request).previousEvent).isNull()
     }
 
     @Test
     fun shouldRejectChangesAndDeleteAfterCloseButKeepAssignmentsChangeable() = testApp {
-        val area = createArea()
-        val role = createRole(area)
+        val ministry = createMinistry()
+        val role = createRole(ministry)
         val event = createEvent()
         val person = createPerson(listOf(role))
-        val request = createRequest(area, listOf(event))
+        val request = createRequest(ministry, listOf(event))
         val resource = AvailabilityRequests.Request(request.id, requests)
 
         httpClient.post(AvailabilityRequests.Request.Close(resource)).apply {
@@ -302,13 +302,13 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
 
     @Test
     fun shouldShowSameAvailabilityForEventInTwoRequests() = testApp {
-        val area = createArea()
-        val role = createRole(area)
+        val ministry = createMinistry()
+        val role = createRole(ministry)
         val shared = createEvent(daysAhead = 1)
         val onlyInSecond = createEvent(daysAhead = 2)
         val person = createPerson(listOf(role))
-        val first = createRequest(area, listOf(shared))
-        val second = createRequest(area, listOf(shared, onlyInSecond))
+        val first = createRequest(ministry, listOf(shared))
+        val second = createRequest(ministry, listOf(shared, onlyInSecond))
         answer(person, shared, AvailabilityAnswer.IF_NEEDED)
 
         val inFirst = httpClient.getPlanning(first).persons.single { it.id == person.id }
@@ -359,13 +359,15 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
 
     private fun now(): LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC)
 
-    private suspend fun ApplicationTestBuilder.createArea(): AreaModel =
-        httpClient.post(Areas()) { setBody(AreaRequest("Bereich " + Uuid.random())) }.body()
+    private suspend fun ApplicationTestBuilder.createMinistry(): MinistryModel =
+        httpClient.post(Ministries()) { setBody(MinistryRequest("Bereich " + Uuid.random())) }.body()
 
-    private suspend fun ApplicationTestBuilder.createRole(area: AreaModel, mandatory: Boolean = false): RoleModel =
-        httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
-            setBody(RoleRequest("Rolle " + Uuid.random(), mandatory))
-        }.body()
+    private suspend fun ApplicationTestBuilder.createRole(
+        ministry: MinistryModel,
+        mandatory: Boolean = false,
+    ): RoleModel = httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
+        setBody(RoleRequest("Rolle " + Uuid.random(), mandatory))
+    }.body()
 
     private suspend fun ApplicationTestBuilder.createEvent(
         daysAhead: Int = 1,
@@ -410,10 +412,10 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
     }
 
     private suspend fun ApplicationTestBuilder.createRequest(
-        area: AreaModel,
+        ministry: MinistryModel,
         events: List<EventModel>,
     ): AvailabilityRequestModel = httpClient.post(requests) {
-        setBody(AvailabilityRequestCreateRequest(area.id, "Abfrage " + Uuid.random(), now(), events.map { it.id }))
+        setBody(AvailabilityRequestCreateRequest(ministry.id, "Abfrage " + Uuid.random(), now(), events.map { it.id }))
     }.body()
 
     private suspend fun ApplicationTestBuilder.assign(event: EventModel, person: PersonModel, role: RoleModel) {
@@ -443,7 +445,7 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
         }
     }
 
-    private suspend fun ApplicationTestBuilder.createPlannerToken(area: AreaModel): String {
+    private suspend fun ApplicationTestBuilder.createPlannerToken(ministry: MinistryModel): String {
         val person = createPerson(emptyList())
         val accountId = Uuid.random()
         val email = faker.internet().emailAddress()
@@ -456,7 +458,7 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
             }
             PlanningPermissionTable.insert {
                 it[this.userId] = userId
-                it[areaId] = EntityID(area.id, AreaTable)
+                it[ministryId] = EntityID(ministry.id, MinistryTable)
             }
         }
         return TestTokens.tokenFor(accountId, email)

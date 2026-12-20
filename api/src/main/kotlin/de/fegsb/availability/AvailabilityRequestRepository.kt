@@ -1,10 +1,10 @@
 package de.fegsb.availability
 
-import de.fegsb.area.AreaTable
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
+import de.fegsb.ministry.MinistryTable
 import de.fegsb.user.UserTable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
@@ -32,8 +32,8 @@ class AvailabilityRequestRepository(
         rows.map { it.toAvailabilityRequest(eventIdsByRequest[it[AvailabilityRequestTable.id].value].orEmpty()) }
     }
 
-    fun getById(id: Uuid, requireAllowedToPlan: (areaId: Uuid) -> Unit): AvailabilityRequestModel = transaction {
-        getById(id).also { requireAllowedToPlan(it.areaId) }
+    fun getById(id: Uuid, requireAllowedToPlan: (ministryId: Uuid) -> Unit): AvailabilityRequestModel = transaction {
+        getById(id).also { requireAllowedToPlan(it.ministryId) }
     }
 
     fun getById(id: Uuid): AvailabilityRequestModel = transaction {
@@ -45,13 +45,13 @@ class AvailabilityRequestRepository(
     fun create(
         request: AvailabilityRequestCreateRequest,
         createdByUserId: Uuid,
-        requireAllowedToPlan: (areaId: Uuid) -> Unit,
+        requireAllowedToPlan: (ministryId: Uuid) -> Unit,
     ): AvailabilityRequestModel = transaction {
-        requireAllowedToPlan(request.areaId)
-        requireAreaExists(request.areaId)
+        requireAllowedToPlan(request.ministryId)
+        requireMinistryExists(request.ministryId)
         requireValidTitle(request.title)
         val insertedId = AvailabilityRequestTable.insertAndGetId {
-            it[areaId] = EntityID(request.areaId, AreaTable)
+            it[ministryId] = EntityID(request.ministryId, MinistryTable)
             it[title] = request.title.trim()
             it[deadline] = request.deadline
             it[AvailabilityRequestTable.createdByUserId] = EntityID(createdByUserId, UserTable)
@@ -63,7 +63,7 @@ class AvailabilityRequestRepository(
     fun update(
         id: Uuid,
         request: AvailabilityRequestUpdateRequest,
-        requireAllowedToPlan: (areaId: Uuid) -> Unit,
+        requireAllowedToPlan: (ministryId: Uuid) -> Unit,
     ): AvailabilityRequestModel = transaction {
         requireOpenAndAllowed(id, requireAllowedToPlan)
         requireValidTitle(request.title)
@@ -76,7 +76,7 @@ class AvailabilityRequestRepository(
         getById(id)
     }
 
-    fun close(id: Uuid, requireAllowedToPlan: (areaId: Uuid) -> Unit): AvailabilityRequestModel = transaction {
+    fun close(id: Uuid, requireAllowedToPlan: (ministryId: Uuid) -> Unit): AvailabilityRequestModel = transaction {
         requireOpenAndAllowed(id, requireAllowedToPlan)
         AvailabilityRequestTable.update(where = { AvailabilityRequestTable.id eq id }) {
             it[closedAt] = CurrentDateTime
@@ -85,7 +85,7 @@ class AvailabilityRequestRepository(
         getById(id)
     }
 
-    fun delete(id: Uuid, requireAllowedToPlan: (areaId: Uuid) -> Unit): Boolean = transaction {
+    fun delete(id: Uuid, requireAllowedToPlan: (ministryId: Uuid) -> Unit): Boolean = transaction {
         val exists = AvailabilityRequestTable.selectAll().where { AvailabilityRequestTable.id eq id }.forUpdate()
             .any()
         if (!exists) return@transaction false
@@ -93,20 +93,20 @@ class AvailabilityRequestRepository(
         AvailabilityRequestTable.deleteWhere { AvailabilityRequestTable.id eq id } == 1
     }
 
-    private fun requireOpenAndAllowed(id: Uuid, requireAllowedToPlan: (areaId: Uuid) -> Unit) {
+    private fun requireOpenAndAllowed(id: Uuid, requireAllowedToPlan: (ministryId: Uuid) -> Unit) {
         val row = AvailabilityRequestTable.selectAll()
             .where { AvailabilityRequestTable.id eq id }
             .forUpdate()
             .firstOrNull() ?: throw EntityNotFoundException("AvailabilityRequest", id)
-        requireAllowedToPlan(row[AvailabilityRequestTable.areaId].value)
+        requireAllowedToPlan(row[AvailabilityRequestTable.ministryId].value)
         if (row[AvailabilityRequestTable.closedAt] != null) {
             throw ProblemException(ProblemCode.ABFRAGE_ABGESCHLOSSEN, "Availability request $id is closed.")
         }
     }
 
-    private fun requireAreaExists(areaId: Uuid) {
-        if (AreaTable.selectAll().where { AreaTable.id eq areaId }.empty()) {
-            throw InvalidRequestException("Unknown area $areaId.")
+    private fun requireMinistryExists(ministryId: Uuid) {
+        if (MinistryTable.selectAll().where { MinistryTable.id eq ministryId }.empty()) {
+            throw InvalidRequestException("Unknown ministry $ministryId.")
         }
     }
 
@@ -117,7 +117,7 @@ class AvailabilityRequestRepository(
     private fun ResultRow.toAvailabilityRequest(eventIds: List<Uuid>): AvailabilityRequestModel =
         AvailabilityRequestModel(
             id = this[AvailabilityRequestTable.id].value,
-            areaId = this[AvailabilityRequestTable.areaId].value,
+            ministryId = this[AvailabilityRequestTable.ministryId].value,
             title = this[AvailabilityRequestTable.title],
             deadline = this[AvailabilityRequestTable.deadline],
             createdByUserId = this[AvailabilityRequestTable.createdByUserId]?.value,

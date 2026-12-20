@@ -1,12 +1,12 @@
 package de.fegsb.event
 
-import de.fegsb.area.RoleTable
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
 import de.fegsb.core.db.REFERENCE_VIOLATION_STATES
 import de.fegsb.core.db.UNIQUE_VIOLATION_STATE
+import de.fegsb.ministry.RoleTable
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and

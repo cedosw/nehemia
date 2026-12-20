@@ -2,13 +2,13 @@
 
 package de.fegsb.person
 
-import de.fegsb.area.AreaModel
-import de.fegsb.area.AreaRequest
-import de.fegsb.area.Areas
-import de.fegsb.area.RoleModel
-import de.fegsb.area.RoleRequest
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
+import de.fegsb.ministry.Ministries
+import de.fegsb.ministry.MinistryModel
+import de.fegsb.ministry.MinistryRequest
+import de.fegsb.ministry.RoleModel
+import de.fegsb.ministry.RoleRequest
 import de.fegsb.testApp
 import de.fegsb.testclasses.BaseTest
 import io.ktor.client.call.*
@@ -30,10 +30,10 @@ class PersonRoleControllerIntegrationTest : BaseTest() {
     @Test
     fun shouldSetAndReplaceRolesOfPersonWithoutUser() = testApp {
         val person = createPerson()
-        val area = createArea()
-        val leadership = createRole(area)
-        val vocals = createRole(area)
-        val piano = createRole(area)
+        val ministry = createMinistry()
+        val leadership = createRole(ministry)
+        val vocals = createRole(ministry)
+        val piano = createRole(ministry)
         val rolesResource = Persons.Person.Roles(Persons.Person(person.id, Persons()))
 
         httpClient.get(rolesResource).apply {
@@ -54,9 +54,9 @@ class PersonRoleControllerIntegrationTest : BaseTest() {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
             val roles = body<List<PersonRoleModel>>()
             expectThat(roles.map { it.id }).containsExactlyInAnyOrder(vocals.id, piano.id)
-            expectThat(roles.map { it.area }).containsExactlyInAnyOrder(
-                PersonRoleAreaModel(area.id, area.name),
-                PersonRoleAreaModel(area.id, area.name),
+            expectThat(roles.map { it.ministry }).containsExactlyInAnyOrder(
+                PersonRoleMinistryModel(ministry.id, ministry.name),
+                PersonRoleMinistryModel(ministry.id, ministry.name),
             )
         }
     }
@@ -64,7 +64,7 @@ class PersonRoleControllerIntegrationTest : BaseTest() {
     @Test
     fun shouldEmptyRolesWhenPuttingEmptyList() = testApp {
         val person = createPerson()
-        val role = createRole(createArea())
+        val role = createRole(createMinistry())
         val rolesResource = Persons.Person.Roles(Persons.Person(person.id, Persons()))
         httpClient.put(rolesResource) { setBody(PersonRolesRequest(listOf(role.id))) }
 
@@ -75,10 +75,10 @@ class PersonRoleControllerIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldListRolesWithAreaInPersonList() = testApp {
+    fun shouldListRolesWithMinistryInPersonList() = testApp {
         val person = createPerson()
-        val area = createArea()
-        val role = createRole(area)
+        val ministry = createMinistry()
+        val role = createRole(ministry)
         httpClient.put(Persons.Person.Roles(Persons.Person(person.id, Persons()))) {
             setBody(PersonRolesRequest(listOf(role.id)))
         }
@@ -87,7 +87,7 @@ class PersonRoleControllerIntegrationTest : BaseTest() {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
             val listed = body<List<PersonModel>>().single { it.id == person.id }
             expectThat(listed.roles).containsExactlyInAnyOrder(
-                PersonRoleModel(role.id, role.name, PersonRoleAreaModel(area.id, area.name)),
+                PersonRoleModel(role.id, role.name, PersonRoleMinistryModel(ministry.id, ministry.name)),
             )
         }
         httpClient.get(Persons.Person(person.id, Persons())).apply {
@@ -123,23 +123,28 @@ class PersonRoleControllerIntegrationTest : BaseTest() {
     @Test
     fun shouldNotDeleteRoleThatAPersonHas() = testApp {
         val person = createPerson()
-        val area = createArea()
-        val role = createRole(area)
+        val ministry = createMinistry()
+        val role = createRole(ministry)
         httpClient.put(Persons.Person.Roles(Persons.Person(person.id, Persons()))) {
             setBody(PersonRolesRequest(listOf(role.id)))
         }
 
-        httpClient.delete(Areas.Area.Roles.Role(role.id, Areas.Area.Roles(Areas.Area(area.id, Areas())))).apply {
+        httpClient.delete(
+            Ministries.Ministry.Roles.Role(
+                role.id,
+                Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries())),
+            ),
+        ).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Conflict)
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.ROLLE_IN_VERWENDUNG)
         }
     }
 
-    private suspend fun ApplicationTestBuilder.createArea(): AreaModel =
-        httpClient.post(Areas()) { setBody(AreaRequest(faker.job().field() + Uuid.random())) }.body()
+    private suspend fun ApplicationTestBuilder.createMinistry(): MinistryModel =
+        httpClient.post(Ministries()) { setBody(MinistryRequest(faker.job().field() + Uuid.random())) }.body()
 
-    private suspend fun ApplicationTestBuilder.createRole(area: AreaModel): RoleModel =
-        httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+    private suspend fun ApplicationTestBuilder.createRole(ministry: MinistryModel): RoleModel =
+        httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
             setBody(RoleRequest(faker.job().position() + Uuid.random()))
         }.body()
 

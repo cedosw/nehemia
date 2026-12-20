@@ -9,10 +9,10 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 class PlanningPermissionRepository {
-    fun findPlannableAreaIds(userId: Uuid): Set<Uuid> = transaction {
+    fun findPlannableMinistryIds(userId: Uuid): Set<Uuid> = transaction {
         PlanningPermissionTable.selectAll()
             .where { PlanningPermissionTable.userId eq userId }
-            .map { it[PlanningPermissionTable.areaId].value }
+            .map { it[PlanningPermissionTable.ministryId].value }
             .toSet()
     }
 }

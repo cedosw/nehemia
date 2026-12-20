@@ -1,14 +1,14 @@
 package de.fegsb.event
 
-import de.fegsb.area.AreaModel
-import de.fegsb.area.AreaRequest
-import de.fegsb.area.AreaTable
-import de.fegsb.area.Areas
-import de.fegsb.area.RoleModel
-import de.fegsb.area.RoleRequest
-import de.fegsb.area.RoleTable
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
+import de.fegsb.ministry.Ministries
+import de.fegsb.ministry.MinistryModel
+import de.fegsb.ministry.MinistryRequest
+import de.fegsb.ministry.MinistryTable
+import de.fegsb.ministry.RoleModel
+import de.fegsb.ministry.RoleRequest
+import de.fegsb.ministry.RoleTable
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -205,16 +205,18 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
     fun shouldNotDeleteRoleThatIsAssigned() = testApp {
         val event = createEvent()
         val person = createPerson()
-        val area = httpClient.post(Areas()) { setBody(AreaRequest(faker.job().field() + Uuid.random())) }
-            .body<AreaModel>()
-        val areaResource = Areas.Area(area.id, Areas())
-        val role = httpClient.post(Areas.Area.Roles(areaResource)) { setBody(RoleRequest(faker.job().position())) }
+        val ministry = httpClient.post(Ministries()) { setBody(MinistryRequest(faker.job().field() + Uuid.random())) }
+            .body<MinistryModel>()
+        val ministryResource = Ministries.Ministry(ministry.id, Ministries())
+        val role = httpClient.post(Ministries.Ministry.Roles(ministryResource)) {
+            setBody(RoleRequest(faker.job().position()))
+        }
             .body<RoleModel>()
         httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) {
             setBody(EventAssignmentCreateRequest(person, role.id))
         }
 
-        httpClient.delete(Areas.Area.Roles.Role(role.id, Areas.Area.Roles(areaResource)))
+        httpClient.delete(Ministries.Ministry.Roles.Role(role.id, Ministries.Ministry.Roles(ministryResource)))
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.Conflict)
                 expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
@@ -264,9 +266,9 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
     }
 
     private fun createRole(): Uuid = transaction {
-        val areaId = AreaTable.insertAndGetId { it[name] = faker.job().field() + Uuid.random() }
+        val ministryId = MinistryTable.insertAndGetId { it[name] = faker.job().field() + Uuid.random() }
         RoleTable.insertAndGetId {
-            it[this.areaId] = areaId
+            it[this.ministryId] = ministryId
             it[name] = faker.job().position()
         }.value
     }

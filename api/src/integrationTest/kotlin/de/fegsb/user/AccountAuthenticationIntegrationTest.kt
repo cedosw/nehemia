@@ -2,17 +2,17 @@
 
 package de.fegsb.user
 
-import de.fegsb.area.AreaModel
-import de.fegsb.area.AreaRequest
-import de.fegsb.area.Areas
-import de.fegsb.area.RoleModel
-import de.fegsb.area.RoleRequest
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.event.EventAssignmentCreateRequest
 import de.fegsb.event.EventModel
 import de.fegsb.event.EventRequest
 import de.fegsb.event.Events
+import de.fegsb.ministry.Ministries
+import de.fegsb.ministry.MinistryModel
+import de.fegsb.ministry.MinistryRequest
+import de.fegsb.ministry.RoleModel
+import de.fegsb.ministry.RoleRequest
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -135,7 +135,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldRespondForbiddenForKnownUserWithoutPermission() = testApp {
-        val account = createAccountUser(UserStatus.ACTIVE, plannableAreas = emptyList())
+        val account = createAccountUser(UserStatus.ACTIVE, plannableMinistries = emptyList())
 
         httpClientWithToken(account.token()).get(Persons()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
@@ -188,7 +188,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
         testApp {
             invitedUserId = createAccountUser(
                 UserStatus.INVITED,
-                plannableAreas = emptyList(),
+                plannableMinistries = emptyList(),
                 email = adminEmail,
                 accountId = null,
             ).userId
@@ -210,7 +210,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldBindAccountOfPlannerWithVerifiedEmail() = testApp {
-        val user = createAccountUser(UserStatus.INVITED, listOf(createArea()), accountId = null)
+        val user = createAccountUser(UserStatus.INVITED, listOf(createMinistry()), accountId = null)
         val accountId = Uuid.random()
 
         httpClientWithToken(TestTokens.tokenFor(accountId, user.email.uppercase())).get(Persons()).apply {
@@ -225,7 +225,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldNotBindAccountWithUnverifiedEmail() = testApp {
-        val user = createAccountUser(UserStatus.INVITED, listOf(createArea()), accountId = null)
+        val user = createAccountUser(UserStatus.INVITED, listOf(createMinistry()), accountId = null)
         val token = TestTokens.tokenFor(Uuid.random(), user.email, emailVerified = false)
 
         httpClientWithToken(token).get(Persons()).apply {
@@ -241,7 +241,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldNotBindAccountToUserWithoutPermission() = testApp {
-        val user = createAccountUser(UserStatus.INVITED, plannableAreas = emptyList(), accountId = null)
+        val user = createAccountUser(UserStatus.INVITED, plannableMinistries = emptyList(), accountId = null)
 
         httpClientWithToken(TestTokens.tokenFor(Uuid.random(), user.email)).get(Persons()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
@@ -253,7 +253,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldNotBindAccountToLockedUser() = testApp {
-        val user = createAccountUser(UserStatus.LOCKED, listOf(createArea()), accountId = null)
+        val user = createAccountUser(UserStatus.LOCKED, listOf(createMinistry()), accountId = null)
 
         httpClientWithToken(TestTokens.tokenFor(Uuid.random(), user.email)).get(Persons()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
@@ -265,7 +265,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldNotBindSecondAccountToAlreadyBoundUser() = testApp {
-        val user = createAccountUser(UserStatus.ACTIVE, listOf(createArea()))
+        val user = createAccountUser(UserStatus.ACTIVE, listOf(createMinistry()))
 
         httpClientWithToken(TestTokens.tokenFor(Uuid.random(), user.email)).get(Persons()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
@@ -277,30 +277,34 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldAllowAdminToCreateArea() = testApp {
-        httpClientWithToken(TestTokens.adminToken()).post(Areas()) {
-            setBody(AreaRequest("Bereich " + Uuid.random()))
+    fun shouldAllowAdminToCreateMinistry() = testApp {
+        httpClientWithToken(TestTokens.adminToken()).post(Ministries()) {
+            setBody(MinistryRequest("Bereich " + Uuid.random()))
         }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
         }
     }
 
     @Test
-    fun shouldRejectAreaCreationByPlannerOfOtherArea() = testApp {
-        val planner = createAccountUser(UserStatus.ACTIVE, listOf(createArea()))
-        val newAreaName = "Bereich " + Uuid.random()
+    fun shouldRejectMinistryCreationByPlannerOfOtherMinistry() = testApp {
+        val planner = createAccountUser(UserStatus.ACTIVE, listOf(createMinistry()))
+        val newMinistryName = "Bereich " + Uuid.random()
 
-        httpClientWithToken(planner.token()).post(Areas()) { setBody(AreaRequest(newAreaName)) }.apply {
+        httpClientWithToken(planner.token()).post(Ministries()) { setBody(MinistryRequest(newMinistryName)) }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
         }
-        expectThat(httpClient.get(Areas()).body<List<AreaModel>>().map { it.name }).doesNotContain(newAreaName)
+        expectThat(
+            httpClient.get(Ministries()).body<List<MinistryModel>>().map {
+                it.name
+            },
+        ).doesNotContain(newMinistryName)
     }
 
     @Test
     fun shouldBindAccountOnceForConcurrentFirstCalls() = testApp {
         repeat(REPEATED_CONCURRENT_FIRST_CALL_ROUNDS) {
-            val user = createAccountUser(UserStatus.INVITED, listOf(createArea()), accountId = null)
+            val user = createAccountUser(UserStatus.INVITED, listOf(createMinistry()), accountId = null)
             val accountId = Uuid.random()
             val accountClient = httpClientWithToken(TestTokens.tokenFor(accountId, user.email))
 
@@ -318,7 +322,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldBindOnlyOneOfConcurrentAccountsWithSameEmail() = testApp {
-        val user = createAccountUser(UserStatus.INVITED, listOf(createArea()), accountId = null)
+        val user = createAccountUser(UserStatus.INVITED, listOf(createMinistry()), accountId = null)
         val accountIds = List(CONCURRENT_FIRST_CALLS) { Uuid.random() }
 
         val statuses = coroutineScope {
@@ -344,11 +348,11 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldAllowAdminToPlanEveryAreaAndNotCreateUserTwice() = testApp {
-        val area = createArea()
+    fun shouldAllowAdminToPlanEveryMinistryAndNotCreateUserTwice() = testApp {
+        val ministry = createMinistry()
 
         repeat(2) {
-            httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+            httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
                 setBody(RoleRequest("Rolle " + Uuid.random()))
             }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
         }
@@ -363,7 +367,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldRespondForbiddenForLockedUser() = testApp {
-        val account = createAccountUser(UserStatus.LOCKED, plannableAreas = listOf(createArea()))
+        val account = createAccountUser(UserStatus.LOCKED, plannableMinistries = listOf(createMinistry()))
 
         httpClientWithToken(account.token()).get(Persons()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
@@ -373,7 +377,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldActivateInvitedUserOnFirstSignIn() = testApp {
-        val account = createAccountUser(UserStatus.INVITED, plannableAreas = listOf(createArea()))
+        val account = createAccountUser(UserStatus.INVITED, plannableMinistries = listOf(createMinistry()))
 
         httpClientWithToken(account.token()).get(Persons()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
@@ -384,32 +388,36 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldAllowPlanningOnlyInAreaWithPermission() = testApp {
-        val areaA = createArea()
-        val areaB = createArea()
-        val planner = httpClientWithToken(createAccountUser(UserStatus.ACTIVE, listOf(areaA)).token())
+    fun shouldAllowPlanningOnlyInMinistryWithPermission() = testApp {
+        val ministryA = createMinistry()
+        val ministryB = createMinistry()
+        val planner = httpClientWithToken(createAccountUser(UserStatus.ACTIVE, listOf(ministryA)).token())
 
-        planner.post(Areas.Area.Roles(Areas.Area(areaA.id, Areas()))) { setBody(RoleRequest("Rolle A")) }.apply {
+        planner.post(Ministries.Ministry.Roles(Ministries.Ministry(ministryA.id, Ministries()))) {
+            setBody(RoleRequest("Rolle A"))
+        }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
         }
-        planner.post(Areas.Area.Roles(Areas.Area(areaB.id, Areas()))) { setBody(RoleRequest("Rolle B")) }.apply {
+        planner.post(Ministries.Ministry.Roles(Ministries.Ministry(ministryB.id, Ministries()))) {
+            setBody(RoleRequest("Rolle B"))
+        }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
         }
-        planner.delete(Areas.Area(areaB.id, Areas())).apply {
+        planner.delete(Ministries.Ministry(ministryB.id, Ministries())).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
         }
     }
 
     @Test
-    fun shouldAllowAssigningOnlyForRoleInAreaWithPermission() = testApp {
-        val areaA = createArea()
-        val areaB = createArea()
-        val roleA = createRole(areaA)
-        val roleB = createRole(areaB)
+    fun shouldAllowAssigningOnlyForRoleInMinistryWithPermission() = testApp {
+        val ministryA = createMinistry()
+        val ministryB = createMinistry()
+        val roleA = createRole(ministryA)
+        val roleB = createRole(ministryB)
         val event = httpClient.post(Events()) { setBody(newEventRequest()) }.body<EventModel>()
         val assignments = Events.Event.Assignments(Events.Event(event.id, Events()))
-        val plannerAccount = createAccountUser(UserStatus.ACTIVE, listOf(areaA))
+        val plannerAccount = createAccountUser(UserStatus.ACTIVE, listOf(ministryA))
         val planner = httpClientWithToken(plannerAccount.token())
 
         planner.post(assignments) { setBody(EventAssignmentCreateRequest(plannerAccount.personId, roleA.id)) }.apply {
@@ -431,12 +439,12 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldAllowChangingPersonRolesOnlyForRolesInAreaWithPermission() = testApp {
-        val areaA = createArea()
-        val areaB = createArea()
-        val roleA = createRole(areaA)
-        val roleB = createRole(areaB)
-        val plannerAccount = createAccountUser(UserStatus.ACTIVE, listOf(areaA))
+    fun shouldAllowChangingPersonRolesOnlyForRolesInMinistryWithPermission() = testApp {
+        val ministryA = createMinistry()
+        val ministryB = createMinistry()
+        val roleA = createRole(ministryA)
+        val roleB = createRole(ministryB)
+        val plannerAccount = createAccountUser(UserStatus.ACTIVE, listOf(ministryA))
         val planner = httpClientWithToken(plannerAccount.token())
         val roles = Persons.Person.Roles(Persons.Person(plannerAccount.personId, Persons()))
 
@@ -459,7 +467,7 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldAllowOnlyAdminToChangeUsersButPlannerToReadThem() = testApp {
-        val plannerAccount = createAccountUser(UserStatus.ACTIVE, listOf(createArea()))
+        val plannerAccount = createAccountUser(UserStatus.ACTIVE, listOf(createMinistry()))
         val planner = httpClientWithToken(plannerAccount.token())
         val request = UserRequest(plannerAccount.personId, plannerAccount.email, UserStatus.LOCKED)
         val userResource = Users.User(plannerAccount.userId, Users())
@@ -477,8 +485,8 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
         expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
     }
 
-    private suspend fun ApplicationTestBuilder.createRole(area: AreaModel): RoleModel =
-        httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+    private suspend fun ApplicationTestBuilder.createRole(ministry: MinistryModel): RoleModel =
+        httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
             setBody(RoleRequest("Rolle " + Uuid.random()))
         }
             .body()
@@ -500,12 +508,12 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
         fun token(): String = TestTokens.tokenFor(checkNotNull(accountId), email)
     }
 
-    private suspend fun ApplicationTestBuilder.createArea(): AreaModel =
-        httpClient.post(Areas()) { setBody(AreaRequest("Bereich " + Uuid.random())) }.body()
+    private suspend fun ApplicationTestBuilder.createMinistry(): MinistryModel =
+        httpClient.post(Ministries()) { setBody(MinistryRequest("Bereich " + Uuid.random())) }.body()
 
     private suspend fun ApplicationTestBuilder.createAccountUser(
         status: UserStatus,
-        plannableAreas: List<AreaModel>,
+        plannableMinistries: List<MinistryModel>,
         email: String = faker.internet().emailAddress(),
         accountId: Uuid? = Uuid.random(),
     ): AccountUser {
@@ -534,10 +542,10 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
                 it[this.email] = email
                 it[this.status] = status
             }
-            plannableAreas.forEach { area ->
+            plannableMinistries.forEach { ministry ->
                 PlanningPermissionTable.insert {
                     it[userId] = insertedUserId
-                    it[areaId] = EntityID(area.id, de.fegsb.area.AreaTable)
+                    it[ministryId] = EntityID(ministry.id, de.fegsb.ministry.MinistryTable)
                 }
             }
             insertedUserId.value

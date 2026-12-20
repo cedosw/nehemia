@@ -78,7 +78,7 @@ _Avoid_: Administrator, Superuser
 
 **Bereich**:
 Ein Dienst der Gemeinde bei Veranstaltungen, mit eigenen Rollen, der für sich geplant wird, z. B. Musik, Technik, Sprecher, Gottesdienstleitung, Kaffee oder Deko. Welche Bereiche es gibt, sind Daten. Gremien und Ämter, die nicht pro Veranstaltung eingeteilt werden, z. B. Gemeindeleitung oder Kassierer, sind keine Bereiche.
-_Im Code_: `Area` (soll `Ministry` heißen)
+_Im Code_: `Ministry`
 _Avoid_: Kategorie, Team (das Team sind die Eingeteilten einer Veranstaltung), Gremium, Amt
 
 **Rolle**:
