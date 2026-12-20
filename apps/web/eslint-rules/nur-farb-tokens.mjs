@@ -15,8 +15,6 @@ const STANDARDPALETTE_KLASSE = new RegExp(
 const FARBEIGENSCHAFT_IN_STYLE =
   /^(?:color|background|fill|stroke|.*Color)$/;
 
-const KLASSENFUNKTIONEN = new Set(["cn", "cva", "clsx", "twMerge"]);
-
 function ohneVariantenUndImportant(klasse) {
   let tiefe = 0;
   let start = 0;
@@ -37,21 +35,6 @@ function enthaeltFesteFarbklasse(text) {
   return text.split(/\s+/).some((klasse) => klasse !== "" && istFesteFarbklasse(klasse));
 }
 
-function istInKlassenkontext(node) {
-  for (let aktuell = node.parent; aktuell; aktuell = aktuell.parent) {
-    if (aktuell.type === "JSXAttribute" && /(?:^className|ClassName)$/.test(aktuell.name.name)) return true;
-    if (
-      aktuell.type === "CallExpression" &&
-      aktuell.callee.type === "Identifier" &&
-      KLASSENFUNKTIONEN.has(aktuell.callee.name)
-    ) {
-      return true;
-    }
-    if (aktuell.type === "JSXAttribute" || aktuell.type === "FunctionDeclaration") return false;
-  }
-  return false;
-}
-
 function schluesselName(property) {
   if (property.type !== "Property") return undefined;
   if (property.key.type === "Identifier" && !property.computed) return property.key.name;
@@ -67,7 +50,7 @@ export const nurFarbTokens = {
   },
   create(context) {
     function pruefeText(node, text) {
-      if (enthaeltFesteFarbklasse(text) && istInKlassenkontext(node)) {
+      if (enthaeltFesteFarbklasse(text)) {
         context.report({ node, messageId: "feste_farbe" });
       }
     }
