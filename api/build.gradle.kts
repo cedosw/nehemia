@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.flyway.postgres)
 
     implementation(libs.minio)
+    implementation(libs.angus.mail)
     implementation(libs.logback)
     implementation(libs.kotlinx.datetime)
 
@@ -87,6 +88,7 @@ testing {
                 implementation(libs.test.containers)
                 implementation(libs.test.containers.postgres)
                 implementation(libs.mockk)
+                implementation(libs.greenmail)
                 implementation(libs.strikt.core)
                 implementation(libs.strikt.mockk)
                 implementation(libs.datafaker)

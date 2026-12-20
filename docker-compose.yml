@@ -23,6 +23,12 @@ services:
       MINIO_ROOT_USER: admin
       MINIO_ROOT_PASSWORD: admin0815
 
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
     command: start-dev --import-realm

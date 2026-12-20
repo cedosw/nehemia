@@ -30,3 +30,10 @@ fegsb:
 
   link:
     key: "$?NEHEMIA_LINK_KEY"
+
+  smtp:
+    host: "$NEHEMIA_SMTP_HOST:localhost"
+    port: "$NEHEMIA_SMTP_PORT:1025"
+    user: "$?NEHEMIA_SMTP_USER"
+    password: "$?NEHEMIA_SMTP_PASSWORD"
+    from: "$NEHEMIA_SMTP_FROM:nehemia@localhost"

@@ -19,6 +19,13 @@ import de.fegsb.event.EventAssignmentController
 import de.fegsb.event.EventAssignmentRepository
 import de.fegsb.event.EventController
 import de.fegsb.event.EventRepository
+import de.fegsb.notification.MailSender
+import de.fegsb.notification.NotificationController
+import de.fegsb.notification.NotificationMailComposer
+import de.fegsb.notification.NotificationRepository
+import de.fegsb.notification.NotificationService
+import de.fegsb.notification.SmtpMailSender
+import de.fegsb.notification.SmtpSettings
 import de.fegsb.person.PersonController
 import de.fegsb.person.PersonRepository
 import de.fegsb.person.PersonRoleController
@@ -73,7 +80,23 @@ val appModule = module {
     singleOf(::AvailabilityPlanningRepository)
     singleOf(::MyAvailabilityController) { bind<Controller>() }
     singleOf(::MyAvailabilityRepository)
-    single<AvailabilityRequestStartedListener> { AvailabilityRequestStartedListener { } }
+
+    single<MailSender> {
+        val smtp = get<ApplicationConfig>().config("smtp")
+        SmtpMailSender(
+            SmtpSettings(
+                host = smtp.property("host").getString(),
+                port = smtp.property("port").getString().toInt(),
+                user = smtp.propertyOrNull("user")?.getString(),
+                password = smtp.propertyOrNull("password")?.getString(),
+                from = smtp.property("from").getString(),
+            ),
+        )
+    }
+    singleOf(::NotificationMailComposer)
+    singleOf(::NotificationRepository)
+    singleOf(::NotificationService) { bind<AvailabilityRequestStartedListener>() }
+    singleOf(::NotificationController) { bind<Controller>() }
 
     singleOf(::UserController) { bind<Controller>() }
     singleOf(::UserRepository)
