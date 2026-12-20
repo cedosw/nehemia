@@ -16,6 +16,13 @@ cd api && ./gradlew run     # API auf http://localhost:8000
 pnpm install && pnpm dev    # Web-App auf http://localhost:3000
 ```
 
+Unter einem anderen Hostnamen, z. B. `devbox`, startet `/starten <host>`. Der Host muss auf dem Rechner selbst auf `127.0.0.1`
+zeigen (`/etc/hosts`). Ein Token gilt nur für den Aussteller, über den sich der Browser angemeldet hat. Deshalb bekommen
+Web-App und API `KEYCLOAK_ISSUER=http://<host>:8180/realms/nehemia` und rufen Keycloak darüber auch selbst auf. Die Web-App
+bildet Umleitungen und die `redirect_uri` aus dem `Host`-Header der Anfrage, nicht aus dem Host, an den der Dev-Server
+gebunden ist. Der Realm-Import (`--import-realm`) überschreibt einen vorhandenen Realm nicht: Weitere Hosts, die `/starten`
+am laufenden Keycloak einträgt, bleiben bestehen. In `keycloak/nehemia-realm.json` steht nur `http://localhost:3000`.
+
 Begriffe: `CONTEXT.md`. Entscheidungen: `docs/adr/`. Arbeitsablauf mit Claude Code: `docs/agents/issue-tracker.md`.
 
 ## Anmeldung (Keycloak)
