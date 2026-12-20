@@ -5,7 +5,7 @@ export const forbiddenCode = 'KEINE_BERECHTIGUNG'
 const messagesByCode: Record<string, string> = {
     NICHT_GEFUNDEN: 'Der Eintrag wurde nicht gefunden.',
     UNGUELTIGE_ANFRAGE: 'Die Eingaben sind ungültig.',
-    [forbiddenCode]: 'Du darfst diesen Bereich nicht bearbeiten.',
+    [forbiddenCode]: 'Dafür fehlt dir die Berechtigung.',
     NUTZER_GESPERRT: 'Der Zugang ist gesperrt.',
     KONFLIKT: 'Der Eintrag wurde zwischenzeitlich geändert.',
     BEREICH_HAT_ROLLEN: 'Der Bereich hat noch Rollen.',
