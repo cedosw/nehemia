@@ -20,6 +20,10 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
   Gerät noch gilt. `GERAET_UNGUELTIG` löscht den Token und zeigt den Startbildschirm mit Hinweis.
 - `src/api/`: Aufrufe über `@repo/api-client` (`deviceApi.ts`). Die Endpunkte unter `/me` deklarieren ihr
   Sicherheitsschema nicht in `openapi.json`, deshalb steht der Bearer-Token dort in `headers`, nicht in `auth`.
+- `src/availability/`: UI-freie Logik der Verfügbarkeitsabfrage (Zählen offener Termine, Datumsformat, `useAutosave` mit
+  Warteschlange je Termin und verzögertem Speichern von Anmerkungen). `formatDate.ts` ist eine Kopie aus der Web-App.
+  Die Startansicht (`HomeScreen`) lädt die Abfragen bei jedem Fokus und per Ziehen, der Bildschirm `abfrage/[id]` speichert
+  jede Antwort sofort.
 - `src/test/`: Test-Setup. `fakeApi.ts` ersetzt `fetch` (`respondTo('GET', '/api/v1/me', …)`), ein Aufruf ohne Antwort
   schlägt fehl. SecureStore ist in `setup.ts` durch einen Speicher ersetzt. Tests der Abläufe nutzen
   `renderRouter('./src/app', { initialUrl })` aus `expo-router/testing-library`, Tests liegen als `*.test.ts(x)` neben dem

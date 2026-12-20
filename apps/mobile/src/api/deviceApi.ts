@@ -13,7 +13,7 @@ function codeOf(error: unknown) {
     return undefined
 }
 
-async function callApi<T>(request: PromiseLike<ClientResult<T>>): Promise<ApiOutcome<T>> {
+export async function callApi<T>(request: PromiseLike<ClientResult<T>>): Promise<ApiOutcome<T>> {
     let result: ClientResult<T>
     try {
         result = await request
