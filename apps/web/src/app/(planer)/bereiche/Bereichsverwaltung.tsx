@@ -2,12 +2,13 @@
 
 import type { MinistryModel, RoleModel } from '@repo/api-client'
 import { useState, useTransition } from 'react'
+import type { ActionResult } from '@/api/actionResult'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { createMinistryAction, createRoleAction, deleteMinistryAction, deleteRoleAction, renameMinistryAction, updateRoleAction, type ActionResult } from './actions'
+import { createMinistryAction, createRoleAction, deleteMinistryAction, deleteRoleAction, renameMinistryAction, updateRoleAction } from './actions'
 
 export type MinistryWithRoles = { ministry: MinistryModel; roles: RoleModel[] }
 
