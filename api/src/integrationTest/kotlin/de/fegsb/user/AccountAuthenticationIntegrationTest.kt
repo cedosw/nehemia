@@ -42,6 +42,7 @@ import org.junit.Test
 import strikt.api.expectThat
 import strikt.assertions.contains
 import strikt.assertions.containsExactly
+import strikt.assertions.doesNotContain
 import strikt.assertions.hasSize
 import strikt.assertions.isEqualTo
 import strikt.assertions.isNotNull
@@ -272,6 +273,27 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
         expectThat(httpClient.get(Users.User(user.userId, Users())).body<UserModel>().keycloakId)
             .isEqualTo(user.accountId)
+    }
+
+    @Test
+    fun shouldAllowAdminToCreateArea() = testApp {
+        httpClientWithToken(TestTokens.adminToken()).post(Areas()) {
+            setBody(AreaRequest("Bereich " + Uuid.random()))
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+    }
+
+    @Test
+    fun shouldRejectAreaCreationByPlannerOfOtherArea() = testApp {
+        val planner = createAccountUser(UserStatus.ACTIVE, listOf(createArea()))
+        val newAreaName = "Bereich " + Uuid.random()
+
+        httpClientWithToken(planner.token()).post(Areas()) { setBody(AreaRequest(newAreaName)) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+        }
+        expectThat(httpClient.get(Areas()).body<List<AreaModel>>().map { it.name }).doesNotContain(newAreaName)
     }
 
     @Test
