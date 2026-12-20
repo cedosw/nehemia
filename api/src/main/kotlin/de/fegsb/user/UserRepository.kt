@@ -16,6 +16,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
+import org.jetbrains.exposed.v1.datetime.CurrentDateTime
 import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
@@ -75,8 +76,10 @@ class UserRepository(private val personRepository: PersonRepository) {
     }
 
     fun update(id: Uuid, userRequest: UserRequest): UserModel = transaction {
-        findById(id) ?: throw EntityNotFoundException("User", id)
+        val existingUser = findById(id) ?: throw EntityNotFoundException("User", id)
         requirePersonExists(userRequest.personId)
+        val isBeingArchived = userRequest.status == UserStatus.ARCHIVED && existingUser.status != UserStatus.ARCHIVED
+        if (isBeingArchived) revokeAllAccesses(id)
         val updatedRows = UserTable.update(
             where = { UserTable.id eq id },
         ) { mapRequestToStatement(it, userRequest) }
@@ -147,6 +150,16 @@ class UserRepository(private val personRepository: PersonRepository) {
         createdAt = this[UserTable.createdAt],
         updatedAt = this[UserTable.updatedAt],
     )
+}
+
+private fun revokeAllAccesses(userId: Uuid) {
+    PersonalLinkTable.update(
+        where = { (PersonalLinkTable.userId eq userId) and PersonalLinkTable.revokedAt.isNull() },
+    ) { it[revokedAt] = CurrentDateTime }
+    BoundDeviceTable.update(
+        where = { (BoundDeviceTable.userId eq userId) and BoundDeviceTable.revokedAt.isNull() },
+    ) { it[revokedAt] = CurrentDateTime }
+    UserTable.update(where = { UserTable.id eq userId }) { it[keycloakId] = null }
 }
 
 private fun requirePersonExists(personId: Uuid) {

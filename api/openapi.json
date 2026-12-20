@@ -6057,7 +6057,8 @@
                         "enum": [
                             "INVITED",
                             "ACTIVE",
-                            "LOCKED"
+                            "LOCKED",
+                            "ARCHIVED"
                         ]
                     },
                     "createdAt": {
@@ -6088,7 +6089,8 @@
                         "enum": [
                             "INVITED",
                             "ACTIVE",
-                            "LOCKED"
+                            "LOCKED",
+                            "ARCHIVED"
                         ]
                     }
                 }

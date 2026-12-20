@@ -38,7 +38,7 @@ _Im Code_: `UserStatus.LOCKED`
 
 **Archiviert**:
 Ein Nutzer, der endgültig keinen Zugriff mehr haben soll, z. B. nach einem Wegzug. Alle Zugänge werden widerrufen. Der Admin kann ihn zurückholen, er braucht dann neue Zugänge. Die Person bleibt erhalten und wird dadurch weder pausiert noch verliert sie Rollen.
-_Im Code_: `UserStatus.ARCHIVED` (noch nicht umgesetzt)
+_Im Code_: `UserStatus.ARCHIVED`
 _Avoid_: gelöscht, deaktiviert
 
 **Zugang**:
