@@ -1,5 +1,5 @@
-const berlinDateFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' })
+const isoDateInBerlinFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' })
 
 export function todayInBerlin(now = new Date()) {
-    return berlinDateFormat.format(now)
+    return isoDateInBerlinFormat.format(now)
 }

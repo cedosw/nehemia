@@ -36,9 +36,15 @@ export function SonntageAnlegen({ onCreated }: { onCreated: (created: EventModel
                     <AlertDescription>{resultMessage}</AlertDescription>
                 </Alert>
             )}
-            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <Dialog
+                open={isOpen}
+                onOpenChange={(open) => {
+                    setIsOpen(open)
+                    setErrorMessage(undefined)
+                }}
+            >
                 <DialogTrigger render={<Button variant="outline" />}>Sonntage anlegen</DialogTrigger>
-                <DialogContent>
+                <DialogContent showCloseButton={false}>
                     <DialogHeader>
                         <DialogTitle>Sonntage anlegen</DialogTitle>
                     </DialogHeader>
@@ -67,34 +73,40 @@ export function SonntageAnlegen({ onCreated }: { onCreated: (created: EventModel
                                 <AlertDescription>{errorMessage}</AlertDescription>
                             </Alert>
                         )}
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <Feld label="Von">
-                            <Input type="date" value={values.from} onChange={change('from')} required />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Feld label="Von">
+                                <Input type="date" value={values.from} onChange={change('from')} required />
+                            </Feld>
+                            <Feld label="Bis">
+                                <Input type="date" value={values.to} onChange={change('to')} required />
+                            </Feld>
+                            <Feld label="Uhrzeit">
+                                <Input type="time" value={values.startTime} onChange={change('startTime')} required />
+                            </Feld>
+                            <Feld label="Dauer in Minuten">
+                                <Input
+                                    type="number"
+                                    min={1}
+                                    value={values.durationMinutes}
+                                    onChange={(event) => setValues((current) => ({ ...current, durationMinutes: Number(event.target.value) }))}
+                                    required
+                                />
+                            </Feld>
+                        </div>
+                        <Feld label="Art">
+                            <Input value={values.type} onChange={change('type')} list="serienarten" required />
+                            <datalist id="serienarten">
+                                {eventTypeSuggestions.map((suggestion) => (
+                                    <option key={suggestion} value={suggestion} />
+                                ))}
+                            </datalist>
                         </Feld>
-                        <Feld label="Bis">
-                            <Input type="date" value={values.to} onChange={change('to')} required />
+                        <Feld label="Titel">
+                            <Input value={values.name} onChange={change('name')} />
                         </Feld>
-                        <Feld label="Uhrzeit">
-                            <Input type="time" value={values.startTime} onChange={change('startTime')} required />
+                        <Feld label="Ort">
+                            <Input value={values.location} onChange={change('location')} />
                         </Feld>
-                        <Feld label="Dauer in Minuten">
-                            <Input type="number" min={1} value={values.durationMinutes} onChange={(event) => setValues((current) => ({ ...current, durationMinutes: Number(event.target.value) }))} required />
-                        </Feld>
-                    </div>
-                    <Feld label="Art">
-                        <Input value={values.type} onChange={change('type')} list="serienarten" required />
-                        <datalist id="serienarten">
-                            {eventTypeSuggestions.map((suggestion) => (
-                                <option key={suggestion} value={suggestion} />
-                            ))}
-                        </datalist>
-                    </Feld>
-                    <Feld label="Titel">
-                        <Input value={values.name} onChange={change('name')} />
-                    </Feld>
-                    <Feld label="Ort">
-                        <Input value={values.location} onChange={change('location')} />
-                    </Feld>
                         <DialogFooter>
                             <DialogClose render={<Button type="button" variant="ghost" />}>Abbrechen</DialogClose>
                             <Button type="submit" disabled={isPending}>
