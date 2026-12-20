@@ -1,7 +1,7 @@
 package de.fegsb.availability
 
 import de.fegsb.core.InvalidRequestException
-import de.fegsb.core.db.REFERENCE_VIOLATION_STATE
+import de.fegsb.core.db.REFERENCE_VIOLATION_STATES
 import de.fegsb.event.EventTable
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
@@ -38,7 +38,7 @@ class AvailabilityRequestEventRepository {
                 this[AvailabilityRequestEventTable.eventId] = EntityID(eventId, EventTable)
             }
         } catch (exception: ExposedSQLException) {
-            if (exception.sqlState != REFERENCE_VIOLATION_STATE) throw exception
+            if (exception.sqlState !in REFERENCE_VIOLATION_STATES) throw exception
             throw InvalidRequestException("One of the events no longer exists.")
         }
     }

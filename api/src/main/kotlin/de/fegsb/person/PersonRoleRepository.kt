@@ -5,7 +5,7 @@ import de.fegsb.area.RoleTable
 import de.fegsb.core.ConflictException
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
-import de.fegsb.core.db.REFERENCE_VIOLATION_STATE
+import de.fegsb.core.db.REFERENCE_VIOLATION_STATES
 import de.fegsb.core.db.UNIQUE_VIOLATION_STATE
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
@@ -64,7 +64,7 @@ class PersonRoleRepository {
             throw when (exception.sqlState) {
                 UNIQUE_VIOLATION_STATE -> ConflictException("Roles of person $personId were changed concurrently.")
 
-                REFERENCE_VIOLATION_STATE ->
+                in REFERENCE_VIOLATION_STATES ->
                     InvalidRequestException("Person $personId or one of the roles no longer exists.")
 
                 else -> exception

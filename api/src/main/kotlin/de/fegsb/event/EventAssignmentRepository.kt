@@ -5,7 +5,7 @@ import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
-import de.fegsb.core.db.REFERENCE_VIOLATION_STATE
+import de.fegsb.core.db.REFERENCE_VIOLATION_STATES
 import de.fegsb.core.db.UNIQUE_VIOLATION_STATE
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -72,7 +72,7 @@ class EventAssignmentRepository {
             throw when (exception.sqlState) {
                 UNIQUE_VIOLATION_STATE -> assignmentAlreadyExists(request)
 
-                REFERENCE_VIOLATION_STATE ->
+                in REFERENCE_VIOLATION_STATES ->
                     InvalidRequestException("Person ${request.personId} or role ${request.roleId} no longer exists.")
 
                 else -> exception

@@ -4,7 +4,7 @@ import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
-import de.fegsb.core.db.REFERENCE_VIOLATION_STATE
+import de.fegsb.core.db.REFERENCE_VIOLATION_STATES
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
@@ -56,7 +56,7 @@ class RoleRepository {
         try {
             RoleTable.deleteWhere { (RoleTable.id eq id) and (RoleTable.areaId eq areaId) } == 1
         } catch (exception: ExposedSQLException) {
-            if (exception.sqlState != REFERENCE_VIOLATION_STATE) throw exception
+            if (exception.sqlState !in REFERENCE_VIOLATION_STATES) throw exception
             throw ProblemException(ProblemCode.ROLLE_IN_VERWENDUNG, "Role $id is in use.")
         }
     }
