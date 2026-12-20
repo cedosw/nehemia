@@ -46,11 +46,11 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Die Adresse der Web-App für `{url}/l/{token}` kommt aus `NEHEMIA_WEB_URL`. Erzeugen, Abrufen und Widerrufen eines Links
   dürfen der Admin und Planer mit „Bereich planen“ für mindestens einen Bereich, in dem die Person eine Rolle hat
   (`call.requirePlanningPermissionInAnyOf(areaIds)`), eine Person ohne Rolle nur der Admin.
-- Benachrichtigungen: `NotificationService` verschickt Mails über `MailSender` (SMTP, `NEHEMIA_SMTP_*`, siehe README) und
+- Benachrichtigungen: `NotificationDispatcher` verschickt Mails über `MailSender` (SMTP, `NEHEMIA_SMTP_*`, siehe README) und
   schreibt jeden Versuch ins Versandprotokoll. Kanal ist E-Mail bei E-Mail-Adresse und gültigem persönlichem Link, sonst
   manuell (nichts wird verschickt). Der Kanal je Person kommt aus der Planungsansicht (`NotificationChannel` in
   `availability`). Versandfehler werden protokolliert und blockieren die Anfrage nicht. Start-Mails und Erinnerungen
-  gehen im Hintergrund über einen Coroutine-Scope der Anwendung hinaus, `remind` antwortet mit den Zahlen aus dem
+  laufen im Hintergrund über einen Coroutine-Scope der Anwendung, `remind` antwortet mit den Zahlen aus dem
   Kanal, bevor verschickt ist. Nur `personal-link/send` sendet in der Anfrage. Integrationstests nutzen GreenMail (`TestMailServer`) und warten auf das Versandprotokoll.
 - Fehler sind Problem Details nach RFC 9457 (`application/problem+json`, `ProblemDetailsModel`) mit stabilem `code`
   (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `METHODE_NICHT_ERLAUBT`, `MEDIENTYP_NICHT_UNTERSTUETZT`,
