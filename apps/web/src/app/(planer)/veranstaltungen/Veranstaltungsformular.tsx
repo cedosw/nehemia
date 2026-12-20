@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { createEventAction, deleteEventAction, updateEventAction } from './actions'
 import { defaultEventType, eventTypeSuggestions, toInputValue, type EventFormValues } from './eventInput'
+import { Feld } from './Feld'
 import { LoeschenMitRueckfrage } from './LoeschenMitRueckfrage'
 
 function initialValues(event: EventModel | undefined): EventFormValues {
@@ -20,15 +21,6 @@ function initialValues(event: EventModel | undefined): EventFormValues {
         location: event?.location ?? '',
         description: event?.description ?? '',
     }
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-    return (
-        <label className="block space-y-1 text-sm font-medium">
-            <span>{label}</span>
-            {children}
-        </label>
-    )
 }
 
 export function Veranstaltungsformular({ event }: { event?: EventModel }) {
@@ -78,31 +70,31 @@ export function Veranstaltungsformular({ event }: { event?: EventModel }) {
                     <AlertDescription>{errorMessage}</AlertDescription>
                 </Alert>
             )}
-            <Field label="Titel">
+            <Feld label="Titel">
                 <Input value={values.name} onChange={change('name')} placeholder="z. B. Christi Himmelfahrt" />
-            </Field>
-            <Field label="Art">
+            </Feld>
+            <Feld label="Art">
                 <Input value={values.type} onChange={change('type')} list="veranstaltungsarten" required />
                 <datalist id="veranstaltungsarten">
                     {eventTypeSuggestions.map((suggestion) => (
                         <option key={suggestion} value={suggestion} />
                     ))}
                 </datalist>
-            </Field>
+            </Feld>
             <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Beginn">
+                <Feld label="Beginn">
                     <Input type="datetime-local" value={values.startTime} onChange={change('startTime')} required />
-                </Field>
-                <Field label="Ende">
+                </Feld>
+                <Feld label="Ende">
                     <Input type="datetime-local" value={values.endTime} onChange={change('endTime')} required />
-                </Field>
+                </Feld>
             </div>
-            <Field label="Ort">
+            <Feld label="Ort">
                 <Input value={values.location} onChange={change('location')} />
-            </Field>
-            <Field label="Beschreibung">
+            </Feld>
+            <Feld label="Beschreibung">
                 <Textarea value={values.description} onChange={change('description')} />
-            </Field>
+            </Feld>
             <div className="flex flex-wrap items-center gap-2">
                 <Button type="submit" disabled={isPending}>
                     Veranstaltung speichern
