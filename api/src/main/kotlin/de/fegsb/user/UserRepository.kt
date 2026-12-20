@@ -6,11 +6,8 @@ import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
 import de.fegsb.core.TokenIdentity
 import de.fegsb.core.db.UNIQUE_VIOLATION_STATE
-import de.fegsb.person.AddressRequest
-import de.fegsb.person.Gender
 import de.fegsb.person.PersonRepository
 import de.fegsb.person.PersonRequest
-import de.fegsb.person.PersonStatus
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
@@ -158,13 +155,9 @@ private fun requirePersonExists(personId: Uuid) {
 }
 
 private fun TokenIdentity.toPersonRequest() = PersonRequest(
-    status = PersonStatus.ACTIVE,
-    isMember = false,
-    gender = Gender.UNKNOWN,
     firstName = givenName.orEmpty(),
     lastName = familyName.orEmpty(),
     emailAddresses = listOf(email),
-    address = AddressRequest(street = "", streetNo = "", zipCode = "", city = "", countryCode = ""),
 )
 
 private fun hasPlanningPermission(userId: Uuid): Boolean = PlanningPermissionTable.selectAll()

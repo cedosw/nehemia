@@ -11,7 +11,7 @@ data class PersonModel(
     val id: Uuid,
     val status: PersonStatus,
     val isMember: Boolean,
-    val gender: Gender,
+    val gender: Gender?,
     val title: String?,
     val firstName: String,
     val lastName: String,
@@ -21,6 +21,6 @@ data class PersonModel(
     val attributes: Map<String, JsonElement>,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
-    val address: AddressModel,
+    val address: AddressModel?,
     val roles: List<PersonRoleModel>,
 )

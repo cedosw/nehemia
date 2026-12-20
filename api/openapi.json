@@ -4762,7 +4762,6 @@
                     "id",
                     "status",
                     "isMember",
-                    "gender",
                     "firstName",
                     "lastName",
                     "emailAddresses",
@@ -4770,7 +4769,6 @@
                     "attributes",
                     "createdAt",
                     "updatedAt",
-                    "address",
                     "roles"
                 ],
                 "properties": {
@@ -4788,11 +4786,13 @@
                         "type": "boolean"
                     },
                     "gender": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "enum": [
                             "MALE",
-                            "FEMALE",
-                            "UNKNOWN"
+                            "FEMALE"
                         ]
                     },
                     "title": {
@@ -4836,36 +4836,43 @@
                         "type": "string"
                     },
                     "address": {
-                        "type": "object",
-                        "title": "de.fegsb.person.AddressModel",
-                        "required": [
-                            "id",
-                            "street",
-                            "streetNo",
-                            "zipCode",
-                            "city",
-                            "countryCode"
-                        ],
-                        "properties": {
-                            "id": {
-                                "type": "string"
+                        "oneOf": [
+                            {
+                                "type": "object",
+                                "title": "de.fegsb.person.AddressModel",
+                                "required": [
+                                    "id",
+                                    "street",
+                                    "streetNo",
+                                    "zipCode",
+                                    "city",
+                                    "countryCode"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string"
+                                    },
+                                    "street": {
+                                        "type": "string"
+                                    },
+                                    "streetNo": {
+                                        "type": "string"
+                                    },
+                                    "zipCode": {
+                                        "type": "string"
+                                    },
+                                    "city": {
+                                        "type": "string"
+                                    },
+                                    "countryCode": {
+                                        "type": "string"
+                                    }
+                                }
                             },
-                            "street": {
-                                "type": "string"
-                            },
-                            "streetNo": {
-                                "type": "string"
-                            },
-                            "zipCode": {
-                                "type": "string"
-                            },
-                            "city": {
-                                "type": "string"
-                            },
-                            "countryCode": {
-                                "type": "string"
+                            {
+                                "type": "null"
                             }
-                        }
+                        ]
                     },
                     "roles": {
                         "type": "array",
@@ -4909,13 +4916,16 @@
                 "type": "object",
                 "title": "de.fegsb.person.PersonRequest",
                 "required": [
-                    "status",
-                    "isMember",
-                    "gender",
                     "firstName",
                     "lastName"
                 ],
                 "properties": {
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
                     "status": {
                         "type": "string",
                         "enum": [
@@ -4927,18 +4937,14 @@
                         "type": "boolean"
                     },
                     "gender": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "enum": [
                             "MALE",
-                            "FEMALE",
-                            "UNKNOWN"
+                            "FEMALE"
                         ]
-                    },
-                    "firstName": {
-                        "type": "string"
-                    },
-                    "lastName": {
-                        "type": "string"
                     },
                     "title": {
                         "type": [

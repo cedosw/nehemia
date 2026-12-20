@@ -15,6 +15,7 @@ import strikt.assertions.containsExactlyInAnyOrder
 import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
+import strikt.assertions.isNull
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -68,7 +69,7 @@ class PersonControllerIntegrationTest : BaseTest() {
         val updatePersonRequest = createPersonRequest.copy(
             firstName = faker.name().firstName(),
             lastName = faker.name().lastName(),
-            addressId = createdPerson.address.id,
+            addressId = createdPerson.address?.id,
         )
 
         httpClient.put(Persons.Person(createdPerson.id, Persons())) { setBody(updatePersonRequest) }
@@ -77,12 +78,12 @@ class PersonControllerIntegrationTest : BaseTest() {
                 expectThat(body<PersonModel>()) {
                     get { firstName }.isEqualTo(updatePersonRequest.firstName)
                     get { lastName }.isEqualTo(updatePersonRequest.lastName)
-                    get { address.id }.isEqualTo(updatePersonRequest.addressId)
-                    get { address.street }.isEqualTo(createdPerson.address.street)
-                    get { address.streetNo }.isEqualTo(createdPerson.address.streetNo)
-                    get { address.zipCode }.isEqualTo(createdPerson.address.zipCode)
-                    get { address.city }.isEqualTo(createdPerson.address.city)
-                    get { address.countryCode }.isEqualTo(createdPerson.address.countryCode)
+                    get { address?.id }.isEqualTo(updatePersonRequest.addressId)
+                    get { address?.street }.isEqualTo(createdPerson.address?.street)
+                    get { address?.streetNo }.isEqualTo(createdPerson.address?.streetNo)
+                    get { address?.zipCode }.isEqualTo(createdPerson.address?.zipCode)
+                    get { address?.city }.isEqualTo(createdPerson.address?.city)
+                    get { address?.countryCode }.isEqualTo(createdPerson.address?.countryCode)
                 }
             }
     }
@@ -127,24 +128,56 @@ class PersonControllerIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldRespondBadRequestWhenCreatingPersonWithoutAddress() = testApp {
-        httpClient.post(Persons()) { setBody(randomPersonRequest().copy(address = null, addressId = null)) }
-            .apply {
-                expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
-                expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
-                expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+    fun shouldCreatePersonWithOnlyFirstAndLastName() = testApp {
+        httpClient.post(Persons()) {
+            contentType(ContentType.Application.Json)
+            setBody("""{"firstName": "Maria", "lastName": "Muster"}""")
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<PersonModel>()) {
+                get { firstName }.isEqualTo("Maria")
+                get { lastName }.isEqualTo("Muster")
+                get { gender }.isNull()
+                get { address }.isNull()
+                get { isMember }.isEqualTo(false)
+                get { birthdate }.isNull()
+                get { emailAddresses }.isEmpty()
+                get { phoneNumbers }.isEmpty()
             }
+        }
     }
 
     @Test
-    fun shouldRespondBadRequestWhenUpdatingPersonWithoutAddress() = testApp {
+    fun shouldRespondBadRequestWhenCreatingPersonWithoutFirstName() = testApp {
+        httpClient.post(Persons()) {
+            contentType(ContentType.Application.Json)
+            setBody("""{"lastName": "Muster"}""")
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+        }
+    }
+
+    @Test
+    fun shouldRespondBadRequestWhenCreatingPersonWithoutLastName() = testApp {
+        httpClient.post(Persons()) {
+            contentType(ContentType.Application.Json)
+            setBody("""{"firstName": "Maria"}""")
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+        }
+    }
+
+    @Test
+    fun shouldRemoveAddressWhenUpdatingPersonWithoutAddress() = testApp {
         val createdPerson = httpClient.post(Persons()) { setBody(randomPersonRequest()) }.body<PersonModel>()
 
         httpClient.put(Persons.Person(createdPerson.id, Persons())) {
             setBody(randomPersonRequest().copy(address = null, addressId = null))
         }.apply {
-            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
-            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<PersonModel>().address).isNull()
         }
     }
 

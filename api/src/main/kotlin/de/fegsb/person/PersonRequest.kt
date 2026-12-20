@@ -7,11 +7,11 @@ import kotlin.uuid.Uuid
 
 @Serializable
 data class PersonRequest(
-    val status: PersonStatus,
-    val isMember: Boolean,
-    val gender: Gender,
     val firstName: String,
     val lastName: String,
+    val status: PersonStatus = PersonStatus.ACTIVE,
+    val isMember: Boolean = false,
+    val gender: Gender? = null,
     val title: String? = null,
     val birthdate: LocalDate? = null,
     val emailAddresses: List<String> = emptyList(),
