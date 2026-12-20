@@ -82,6 +82,16 @@ class AccountControllerIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldRespondForbiddenForLockedUserWithoutPermission() = testApp {
+        val account = createAccountUser(UserStatus.LOCKED)
+
+        httpClientWithToken(account.token()).get(Account()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.NUTZER_GESPERRT)
+        }
+    }
+
+    @Test
     fun shouldRespondUnauthorizedWithoutToken() = testApp {
         httpClientWithToken(null).get(Account()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Unauthorized)
@@ -105,7 +115,7 @@ class AccountControllerIntegrationTest : BaseTest() {
     private suspend fun ApplicationTestBuilder.createMinistry(): MinistryModel =
         httpClient.post(Ministries()) { setBody(MinistryRequest("Bereich " + Uuid.random())) }.body()
 
-    private class AccountUser(val userId: Uuid, val accountId: Uuid, val email: String) {
+    private class AccountUser(val accountId: Uuid, val email: String) {
         fun token(): String = TestTokens.tokenFor(accountId, email)
     }
 
@@ -116,7 +126,7 @@ class AccountControllerIntegrationTest : BaseTest() {
         val person = createPerson()
         val accountId = Uuid.random()
         val email = faker.internet().emailAddress()
-        val userId = transaction {
+        transaction {
             val insertedUserId = UserTable.insertAndGetId {
                 it[keycloakId] = accountId
                 it[personId] = EntityID(person.id, de.fegsb.person.PersonTable)
@@ -129,9 +139,8 @@ class AccountControllerIntegrationTest : BaseTest() {
                     it[ministryId] = EntityID(ministry.id, de.fegsb.ministry.MinistryTable)
                 }
             }
-            insertedUserId.value
         }
-        return AccountUser(userId, accountId, email)
+        return AccountUser(accountId, email)
     }
 
     private suspend fun ApplicationTestBuilder.createPerson(): PersonModel = httpClient.post(Persons()) {
