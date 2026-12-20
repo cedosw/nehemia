@@ -35,6 +35,7 @@ import de.fegsb.person.PersonRoleController
 import de.fegsb.person.PersonRoleRepository
 import de.fegsb.song.SongController
 import de.fegsb.song.SongRepository
+import de.fegsb.user.AccountController
 import de.fegsb.user.BoundDeviceRepository
 import de.fegsb.user.MeController
 import de.fegsb.user.MeDeviceController
@@ -124,6 +125,7 @@ val appModule = module {
         )
     }
     singleOf(::PersonalLinkController) { bind<Controller>() }
+    singleOf(::AccountController) { bind<Controller>() }
     singleOf(::MeController) { bind<Controller>() }
     singleOf(::BoundDeviceRepository)
     singleOf(::MeDeviceController) { bind<Controller>() }

@@ -117,6 +117,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Pausiert | `person` | `PersonPause…` (`persons.is_paused`, `persons.paused_until`, `/persons/{id}/pause`) |
 | Rollen einer Person | `person` | `PersonRole…` (`person_roles`) |
 | Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“) |
+| Kontostatus für die Oberfläche (darf Nutzer verwalten) | `user` | `Account…` (`GET /account`, auch ohne Berechtigung 200, `Controller.requiresAnyPermission = false`) |
 | Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model, Cipher, Token), `Me…` (Endpunkte unter `/me`) |
 | Gebundenes Gerät | `user` | `BoundDevice…` (`bound_devices`), `DeviceToken`, `MeDevice…` (unter `/me/devices`), `PersonDevice…` (Planer) |
 | Bereich, Rolle, Pflichtrolle | `ministry` | `Ministry…`, `Role…` (`mandatory`) |

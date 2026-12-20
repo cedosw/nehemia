@@ -12,10 +12,11 @@ private val AuthenticatedUserKey = AttributeKey<AuthenticatedUser>("Authenticate
 
 val RequireAccountPermission = createRouteScopedPlugin("RequireAccountPermission", ::RequireAccountPermissionConfig) {
     val accountResolver = pluginConfig.accountResolver
+    val requireAnyPermission = pluginConfig.requireAnyPermission
     on(AuthenticationChecked) { call ->
         val identity = call.principal<TokenIdentity>() ?: return@on
         val user = accountResolver.resolve(identity)
-        if (!user.hasAnyPermission()) {
+        if (requireAnyPermission && !user.hasAnyPermission()) {
             throw ForbiddenException(ProblemCode.KEINE_BERECHTIGUNG, "The account has no permission.")
         }
         call.attributes.put(AuthenticatedUserKey, user)
@@ -43,6 +44,8 @@ fun ApplicationCall.requireAllPermissions() {
         throw ForbiddenException(ProblemCode.KEINE_BERECHTIGUNG, "The account does not have all permissions.")
     }
 }
+
+fun ApplicationCall.mayManageUsers(): Boolean = attributes[AuthenticatedUserKey].mayManageUsers()
 
 fun ApplicationCall.mayPlan(ministryId: Uuid): Boolean = attributes[AuthenticatedUserKey].mayPlan(ministryId)
 

@@ -17,10 +17,16 @@ fun Application.configureRouting() {
     routing {
         route("/api") {
             route("/v1") {
-                authenticate(ACCOUNT_AUTHENTICATION) {
-                    install(RequireAccountPermission) { this.accountResolver = accountResolver }
-                    controllers.filter { it.authentication == ACCOUNT_AUTHENTICATION }.forEach {
-                        it.registerRoutes(this)
+                listOf(true, false).forEach { requireAnyPermission ->
+                    authenticate(ACCOUNT_AUTHENTICATION) {
+                        install(RequireAccountPermission) {
+                            this.accountResolver = accountResolver
+                            this.requireAnyPermission = requireAnyPermission
+                        }
+                        controllers
+                            .filter { it.authentication == ACCOUNT_AUTHENTICATION }
+                            .filter { it.requiresAnyPermission == requireAnyPermission }
+                            .forEach { it.registerRoutes(this) }
                     }
                 }
                 authenticate(LINK_AUTHENTICATION) {
