@@ -13,7 +13,7 @@ object ReminderSchedule {
 
     private val daysBeforeDeadline = listOf(7, 1)
     private val timeOfDay = LocalTime(20, 0)
-    private val databaseTimestampZone = TimeZone.UTC
+    private val databaseTimestampZone = TimeZone.currentSystemDefault()
 
     fun dueTimes(deadline: LocalDateTime): List<LocalDateTime> = daysBeforeDeadline.map {
         LocalDateTime(deadline.date.minus(it, DateTimeUnit.DAY), timeOfDay)
