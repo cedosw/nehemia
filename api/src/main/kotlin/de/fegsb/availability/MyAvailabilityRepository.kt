@@ -94,16 +94,12 @@ class MyAvailabilityRepository(
         }
 
     private fun requireEventInOpenRequest(personId: Uuid, eventId: Uuid) {
-        val requestIds = AvailabilityRequestEventTable.selectAll()
-            .where { AvailabilityRequestEventTable.eventId eq eventId }
-            .map { it[AvailabilityRequestEventTable.requestId].value }
-        val hasOpenRequest = AvailabilityRequestTable.selectAll()
+        val lockedOpenRequestIds = openRequestRows(personId).forUpdate().map { it[AvailabilityRequestTable.id].value }
+        val hasOpenRequest = AvailabilityRequestEventTable.selectAll()
             .where {
-                (AvailabilityRequestTable.id inList requestIds) and
-                    (AvailabilityRequestTable.areaId inList findAreaIds(personId)) and
-                    AvailabilityRequestTable.closedAt.isNull()
+                (AvailabilityRequestEventTable.eventId eq eventId) and
+                    (AvailabilityRequestEventTable.requestId inList lockedOpenRequestIds)
             }
-            .forUpdate()
             .any()
         if (!hasOpenRequest) {
             throw ProblemException(
