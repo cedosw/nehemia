@@ -3,7 +3,8 @@
 Die Web-App baut auf [shadcn/ui](https://ui.shadcn.com) (Stil `base-nova`, Base UI, Icons von Lucide). Das Theme
 verbindet die Klarheit eines Arbeitswerkzeugs mit der Wärme der Gemeinde-Webseite feg-sb.de: Aufbau und Dichte sachlich,
 Flächen und Akzentfarben warm. Alle Werte stehen in `src/app/globals.css`, Entscheidung in
-`docs/adr/0006-designsystem-shadcn.md`.
+`docs/adr/0006-designsystem-shadcn.md`. Die native App (`apps/mobile`, noch nicht angelegt) folgt denselben Regeln und
+Token-Namen.
 
 ## Regeln
 
@@ -11,7 +12,8 @@ Flächen und Akzentfarben warm. Alle Werte stehen in `src/app/globals.css`, Ents
   `apps/web`) unter `src/components/ui/` ergänzt, nicht nachgebaut. Fachliche Komponenten liegen in
   `src/components/` und setzen sich aus diesen zusammen.
 - **Nur Tokens, keine festen Farben.** Klassen wie `bg-primary`, `text-muted-foreground`, `border-border`,
-  `bg-verfuegbar-ja`, nie `bg-[#…]`, `text-blue-600` oder Ähnliches.
+  `bg-verfuegbar-ja`, nie `bg-[#…]`, `text-blue-600` oder Ähnliches. Außerhalb von `src/components/ui/` prüft das
+  `pnpm turbo run lint`.
 - **FeG-Blau (`primary`) ist die einzige Aktionsfarbe**: Hauptbuttons, Links, Fokus. Pro Ansicht höchstens ein
   Hauptbutton, alles andere `outline`, `secondary` oder `ghost`.
 - **Schrift:** Inter (`font-sans`) für alles, womit gearbeitet wird. Source Serif 4 (`font-heading`) nur für
@@ -48,4 +50,18 @@ Flächen und Akzentfarben warm. Alle Werte stehen in `src/app/globals.css`, Ents
 
 Fläche und Text gehören zusammen: `bg-verfuegbar-ja text-verfuegbar-ja-foreground`.
 
-Ein dunkles Theme gibt es noch nicht.
+## Texte
+
+- **Anrede mit „du“**: „Trag deine Verfügbarkeit ein“, „Dafür fehlt dir die Berechtigung.“
+- **Begriffe aus `CONTEXT.md`.** Für Mitarbeiter heißt eine Veranstaltung „Termin“ (Abfrageseite, App, E-Mails), in
+  der Planung „Veranstaltung“.
+- **Datum mit Wochentag**: „So., 3. Mai 2026“. Uhrzeiten als „10:00 Uhr“.
+- **Buttons sagen, was passiert**: „Verfügbarkeit speichern“, „Abfrage starten“, nicht „OK“ oder „Absenden“.
+- **Keine Gender-Sonderzeichen** (siehe `CLAUDE.md` im Repo-Root).
+
+Die Regeln gelten auch für E-Mails und die App.
+
+## Dunkles Theme
+
+Ein dunkles Theme ist bewusst nicht vorgesehen, weder im Web noch in der App. Weil alle Farben über Tokens laufen,
+bräuchte es später nur neue Werte.
