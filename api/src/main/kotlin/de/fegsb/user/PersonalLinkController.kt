@@ -25,9 +25,11 @@ class PersonalLinkController(
     Controller {
     override fun registerRoutes(route: Route) {
         route.apply {
-            post<PersonalLinks> { personalLinks ->
-                requirePlanningPermissionForLinkOf(call, personalLinks.personId)
-                call.respond(personalLinkRepository.replaceForPerson(personalLinks.personId))
+            post<PersonalLinkReplacement> { replacement ->
+                requirePlanningPermissionForLinkOf(call, replacement.personId)
+                call.respond(
+                    personalLinkRepository.replaceForPerson(replacement.personId, replacement.signOutDevices),
+                )
             }.describeJson<PersonalLinkModel>("createPersonalLink", HttpStatusCode.NotFound)
             get<PersonalLinks> { personalLinks ->
                 requirePlanningPermissionForLinkOf(call, personalLinks.personId)

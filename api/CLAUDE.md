@@ -46,6 +46,10 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Die Adresse der Web-App für `{url}/l/{token}` kommt aus `NEHEMIA_WEB_URL`. Erzeugen, Abrufen und Widerrufen eines Links
   dürfen der Admin und Planer mit „Bereich planen“ für mindestens einen Bereich, in dem die Person eine Rolle hat
   (`call.requirePlanningPermissionInAnyOf(areaIds)`), eine Person ohne Rolle nur der Admin.
+- Gebundenes Gerät: `POST /me/devices` (nur mit Link) liefert einmalig den Gerätetoken (`device.<Base64-URL>`, gespeichert nur als
+  Hash). Er gilt als Bearer auf allen `/me`-Endpunkten wie der Link (`LinkIdentity.deviceId`), ungültig oder widerrufen ist
+  401 `GERAET_UNGUELTIG`. `PUT`/`DELETE /me/devices/current` verlangen ihn (`call.requireDevice()`). Ein neuer Link
+  widerruft Geräte nur mit `signOutDevices=true` (Query-Parameter).
 - Benachrichtigungen: `NotificationDispatcher` verschickt Mails über `MailSender` (SMTP, `NEHEMIA_SMTP_*`, siehe README) und
   schreibt jeden Versuch ins Versandprotokoll. Kanal ist E-Mail bei E-Mail-Adresse und gültigem persönlichem Link, sonst
   manuell (nichts wird verschickt). Der Kanal je Person kommt aus der Planungsansicht (`NotificationChannel` in
@@ -54,7 +58,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Kanal, bevor verschickt ist. Nur `personal-link/send` sendet in der Anfrage. Integrationstests nutzen GreenMail (`TestMailServer`) und warten auf das Versandprotokoll.
 - Fehler sind Problem Details nach RFC 9457 (`application/problem+json`, `ProblemDetailsModel`) mit stabilem `code`
   (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `METHODE_NICHT_ERLAUBT`, `MEDIENTYP_NICHT_UNTERSTUETZT`,
-  `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `NICHT_ANGEMELDET` und `LINK_UNGUELTIG` (401), `KEINE_BERECHTIGUNG` und `NUTZER_GESPERRT` (403),
+  `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `NICHT_ANGEMELDET` und `LINK_UNGUELTIG` und `GERAET_UNGUELTIG` (401), `KEINE_BERECHTIGUNG` und `NUTZER_GESPERRT` (403),
   `INTERNER_FEHLER` und die Fachcodes `BEREICH_HAT_ROLLEN`,
   `BEREICH_EXISTIERT_BEREITS`, `ROLLE_IN_VERWENDUNG`, `ROLLE_EXISTIERT_BEREITS`, `DIENSTEINTEILUNG_EXISTIERT_BEREITS`, `ABFRAGE_ABGESCHLOSSEN`, alle 409). Fachliche Fehler werfen
   Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,
@@ -111,6 +115,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Rollen einer Person | `person` | `PersonRole…` (`person_roles`) |
 | Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“) |
 | Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model, Cipher, Token), `Me…` (Endpunkte unter `/me`) |
+| Gebundenes Gerät | `user` | `BoundDevice…` (`bound_devices`), `DeviceToken`, `MeDevice…` (unter `/me/devices`), `PersonDevice…` (Planer) |
 | Bereich, Rolle, Pflichtrolle | `area` | `Area…`, `Role…` (`mandatory`) |
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
 | Diensteinteilung | `event` | `EventAssignment…` (`event_assignments`, ohne Status) |

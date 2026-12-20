@@ -20,10 +20,11 @@ import kotlin.uuid.Uuid
 class PersonalLinkRepository(
     private val personRepository: PersonRepository,
     private val userRepository: UserRepository,
+    private val boundDeviceRepository: BoundDeviceRepository,
     private val cipher: PersonalLinkCipher,
     private val webUrl: String,
 ) {
-    fun replaceForPerson(personId: Uuid): PersonalLinkModel = transaction {
+    fun replaceForPerson(personId: Uuid, signOutDevices: Boolean): PersonalLinkModel = transaction {
         val person = personRepository.findById(personId) ?: throw EntityNotFoundException("Person", personId)
         lockPerson(personId)
 
@@ -35,6 +36,7 @@ class PersonalLinkRepository(
             }.value
 
         revokeValidLinks(userId)
+        if (signOutDevices) boundDeviceRepository.revokeAllOfUser(userId)
 
         val token = PersonalLinkToken.generate()
         val url = "${webUrl.trimEnd('/')}/l/$token"

@@ -32,7 +32,10 @@ import de.fegsb.person.PersonRoleController
 import de.fegsb.person.PersonRoleRepository
 import de.fegsb.song.SongController
 import de.fegsb.song.SongRepository
+import de.fegsb.user.BoundDeviceRepository
 import de.fegsb.user.MeController
+import de.fegsb.user.MeDeviceController
+import de.fegsb.user.PersonDeviceController
 import de.fegsb.user.PersonalLinkCipher
 import de.fegsb.user.PersonalLinkController
 import de.fegsb.user.PersonalLinkRepository
@@ -109,12 +112,16 @@ val appModule = module {
         PersonalLinkRepository(
             personRepository = get(),
             userRepository = get(),
+            boundDeviceRepository = get(),
             cipher = get(),
             webUrl = get<ApplicationConfig>().property("web.url").getString(),
         )
     }
     singleOf(::PersonalLinkController) { bind<Controller>() }
     singleOf(::MeController) { bind<Controller>() }
+    singleOf(::BoundDeviceRepository)
+    singleOf(::MeDeviceController) { bind<Controller>() }
+    singleOf(::PersonDeviceController) { bind<Controller>() }
     singleOf(::UserLinkResolver) { bind<LinkResolver>() }
     single<AccountResolver> {
         UserAccountResolver(
