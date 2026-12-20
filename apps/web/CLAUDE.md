@@ -22,7 +22,7 @@ UI-Texte sind Deutsch.
 
 Vor jeder Änderung an der Oberfläche `DESIGN.md` lesen. Komponenten kommen aus shadcn (`src/components/ui/`, ergänzen mit
 `pnpm dlx shadcn@latest add <name>`), Farben nur über Tokens aus `src/app/globals.css`, nie als feste Werte. `pnpm turbo run lint` prüft das (Regel `design/nur-farb-tokens` in
-`eslint-rules/`, `src/components/ui/` ausgenommen): jedes String-Literal und jeder Template-String ist geprüft, auch Konstanten und Objekte. Feste Farbwerte (`bg-[#…]`), Farbklassen der
+`eslint-rules/`, `src/components/ui/` ausgenommen): jedes String-Literal und jeder Template-String ist geprüft, auch Konstanten und Objekte. Zusammengesetzte Klassen wie `bg-${farbe}-500` sind nicht erkennbar und verboten. Feste Farbwerte (`bg-[#…]`), Farbklassen der
 Tailwind-Standardpalette (`text-blue-600`) und Farbeigenschaften in `style` schlagen fehl.
 
 ## API-Client
