@@ -1,10 +1,14 @@
 import type { EventModel, PersonModel } from '@repo/api-client'
 
+function dateOf(event: EventModel) {
+    return event.startTime.slice(0, 10)
+}
+
 export type RecipientCounts = { withEmail: number; withoutChannel: number }
 
 export function upcomingEvents(events: EventModel[], today: string, alwaysIncluded: string[] = []) {
     return events
-        .filter((event) => event.startTime.slice(0, 10) >= today || alwaysIncluded.includes(event.id))
+        .filter((event) => dateOf(event) >= today || alwaysIncluded.includes(event.id))
         .sort((first, second) => first.startTime.localeCompare(second.startTime))
 }
 
@@ -12,7 +16,7 @@ export function eventIdsInPeriod(events: EventModel[], from: string, to: string)
     if (from === '' || to === '') {
         return []
     }
-    return events.filter((event) => event.startTime.slice(0, 10) >= from && event.startTime.slice(0, 10) <= to).map((event) => event.id)
+    return events.filter((event) => dateOf(event) >= from && dateOf(event) <= to).map((event) => event.id)
 }
 
 export function countRecipients(persons: PersonModel[], ministryId: string): RecipientCounts {

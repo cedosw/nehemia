@@ -57,7 +57,7 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
 
     const toggle = (id: string, isChecked: boolean) => setSelectedIds((current) => (isChecked ? [...current, id] : current.filter((selectedId) => selectedId !== id)))
 
-    const finish = (message: string | undefined) => {
+    const handleResult = (message: string | undefined) => {
         if (message === undefined) {
             router.push('/abfragen')
         } else {
@@ -70,13 +70,13 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
     const save = () =>
         startTransition(async () => {
             const result = request ? await updateRequestAction(request.id, values) : await startRequestAction(ministryId, values)
-            finish(result.ok ? undefined : result.message)
+            handleResult(result.ok ? undefined : result.message)
         })
 
     const remove = (id: string) =>
         startTransition(async () => {
             const result = await deleteRequestAction(id)
-            finish(result.ok ? undefined : result.message)
+            handleResult(result.ok ? undefined : result.message)
         })
 
     return (
