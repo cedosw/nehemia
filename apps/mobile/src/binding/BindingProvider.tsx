@@ -1,19 +1,20 @@
 import * as Device from 'expo-device'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AppState, Platform } from 'react-native'
-import { bindThisDevice, fetchEmployee, isDeviceRevoked, signOutThisDevice, type Employee } from '@/api/deviceApi'
+import type { MeModel } from '@repo/api-client'
+import { bindThisDevice, fetchMe, isDeviceRevoked, signOutThisDevice } from '@/api/deviceApi'
 import { messageFor } from '@/api/errorMessages'
 import { deleteStoredDevice, loadStoredDevice, saveStoredDevice, type StoredDevice } from '@/binding/storedDevice'
 
 export type BindingState = { status: 'loading' } | { status: 'unbound'; notice?: string } | { status: 'bound'; device: StoredDevice }
 
 export type Outcome = { ok: true } | { ok: false; message: string }
-export type LinkLookup = { ok: true; employee: Employee } | { ok: false; message: string }
+export type LinkLookup = { ok: true; person: MeModel } | { ok: false; message: string }
 
 type Binding = {
     state: BindingState
     lookUpLink: (linkToken: string) => Promise<LinkLookup>
-    bindLink: (linkToken: string, employee: Employee) => Promise<Outcome>
+    bindLink: (linkToken: string, person: MeModel) => Promise<Outcome>
     signOut: () => Promise<Outcome>
 }
 
@@ -40,7 +41,7 @@ export function BindingProvider({ children }: { children: ReactNode }) {
 
     const verifyDevice = useCallback(
         async (current: StoredDevice) => {
-            const outcome = await fetchEmployee(current.deviceToken)
+            const outcome = await fetchMe(current.deviceToken)
             if (outcome.ok) {
                 const { firstName, lastName } = outcome.data
                 if (firstName !== current.firstName || lastName !== current.lastName) {
@@ -82,11 +83,11 @@ export function BindingProvider({ children }: { children: ReactNode }) {
     }, [verifyDevice])
 
     const lookUpLink = useCallback(async (linkToken: string): Promise<LinkLookup> => {
-        const outcome = await fetchEmployee(linkToken)
-        return outcome.ok ? { ok: true, employee: outcome.data } : { ok: false, message: messageFor(outcome.failure) }
+        const outcome = await fetchMe(linkToken)
+        return outcome.ok ? { ok: true, person: outcome.data } : { ok: false, message: messageFor(outcome.failure) }
     }, [])
 
-    const bindLink = useCallback(async (linkToken: string, employee: Employee): Promise<Outcome> => {
+    const bindLink = useCallback(async (linkToken: string, person: MeModel): Promise<Outcome> => {
         const previous = deviceRef.current
         if (previous !== undefined) {
             const signedOut = await signOutThisDevice(previous.deviceToken)
@@ -102,7 +103,7 @@ export function BindingProvider({ children }: { children: ReactNode }) {
             }
             return { ok: false, message: messageFor(bound.failure) }
         }
-        const newDevice = { deviceToken: bound.data.deviceToken, ...employee }
+        const newDevice = { deviceToken: bound.data.deviceToken, ...person }
         await saveStoredDevice(newDevice)
         setState({ status: 'bound', device: newDevice })
         return { ok: true }

@@ -3,6 +3,9 @@
 Die allgemeinen Regeln (Farben, Schrift, Texte, Kontrast) und alle Token-Werte stehen in
 `packages/design-tokens/DESIGN.md` und `packages/design-tokens/theme.css`, hier nur die Besonderheiten der App.
 `global.css` bindet `theme.css` ein und enthält keine eigenen Farbwerte.
+`app.config.ts` (Splash, Adaptive Icon) liest `--background` und `--primary` beim Build über `tokenColor`
+aus `@repo/design-tokens` aus `theme.css`, ein Test (`src/test/appConfigColors.test.ts`) sichert das ab.
+Die beiden Tokens müssen deshalb Hex-Werte bleiben.
 
 Die App baut auf [React Native Reusables](https://reactnativereusables.com) mit NativeWind (Tailwind-Klassen in React
 Native), der Portierung von shadcn. Entscheidung in `docs/adr/0006-designsystem-shadcn.md`.
