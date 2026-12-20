@@ -50,7 +50,7 @@ describe('API-Fehler', () => {
         const failure = await failureOf(callApi(listPersons({ baseUrl })))
         render(<ApiFehler failure={failure} />)
 
-        expect(screen.getByRole('alert').textContent).toBe('Die Rolle ist noch in Verwendung und kann nicht gelöscht werden.')
+        expect(screen.getByRole('alert').textContent).toBe('Die Rolle ist Personen oder Diensteinteilungen zugeordnet.')
     })
 
     it('zeigt die allgemeine Meldung, wenn die Antwort kein Problem Details enthält', async () => {
