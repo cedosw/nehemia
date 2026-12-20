@@ -23,7 +23,7 @@ async function signInAgainUrl() {
     return `/anmelden?${new URLSearchParams({ erneut: '1', callbackUrl })}`
 }
 
-export async function callApi<T>(request: PromiseLike<ClientResult<T>>): Promise<ApiOutcome<T>> {
+export async function callApiWithoutSignIn<T>(request: PromiseLike<ClientResult<T>>): Promise<ApiOutcome<T>> {
     let result: ClientResult<T>
     try {
         result = await request
@@ -31,11 +31,16 @@ export async function callApi<T>(request: PromiseLike<ClientResult<T>>): Promise
         return { ok: false, failure: { status: 0, code: undefined } }
     }
     const status = result.response?.status ?? 0
-    if (status === 401) {
-        redirect(await signInAgainUrl())
-    }
     if (result.error !== undefined || result.response?.ok === false) {
         return { ok: false, failure: { status, code: codeOf(result.error) } }
     }
     return { ok: true, data: result.data as T }
+}
+
+export async function callApi<T>(request: PromiseLike<ClientResult<T>>): Promise<ApiOutcome<T>> {
+    const outcome = await callApiWithoutSignIn(request)
+    if (!outcome.ok && outcome.failure.status === 401) {
+        redirect(await signInAgainUrl())
+    }
+    return outcome
 }

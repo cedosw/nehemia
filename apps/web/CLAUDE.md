@@ -48,3 +48,6 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
 - Das Access-Token wird im Proxy und in Server Components erneuert. Das setzt nicht rotierende Refresh-Tokens voraus:
   Im Keycloak-Realm ist `revokeRefreshToken` aus.
 - Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation.
+- Die Abfrageseite für Mitarbeiter liegt unter `src/app/l/[token]/` (persönlicher Link, ohne Anmeldung). Sie reicht den Token als Bearer an
+  die API (`linkOptions`, `callApiWithoutSignIn`, kein Redirect bei 401) und speichert über Server Actions. Optional `APP_STORE_URL`
+  und `PLAY_STORE_URL` für den App-Hinweis.
