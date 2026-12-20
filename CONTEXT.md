@@ -9,14 +9,9 @@ Jeder Begriff nennt unter _Im Code_ seinen Namen im Code und unter _Avoid_ Wört
 ### Personen und Zugriff
 
 **Person**:
-Ein Mensch, den die Gemeinde führt. Pflicht ist nur der Name; Anrede, Geschlecht, Geburtsdatum, Kontaktdaten und höchstens eine Adresse sind optional. Ob die Person Mitglied ist, ist ein eigenes Merkmal. Eine Person ist aktiv oder archiviert.
-_Im Code_: `Person`, Status `ACTIVE`, `ARCHIVED`
+Ein Mensch, den die Gemeinde führt. Pflicht ist nur der Name; Anrede, Geschlecht, Geburtsdatum, Kontaktdaten und höchstens eine Adresse sind optional. Ob die Person Mitglied ist, ist ein eigenes Merkmal. Eine Person bleibt Person, auch wenn sie nicht mehr mitarbeitet oder wegzieht.
+_Im Code_: `Person`
 _Avoid_: Kontakt, Mitglied (nur für Personen mit Mitgliedschaft)
-
-**Archiviert**:
-Eine Person, die nicht mehr dabei ist, z. B. weggezogen oder nicht mehr im Dienst. Sie bleibt erhalten, damit frühere Diensteinteilungen ihren Namen behalten, bekommt aber keine Verfügbarkeitsabfragen und Benachrichtigungen mehr und taucht in neuen Planungen nicht auf. Ihr Nutzer ist gesperrt; wird sie wieder aktiv, entsperrt der Admin den Nutzer.
-_Im Code_: `PersonStatus.ARCHIVED`
-_Avoid_: gelöscht, inaktiv
 
 **Mitglied**:
 Eine Person, die Mitglied der Gemeinde ist.
@@ -27,10 +22,24 @@ Eine Person mit mindestens einer Rolle in einem Bereich, z. B. die Musiker im Be
 _Im Code_: kein eigener Typ, ergibt sich aus `PersonRole`
 _Avoid_: Musiker als Fachbegriff (nur als Alltagswort für die Mitarbeiter im Bereich Musik), Helfer, Ehrenamtlicher
 
+**Pausiert**:
+Ein Mitarbeiter, der eine Zeit lang nicht mitarbeitet, z. B. in Elternzeit, optional bis zu einem Datum, danach ist er von selbst wieder dabei. Die Pause gilt für alle Bereiche, die Rollen bleiben erhalten. Wer pausiert, bekommt keine Verfügbarkeitsabfragen und Benachrichtigungen, steht aber weiter in der Planung und kann eingeteilt werden. Pausieren dürfen die Planer seiner Bereiche und der Admin.
+_Im Code_: noch nicht umgesetzt (heute `PersonStatus`)
+_Avoid_: archiviert, inaktiv, beurlaubt
+
 **Nutzer**:
-Eine Person, die selbst auf Nehemia zugreift, ob per App, Browser oder persönlichem Link. Ein Nutzer ist eingeladen (noch kein Zugang benutzt), aktiv oder gesperrt (alle Zugänge wirkungslos) und hat Zugänge und Berechtigungen.
-_Im Code_: `User`, Status `INVITED`, `ACTIVE`, `LOCKED`
+Eine Person, die selbst auf Nehemia zugreift, ob per App, Browser oder persönlichem Link. Ein Nutzer ist eingeladen (noch kein Zugang benutzt), aktiv, gesperrt oder archiviert und hat Zugänge und Berechtigungen.
+_Im Code_: `User`, Status `INVITED`, `ACTIVE`, `LOCKED`, `ARCHIVED`
 _Avoid_: Benutzer, Account, Konto, Person (die Person existiert auch ohne Nutzer)
+
+**Gesperrt**:
+Ein Nutzer, dessen Zugänge vorübergehend nicht wirken, z. B. weil sein Konto gehackt wurde. Die Zugänge bleiben bestehen und wirken nach dem Entsperren wieder. Sperren und entsperren darf nur der Admin.
+_Im Code_: `UserStatus.LOCKED`
+
+**Archiviert**:
+Ein Nutzer, der endgültig keinen Zugriff mehr haben soll, z. B. nach einem Wegzug. Alle Zugänge werden widerrufen. Der Admin kann ihn zurückholen, er braucht dann neue Zugänge. Die Person bleibt erhalten und wird dadurch weder pausiert noch verliert sie Rollen.
+_Im Code_: `UserStatus.ARCHIVED` (noch nicht umgesetzt)
+_Avoid_: gelöscht, deaktiviert
 
 **Zugang**:
 Ein Weg, auf dem sich ein Nutzer anmeldet: ein persönlicher Link, ein gebundenes Gerät oder ein Kontozugang. Einzeln widerrufbar.
@@ -102,7 +111,7 @@ _Im Code_: kein eigener Typ
 _Avoid_: Besetzung, Bereich (der Bereich ist der Dienst, nicht die Eingeteilten)
 
 **Verfügbarkeitsabfrage**:
-Die Frage an die aktiven Mitarbeiter eines Bereichs, an welchen Veranstaltungen aus einer festgelegten Liste sie können, mit einer Frist. Läuft, bis der Planer sie abschließt, meist nach der Frist, wenn er die Diensteinteilung vorgenommen hat. Ein Bereich kann auch ohne Verfügbarkeitsabfrage geplant werden.
+Die Frage an die nicht pausierten Mitarbeiter eines Bereichs, an welchen Veranstaltungen aus einer festgelegten Liste sie können, mit einer Frist. Läuft, bis der Planer sie abschließt, meist nach der Frist, wenn er die Diensteinteilung vorgenommen hat. Ein Bereich kann auch ohne Verfügbarkeitsabfrage geplant werden.
 _Im Code_: `AvailabilityRequest`
 _Avoid_: Umfrage, Planungszeitraum (es gibt keinen Zeitraum, nur die Liste der Veranstaltungen)
 
@@ -152,7 +161,7 @@ _Avoid_: Asset
 - Ein **Nutzer** gehört zu genau einer **Person**, eine **Person** hat höchstens einen **Nutzer**.
 - Ein **Nutzer** hat beliebig viele **Zugänge** und **Berechtigungen**. Ein neuer persönlicher Link für dieselbe Person ist ein neuer Zugang, kein neuer Nutzer.
 - Ein **Nutzer** entsteht, wenn für seine Person der erste persönliche Link erzeugt oder ein Kontozugang angelegt wird.
-- Wird eine **Person** archiviert, ist ihr **Nutzer** gesperrt.
+- Status des **Nutzers** (Zugang) und Pause der **Person** (Mitarbeit) sind unabhängig: Sperren oder Archivieren ändert nichts an Rollen und Pause, Pausieren nichts am Zugang. Ein gesperrter oder archivierter Mitarbeiter wird weiter abgefragt, ist aber nur von Hand erreichbar.
 - Ein **persönlicher Link** kann beliebig viele **Geräte binden**. Ein neuer Link macht den alten ungültig, die gebundenen Geräte bleiben, außer der Planer meldet sie dabei mit ab.
 - Einen **Kontozugang** hat nur, wer mindestens eine **Berechtigung** hat. Persönlicher Link und gebundenes Gerät geben nie Berechtigungen, auch wenn der Nutzer welche hat.
 - **Rollen** beschreiben Aufgaben bei Veranstaltungen, **Berechtigungen** was ein Nutzer in Nehemia darf. Das eine folgt nicht aus dem anderen.
