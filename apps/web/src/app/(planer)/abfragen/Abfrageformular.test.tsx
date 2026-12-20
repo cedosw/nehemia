@@ -24,10 +24,10 @@ const events = [
     event('e-alt', '2026-02-01T10:00:00'),
 ]
 
-function person(id: string, emailAddresses: string[], ministryId = 'm1', status: 'ACTIVE' | 'ARCHIVED' = 'ACTIVE') {
+function person(id: string, emailAddresses: string[], ministryId = 'm1', paused = false) {
     return {
         id,
-        status,
+        pause: paused ? { until: null } : null,
         isMember: true,
         firstName: id,
         lastName: 'Test',
@@ -39,7 +39,7 @@ function person(id: string, emailAddresses: string[], ministryId = 'm1', status:
     }
 }
 
-const persons = [person('a', ['a@test.de']), person('b', ['b@test.de']), person('c', []), person('d', ['d@test.de'], 'm2'), person('e', ['e@test.de'], 'm1', 'ARCHIVED')]
+const persons = [person('a', ['a@test.de']), person('b', ['b@test.de']), person('c', []), person('d', ['d@test.de'], 'm2'), person('e', ['e@test.de'], 'm1', true)]
 
 function fillIn(label: string, text: string) {
     fireEvent.change(screen.getByLabelText(label), { target: { value: text } })
