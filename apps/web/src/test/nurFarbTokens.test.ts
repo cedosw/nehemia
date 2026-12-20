@@ -4,7 +4,7 @@ import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 
 const MELDUNG =
-  "Nur Farb-Tokens aus globals.css verwenden (bg-primary, text-muted-foreground …), siehe apps/web/DESIGN.md";
+  "Nur Farb-Tokens aus @repo/design-tokens verwenden (bg-primary, text-muted-foreground …), siehe packages/design-tokens/DESIGN.md";
 
 async function meldungen(code: string, filePath = "src/components/Beispiel.tsx") {
   const eslint = new ESLint({ cwd: process.cwd() });

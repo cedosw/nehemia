@@ -184,6 +184,9 @@ importers:
       '@repo/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@repo/design-tokens':
+        specifier: workspace:*
+        version: link:../../packages/design-tokens
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -212,6 +215,9 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0
     devDependencies:
+      '@repo/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@tailwindcss/postcss':
         specifier: ^4
         version: 4.3.5
@@ -279,6 +285,8 @@ importers:
       typescript:
         specifier: ^5
         version: 5.8.2
+
+  packages/design-tokens: {}
 
   packages/eslint-config:
     devDependencies:
