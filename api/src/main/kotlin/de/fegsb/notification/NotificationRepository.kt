@@ -2,7 +2,9 @@ package de.fegsb.notification
 
 import de.fegsb.availability.AvailabilityRequestTable
 import de.fegsb.person.PersonTable
+import kotlinx.datetime.LocalDateTime
 import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
@@ -17,6 +19,21 @@ class NotificationRepository {
         NotificationTable.selectAll().where { NotificationTable.id eq insertedId.value }.first().toNotification()
     }
 
+    fun hasReminderDueAt(personId: Uuid, requestId: Uuid, reminderDueAt: LocalDateTime): Boolean = transaction {
+        !NotificationTable.selectAll().where {
+            (NotificationTable.personId eq personId) and
+                (NotificationTable.requestId eq requestId) and
+                (NotificationTable.reminderDueAt eq reminderDueAt)
+        }.empty()
+    }
+
+    fun runExclusivelyAcrossInstances(block: () -> Unit) {
+        transaction {
+            exec("SELECT pg_advisory_xact_lock($REMINDER_RUN_LOCK_KEY)") { }
+            block()
+        }
+    }
+
     private fun NotificationTable.mapRequestToStatement(
         statement: UpdateBuilder<*>,
         notification: NotificationRequest,
@@ -27,6 +44,7 @@ class NotificationRepository {
         statement[channel] = notification.channel
         statement[result] = notification.result
         statement[error] = notification.error
+        statement[reminderDueAt] = notification.reminderDueAt
     }
 
     private fun ResultRow.toNotification(): NotificationModel = NotificationModel(
@@ -40,3 +58,5 @@ class NotificationRepository {
         createdAt = this[NotificationTable.createdAt],
     )
 }
+
+private const val REMINDER_RUN_LOCK_KEY = 39_000_001L

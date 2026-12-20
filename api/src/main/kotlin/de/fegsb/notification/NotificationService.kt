@@ -2,6 +2,7 @@ package de.fegsb.notification
 
 import de.fegsb.availability.AvailabilityPlanningRepository
 import de.fegsb.availability.AvailabilityRequestModel
+import de.fegsb.availability.AvailabilityRequestRepository
 import de.fegsb.availability.AvailabilityRequestStartedListener
 import de.fegsb.availability.AvailabilityResponseStatus
 import de.fegsb.availability.NotificationChannel
@@ -12,14 +13,20 @@ import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRepository
 import de.fegsb.person.PersonStatus
 import de.fegsb.user.UserRepository
+import kotlinx.datetime.LocalDateTime
+import org.slf4j.LoggerFactory
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class NotificationService(
     private val availabilityPlanningRepository: AvailabilityPlanningRepository,
+    private val availabilityRequestRepository: AvailabilityRequestRepository,
+    private val notificationRepository: NotificationRepository,
     private val personRepository: PersonRepository,
     private val userRepository: UserRepository,
     private val notificationDispatcher: NotificationDispatcher,
 ) : AvailabilityRequestStartedListener {
+    private val logger = LoggerFactory.getLogger(NotificationService::class.java)
     private val mailComposer = NotificationMailComposer()
 
     override fun onStarted(request: AvailabilityRequestModel) {
@@ -52,13 +59,42 @@ class NotificationService(
         )
     }
 
+    fun sendDueReminders(now: Instant) {
+        notificationRepository.runExclusivelyAcrossInstances {
+            availabilityRequestRepository.findAll()
+                .filter { it.closedAt == null }
+                .forEach { request ->
+                    val dueTime = ReminderSchedule.latestDueTime(request.deadline, request.createdAt, now)
+                    if (dueTime != null) sendReminderDueAt(request, dueTime)
+                }
+        }
+    }
+
+    private fun sendReminderDueAt(request: AvailabilityRequestModel, dueTime: LocalDateTime) {
+        val planning = availabilityPlanningRepository.getPlanning(request.id) {}
+        val openPersonIds = planning.persons
+            .filter { it.responseStatus != AvailabilityResponseStatus.COMPLETE }
+            .map { it.id }
+        findActivePersons(openPersonIds)
+            .filterNot { notificationRepository.hasReminderDueAt(it.id, request.id, dueTime) }
+            .forEach { person ->
+                try {
+                    notificationDispatcher.send(person, request.id, NotificationKind.REMINDER, dueTime) { recipient ->
+                        mailComposer.reminder(recipient, request)
+                    }
+                } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
+                    logger.error("Reminder for request {} to person {} failed.", request.id, person.id, exception)
+                }
+            }
+    }
+
     fun sendPersonalLink(personId: Uuid): NotificationModel {
         val person = personRepository.findById(personId) ?: throw EntityNotFoundException("Person", personId)
         return notificationDispatcher.send(
             person,
             requestId = null,
             NotificationKind.PERSONAL_LINK,
-            mailComposer::personalLink,
+            composeMail = mailComposer::personalLink,
         )
     }
 

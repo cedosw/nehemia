@@ -56,6 +56,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `availability`). Versandfehler werden protokolliert und blockieren die Anfrage nicht. Start-Mails und Erinnerungen
   laufen im Hintergrund über einen Coroutine-Scope der Anwendung, `remind` antwortet mit den Zahlen aus dem
   Kanal, bevor verschickt ist. Nur `personal-link/send` sendet in der Anfrage. Integrationstests nutzen GreenMail (`TestMailServer`) und warten auf das Versandprotokoll.
+  Zeitgesteuerte Erinnerungen: `ReminderScheduler` (gestartet in `Application.module`, Takt eine Minute) ruft `NotificationService.sendDueReminders(now)`. Fällig sind 20:00 Europe/Berlin am 7. und 1. Tag vor der Frist (`ReminderSchedule`), nachgeholt wird nur der letzte fällige Zeitpunkt vor der Frist. Die Doppelversand-Sperre ist `notifications.reminder_due_at` (eindeutig je Person und Abfrage), ein Postgres-Advisory-Lock serialisiert mehrere Instanzen. Integrationstests rufen `sendDueReminders` mit fester Uhrzeit über Koin auf.
 - Fehler sind Problem Details nach RFC 9457 (`application/problem+json`, `ProblemDetailsModel`) mit stabilem `code`
   (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `METHODE_NICHT_ERLAUBT`, `MEDIENTYP_NICHT_UNTERSTUETZT`,
   `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `NICHT_ANGEMELDET` und `LINK_UNGUELTIG` und `GERAET_UNGUELTIG` (401), `KEINE_BERECHTIGUNG` und `NUTZER_GESPERRT` (403),

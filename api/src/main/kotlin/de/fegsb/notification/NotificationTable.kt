@@ -5,6 +5,7 @@ import de.fegsb.availability.NotificationChannel
 import de.fegsb.core.db.AbstractTable
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ReferenceOption
+import org.jetbrains.exposed.v1.datetime.datetime
 
 object NotificationTable : AbstractTable("notifications") {
     val personId =
@@ -19,4 +20,9 @@ object NotificationTable : AbstractTable("notifications") {
     val channel = enumerationByName<NotificationChannel>("channel", 20)
     val result = enumerationByName<NotificationResult>("result", 20)
     val error = text("error").nullable()
+    val reminderDueAt = datetime("reminder_due_at").nullable()
+
+    init {
+        uniqueIndex(personId, requestId, reminderDueAt)
+    }
 }
