@@ -39,8 +39,11 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   (`UserLinkResolver`) auf (`call.linkIdentity()`, 401 `LINK_UNGUELTIG`, 403 `NUTZER_GESPERRT`, erste Nutzung setzt
   `INVITED` auf `ACTIVE`). Ein gültiger Link-Token auf einem Endpunkt mit JWT antwortet 403 `KEINE_BERECHTIGUNG`
   (Challenge in `configureAuthentication.kt`). Gespeichert werden nur SHA-256-Hash und der mit AES-GCM verschlüsselte
-  Link (`PersonalLinkCipher`, Schlüssel `NEHEMIA_LINK_KEY`, 32 Byte als Base64, Pflicht beim Start). Die Adresse
-  der Web-App für `{url}/l/{token}` kommt aus `NEHEMIA_WEB_URL`.
+  Link (`PersonalLinkCipher`, Schlüssel `NEHEMIA_LINK_KEY`, 32 Byte als Base64, Pflicht beim Start). Lässt sich ein gespeicherter Link nicht entschlüsseln
+  (anderer Schlüssel), loggt die API einen Fehler und behandelt ihn beim Abrufen als nicht vorhanden. Der Token gilt weiter.
+  Die Adresse der Web-App für `{url}/l/{token}` kommt aus `NEHEMIA_WEB_URL`. Erzeugen, Abrufen und Widerrufen eines Links
+  dürfen der Admin und Planer mit „Bereich planen“ für mindestens einen Bereich, in dem die Person eine Rolle hat
+  (`call.requirePlanningPermissionInAnyOf(areaIds)`), eine Person ohne Rolle nur der Admin.
 - Fehler sind Problem Details nach RFC 9457 (`application/problem+json`, `ProblemDetailsModel`) mit stabilem `code`
   (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `METHODE_NICHT_ERLAUBT`, `MEDIENTYP_NICHT_UNTERSTUETZT`,
   `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `NICHT_ANGEMELDET` und `LINK_UNGUELTIG` (401), `KEINE_BERECHTIGUNG` und `NUTZER_GESPERRT` (403),

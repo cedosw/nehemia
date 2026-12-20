@@ -2,12 +2,18 @@
 
 package de.fegsb.user
 
+import de.fegsb.area.AreaModel
+import de.fegsb.area.AreaRequest
+import de.fegsb.area.Areas
+import de.fegsb.area.RoleModel
+import de.fegsb.area.RoleRequest
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRequest
+import de.fegsb.person.PersonRolesRequest
 import de.fegsb.person.PersonStatus
 import de.fegsb.person.Persons
 import de.fegsb.testApp
@@ -22,9 +28,14 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.isNull
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 import org.junit.Test
 import strikt.api.expectThat
 import strikt.assertions.contains
@@ -222,6 +233,103 @@ class PersonalLinkIntegrationTest : BaseTest() {
         }
         expectThat(validLinksOfPerson).hasSize(1)
         expectThat(httpClient.get(Users()).body<List<UserModel>>().filter { it.personId == person.id }).hasSize(1)
+    }
+
+    @Test
+    fun shouldAllowPlannerOfAreaOfPersonToHandleLink() = testApp {
+        val area = createArea()
+        val person = createPersonWithRoleIn(area)
+        val planner = httpClientWithToken(createPlannerToken(listOf(area)))
+
+        val created = planner.post(PersonalLinks(person.id))
+        expectThat(created.status).isEqualTo(HttpStatusCode.OK)
+        val link = created.body<PersonalLinkModel>()
+        expectThat(planner.get(PersonalLinks(person.id)).body<PersonalLinkModel>().url).isEqualTo(link.url)
+        planner.delete(PersonalLinks(person.id)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<PersonalLinkRevocationModel>()).isEqualTo(PersonalLinkRevocationModel(true))
+        }
+    }
+
+    @Test
+    fun shouldRespondForbiddenForPlannerOfOtherAreaOnAllLinkEndpoints() = testApp {
+        val person = createPersonWithRoleIn(createArea())
+        val link = httpClient.post(PersonalLinks(person.id)).body<PersonalLinkModel>()
+        val planner = httpClientWithToken(createPlannerToken(listOf(createArea())))
+
+        listOf(
+            planner.post(PersonalLinks(person.id)),
+            planner.get(PersonalLinks(person.id)),
+            planner.delete(PersonalLinks(person.id)),
+        ).forEach { it.expectForbiddenWithoutPermission() }
+        httpClientWithToken(tokenOf(link)).get(Me()).apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
+    }
+
+    @Test
+    fun shouldAllowOnlyAdminToHandleLinkOfPersonWithoutRole() = testApp {
+        val person = createPerson()
+        val planner = httpClientWithToken(createPlannerToken(listOf(createArea())))
+
+        planner.post(PersonalLinks(person.id)).expectForbiddenWithoutPermission()
+
+        expectThat(httpClient.post(PersonalLinks(person.id)).status).isEqualTo(HttpStatusCode.OK)
+    }
+
+    @Test
+    fun shouldRespondNotFoundForUnknownPersonToPlanner() = testApp {
+        val planner = httpClientWithToken(createPlannerToken(listOf(createArea())))
+
+        expectThat(planner.post(PersonalLinks(Uuid.random())).status).isEqualTo(HttpStatusCode.NotFound)
+    }
+
+    @Test
+    fun shouldTreatLinkThatCannotBeDecryptedAsMissingButKeepItValid() = testApp {
+        val person = createPerson()
+        val link = httpClient.post(PersonalLinks(person.id)).body<PersonalLinkModel>()
+        transaction { PersonalLinkTable.update { it[encryptedLink] = "no-valid-ciphertext" } }
+
+        expectThat(httpClient.get(PersonalLinks(person.id)).status).isEqualTo(HttpStatusCode.NotFound)
+        expectThat(httpClientWithToken(tokenOf(link)).get(Me()).status).isEqualTo(HttpStatusCode.OK)
+    }
+
+    private suspend fun HttpResponse.expectForbiddenWithoutPermission() {
+        expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+        expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+    }
+
+    private suspend fun ApplicationTestBuilder.createArea(): AreaModel =
+        httpClient.post(Areas()) { setBody(AreaRequest("Bereich " + Uuid.random())) }.body()
+
+    private suspend fun ApplicationTestBuilder.createPersonWithRoleIn(area: AreaModel): PersonModel {
+        val person = createPerson()
+        val role = httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+            setBody(RoleRequest("Rolle " + Uuid.random()))
+        }.body<RoleModel>()
+        httpClient.put(Persons.Person.Roles(Persons.Person(person.id, Persons()))) {
+            setBody(PersonRolesRequest(listOf(role.id)))
+        }
+        return person
+    }
+
+    private suspend fun ApplicationTestBuilder.createPlannerToken(plannableAreas: List<AreaModel>): String {
+        val person = createPerson()
+        val accountId = Uuid.random()
+        val email = faker.internet().emailAddress()
+        transaction {
+            val userId = UserTable.insertAndGetId {
+                it[keycloakId] = accountId
+                it[personId] = EntityID(person.id, de.fegsb.person.PersonTable)
+                it[this.email] = email
+                it[status] = UserStatus.ACTIVE
+            }
+            plannableAreas.forEach { area ->
+                PlanningPermissionTable.insert {
+                    it[this.userId] = userId
+                    it[areaId] = EntityID(area.id, de.fegsb.area.AreaTable)
+                }
+            }
+        }
+        return TestTokens.tokenFor(accountId, email)
     }
 
     private suspend fun HttpResponse.expectInvalidLink() {

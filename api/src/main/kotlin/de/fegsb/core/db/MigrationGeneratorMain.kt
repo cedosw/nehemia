@@ -11,6 +11,7 @@ import de.fegsb.person.PersonTable
 import de.fegsb.song.SongAssetTable
 import de.fegsb.song.SongTable
 import de.fegsb.song.omr.OmrJobTable
+import de.fegsb.user.PersonalLinkTable
 import de.fegsb.user.PlanningPermissionTable
 import de.fegsb.user.UserTable
 import io.ktor.server.engine.*
@@ -55,6 +56,7 @@ fun main(args: Array<String>) {
             OmrJobTable,
             PersonRoleTable,
             PersonTable,
+            PersonalLinkTable,
             RoleTable,
             SongTable,
             SongAssetTable,
