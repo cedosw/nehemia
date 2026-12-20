@@ -138,6 +138,54 @@ class UserControllerIntegrationTest : BaseTest() {
             }
     }
 
+    @Test
+    fun shouldRespondBadRequestWhenCreatingUserForUnknownPerson() = testApp {
+        val unknownPersonRequest = randomUserRequest(createPerson()).copy(personId = Uuid.random())
+        val userCountBefore = httpClient.get(Users()).body<List<UserModel>>().size
+
+        httpClient.post(Users()) { setBody(unknownPersonRequest) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+                expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
+                expectThat(body<ProblemDetailsModel>()) {
+                    get { code }.isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+                }
+            }
+
+        expectThat(httpClient.get(Users()).body<List<UserModel>>()).hasSize(userCountBefore)
+    }
+
+    @Test
+    fun shouldRespondBadRequestAndKeepUserWhenUpdatingUserToUnknownPerson() = testApp {
+        val createUserRequest = randomUserRequest(createPerson())
+        val createdUser = httpClient.post(Users()) { setBody(createUserRequest) }.body<UserModel>()
+
+        httpClient.put(Users.User(createdUser.id, Users())) {
+            setBody(createUserRequest.copy(personId = Uuid.random(), status = UserStatus.LOCKED))
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(contentType()?.withoutParameters()).isEqualTo(ContentType.Application.ProblemJson)
+            expectThat(body<ProblemDetailsModel>()) {
+                get { code }.isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+            }
+        }
+
+        expectThat(httpClient.get(Users.User(createdUser.id, Users())).body<UserModel>()) {
+            get { personId }.isEqualTo(createUserRequest.personId)
+            get { status }.isEqualTo(createUserRequest.status)
+        }
+    }
+
+    @Test
+    fun shouldRespondNotFoundWhenUpdatingUnknownUserToUnknownPerson() = testApp {
+        val unknownPersonRequest = randomUserRequest(createPerson()).copy(personId = Uuid.random())
+
+        httpClient.put(Users.User(Uuid.random(), Users())) { setBody(unknownPersonRequest) }
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+            }
+    }
+
     private suspend fun io.ktor.server.testing.ApplicationTestBuilder.createPerson(): PersonModel {
         val personRequest = PersonRequest(
             status = PersonStatus.ACTIVE,

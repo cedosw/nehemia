@@ -3,6 +3,7 @@
 package de.fegsb.user
 
 import de.fegsb.core.EntityNotFoundException
+import de.fegsb.core.InvalidRequestException
 import de.fegsb.core.TokenIdentity
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
@@ -47,6 +48,7 @@ class UserRepository(private val personRepository: PersonRepository) {
     }
 
     fun create(userRequest: UserRequest): UserModel = transaction {
+        requirePersonExists(userRequest.personId)
         val insertedId = UserTable.insertAndGetId {
             mapRequestToStatement(it, userRequest)
         }
@@ -77,6 +79,8 @@ class UserRepository(private val personRepository: PersonRepository) {
     }
 
     fun update(id: Uuid, userRequest: UserRequest): UserModel = transaction {
+        findById(id) ?: throw EntityNotFoundException("User", id)
+        requirePersonExists(userRequest.personId)
         val updatedRows = UserTable.update(
             where = { UserTable.id eq id },
         ) { mapRequestToStatement(it, userRequest) }
@@ -132,6 +136,11 @@ class UserRepository(private val personRepository: PersonRepository) {
         createdAt = this[UserTable.createdAt],
         updatedAt = this[UserTable.updatedAt],
     )
+}
+
+private fun requirePersonExists(personId: Uuid) {
+    val personExists = !PersonTable.selectAll().where { PersonTable.id eq personId }.empty()
+    if (!personExists) throw InvalidRequestException("Person $personId does not exist.")
 }
 
 private fun TokenIdentity.toPersonRequest() = PersonRequest(
