@@ -52,6 +52,7 @@ import org.koin.core.context.GlobalContext
 import strikt.api.expectThat
 import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
+import java.util.concurrent.CyclicBarrier
 import kotlin.concurrent.thread
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -157,7 +158,13 @@ class ReminderIntegrationTest : BaseTest() {
         val open = createPersonWithLink(setup.role)
         val request = createRequest(setup, deadlineInDays = 30)
 
-        val runs = List(2) { thread { sendDueReminders(request.firstDueTime()) } }
+        val startTogether = CyclicBarrier(2)
+        val runs = List(2) {
+            thread {
+                startTogether.await()
+                sendDueReminders(request.firstDueTime())
+            }
+        }
         runs.forEach { it.join() }
 
         expectThat(remindersOf(open, request)).hasSize(1)
