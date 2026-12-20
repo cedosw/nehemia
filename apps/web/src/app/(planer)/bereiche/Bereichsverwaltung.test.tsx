@@ -4,8 +4,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
 import { Bereichsverwaltung } from './Bereichsverwaltung'
 
-vi.mock('@/api/apiOptions', () => ({ apiOptions: async () => ({ baseUrl: 'http://api.test' }) }))
+vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
+
+vi.stubEnv('API_URL', 'http://api.test')
 
 const baseUrl = 'http://api.test/api/v1'
 const timestamps = { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
@@ -19,10 +21,7 @@ function role(id: string, areaId: string, name: string, mandatory = false) {
 }
 
 function problem(status: number, code: string) {
-    return HttpResponse.json(
-        { type: 'about:blank', title: 'Fehler', status, detail: 'Fehler', code },
-        { status, headers: { 'Content-Type': 'application/problem+json' } },
-    )
+    return HttpResponse.json({ type: 'about:blank', title: 'Fehler', status, detail: 'Fehler', code }, { status, headers: { 'Content-Type': 'application/problem+json' } })
 }
 
 function fillIn(field: HTMLElement, text: string) {
@@ -48,7 +47,7 @@ describe('Bereichsverwaltung', () => {
             http.put(`${baseUrl}/areas/a1/roles/r-Leitung`, async ({ request }) => {
                 leitungRequest = await request.json()
                 return HttpResponse.json(role('r-Leitung', 'a1', 'Leitung', true))
-            }),
+            })
         )
         render(<Bereichsverwaltung initialAreas={[]} />)
 
@@ -71,11 +70,7 @@ describe('Bereichsverwaltung', () => {
 
     it('zeigt beim Löschen eines Bereichs mit Rollen die Meldung zu BEREICH_HAT_ROLLEN', async () => {
         server.use(http.delete(`${baseUrl}/areas/a1`, () => problem(409, 'BEREICH_HAT_ROLLEN')))
-        render(
-            <Bereichsverwaltung
-                initialAreas={[{ area: area('a1', 'Musik'), roles: [role('r1', 'a1', 'Leitung', true)] }]}
-            />,
-        )
+        render(<Bereichsverwaltung initialAreas={[{ area: area('a1', 'Musik'), roles: [role('r1', 'a1', 'Leitung', true)] }]} />)
 
         click(screen.getByRole('button', { name: 'Bereich Musik löschen' }))
 
@@ -85,17 +80,11 @@ describe('Bereichsverwaltung', () => {
 
     it('zeigt beim Löschen einer Rolle in Verwendung die Meldung zu ROLLE_IN_VERWENDUNG', async () => {
         server.use(http.delete(`${baseUrl}/areas/a1/roles/r1`, () => problem(409, 'ROLLE_IN_VERWENDUNG')))
-        render(
-            <Bereichsverwaltung
-                initialAreas={[{ area: area('a1', 'Musik'), roles: [role('r1', 'a1', 'Leitung')] }]}
-            />,
-        )
+        render(<Bereichsverwaltung initialAreas={[{ area: area('a1', 'Musik'), roles: [role('r1', 'a1', 'Leitung')] }]} />)
 
         click(screen.getByRole('button', { name: 'Rolle Leitung löschen' }))
 
-        expect((await screen.findByRole('alert')).textContent).toBe(
-            'Die Rolle ist Personen oder Diensteinteilungen zugeordnet.',
-        )
+        expect((await screen.findByRole('alert')).textContent).toBe('Die Rolle ist Personen oder Diensteinteilungen zugeordnet.')
         expect(screen.getByText('Leitung')).toBeDefined()
     })
 
@@ -113,13 +102,9 @@ describe('Bereichsverwaltung', () => {
             http.put(`${baseUrl}/areas/a1/roles/r1`, async ({ request }) => {
                 expect(await request.json()).toEqual({ name: 'Klavier', mandatory: false })
                 return HttpResponse.json(role('r1', 'a1', 'Klavier'))
-            }),
+            })
         )
-        render(
-            <Bereichsverwaltung
-                initialAreas={[{ area: area('a1', 'Musik'), roles: [role('r1', 'a1', 'Piano')] }]}
-            />,
-        )
+        render(<Bereichsverwaltung initialAreas={[{ area: area('a1', 'Musik'), roles: [role('r1', 'a1', 'Piano')] }]} />)
 
         click(screen.getByRole('button', { name: 'Rolle Piano umbenennen' }))
         const input = screen.getByRole('textbox', { name: 'Neuer Name für Rolle Piano' })

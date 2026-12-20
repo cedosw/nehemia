@@ -10,9 +10,7 @@ export default async function BereichePage() {
     if (!areasOutcome.ok) {
         return <ApiFehler failure={areasOutcome.failure} />
     }
-    const rolesOutcomes = await Promise.all(
-        areasOutcome.data.map((area) => callApi(listRoles({ ...options, path: { id: area.id } }))),
-    )
+    const rolesOutcomes = await Promise.all(areasOutcome.data.map((area) => callApi(listRoles({ ...options, path: { id: area.id } }))))
     const failedOutcome = rolesOutcomes.find((outcome) => !outcome.ok)
     if (failedOutcome && !failedOutcome.ok) {
         return <ApiFehler failure={failedOutcome.failure} />
