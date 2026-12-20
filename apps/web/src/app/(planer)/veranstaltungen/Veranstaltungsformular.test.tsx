@@ -96,8 +96,8 @@ describe('Veranstaltungsformular', () => {
         server.use(http.delete(`${baseUrl}/events/e1`, () => HttpResponse.json({ isDeleted: true })))
         render(<Veranstaltungsformular event={event('e1', '2026-05-14T10:00:00')} />)
 
-        fireEvent.click(screen.getByRole('button', { name: 'Veranstaltung löschen' }))
-        fireEvent.click(screen.getByRole('button', { name: 'Ja, löschen' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Veranstaltung Gottesdienst am Do., 14. Mai 2026 löschen' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Löschen' }))
 
         await waitFor(() => expect(push).toHaveBeenCalledWith('/veranstaltungen'))
     })
