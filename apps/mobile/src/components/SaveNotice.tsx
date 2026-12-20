@@ -8,9 +8,11 @@ export function SaveNotice({ status }: { status: SaveStatus | undefined }) {
     return (
         <View role="alert" className="gap-2">
             <Text variant="destructive">Nicht gespeichert: {status.message}</Text>
-            <Button variant="outline" onPress={status.retry}>
-                <Text>Erneut versuchen</Text>
-            </Button>
+            {status.canRetry && (
+                <Button variant="outline" onPress={status.retry}>
+                    <Text>Erneut versuchen</Text>
+                </Button>
+            )}
         </View>
     )
 }
