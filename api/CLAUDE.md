@@ -31,6 +31,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Controller zusätzlich `call.requirePlanningPermission(ministryId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle, Personenrollen die Bereiche der hinzukommenden und wegfallenden Rollen.
   Schreibwege auf `/users` und das Anlegen von Bereichen (`POST /ministries`) verlangen alle Berechtigungen
   (`call.requireAllPermissions()`, nur der Admin), Lesen reicht mit einer Berechtigung. `/openapi.json` ist bewusst ohne Anmeldung erreichbar.
+  Archivieren (`status` `ARCHIVED` über `PUT /users/{id}`) widerruft in derselben Transaktion persönlichen Link und gebundene Geräte und löst `keycloakId`, Zurückholen stellt nichts davon wieder her. `LOCKED` und `ARCHIVED` sind `isBlocked`.
   `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für
   `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Ein unbekannter Kontozugang wird nur bei bestätigter E-Mail an genau einen
   ungebundenen Nutzer mit gleicher E-Mail gebunden, und nur wenn dieser eine Berechtigung hat oder der Admin ist (gesperrt:
