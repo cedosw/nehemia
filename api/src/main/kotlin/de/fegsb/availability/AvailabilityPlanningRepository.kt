@@ -83,8 +83,10 @@ class AvailabilityPlanningRepository(
             )
         }
 
-    private fun findAssignments(eventIds: List<Uuid>, areaRoleIds: List<Uuid>): List<EventAssignmentModel> =
-        eventAssignmentRepository.findByEventIds(eventIds).filter { it.roleId in areaRoleIds }
+    private fun findAssignments(eventIds: List<Uuid>, areaRoleIds: List<Uuid>): List<EventAssignmentModel> {
+        val areaRoleIdSet = areaRoleIds.toSet()
+        return eventAssignmentRepository.findByEventIds(eventIds).filter { it.roleId in areaRoleIdSet }
+    }
 
     private fun findRoleIdsByPerson(areaRoleIds: List<Uuid>): Map<Uuid, Set<Uuid>> = PersonRoleTable.selectAll()
         .where { PersonRoleTable.roleId inList areaRoleIds }
