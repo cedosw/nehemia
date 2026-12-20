@@ -17,7 +17,7 @@ hooks:
 
 Ein Ticket von „offen" bis „PR bereit zum Review". Derselbe Aufruf setzt angefangene Arbeit fort und arbeitet Review-Kommentare ab. Der Ablauf ist in `docs/agents/issue-tracker.md` beschrieben, Abschnitt „Ablauf".
 
-Du läufst oft headless: Niemand beantwortet Rückfragen. Entscheide selbst, was durch `CONTEXT.md`, `docs/adr/`, bei `api` durch `api/CLAUDE.md` und bei `web` durch `apps/web/CLAUDE.md` gedeckt ist. Was nicht gedeckt ist und die Umsetzung blockiert, behandelst du wie in Schritt 8.
+Du läufst oft headless: Niemand beantwortet Rückfragen. Entscheide selbst, was durch `CONTEXT.md`, `docs/adr/`, bei `api` durch `api/CLAUDE.md`, bei `web` durch `apps/web/CLAUDE.md` und bei `app` durch `apps/mobile/CLAUDE.md` gedeckt ist. Was nicht gedeckt ist und die Umsetzung blockiert, behandelst du wie in Schritt 8.
 
 ## Harte Regeln
 
@@ -57,7 +57,7 @@ Jedes Ticket hat genau einen Worktree, solange daran gearbeitet wird. Am Ende je
 - Ist der Ticket-Branch laut `git worktree list` in `.claude/worktrees/ticket-<nr>` ausgecheckt: dorthin wechseln, dann `git rebase origin/main`.
 - Ist er an anderer Stelle ausgecheckt, etwa im Haupt-Checkout: aufhören und melden „Branch <branch> ist in <pfad> ausgecheckt, bitte dort einen anderen Branch auschecken“. Nie dort arbeiten.
 - Gibt es den Branch, aber keinen Worktree dafür: `git worktree add .claude/worktrees/ticket-<nr> <branch>` (nur remote: `git worktree add -b <branch> .claude/worktrees/ticket-<nr> origin/<branch>`) und dorthin wechseln. Liegt `origin/<branch>` vor dem lokalen Branch, weil dort jemand etwas gepusht hat: `git merge --ff-only origin/<branch>`. Dann `git rebase origin/main`. Abhängigkeiten sind im neuen Worktree nicht installiert, für `web` also zuerst `pnpm install --frozen-lockfile`.
-- Sonst neu: `git worktree add -b <bereich>/<nr>-<slug> .claude/worktrees/ticket-<nr> origin/main` und dorthin wechseln. `<bereich>` ist `api`, `web` oder `docs`. `<slug>` sind zwei bis drei Wörter aus dem Titel, kebab-case.
+- Sonst neu: `git worktree add -b <bereich>/<nr>-<slug> .claude/worktrees/ticket-<nr> origin/main` und dorthin wechseln. `<bereich>` ist `api`, `web`, `app` (`apps/mobile`) oder `docs`. `<slug>` sind zwei bis drei Wörter aus dem Titel, kebab-case.
 
 Scheitert `git worktree add`, ist kein Worktree entstanden: Mach nicht weiter, als stündest du darin. Häufigster Grund ist ein lokaler Branch, den es schon gibt. Dann gilt der Fall „Gibt es den Branch, aber keinen Worktree dafür“ (ohne `-b`). Lässt sich der Grund nicht beheben, aufhören und melden.
 
@@ -71,6 +71,7 @@ Immer: `CLAUDE.md`, `CONTEXT.md` und die im Ticket genannten ADRs. Danach je nac
 
 - **`api`:** `api/CLAUDE.md`, `docs/adr/0001-api-architektur-feature-pakete.md` und `docs/adr/0002-teststrategie.md`, außerdem den bestehenden Code des Features und der Features, die es laut Freigabeliste nutzt.
 - **`web`:** `apps/web/CLAUDE.md` und `apps/web/AGENTS.md` (Next.js-Doku unter `node_modules/next/dist/docs/` vor dem ersten Code), `docs/adr/0002-teststrategie.md` (Abschnitt Web-App), außerdem den bestehenden Code der berührten Features unter `apps/web/src/`. Fehlt in der API etwas, das das Ticket braucht, ist das eine blockierende Frage (Schritt 8), kein Grund, an der API vorbei zu arbeiten.
+- **`app`:** `apps/mobile/CLAUDE.md`, `apps/mobile/DESIGN.md` und `packages/design-tokens/DESIGN.md`, `docs/adr/0002-teststrategie.md` (Abschnitt App), außerdem den bestehenden Code unter `apps/mobile/src/`. Für die API gilt dasselbe wie bei `web`.
 
 ## 5. Offene Review-Kommentare zuerst
 
@@ -98,6 +99,7 @@ Betrifft ein Wunsch auch Doku oder Begriffe, etwa eine Umbenennung, ziehst du ih
 - Test-first nach ADR 0002.
   - **`api`:** Jedes Akzeptanzkriterium ist ein Integrationstest über HTTP (`…IntegrationTest`, erbt von `BaseTest`). Reine Logik bekommt Unit-Tests. Assertions nur mit Strikt.
   - **`web`:** Jedes Akzeptanzkriterium, das ohne Browser prüfbar ist, ist ein Vitest-Test mit React Testing Library, die API kommt über MSW. `vi.mock` nur für Module, die in jsdom nicht laufen. Was nur im Browser prüfbar ist (Login, Layout bei verschiedenen Breiten), wird ein Punkt der Browser-Checkliste im PR.
+  - **`app`:** Jedes Akzeptanzkriterium, das ohne Gerät prüfbar ist, ist ein Jest-Test mit React Native Testing Library, die API kommt über `fakeApi`. Was nur auf dem Gerät prüfbar ist (Development Build, Kamera, Universal Links, Push), wird ein Punkt der Checkliste im PR.
 - Nach dem **ersten Commit** pushen und einen Draft-PR öffnen, damit die Arbeit sichtbar und übergebbar ist (zwei getrennte Aufrufe):
   ```bash
   .claude/scripts/push-ticket-branch.sh <nr>
@@ -106,7 +108,7 @@ Betrifft ein Wunsch auch Doku oder Begriffe, etwa eine Umbenennung, ziehst du ih
   In Arbeit."
   ```
 - Nach jedem grünen Zwischenschritt committen und mit dem Push-Skript pushen.
-- Commits auf Deutsch im Stil des Repos (`api: …`, `web: …`, `docs: …`). Jede Commit-Message endet mit einer `Co-Authored-By`-Zeile für das Modell, mit dem du läufst.
+- Commits auf Deutsch im Stil des Repos (`api: …`, `web: …`, `app: …`, `docs: …`). Jede Commit-Message endet mit einer `Co-Authored-By`-Zeile für das Modell, mit dem du läufst.
 - In gemeinsam genutzten Dateien (`Codebase.kt`, `core/configureDependencyInjection.kt`, `api/CLAUDE.md`, `docker-compose.yml`, `apps/web/CLAUDE.md`, `apps/web/src/app/layout.tsx`, `pnpm-lock.yaml`) nur die Zeilen ändern, die das Ticket braucht.
 - Neue Begriffe gehören in `CONTEXT.md`, neue Tabellen und Klassen in die Tabelle „Fachbegriff → Code“ in `api/CLAUDE.md`.
 
@@ -116,7 +118,7 @@ Betrifft ein Wunsch auch Doku oder Begriffe, etwa eine Umbenennung, ziehst du ih
 2. `/code-review` gegen `origin/main` über das Skill-Werkzeug, mit seinen beiden Subagenten (Standards, Spec). Eine eigene Durchsicht des Diffs ersetzt ihn nicht. Befunde beheben. Zwischendurch prüfst du nur gezielt: `./gradlew verify` (ohne Docker) und die berührten Testklassen, z. B. `./gradlew integrationTest --tests '*PersonControllerIntegrationTest'`.
 3. Lokal nur schnell und gezielt prüfen, wenn alle Änderungen gemacht sind. Den vollen Lauf mit allen Integrationstests macht die CI (Punkt 6), nicht du.
    - **`api`:** Hast du Routen, Request- oder Model-Typen geändert, zuerst `cd api && ./gradlew exportOpenApi` und `api/openapi.json` mit committen. Dann `cd api && ./gradlew spotlessApply && ./gradlew verify` (Format, detekt, Architektur, Unit-Tests, ohne Docker), dazu nur die Integrationstests, die du angelegt hast oder deren Code du berührt hast (bei Routenänderungen auch `*OpenApiSpecIntegrationTest`): `./gradlew integrationTest --tests '*PersonControllerIntegrationTest'`. Kein `./gradlew check` und nicht alle Integrationstests.
-   - **`web`**: `pnpm install --frozen-lockfile && pnpm turbo run check-types lint test --filter=<paket>` für die berührten Pakete.
+   - **`web`** und **`app`**: `pnpm install --frozen-lockfile && pnpm turbo run check-types lint test --filter=<paket>` für die berührten Pakete.
    - Prüfbefehle nie in eine Pipe (`| tail`, `| grep`) oder mit `-q` verkürzen: Der Exit-Code wäre dann der des letzten Befehls in der Pipe. Grün ist nur, was mit Exit 0 und `BUILD SUCCESSFUL` endet. Für lange Läufe die Ausgabe per `> datei 2>&1` umleiten und danach Exit-Code und Ende der Datei lesen.
    - Wiederhole die Prüfung nur, wenn sich danach Code geändert hat, nicht für Doku, PR-Texte oder Kommentare.
 4. Pushen: `.claude/scripts/push-ticket-branch.sh <nr>`.
