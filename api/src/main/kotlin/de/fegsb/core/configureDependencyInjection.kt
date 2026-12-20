@@ -21,7 +21,6 @@ import de.fegsb.event.EventController
 import de.fegsb.event.EventRepository
 import de.fegsb.notification.MailSender
 import de.fegsb.notification.NotificationController
-import de.fegsb.notification.NotificationMailComposer
 import de.fegsb.notification.NotificationRepository
 import de.fegsb.notification.NotificationService
 import de.fegsb.notification.SmtpMailSender
@@ -93,7 +92,6 @@ val appModule = module {
             ),
         )
     }
-    singleOf(::NotificationMailComposer)
     singleOf(::NotificationRepository)
     singleOf(::NotificationService) { bind<AvailabilityRequestStartedListener>() }
     singleOf(::NotificationController) { bind<Controller>() }

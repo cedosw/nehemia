@@ -76,6 +76,12 @@ Die Antwort einer Person zu einer Veranstaltung: ja, wenn nötig oder nein, mit 
 Eine Nachricht von Nehemia an eine Person zu einer Verfügbarkeitsabfrage, beim Start oder als Erinnerung. Kommt als Push in der App oder als E-Mail.
 _Avoid_: Notification, Mitteilung
 
+**Kanal**:
+Der Weg einer Benachrichtigung zu einer Person: E-Mail, wenn die Person eine E-Mail-Adresse und einen gültigen persönlichen Link hat, sonst manuell (der Planer meldet sich selbst). Auch der persönliche Link lässt sich per E-Mail an eine Person schicken.
+
+**Versandprotokoll**:
+Die Liste aller Versuche, eine Benachrichtigung oder einen persönlichen Link zu verschicken, mit Person, Abfrage, Art, Zeitpunkt, Kanal und Ergebnis. Versandfehler stehen dort und blockieren nichts.
+
 **Lied**:
 Ein Lied mit Titel, Autor, CCLI-Nummer und Originaltonart. Hat Liedanhänge.
 _Avoid_: Song (im Code `Song`)
