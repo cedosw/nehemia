@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { createSundaysAction } from './actions'
 import { defaultEventType, eventTypeSuggestions, type SeriesFormValues } from './eventInput'
+import { Feld } from './Feld'
 
 const defaultValues: SeriesFormValues = {
     from: '',
@@ -16,15 +17,6 @@ const defaultValues: SeriesFormValues = {
     type: defaultEventType,
     name: '',
     location: '',
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-    return (
-        <label className="block space-y-1 text-sm font-medium">
-            <span>{label}</span>
-            {children}
-        </label>
-    )
 }
 
 export function SonntageAnlegen({ onCreated }: { onCreated: (created: EventModel[]) => void }) {
@@ -79,35 +71,35 @@ export function SonntageAnlegen({ onCreated }: { onCreated: (created: EventModel
                 </Alert>
             )}
             <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Von">
+                <Feld label="Von">
                     <Input type="date" value={values.from} onChange={change('from')} required />
-                </Field>
-                <Field label="Bis">
+                </Feld>
+                <Feld label="Bis">
                     <Input type="date" value={values.to} onChange={change('to')} required />
-                </Field>
-                <Field label="Uhrzeit">
+                </Feld>
+                <Feld label="Uhrzeit">
                     <Input type="time" value={values.startTime} onChange={change('startTime')} required />
-                </Field>
-                <Field label="Dauer in Minuten">
+                </Feld>
+                <Feld label="Dauer in Minuten">
                     <Input type="number" min={1} value={values.durationMinutes} onChange={(event) => setValues((current) => ({ ...current, durationMinutes: Number(event.target.value) }))} required />
-                </Field>
+                </Feld>
             </div>
-            <Field label="Art">
+            <Feld label="Art">
                 <Input value={values.type} onChange={change('type')} list="serienarten" required />
                 <datalist id="serienarten">
                     {eventTypeSuggestions.map((suggestion) => (
                         <option key={suggestion} value={suggestion} />
                     ))}
                 </datalist>
-            </Field>
-            <Field label="Titel">
+            </Feld>
+            <Feld label="Titel">
                 <Input value={values.name} onChange={change('name')} />
-            </Field>
-            <Field label="Ort">
+            </Feld>
+            <Feld label="Ort">
                 <Input value={values.location} onChange={change('location')} />
-            </Field>
+            </Feld>
             <div className="flex gap-2">
-                <Button type="submit" disabled={isPending}>
+                <Button type="submit" variant="secondary" disabled={isPending}>
                     Sonntage anlegen
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>
