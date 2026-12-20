@@ -1,4 +1,5 @@
 // @vitest-environment node
+/* eslint-disable design/nur-farb-tokens -- Testdaten enthalten absichtlich feste Farbklassen */
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 
@@ -29,6 +30,9 @@ describe("Lint-Regel nur-farb-tokens", () => {
     ["cn-Aufruf", `export const k = cn("p-2", cond && "text-red-500");`],
     ["cva-Aufruf", `export const v = cva("p-2", { variants: { a: { b: "border-green-300" } } });`],
     ["Template-String", "export const A = () => <div className={`p-2 ${x} bg-slate-50`} />;"],
+    ["Konstante mit Objekt-Literal", `const FARBE_JE_ANTWORT = { YES: "bg-green-500", NO: "bg-success" };`],
+    ["Konstante ohne cn", `const FARBE = "text-blue-600";`],
+    ["Klasse in Array", `const FARBEN = ["p-2", "border-red-500"];`],
     ["style-Farbe", `export const A = () => <div style={{ color: "red" }} />;`],
     ["style-Hintergrundfarbe", `export const A = () => <div style={{ backgroundColor: "#fff" }} />;`],
   ])("meldet %s mit Verweis auf DESIGN.md", async (_name, code) => {
