@@ -13,4 +13,20 @@ Tokens stehen in `apps/web/src/app/globals.css`, die Regeln in `apps/web/DESIGN.
 ## Consequences
 
 Neue Oberflächen nutzen nur shadcn-Komponenten und Tokens, keine festen Farben. Fachliche Zustände wie die
-Verfügbarkeit haben eigene Tokens (`verfuegbar-ja` usw.). Ein dunkles Theme ist noch offen.
+Verfügbarkeit haben eigene Tokens (`verfuegbar-ja` usw.).
+
+Damit Agenten sich daran halten, prüft eine ESLint-Regel in der Web-App feste Farbwerte, Farbklassen der
+Tailwind-Standardpalette und Farben in `style`, ausgenommen `src/components/ui/`. Weiche Regeln wie ein Hauptbutton pro
+Ansicht bleiben bei `DESIGN.md` und Review.
+
+Ein dunkles Theme ist bewusst nicht vorgesehen.
+
+## Native App
+
+Die App (`apps/mobile`, Expo) nutzt React Native Reusables mit NativeWind, die Portierung von shadcn: Komponenten als
+Quellcode im Repo, Tailwind-Klassen und dieselben Token-Namen wie im Web. Agenten arbeiten so in Web und App nach
+demselben Modell. Bibliotheken mit eigenem Theming (Tamagui, React Native Paper) hätten ein zweites Designsystem
+bedeutet.
+
+Bis zur App bleibt `globals.css` die einzige Quelle der Tokens. Das erste App-Ticket zieht sie in ein gemeinsames
+Paket, aus dem Web und App lesen, und die allgemeinen Regeln aus `DESIGN.md` gleich mit. Werte werden nie kopiert.
