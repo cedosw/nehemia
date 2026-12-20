@@ -55,10 +55,10 @@ class UserRepository(private val personRepository: PersonRepository) {
         findById(insertedId.value) ?: error("User not found after insert.")
     }
 
-    fun signInWithAccount(identity: TokenIdentity, registerIfMissing: Boolean): UserModel? {
+    fun signInWithAccount(identity: TokenIdentity, isAdmin: Boolean): UserModel? {
         fun signInInTransaction(): UserModel? = transaction {
             val signedInUser = findByKeycloakId(identity.accountId)
-                ?: if (registerIfMissing) bindOrRegisterAccount(identity) else null
+                ?: bindOrRegisterAccount(identity, isAdmin)
 
             signedInUser?.let { user ->
                 if (user.status == UserStatus.INVITED) {
@@ -99,26 +99,38 @@ class UserRepository(private val personRepository: PersonRepository) {
         .map { it.toUser() }
         .firstOrNull()
 
-    private fun bindOrRegisterAccount(identity: TokenIdentity): UserModel {
-        val existingUser = UserTable.selectAll()
-            .where {
-                (UserTable.email.lowerCase() eq identity.email.lowercase()) and UserTable.keycloakId.isNull()
-            }
-            .map { it.toUser() }
-            .firstOrNull()
-        if (existingUser != null) {
-            UserTable.update(where = { UserTable.id eq existingUser.id }) { it[keycloakId] = identity.accountId }
-            return findById(existingUser.id) ?: error("User not found after binding the account.")
+    private fun bindOrRegisterAccount(identity: TokenIdentity, isAdmin: Boolean): UserModel? {
+        val unboundUsers = if (identity.isEmailVerified) {
+            UserTable.selectAll()
+                .where { (UserTable.email.lowerCase() eq identity.email.lowercase()) and UserTable.keycloakId.isNull() }
+                .map { it.toUser() }
+        } else {
+            emptyList()
         }
+        val existingUser = unboundUsers.singleOrNull()
+        return when {
+            existingUser == null && !isAdmin -> null
 
-        val person = personRepository.create(identity.toPersonRequest())
-        val insertedId = UserTable.insertAndGetId {
-            it[keycloakId] = identity.accountId
-            it[personId] = EntityID(person.id, PersonTable)
-            it[email] = identity.email
-            it[status] = UserStatus.INVITED
+            existingUser == null -> {
+                val person = personRepository.create(identity.toPersonRequest())
+                val insertedId = UserTable.insertAndGetId {
+                    it[keycloakId] = identity.accountId
+                    it[personId] = EntityID(person.id, PersonTable)
+                    it[email] = identity.email
+                    it[status] = UserStatus.INVITED
+                }
+                findById(insertedId.value) ?: error("User not found after insert.")
+            }
+
+            existingUser.status.isBlocked -> existingUser
+
+            isAdmin || hasPlanningPermission(existingUser.id) -> {
+                UserTable.update(where = { UserTable.id eq existingUser.id }) { it[keycloakId] = identity.accountId }
+                findById(existingUser.id) ?: error("User not found after binding the account.")
+            }
+
+            else -> null
         }
-        return findById(insertedId.value) ?: error("User not found after insert.")
     }
 
     private fun UserTable.mapRequestToStatement(statement: UpdateBuilder<*>, userRequest: UserRequest) {
@@ -152,3 +164,7 @@ private fun TokenIdentity.toPersonRequest() = PersonRequest(
     emailAddresses = listOf(email),
     address = AddressRequest(street = "", streetNo = "", zipCode = "", city = "", countryCode = ""),
 )
+
+private fun hasPlanningPermission(userId: Uuid): Boolean = PlanningPermissionTable.selectAll()
+    .where { PlanningPermissionTable.userId eq userId }
+    .any()

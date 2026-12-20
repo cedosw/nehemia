@@ -207,6 +207,86 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldBindAccountOfPlannerWithVerifiedEmail() = testApp {
+        val user = createAccountUser(UserStatus.INVITED, listOf(createArea()), accountId = null)
+        val accountId = Uuid.random()
+
+        httpClientWithToken(TestTokens.tokenFor(accountId, user.email.uppercase())).get(Persons()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+
+        expectThat(httpClient.get(Users.User(user.userId, Users())).body<UserModel>()) {
+            get { keycloakId }.isEqualTo(accountId)
+            get { status }.isEqualTo(UserStatus.ACTIVE)
+        }
+    }
+
+    @Test
+    fun shouldNotBindAccountWithUnverifiedEmail() = testApp {
+        val user = createAccountUser(UserStatus.INVITED, listOf(createArea()), accountId = null)
+        val token = TestTokens.tokenFor(Uuid.random(), user.email, emailVerified = false)
+
+        httpClientWithToken(token).get(Persons()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+        }
+
+        expectThat(httpClient.get(Users.User(user.userId, Users())).body<UserModel>()) {
+            get { keycloakId }.isEqualTo(null)
+            get { status }.isEqualTo(UserStatus.INVITED)
+        }
+    }
+
+    @Test
+    fun shouldNotBindAccountToUserWithoutPermission() = testApp {
+        val user = createAccountUser(UserStatus.INVITED, plannableAreas = emptyList(), accountId = null)
+
+        httpClientWithToken(TestTokens.tokenFor(Uuid.random(), user.email)).get(Persons()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+        }
+
+        expectThat(httpClient.get(Users.User(user.userId, Users())).body<UserModel>().keycloakId).isEqualTo(null)
+    }
+
+    @Test
+    fun shouldNotBindAccountToLockedUser() = testApp {
+        val user = createAccountUser(UserStatus.LOCKED, listOf(createArea()), accountId = null)
+
+        httpClientWithToken(TestTokens.tokenFor(Uuid.random(), user.email)).get(Persons()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.NUTZER_GESPERRT)
+        }
+
+        expectThat(httpClient.get(Users.User(user.userId, Users())).body<UserModel>().keycloakId).isEqualTo(null)
+    }
+
+    @Test
+    fun shouldNotBindSecondAccountToAlreadyBoundUser() = testApp {
+        val user = createAccountUser(UserStatus.ACTIVE, listOf(createArea()))
+
+        httpClientWithToken(TestTokens.tokenFor(Uuid.random(), user.email)).get(Persons()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+        }
+
+        expectThat(httpClient.get(Users.User(user.userId, Users())).body<UserModel>().keycloakId)
+            .isEqualTo(user.accountId)
+    }
+
+    @Test
+    fun shouldBindAccountOnceForConcurrentFirstCalls() = testApp {
+        val user = createAccountUser(UserStatus.INVITED, listOf(createArea()), accountId = null)
+        val accountClient = httpClientWithToken(TestTokens.tokenFor(Uuid.random(), user.email))
+
+        val statuses = coroutineScope {
+            List(CONCURRENT_FIRST_CALLS) { async { accountClient.get(Persons()).status } }.awaitAll()
+        }
+
+        expectThat(statuses).containsExactly(List(CONCURRENT_FIRST_CALLS) { HttpStatusCode.OK })
+    }
+
+    @Test
     fun shouldNotTreatUnverifiedAdminEmailAsAdmin() = testApp {
         val token = TestTokens.tokenFor(Uuid.random(), TestTokens.ADMIN_EMAIL, emailVerified = false)
 
