@@ -18,7 +18,7 @@ Flächen und Akzentfarben warm. Alle Werte stehen in `src/app/globals.css`, Ents
   Seitentitel (`h1`) und Begrüßungen, nie für Tabellen, Formulare oder Buttons.
 - **Flächen:** Hintergrund warmes Papierweiß (`bg-background`), Inhalte auf weißen Karten (`bg-card`) mit
   `border-border`.
-- **Tippflächen** auf Ansichten, die Musiker am Handy nutzen (Verfügbarkeiten angeben), sind mindestens 44 px hoch
+- **Tippflächen** auf Ansichten, die Mitarbeiter am Handy nutzen (Verfügbarkeiten angeben), sind mindestens 44 px hoch
   (`h-11`).
 - **Kontrast** für Text mindestens 4,5:1. Status nie nur über Farbe zeigen, immer mit Text („Ja“, „Wenn nötig“,
   „Nein“).
