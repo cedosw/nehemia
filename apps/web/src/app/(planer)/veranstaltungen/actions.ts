@@ -3,7 +3,8 @@
 import { createEvent, createEventSeries, deleteEvent, updateEvent, type EventModel, type EventSeriesModel } from '@repo/api-client'
 import { toActionResult, withoutData, type ActionResult } from '@/api/actionResult'
 import { apiOptions } from '@/api/apiOptions'
-import { blankToNull, toLocalDateTime, type EventFormValues, type SeriesFormValues } from './eventInput'
+import { toLocalDateTime } from '@/lib/localDateTime'
+import { blankToNull, type EventFormValues, type SeriesFormValues } from './eventInput'
 
 function toEventBody(values: EventFormValues) {
     return {

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { deleteEventAction } from './actions'
 import { eventSubject } from './eventSubject'
-import { LoeschenMitRueckfrage } from './LoeschenMitRueckfrage'
+import { LoeschenMitRueckfrage } from '@/components/LoeschenMitRueckfrage'
 import { SonntageAnlegen } from './SonntageAnlegen'
 
 function byStartTime(first: EventModel, second: EventModel) {

@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
 import { Veranstaltungsliste } from './Veranstaltungsliste'
-import { baseUrl, event, problem } from './testSupport'
+import { baseUrl, event, problem } from '@/test/apiFixtures'
 
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
