@@ -64,7 +64,7 @@ class AvailabilityRequestController(
             delete<AvailabilityRequests.Request> { request ->
                 val isDeleted = availabilityRequestRepository.delete(request.id, call::requirePlanningPermission)
                 call.respond(mapOf("isDeleted" to isDeleted))
-            }.describeJson<Map<String, Boolean>>("deleteAvailabilityRequest")
+            }.describeJson<Map<String, Boolean>>("deleteAvailabilityRequest", HttpStatusCode.Conflict)
 
             post<AvailabilityRequests.Request.Close> { close ->
                 call.respond(availabilityRequestRepository.close(close.request.id, call::requirePlanningPermission))
