@@ -1,4 +1,5 @@
 import type { AvailabilityPlanningModel, RoleModel } from '@repo/api-client'
+import { Hand, Mail } from 'lucide-react'
 import { formatDateWithWeekday } from '@/lib/formatDate'
 
 export type Planning = AvailabilityPlanningModel
@@ -6,8 +7,16 @@ export type PlanningPerson = Planning['persons'][number]
 export type PlanningEvent = Planning['events'][number]
 export type Answer = 'YES' | 'IF_NEEDED' | 'NO' | 'OPEN'
 
-export const answerLabels: Record<Answer, string> = { YES: 'Ja', IF_NEEDED: 'Wenn nötig', OPEN: 'Offen', NO: 'Nein' }
-export const answerOrder: Answer[] = ['YES', 'IF_NEEDED', 'OPEN', 'NO']
+export const answerOptions: { answer: Answer; label: string; className: string }[] = [
+    { answer: 'YES', label: 'Ja', className: 'bg-verfuegbar-ja text-verfuegbar-ja-foreground' },
+    { answer: 'IF_NEEDED', label: 'Wenn nötig', className: 'bg-verfuegbar-wenn-noetig text-verfuegbar-wenn-noetig-foreground' },
+    { answer: 'OPEN', label: 'Offen', className: 'bg-muted text-muted-foreground' },
+    { answer: 'NO', label: 'Nein', className: 'bg-verfuegbar-nein text-verfuegbar-nein-foreground' },
+]
+
+export function answerOption(answer: Answer) {
+    return answerOptions.find((option) => option.answer === answer)!
+}
 
 export function answerOf(person: PlanningPerson, eventId: string): Answer {
     return person.availabilities.find((availability) => availability.eventId === eventId)?.answer ?? 'OPEN'
@@ -36,12 +45,28 @@ export function personsByName(planning: Planning) {
     return [...planning.persons].sort((first, second) => personName(first).localeCompare(personName(second), 'de'))
 }
 
+export function isMissingAnswer(person: PlanningPerson) {
+    return !person.pause && person.responseStatus !== 'COMPLETE'
+}
+
 export function personsToRemind(planning: Planning) {
-    return planning.persons.filter((person) => person.responseStatus !== 'COMPLETE' && !person.pause)
+    return planning.persons.filter(isMissingAnswer)
+}
+
+export function personsAsked(planning: Planning) {
+    return planning.persons.filter((person) => !person.pause)
 }
 
 export function completeCount(planning: Planning) {
-    return planning.persons.filter((person) => person.responseStatus === 'COMPLETE').length
+    return personsAsked(planning).filter((person) => person.responseStatus === 'COMPLETE').length
+}
+
+export function ownRoleIdsOf(ownRoleIdsByPerson: Record<string, string[]>, personId: string) {
+    return new Set(ownRoleIdsByPerson[personId] ?? [])
+}
+
+export function roleNamesById(roles: RoleModel[]) {
+    return new Map(roles.map((role) => [role.id, role.name]))
 }
 
 export function roleAbbreviations(roles: RoleModel[]): Map<string, string> {
@@ -55,10 +80,6 @@ export function roleAbbreviations(roles: RoleModel[]): Map<string, string> {
         abbreviations.set(role.id, role.name.slice(0, length))
     }
     return abbreviations
-}
-
-export function rolesOwnFirst(roles: RoleModel[], ownRoleIds: Set<string>) {
-    return [...roles].sort((first, second) => Number(ownRoleIds.has(second.id)) - Number(ownRoleIds.has(first.id)))
 }
 
 export function isAssigned(planning: Planning, eventId: string, personId: string, roleId: string) {
@@ -83,7 +104,7 @@ export function warningTextsForCell(planning: Planning, eventId: string, personI
 }
 
 export function groupedByAnswer(planning: Planning, eventId: string): { answer: Answer; persons: PlanningPerson[] }[] {
-    return answerOrder.map((answer) => ({
+    return answerOptions.map(({ answer }) => ({
         answer,
         persons: planning.persons
             .filter((person) => answerOf(person, eventId) === answer)
@@ -96,8 +117,8 @@ export function reminderResultText(result: { emailCount: number; manualCount: nu
 }
 
 export const channelSigns = {
-    EMAIL: { sign: '✉', explanation: 'E-Mail: bekommt Abfrage und Erinnerung per E-Mail' },
-    MANUAL: { sign: '✋', explanation: 'Manuell: du gibst den persönlichen Link selbst weiter' },
+    EMAIL: { Icon: Mail, explanation: 'E-Mail: bekommt Abfrage und Erinnerung per E-Mail' },
+    MANUAL: { Icon: Hand, explanation: 'Manuell: du gibst den persönlichen Link selbst weiter' },
 } as const
 
 export const responseStatusLabels = { COMPLETE: 'vollständig', INCOMPLETE: 'unvollständig', NONE: 'keine Antwort' } as const

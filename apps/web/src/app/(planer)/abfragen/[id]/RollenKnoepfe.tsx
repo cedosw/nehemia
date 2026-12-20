@@ -11,17 +11,18 @@ type Props = {
 }
 
 export function RollenKnoepfe({ roles, ownRoleIds, assignedRoleIds, onToggle, labelFor, disabled }: Props) {
+    const rolesOwnFirst = [...roles].sort((first, second) => Number(ownRoleIds.has(second.id)) - Number(ownRoleIds.has(first.id)))
     return (
         <div className="flex flex-wrap gap-2">
-            {roles.map((role) => {
+            {rolesOwnFirst.map((role) => {
                 const isAssigned = assignedRoleIds.includes(role.id)
                 return (
                     <Button
                         key={role.id}
                         type="button"
                         size="sm"
-                        variant={isAssigned ? 'default' : 'outline'}
-                        className={ownRoleIds.has(role.id) || isAssigned ? undefined : 'text-muted-foreground'}
+                        variant="outline"
+                        className={isAssigned ? 'bg-accent text-accent-foreground' : ownRoleIds.has(role.id) ? undefined : 'text-muted-foreground'}
                         aria-pressed={isAssigned}
                         aria-label={labelFor?.(role)}
                         disabled={disabled}
