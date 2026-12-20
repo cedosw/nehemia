@@ -42,7 +42,7 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
   Token keine Schleife erzeugt) und liefert sonst
   `{ ok, data }` oder `{ ok: false, failure }`. Bei einem Fehler rendert die Seite `<ApiFehler failure={…} />`
   (403 `KEINE_BERECHTIGUNG` als Seite „Keine Berechtigung“, sonst der Text aus `src/api/errorMessages.ts`, ohne
-  eigenen Text eine allgemeine Meldung). Neue Fehlercodes mit eigenem Text kommen in `errorMessages.ts`. Server Actions zeigen den Text aus `errorMessages.ts` auch bei `KEINE_BERECHTIGUNG` („Du darfst diesen Bereich nicht bearbeiten.“), weil die Seite selbst geladen ist.
+  eigenen Text eine allgemeine Meldung). Neue Fehlercodes mit eigenem Text kommen in `errorMessages.ts`. Server Actions zeigen den Text aus `errorMessages.ts` auch bei `KEINE_BERECHTIGUNG` („Dafür fehlt dir die Berechtigung.“), weil die Seite selbst geladen ist.
 - Das Access-Token wird im Proxy und in Server Components erneuert. Das setzt nicht rotierende Refresh-Tokens voraus:
   Im Keycloak-Realm ist `revokeRefreshToken` aus.
 - Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation.

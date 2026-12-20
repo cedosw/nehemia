@@ -156,6 +156,6 @@ describe('Bereichsverwaltung', () => {
 
         click(screen.getByRole('button', { name: 'Rolle Ton löschen' }))
 
-        expect((await screen.findByRole('alert')).textContent).toBe('Du darfst diesen Bereich nicht bearbeiten.')
+        expect((await screen.findByRole('alert')).textContent).toBe('Dafür fehlt dir die Berechtigung.')
     })
 })
