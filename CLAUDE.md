@@ -3,11 +3,12 @@
 Nehemia ist die Gemeindeverwaltung der FeG Saarbrücken (Freie evangelische Gemeinde, Paketpräfix `de.fegsb`). Sie führt
 Personen und ihre Nutzerkonten mit Rollen, plant Veranstaltungen samt Diensteinteilung, verwaltet Lieder mit Noten und
 Akkorden (inklusive Notenerkennung) und Mediendateien. Backend in Kotlin/Ktor unter `api/`, Web-App in Next.js unter
-`apps/web/`.
+`apps/web/`, native App für Mitarbeiter in Expo unter `apps/mobile/`.
 
 Verbindliche Begriffe: `CONTEXT.md`. Entscheidungen: `docs/adr/`.
 Bei Widerspruch zwischen Code-Kommentaren, Tickets und CONTEXT.md gewinnt CONTEXT.md.
-Vor Änderungen an `api/` zuerst `api/CLAUDE.md` lesen, vor Änderungen an `apps/web/` zuerst `apps/web/CLAUDE.md`.
+Vor Änderungen an `api/` zuerst `api/CLAUDE.md` lesen, vor Änderungen an `apps/web/` zuerst `apps/web/CLAUDE.md`, vor
+Änderungen an `apps/mobile/` zuerst `apps/mobile/CLAUDE.md`. Designregeln und Tokens für Web und App: `packages/design-tokens/DESIGN.md`.
 
 **Bis zum Livegang gibt es keine Bestandsdaten.** Es existiert keine Produktivdatenbank, lokale Daten sind Testdaten.
 Deshalb gibt es keine Datenmigration oder Zuordnung vorhandener Daten, keine Logik, die vorhandene Einträge nachträglich
@@ -19,8 +20,10 @@ API-Änderungen bleiben abwärtskompatibel.
 
 - `api/`: Ktor-Backend, Gradle (`./gradlew verify`, `./gradlew check`)
 - `apps/web/`: Next.js-Web-App
-- `packages/`: geteilte TypeScript-Konfiguration (`typescript-config`, `eslint-config`) und `api-client`, der
-  TypeScript-Client, der aus `api/openapi.json` generiert wird
+- `apps/mobile/`: Expo-App (React Native) für Mitarbeiter
+- `packages/`: geteilte TypeScript-Konfiguration (`typescript-config`, `eslint-config` mit der Lint-Regel für
+  Designtokens), `design-tokens` (Farben und Designregeln für Web und App) und `api-client`, der TypeScript-Client, der
+  aus `api/openapi.json` generiert wird
 - `docker-compose.yml`: Postgres und MinIO für die lokale Entwicklung
 - TypeScript-Teil: pnpm-Workspace mit Turborepo, `pnpm turbo run check-types lint test`
 

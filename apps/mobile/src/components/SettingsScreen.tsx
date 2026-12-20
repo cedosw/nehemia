@@ -1,0 +1,64 @@
+import { Redirect, useRouter } from 'expo-router'
+import { useState } from 'react'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { Screen } from '@/components/Screen'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Text } from '@/components/ui/text'
+import { useBinding } from '@/binding/BindingProvider'
+
+export function SettingsScreen() {
+    const router = useRouter()
+    const { state, signOut } = useBinding()
+    const [isConfirmingSignOut, setIsConfirmingSignOut] = useState(false)
+    const [isSigningOut, setIsSigningOut] = useState(false)
+    const [problem, setProblem] = useState<string>()
+
+    if (state.status === 'loading') {
+        return null
+    }
+    if (state.status !== 'bound') {
+        return <Redirect href="/" />
+    }
+
+    async function confirmSignOut() {
+        setIsSigningOut(true)
+        const outcome = await signOut()
+        setIsSigningOut(false)
+        setIsConfirmingSignOut(false)
+        if (outcome.ok) {
+            router.replace('/')
+        } else {
+            setProblem(outcome.message)
+        }
+    }
+
+    return (
+        <Screen>
+            <Button variant="ghost" className="self-start" onPress={() => router.back()}>
+                <Text>Zurück</Text>
+            </Button>
+            <Text variant="h1">Einstellungen</Text>
+            <Card>
+                <Text variant="muted">Dieses Gerät gehört zu</Text>
+                <Text variant="h2">
+                    {state.device.firstName} {state.device.lastName}
+                </Text>
+            </Card>
+            {problem !== undefined && <Text variant="destructive">{problem}</Text>}
+            <Button variant="outline" onPress={() => setIsConfirmingSignOut(true)}>
+                <Text>Abmelden</Text>
+            </Button>
+            <ConfirmDialog
+                visible={isConfirmingSignOut}
+                title="Dieses Gerät abmelden?"
+                message="Danach siehst du hier nichts mehr, bis du deinen persönlichen Link wieder öffnest."
+                confirmLabel="Abmelden"
+                cancelLabel="Abbrechen"
+                isBusy={isSigningOut}
+                onConfirm={() => void confirmSignOut()}
+                onCancel={() => setIsConfirmingSignOut(false)}
+            />
+        </Screen>
+    )
+}
