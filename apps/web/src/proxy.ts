@@ -17,10 +17,10 @@ const requireSignIn: (request: NextAuthRequest, event: NextFetchEvent) => Respon
     return NextResponse.redirect(signInUrl)
 }
 
-const handleRequest = auth(requireSignIn)
+const handlerAfterInit = auth(requireSignIn)
 
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
-    return (await handleRequest)(request, event)
+    return (await handlerAfterInit)(request, event)
 }
 
 export const config = {
