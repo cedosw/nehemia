@@ -5,6 +5,7 @@ package de.fegsb.area
 import de.fegsb.core.Controller
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.describeJson
+import de.fegsb.core.requireAllPermissions
 import de.fegsb.core.requirePlanningPermission
 import io.ktor.http.*
 import io.ktor.server.request.*
@@ -30,9 +31,10 @@ class AreaController(private val areaRepository: AreaRepository) :
                 call.respond(areaRepository.findById(area.id) ?: throw EntityNotFoundException("Area", area.id))
             }.describeJson<AreaModel>("getArea", HttpStatusCode.NotFound)
             post<Areas> {
+                call.requireAllPermissions()
                 val createdArea = areaRepository.create(call.receive<AreaRequest>())
                 call.respond(createdArea)
-            }.describeJson<AreaRequest, AreaModel>("createArea", HttpStatusCode.Conflict)
+            }.describeJson<AreaRequest, AreaModel>("createArea", HttpStatusCode.Forbidden, HttpStatusCode.Conflict)
             put<Areas.Area> { area ->
                 call.requirePlanningPermission(area.id)
                 val updatedArea = areaRepository.update(area.id, call.receive<AreaRequest>())
