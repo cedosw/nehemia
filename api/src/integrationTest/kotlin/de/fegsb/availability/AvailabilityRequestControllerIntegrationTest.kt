@@ -56,8 +56,12 @@ import strikt.assertions.isNull
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+
+private val FAR_PAST = Instant.parse("1900-01-01T10:00:00Z")
+private val FAR_FUTURE = Instant.parse("2300-01-01T10:00:00Z")
 
 class AvailabilityRequestControllerIntegrationTest : BaseTest() {
     private val requests = AvailabilityRequests()
@@ -245,9 +249,9 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
         val otherArea = createArea()
         val role = createRole(area)
         val roleInOtherArea = createRole(otherArea)
-        val earlier = createEvent(daysAhead = 1)
-        val previous = createEvent(daysAhead = 2)
-        val first = createEvent(daysAhead = 3)
+        val earlier = createEvent(daysAhead = 1, from = FAR_FUTURE)
+        val previous = createEvent(daysAhead = 2, from = FAR_FUTURE)
+        val first = createEvent(daysAhead = 3, from = FAR_FUTURE)
         val person = createPerson(listOf(role))
         assign(previous, person, role)
         assign(previous, person, roleInOtherArea)
@@ -265,7 +269,7 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
     @Test
     fun shouldHaveNoPreviousEventWhenNothingComesBefore() = testApp {
         val area = createArea()
-        val request = createRequest(area, listOf(createEvent()))
+        val request = createRequest(area, listOf(createEvent(from = FAR_PAST)))
 
         expectThat(httpClient.getPlanning(request).previousEvent).isNull()
     }
@@ -363,8 +367,11 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
             setBody(RoleRequest("Rolle " + Uuid.random(), mandatory))
         }.body()
 
-    private suspend fun ApplicationTestBuilder.createEvent(daysAhead: Int = 1): EventModel {
-        val start = Clock.System.now() + daysAhead.days
+    private suspend fun ApplicationTestBuilder.createEvent(
+        daysAhead: Int = 1,
+        from: Instant = Clock.System.now(),
+    ): EventModel {
+        val start = from + daysAhead.days
         return httpClient.post(Events()) {
             setBody(
                 EventRequest(
