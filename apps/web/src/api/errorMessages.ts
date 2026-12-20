@@ -15,6 +15,7 @@ const messagesByCode: Record<string, string> = {
     DIENSTEINTEILUNG_EXISTIERT_BEREITS: 'Die Person ist für diese Rolle bei der Veranstaltung schon eingeteilt.',
     LINK_UNGUELTIG: 'Dieser Link ist nicht mehr gültig. Frag bei deinem Planer nach einem neuen.',
     ABFRAGE_ABGESCHLOSSEN: 'Diese Abfrage ist abgeschlossen.',
+    ZEITRAUM_ZU_LANG: 'Der Zeitraum darf höchstens ein Jahr lang sein.',
 }
 
 export function errorMessageFor(code: string | undefined) {

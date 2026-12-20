@@ -2,24 +2,7 @@
 
 import { createMinistry, createRole, deleteMinistry, deleteRole, updateMinistry, updateRole, type MinistryModel, type RoleModel } from '@repo/api-client'
 import { apiOptions } from '@/api/apiOptions'
-import { callApi } from '@/api/callApi'
-import { errorMessageFor } from '@/api/errorMessages'
-
-export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; message: string }
-
-type ClientResult<T> = Parameters<typeof callApi<T>>[0]
-
-async function toActionResult<T>(request: ClientResult<T>): Promise<ActionResult<T>> {
-    const outcome = await callApi(request)
-    if (outcome.ok) {
-        return { ok: true, data: outcome.data }
-    }
-    return { ok: false, message: errorMessageFor(outcome.failure.code) }
-}
-
-function withoutData(result: ActionResult<unknown>): ActionResult {
-    return result.ok ? { ok: true, data: undefined } : result
-}
+import { toActionResult, withoutData, type ActionResult } from '@/api/actionResult'
 
 export async function createMinistryAction(name: string): Promise<ActionResult<MinistryModel>> {
     return toActionResult(createMinistry({ ...(await apiOptions()), body: { name } }))

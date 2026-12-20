@@ -1,0 +1,23 @@
+import { HttpResponse } from 'msw'
+
+export const baseUrl = 'http://api.test/api/v1'
+
+export function event(id: string, startTime: string, overrides: Record<string, unknown> = {}) {
+    return {
+        id,
+        name: null,
+        type: 'Gottesdienst',
+        startTime,
+        endTime: `${startTime.slice(0, 11)}11:30:00`,
+        location: null,
+        description: null,
+        sequence: null,
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+        ...overrides,
+    }
+}
+
+export function problem(status: number, code: string) {
+    return HttpResponse.json({ type: 'about:blank', title: 'Fehler', status, detail: 'Fehler', code }, { status, headers: { 'Content-Type': 'application/problem+json' } })
+}
