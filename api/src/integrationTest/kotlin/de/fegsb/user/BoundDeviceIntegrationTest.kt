@@ -179,6 +179,22 @@ class BoundDeviceIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldRejectInvalidDeviceNameAndPushToken() = testApp {
+        val person = createPerson()
+        val link = tokenOfNewLink(person)
+        val linkClient = httpClientWithToken(link)
+        val binding = bindDeviceWith(link)
+
+        listOf("", "x".repeat(101)).forEach { name ->
+            expectThat(linkClient.post(MeDevices()) { setBody(BoundDeviceBindRequest(name)) }.status)
+                .isEqualTo(HttpStatusCode.BadRequest)
+        }
+        httpClientWithToken(binding.deviceToken).put(MeDevices.Current(MeDevices())) {
+            setBody(BoundDevicePushRequest("x".repeat(256), true))
+        }.apply { expectThat(status).isEqualTo(HttpStatusCode.BadRequest) }
+    }
+
+    @Test
     fun shouldRespondUnauthorizedForUnknownDeviceToken() = testApp {
         httpClientWithToken("device.${Uuid.random()}").get(Me()).expectInvalidDevice()
     }

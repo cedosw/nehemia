@@ -23,13 +23,13 @@ class MeDeviceController(private val boundDeviceRepository: BoundDeviceRepositor
     override fun registerRoutes(route: Route) {
         route.apply {
             post<MeDevices> {
-                val request = call.receive<BoundDeviceBindRequest>()
                 val identity = call.requireLinkSignIn()
+                val request = call.receive<BoundDeviceBindRequest>()
                 call.respond(boundDeviceRepository.bind(identity.userId, request.name))
             }.describeJson<BoundDeviceBindRequest, BoundDeviceBindingModel>("bindDevice")
             put<MeDevices.Current> {
-                val request = call.receive<BoundDevicePushRequest>()
                 val deviceId = call.requireDevice()
+                val request = call.receive<BoundDevicePushRequest>()
                 call.respond(
                     boundDeviceRepository.reportPush(deviceId, request.expoPushToken, request.isPushAllowed),
                 )
