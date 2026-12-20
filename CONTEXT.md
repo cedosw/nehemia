@@ -123,7 +123,7 @@ _Avoid_: Zusage, Abwesenheit
 ### Benachrichtigungen
 
 **Benachrichtigung**:
-Eine Nachricht von Nehemia an eine Person zu einer Verfügbarkeitsabfrage, beim Start oder als Erinnerung. Kommt als Push in der App oder als E-Mail.
+Eine Nachricht von Nehemia an eine Person zu einer Verfügbarkeitsabfrage, beim Start oder als Erinnerung. Kommt als Push in der App oder als E-Mail. Erinnerungen kommen automatisch um 20 Uhr (Europe/Berlin) am 7. und am 1. Tag vor der Frist, an offene Personen laufender Abfragen, je Person und Zeitpunkt höchstens einmal. Ein verpasster Zeitpunkt wird bis zur Frist nachgeholt, ein Zeitpunkt vor Anlage der Abfrage entfällt.
 _Im Code_: `Notification`
 _Avoid_: Mitteilung
 

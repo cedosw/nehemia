@@ -1,6 +1,7 @@
 package de.fegsb.notification
 
 import de.fegsb.availability.NotificationChannel
+import kotlinx.datetime.LocalDateTime
 import kotlin.uuid.Uuid
 
 data class NotificationRequest(
@@ -10,4 +11,5 @@ data class NotificationRequest(
     val channel: NotificationChannel,
     val result: NotificationResult,
     val error: String? = null,
+    val reminderDueAt: LocalDateTime? = null,
 )

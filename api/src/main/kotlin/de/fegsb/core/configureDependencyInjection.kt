@@ -24,6 +24,7 @@ import de.fegsb.notification.NotificationController
 import de.fegsb.notification.NotificationDispatcher
 import de.fegsb.notification.NotificationRepository
 import de.fegsb.notification.NotificationService
+import de.fegsb.notification.ReminderScheduler
 import de.fegsb.notification.SmtpMailSender
 import de.fegsb.notification.SmtpSettings
 import de.fegsb.person.PersonController
@@ -102,6 +103,7 @@ val appModule = module {
     singleOf(::NotificationRepository)
     singleOf(::NotificationDispatcher)
     singleOf(::NotificationService) { bind<AvailabilityRequestStartedListener>() }
+    singleOf(::ReminderScheduler)
     singleOf(::NotificationController) { bind<Controller>() }
 
     singleOf(::UserController) { bind<Controller>() }
