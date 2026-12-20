@@ -68,7 +68,12 @@ class NotificationDispatcher(
                 reminderDueAt,
             ),
         ) ?: return null
-        val outcome = deliver(person, NotificationKind.REMINDER, delivery, composeMail)
+        val outcome = try {
+            deliver(person, NotificationKind.REMINDER, delivery, composeMail)
+        } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
+            notificationRepository.updateOutcome(claimedId, NotificationResult.FAILED, exception.message)
+            throw exception
+        }
         return notificationRepository.updateOutcome(claimedId, outcome.result, outcome.error)
     }
 
