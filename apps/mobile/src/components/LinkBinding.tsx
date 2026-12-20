@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator } from 'react-native'
+import type { MeModel } from '@repo/api-client'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { useBinding } from '@/binding/BindingProvider'
-import type { MeModel } from '@repo/api-client'
 
 type Step = { name: 'checking' } | { name: 'confirmingSwitch'; person: MeModel } | { name: 'binding' } | { name: 'failed'; message: string }
 

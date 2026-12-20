@@ -3,8 +3,8 @@ import { tokenColor } from '@repo/design-tokens/tokenColor'
 
 const webUrl = new URL(process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000')
 const appId = 'de.fegsb.nehemia'
-const paperWhite = tokenColor('background')
-const brandBlue = tokenColor('primary')
+const splashBackground = tokenColor('background')
+const adaptiveIconBackground = tokenColor('primary')
 
 const config: ExpoConfig = {
     name: 'Nehemia',
@@ -14,7 +14,7 @@ const config: ExpoConfig = {
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
-    backgroundColor: paperWhite,
+    backgroundColor: splashBackground,
     ios: {
         bundleIdentifier: appId,
         supportsTablet: true,
@@ -22,7 +22,7 @@ const config: ExpoConfig = {
     },
     android: {
         package: appId,
-        adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: brandBlue },
+        adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: adaptiveIconBackground },
         intentFilters: [
             {
                 action: 'VIEW',
@@ -36,7 +36,7 @@ const config: ExpoConfig = {
         'expo-router',
         'expo-secure-store',
         ['expo-camera', { cameraPermission: 'Nehemia braucht die Kamera, um den QR-Code mit deinem persönlichen Link zu scannen.' }],
-        ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: paperWhite }],
+        ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: splashBackground }],
     ],
 }
 
