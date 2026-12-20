@@ -20,7 +20,7 @@ export function eventIdsInPeriod(events: EventModel[], from: string, to: string)
 }
 
 export function countRecipients(persons: PersonModel[], ministryId: string): RecipientCounts {
-    const workers = persons.filter((person) => person.status === 'ACTIVE' && person.roles.some((role) => role.ministry.id === ministryId))
+    const workers = persons.filter((person) => person.pause === null && person.roles.some((role) => role.ministry.id === ministryId))
     const withEmail = workers.filter((person) => person.emailAddresses.length > 0).length
     return { withEmail, withoutChannel: workers.length - withEmail }
 }
