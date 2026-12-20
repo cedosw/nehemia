@@ -41,24 +41,70 @@ class NotificationDispatcher(
         person: PersonModel,
         requestId: Uuid?,
         kind: NotificationKind,
-        reminderDueAt: LocalDateTime? = null,
         composeMail: (MailRecipient) -> MailMessage,
     ): NotificationModel {
+        val delivery = resolveDelivery(person)
+        val outcome = deliver(person, kind, delivery, composeMail)
+        return notificationRepository.record(
+            NotificationRequest(person.id, requestId, kind, delivery.channel, outcome.result, outcome.error),
+        )
+    }
+
+    fun sendReminderOnce(
+        person: PersonModel,
+        requestId: Uuid,
+        reminderDueAt: LocalDateTime,
+        composeMail: (MailRecipient) -> MailMessage,
+    ): NotificationModel? {
+        val delivery = resolveDelivery(person)
+        val claimedId = notificationRepository.claimReminder(
+            NotificationRequest(
+                person.id,
+                requestId,
+                NotificationKind.REMINDER,
+                delivery.channel,
+                NotificationResult.FAILED,
+                INTERRUPTED_ERROR,
+                reminderDueAt,
+            ),
+        ) ?: return null
+        val outcome = deliver(person, NotificationKind.REMINDER, delivery, composeMail)
+        return notificationRepository.updateOutcome(claimedId, outcome.result, outcome.error)
+    }
+
+    private fun resolveDelivery(person: PersonModel): Delivery {
         val emailAddress = person.emailAddresses.firstOrNull { it.isNotBlank() }
         val personalLinkUrl = personalLinkRepository.findValidForPerson(person.id)?.url
-        val channel = NotificationChannel.of(emailAddress, personalLinkUrl)
-        fun record(result: NotificationResult, error: String? = null) = notificationRepository.record(
-            NotificationRequest(person.id, requestId, kind, channel, result, error, reminderDueAt),
-        )
-        if (emailAddress == null || personalLinkUrl == null || channel == NotificationChannel.MANUAL) {
-            return record(NotificationResult.NOT_SENT)
+        return Delivery(emailAddress, personalLinkUrl, NotificationChannel.of(emailAddress, personalLinkUrl))
+    }
+
+    private fun deliver(
+        person: PersonModel,
+        kind: NotificationKind,
+        delivery: Delivery,
+        composeMail: (MailRecipient) -> MailMessage,
+    ): Outcome {
+        if (delivery.emailAddress == null || delivery.personalLinkUrl == null ||
+            delivery.channel == NotificationChannel.MANUAL
+        ) {
+            return Outcome(NotificationResult.NOT_SENT)
         }
         return try {
-            mailSender.send(composeMail(MailRecipient(emailAddress, person.firstName, personalLinkUrl)))
-            record(NotificationResult.SENT)
+            mailSender.send(
+                composeMail(MailRecipient(delivery.emailAddress, person.firstName, delivery.personalLinkUrl)),
+            )
+            Outcome(NotificationResult.SENT)
         } catch (exception: MailDeliveryException) {
             logger.warn("Notification {} to person {} failed.", kind, person.id, exception)
-            record(NotificationResult.FAILED, exception.message)
+            Outcome(NotificationResult.FAILED, exception.message)
         }
+    }
+
+    private class Delivery(val emailAddress: String?, val personalLinkUrl: String?, val channel: NotificationChannel)
+
+    private class Outcome(val result: NotificationResult, val error: String? = null)
+
+    private companion object {
+        const val INTERRUPTED_ERROR = "Versand nicht abgeschlossen"
     }
 }

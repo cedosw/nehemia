@@ -21,7 +21,6 @@ import kotlin.uuid.Uuid
 class NotificationService(
     private val availabilityPlanningRepository: AvailabilityPlanningRepository,
     private val availabilityRequestRepository: AvailabilityRequestRepository,
-    private val notificationRepository: NotificationRepository,
     private val personRepository: PersonRepository,
     private val userRepository: UserRepository,
     private val notificationDispatcher: NotificationDispatcher,
@@ -60,14 +59,12 @@ class NotificationService(
     }
 
     fun sendDueReminders(now: Instant) {
-        notificationRepository.runExclusivelyAcrossInstances {
-            availabilityRequestRepository.findAll()
-                .filter { it.closedAt == null }
-                .forEach { request ->
-                    val dueTime = ReminderSchedule.latestDueTime(request.deadline, request.createdAt, now)
-                    if (dueTime != null) sendReminderDueAt(request, dueTime)
-                }
-        }
+        availabilityRequestRepository.findAll()
+            .filter { it.closedAt == null }
+            .forEach { request ->
+                val dueTime = ReminderSchedule.latestDueTime(request.deadline, request.createdAt, now)
+                if (dueTime != null) sendReminderDueAt(request, dueTime)
+            }
     }
 
     private fun sendReminderDueAt(request: AvailabilityRequestModel, dueTime: LocalDateTime) {
@@ -76,10 +73,9 @@ class NotificationService(
             .filter { it.responseStatus != AvailabilityResponseStatus.COMPLETE }
             .map { it.id }
         findActivePersons(openPersonIds)
-            .filterNot { notificationRepository.hasReminderDueAt(it.id, request.id, dueTime) }
             .forEach { person ->
                 try {
-                    notificationDispatcher.send(person, request.id, NotificationKind.REMINDER, dueTime) { recipient ->
+                    notificationDispatcher.sendReminderOnce(person, request.id, dueTime) { recipient ->
                         mailComposer.reminder(recipient, request)
                     }
                 } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {

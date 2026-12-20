@@ -2,15 +2,15 @@ package de.fegsb.notification
 
 import de.fegsb.availability.AvailabilityRequestTable
 import de.fegsb.person.PersonTable
-import kotlinx.datetime.LocalDateTime
 import org.jetbrains.exposed.v1.core.ResultRow
-import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
+import org.jetbrains.exposed.v1.jdbc.insertIgnoreAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.Uuid
 
 class NotificationRepository {
@@ -19,19 +19,16 @@ class NotificationRepository {
         NotificationTable.selectAll().where { NotificationTable.id eq insertedId.value }.first().toNotification()
     }
 
-    fun hasReminderDueAt(personId: Uuid, requestId: Uuid, reminderDueAt: LocalDateTime): Boolean = transaction {
-        !NotificationTable.selectAll().where {
-            (NotificationTable.personId eq personId) and
-                (NotificationTable.requestId eq requestId) and
-                (NotificationTable.reminderDueAt eq reminderDueAt)
-        }.empty()
+    fun claimReminder(notification: NotificationRequest): Uuid? = transaction {
+        NotificationTable.insertIgnoreAndGetId { NotificationTable.mapRequestToStatement(it, notification) }?.value
     }
 
-    fun runExclusivelyAcrossInstances(block: () -> Unit) {
-        transaction {
-            exec("SELECT pg_advisory_xact_lock($REMINDER_RUN_LOCK_KEY)") { }
-            block()
+    fun updateOutcome(id: Uuid, result: NotificationResult, error: String?): NotificationModel = transaction {
+        NotificationTable.update({ NotificationTable.id eq id }) {
+            it[NotificationTable.result] = result
+            it[NotificationTable.error] = error
         }
+        NotificationTable.selectAll().where { NotificationTable.id eq id }.first().toNotification()
     }
 
     private fun NotificationTable.mapRequestToStatement(
@@ -58,5 +55,3 @@ class NotificationRepository {
         createdAt = this[NotificationTable.createdAt],
     )
 }
-
-private const val REMINDER_RUN_LOCK_KEY = 39_000_001L
