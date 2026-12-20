@@ -1,0 +1,170 @@
+'use client'
+
+import type { AvailabilityRequestModel, EventModel, MinistryModel, PersonModel } from '@repo/api-client'
+import { useRouter } from 'next/navigation'
+import { useState, useTransition } from 'react'
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
+import { Feld } from '../veranstaltungen/Feld'
+import { toInputValue } from '../veranstaltungen/eventInput'
+import { LoeschenMitRueckfrage } from '../veranstaltungen/LoeschenMitRueckfrage'
+import { deleteRequestAction, startRequestAction, updateRequestAction } from './actions'
+import { countRecipients, eventIdsInPeriod, recipientsQuestion, upcomingEvents } from './abfrageInput'
+
+type Props = {
+    events: EventModel[]
+    today: string
+    request?: AvailabilityRequestModel
+    ministries?: MinistryModel[]
+    persons?: PersonModel[]
+}
+
+const selectClassName = 'h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
+
+export function Abfrageformular({ events, today, request, ministries = [], persons = [] }: Props) {
+    const router = useRouter()
+    const [ministryId, setMinistryId] = useState(ministries.length === 1 ? ministries[0].id : '')
+    const [title, setTitle] = useState(request?.title ?? '')
+    const [deadline, setDeadline] = useState(request ? toInputValue(request.deadline) : '')
+    const [from, setFrom] = useState('')
+    const [to, setTo] = useState('')
+    const [selectedIds, setSelectedIds] = useState<string[]>(request?.eventIds ?? [])
+    const [errorMessage, setErrorMessage] = useState<string>()
+    const [isPending, startTransition] = useTransition()
+
+    const shownEvents = upcomingEvents(events, today, request?.eventIds)
+    const isComplete = title.trim() !== '' && deadline !== '' && selectedIds.length > 0 && (request !== undefined || ministryId !== '')
+
+    const changePeriod = (nextFrom: string, nextTo: string) => {
+        setFrom(nextFrom)
+        setTo(nextTo)
+        setSelectedIds(eventIdsInPeriod(shownEvents, nextFrom, nextTo))
+    }
+
+    const toggle = (id: string, isChecked: boolean) => setSelectedIds((current) => (isChecked ? [...current, id] : current.filter((selectedId) => selectedId !== id)))
+
+    const finish = (message: string | undefined) => {
+        if (message === undefined) {
+            router.push('/abfragen')
+        } else {
+            setErrorMessage(message)
+        }
+    }
+
+    const values = { title, deadline, eventIds: selectedIds }
+
+    const save = () =>
+        startTransition(async () => {
+            const result = request ? await updateRequestAction(request.id, values) : await startRequestAction(ministryId, values)
+            finish(result.ok ? undefined : result.message)
+        })
+
+    const remove = (id: string) =>
+        startTransition(async () => {
+            const result = await deleteRequestAction(id)
+            finish(result.ok ? undefined : result.message)
+        })
+
+    return (
+        <form
+            className="max-w-2xl space-y-4"
+            aria-busy={isPending}
+            onSubmit={(submitEvent) => {
+                submitEvent.preventDefault()
+                if (request && isComplete) save()
+            }}
+        >
+            {errorMessage && (
+                <Alert variant="destructive">
+                    <AlertDescription>{errorMessage}</AlertDescription>
+                </Alert>
+            )}
+            {!request && (
+                <Feld label="Bereich">
+                    <select className={selectClassName} value={ministryId} onChange={(changeEvent) => setMinistryId(changeEvent.target.value)}>
+                        {ministries.length !== 1 && <option value="">Bereich wählen</option>}
+                        {ministries.map((ministry) => (
+                            <option key={ministry.id} value={ministry.id}>
+                                {ministry.name}
+                            </option>
+                        ))}
+                    </select>
+                </Feld>
+            )}
+            <Feld label="Titel">
+                <Input value={title} onChange={(changeEvent) => setTitle(changeEvent.target.value)} placeholder="z. B. Musik April bis Mai" required />
+            </Feld>
+            <Feld label="Frist">
+                <Input type="datetime-local" value={deadline} onChange={(changeEvent) => setDeadline(changeEvent.target.value)} required />
+            </Feld>
+            <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">Veranstaltungen</legend>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <Feld label="Zeitraum von">
+                        <Input type="date" value={from} onChange={(changeEvent) => changePeriod(changeEvent.target.value, to)} />
+                    </Feld>
+                    <Feld label="Zeitraum bis">
+                        <Input type="date" value={to} onChange={(changeEvent) => changePeriod(from, changeEvent.target.value)} />
+                    </Feld>
+                </div>
+                {shownEvents.length === 0 ? (
+                    <p className="text-muted-foreground">Keine kommenden Veranstaltungen.</p>
+                ) : (
+                    <ul className="divide-y divide-border rounded-lg border border-border bg-card px-4" aria-label="Veranstaltungen zur Auswahl">
+                        {shownEvents.map((event) => {
+                            const label = `${formatDateWithWeekday(event.startTime)}, ${formatTime(event.startTime)}, ${event.name ?? event.type}`
+                            return (
+                                <li key={event.id} className="py-2">
+                                    <label className="flex items-center gap-3 text-sm">
+                                        <Checkbox checked={selectedIds.includes(event.id)} onCheckedChange={(isChecked) => toggle(event.id, isChecked)} aria-label={label} />
+                                        <span>{label}</span>
+                                    </label>
+                                </li>
+                            )
+                        })}
+                    </ul>
+                )}
+            </fieldset>
+            <div className="flex flex-wrap items-center gap-2">
+                {request ? (
+                    <Button type="submit" disabled={isPending || !isComplete}>
+                        Änderungen speichern
+                    </Button>
+                ) : (
+                    <AlertDialog>
+                        <AlertDialogTrigger render={<Button type="button" disabled={isPending || !isComplete} />}>Abfrage starten</AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Abfrage starten?</AlertDialogTitle>
+                                <AlertDialogDescription>{recipientsQuestion(countRecipients(persons, ministryId))}</AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+                                <AlertDialogAction onClick={save}>Abfrage starten</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                )}
+                <Button type="button" variant="ghost" onClick={() => router.push('/abfragen')}>
+                    Abbrechen
+                </Button>
+                {request && <LoeschenMitRueckfrage subject={`Abfrage ${request.title}`} onConfirm={() => remove(request.id)} />}
+            </div>
+            {!isComplete && !request && <p className="text-sm text-muted-foreground">Zum Starten fehlen Bereich, Titel, Frist oder mindestens eine Veranstaltung.</p>}
+        </form>
+    )
+}
