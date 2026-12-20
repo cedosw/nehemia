@@ -1,5 +1,5 @@
 const MELDUNG =
-  "Nur Farb-Tokens aus globals.css verwenden (bg-primary, text-muted-foreground …), siehe apps/web/DESIGN.md";
+  "Nur Farb-Tokens aus @repo/design-tokens verwenden (bg-primary, text-muted-foreground …), siehe packages/design-tokens/DESIGN.md";
 
 const STANDARDPALETTE =
   "white|black|slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";

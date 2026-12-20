@@ -1,7 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
-import designTokens from "./eslint-rules/nur-farb-tokens.mjs";
+import designTokens from "@repo/eslint-config/design-tokens";
 
 const eslintConfig = defineConfig([
   ...nextVitals,

@@ -14,7 +14,7 @@ describe('Matcher des Proxys', () => {
         },
     )
 
-    it.each(['/anmelden', '/l/abc', '/l/abc/verfuegbarkeit', '/api/auth/callback/keycloak', '/api/auth/session', '/_next/static/chunk.js', '/_next/image', '/favicon.ico'])(
+    it.each(['/anmelden', '/l/abc', '/l/abc/verfuegbarkeit', '/api/auth/callback/keycloak', '/api/auth/session', '/.well-known/assetlinks.json', '/.well-known/apple-app-site-association', '/_next/static/chunk.js', '/_next/image', '/favicon.ico'])(
         'lässt %s ohne Anmeldung durch',
         (path) => {
             expect(protectedByProxy.test(path)).toBe(false)

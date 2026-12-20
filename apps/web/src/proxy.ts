@@ -16,5 +16,5 @@ export default auth((request) => {
 })
 
 export const config = {
-    matcher: ['/((?!api/auth/|anmelden$|l/|_next/static/|_next/image|favicon.ico).*)'],
+    matcher: ['/((?!api/auth/|anmelden$|l/|\\.well-known/|_next/static/|_next/image|favicon.ico).*)'],
 }
