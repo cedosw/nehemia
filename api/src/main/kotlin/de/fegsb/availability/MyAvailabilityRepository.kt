@@ -16,6 +16,7 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.isNull
+import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -74,7 +75,7 @@ class MyAvailabilityRepository(
                     (AvailabilityRequestTable.id eq requestId) and
                         (AvailabilityRequestTable.areaId inList findAreaIds(personId))
                 }
-                .forUpdate()
+                .forUpdate(ForUpdateOption.PostgreSQL.ForShare)
                 .firstOrNull() ?: throw EntityNotFoundException("AvailabilityRequest", requestId)
             if (row[AvailabilityRequestTable.closedAt] != null) throw requestClosed(requestId)
             val comment = request.comment.normalized()
@@ -94,7 +95,9 @@ class MyAvailabilityRepository(
         }
 
     private fun requireEventInOpenRequest(personId: Uuid, eventId: Uuid) {
-        val lockedOpenRequestIds = openRequestRows(personId).forUpdate().map { it[AvailabilityRequestTable.id].value }
+        val lockedOpenRequestIds = openRequestRows(personId).forUpdate(ForUpdateOption.PostgreSQL.ForShare).map {
+            it[AvailabilityRequestTable.id].value
+        }
         val hasOpenRequest = AvailabilityRequestEventTable.selectAll()
             .where {
                 (AvailabilityRequestEventTable.eventId eq eventId) and

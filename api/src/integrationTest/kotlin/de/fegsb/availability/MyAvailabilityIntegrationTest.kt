@@ -30,6 +30,9 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.*
 import io.ktor.server.testing.ApplicationTestBuilder
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -251,6 +254,38 @@ class MyAvailabilityIntegrationTest : BaseTest() {
         expectThat(secondRequest.answeredEventCount).isEqualTo(0)
     }
 
+    @Test
+    fun shouldAcceptConcurrentAnswersOnSameRequest() = testApp {
+        val area = createArea()
+        val events = listOf(createEvent(1), createEvent(2))
+        val request = createRequest(area, events)
+        val musicians = List(CONCURRENT_MUSICIANS) { createMusician(area) }
+
+        val statuses = coroutineScope {
+            musicians.flatMap { musician ->
+                events.map { event ->
+                    async {
+                        musician.client.put(MyAvailabilities(event.id)) {
+                            setBody(MyAvailabilityRequest(AvailabilityAnswer.YES))
+                        }.status
+                    }
+                } + async {
+                    musician.client.put(
+                        MyAvailabilityRequests.Request.Comment(MyAvailabilityRequests.Request(request.id)),
+                    ) {
+                        setBody(MyGeneralCommentRequest("Kommentar"))
+                    }.status
+                }
+            }.awaitAll()
+        }
+
+        expectThat(statuses).containsExactly(List(CONCURRENT_MUSICIANS * (events.size + 1)) { HttpStatusCode.OK })
+        musicians.forEach {
+            val summary = it.client.get(myRequests).body<List<MyAvailabilityRequestSummaryModel>>().single()
+            expectThat(summary.answeredEventCount).isEqualTo(events.size)
+        }
+    }
+
     private class Musician(val person: PersonModel, val client: HttpClient)
 
     private suspend fun HttpClient.setAvailability(event: EventModel, answer: AvailabilityAnswer, comment: String?) {
@@ -330,3 +365,5 @@ class MyAvailabilityIntegrationTest : BaseTest() {
         return Musician(person, httpClientWithToken(link.url.substringAfterLast("/l/")))
     }
 }
+
+private const val CONCURRENT_MUSICIANS = 5
