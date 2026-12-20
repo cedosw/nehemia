@@ -53,4 +53,3 @@ danach nur über diesen Host, nicht zusätzlich über `localhost`.
 - MinIO startet nicht mit. Die API nutzt es bisher nicht.
 - Die Expo-App startet nicht mit, sie braucht ein Gerät oder einen Emulator.
 - Docker-Container werden nie gestoppt oder entfernt, Docker bleibt beim Beenden unverändert.
-- Vor #102 scheitert die Web-App auf main: Der Proxy antwortet mit 500, und Weiterleitungen gehen auf `localhost`.
