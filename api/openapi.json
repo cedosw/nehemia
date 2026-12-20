@@ -797,6 +797,7 @@
         "/api/v1/persons/{id}/pause": {
             "put": {
                 "operationId": "pausePerson",
+                "description": "Responds with 400 if until is before today (Europe/Berlin).",
                 "parameters": [
                     {
                         "name": "id",
