@@ -26,23 +26,23 @@ class PersonalLinkController(
     override fun registerRoutes(route: Route) {
         route.apply {
             post<PersonalLinks> { personalLinks ->
-                requireMayHandleLinkOf(call, personalLinks.personId)
+                requirePlanningPermissionForLinkOf(call, personalLinks.personId)
                 call.respond(personalLinkRepository.replaceForPerson(personalLinks.personId))
             }.describeJson<PersonalLinkModel>("createPersonalLink", HttpStatusCode.NotFound)
             get<PersonalLinks> { personalLinks ->
-                requireMayHandleLinkOf(call, personalLinks.personId)
+                requirePlanningPermissionForLinkOf(call, personalLinks.personId)
                 val link = personalLinkRepository.findValidForPerson(personalLinks.personId)
                 call.respond(link ?: throw EntityNotFoundException("Personal link of person", personalLinks.personId))
             }.describeJson<PersonalLinkModel>("getPersonalLink", HttpStatusCode.NotFound)
             delete<PersonalLinks> { personalLinks ->
-                requireMayHandleLinkOf(call, personalLinks.personId)
+                requirePlanningPermissionForLinkOf(call, personalLinks.personId)
                 val isRevoked = personalLinkRepository.revokeForPerson(personalLinks.personId)
                 call.respond(PersonalLinkRevocationModel(isRevoked))
             }.describeJson<PersonalLinkRevocationModel>("revokePersonalLink", HttpStatusCode.NotFound)
         }
     }
 
-    private fun requireMayHandleLinkOf(call: ApplicationCall, personId: Uuid) {
+    private fun requirePlanningPermissionForLinkOf(call: ApplicationCall, personId: Uuid) {
         val areaIds = personRoleRepository.findByPersonId(personId).map { it.area.id }
         call.requirePlanningPermissionInAnyOf(areaIds)
     }
