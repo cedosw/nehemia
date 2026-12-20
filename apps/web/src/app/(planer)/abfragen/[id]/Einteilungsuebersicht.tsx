@@ -29,6 +29,7 @@ import {
     commentOf,
     completeCount,
     eventsByStart,
+    pauseText,
     personName,
     personsByName,
     personsToRemind,
@@ -41,7 +42,6 @@ import {
     type Answer,
     type Planning,
     type PlanningEvent,
-    type PlanningPerson,
 } from './planungsansicht'
 import type { ActionResult } from '@/api/actionResult'
 
@@ -62,13 +62,6 @@ const answerClasses: Record<Answer, string> = {
 
 function eventTitle(event: PlanningEvent) {
     return event.name ?? event.type
-}
-
-function pauseText(person: PlanningPerson) {
-    if (!person.pause) {
-        return null
-    }
-    return person.pause.until ? `pausiert bis ${formatDateWithWeekday(`${person.pause.until}T00:00`)}` : 'pausiert'
 }
 
 export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPerson }: Props) {
@@ -95,6 +88,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
             const result = await action()
             if (result.ok) {
                 setPlanning(result.data)
+                setReminderResult(undefined)
                 setErrorMessage(undefined)
             } else {
                 setErrorMessage(result.message)
@@ -147,7 +141,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
                                     <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => apply(() => closeRequestAction(planning.request.id))}>Abfrage abschließen</AlertDialogAction>
+                                    <AlertDialogAction disabled={isPending} onClick={() => apply(() => closeRequestAction(planning.request.id))}>Abfrage abschließen</AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
                         </AlertDialog>

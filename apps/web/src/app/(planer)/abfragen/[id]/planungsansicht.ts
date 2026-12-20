@@ -1,4 +1,5 @@
 import type { AvailabilityPlanningModel, RoleModel } from '@repo/api-client'
+import { formatDateWithWeekday } from '@/lib/formatDate'
 
 export type Planning = AvailabilityPlanningModel
 export type PlanningPerson = Planning['persons'][number]
@@ -18,6 +19,13 @@ export function commentOf(person: PlanningPerson, eventId: string) {
 
 export function personName(person: PlanningPerson) {
     return `${person.firstName} ${person.lastName}`
+}
+
+export function pauseText(person: PlanningPerson) {
+    if (!person.pause) {
+        return null
+    }
+    return person.pause.until ? `pausiert bis ${formatDateWithWeekday(`${person.pause.until}T00:00`)}` : 'pausiert'
 }
 
 export function eventsByStart(planning: Planning) {
@@ -69,7 +77,7 @@ export function warningTextsForCell(planning: Planning, eventId: string, personI
     return planning.warnings
         .filter((warning) => warning.eventId === eventId && warning.personId === personId)
         .map((warning) => {
-            const roleName = roleNames.get(warning.roleId) ?? ''
+            const roleName = roleNames.get(warning.roleId) ?? 'Rolle'
             return warning.type === 'ASSIGNED_DESPITE_UNAVAILABLE' ? `${roleName}: eingeteilt trotz „nein“` : `${roleName}: ohne passende Rolle`
         })
 }

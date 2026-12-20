@@ -1,7 +1,7 @@
 import type { RoleModel } from '@repo/api-client'
 import { formatDateWithWeekday } from '@/lib/formatDate'
 import { RollenKnoepfe } from './RollenKnoepfe'
-import { answerLabels, assignedRoleIds, groupedByAnswer, isAssigned, personName, rolesOwnFirst, type Planning, type PlanningEvent } from './planungsansicht'
+import { answerLabels, pauseText, assignedRoleIds, groupedByAnswer, isAssigned, personName, rolesOwnFirst, type Planning, type PlanningEvent } from './planungsansicht'
 
 type Props = {
     planning: Planning
@@ -13,6 +13,7 @@ type Props = {
 }
 
 export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onToggle, disabled }: Props) {
+    const ownRoleIdsOf = (personId: string) => new Set(ownRoleIdsByPerson[personId] ?? [])
     const roleNames = new Map(roles.map((role) => [role.id, role.name]))
     const assignedHere = planning.assignments.filter((assignment) => assignment.eventId === event.id)
     const nameOf = (personId: string) => {
@@ -36,11 +37,14 @@ export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onTogg
                     <ul className="divide-y divide-border">
                         {persons.map((person) => (
                             <li key={person.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
-                                <span className="min-w-40 text-sm">{personName(person)}</span>
+                                <span className="min-w-40 text-sm">
+                                    {personName(person)}
+                                    {pauseText(person) && <span className="block text-xs text-muted-foreground">{pauseText(person)}</span>}
+                                </span>
                                 <span className="min-w-24 text-xs text-muted-foreground">{person.assignmentCount} Einsätze</span>
                                 <RollenKnoepfe
-                                    roles={rolesOwnFirst(roles, new Set(ownRoleIdsByPerson[person.id] ?? []))}
-                                    ownRoleIds={new Set(ownRoleIdsByPerson[person.id] ?? [])}
+                                    roles={rolesOwnFirst(roles, ownRoleIdsOf(person.id))}
+                                    ownRoleIds={ownRoleIdsOf(person.id)}
                                     assignedRoleIds={assignedRoleIds(planning, event.id, person.id)}
                                     labelFor={(role) =>
                                         isAssigned(planning, event.id, person.id, role.id) ? `Einteilung von ${personName(person)} als ${role.name} entfernen` : `${personName(person)} als ${role.name} einteilen`
