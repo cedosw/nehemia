@@ -3,6 +3,9 @@
 package de.fegsb.user
 
 import de.fegsb.core.EntityNotFoundException
+import de.fegsb.core.InvalidRequestException
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.ProblemException
 import de.fegsb.person.PersonRepository
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -18,11 +21,17 @@ import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+private const val MAX_NAME_LENGTH = 100
+private const val MAX_EXPO_PUSH_TOKEN_LENGTH = 255
+
 class BoundDeviceRepository(
     private val personRepository: PersonRepository,
     private val userRepository: UserRepository,
 ) {
     fun bind(userId: Uuid, name: String): BoundDeviceBindingModel = transaction {
+        if (name.isBlank() || name.length > MAX_NAME_LENGTH) {
+            throw InvalidRequestException("The device name must have 1 to $MAX_NAME_LENGTH characters.")
+        }
         val token = DeviceToken.generate()
         val insertedId = BoundDeviceTable.insertAndGetId {
             it[BoundDeviceTable.userId] = EntityID(userId, UserTable)
@@ -46,11 +55,17 @@ class BoundDeviceRepository(
     }
 
     fun reportPush(deviceId: Uuid, expoPushToken: String?, isPushAllowed: Boolean): BoundDeviceModel = transaction {
-        BoundDeviceTable.update(where = { BoundDeviceTable.id eq deviceId }) {
+        if (expoPushToken != null && expoPushToken.length > MAX_EXPO_PUSH_TOKEN_LENGTH) {
+            throw InvalidRequestException("The Expo push token has more than $MAX_EXPO_PUSH_TOKEN_LENGTH characters.")
+        }
+        val updatedRows = BoundDeviceTable.update(
+            where = { (BoundDeviceTable.id eq deviceId) and BoundDeviceTable.revokedAt.isNull() },
+        ) {
             it[BoundDeviceTable.expoPushToken] = expoPushToken
             it[BoundDeviceTable.isPushAllowed] = isPushAllowed
             it[lastSeenAt] = CurrentDateTime
         }
+        if (updatedRows == 0) throw ProblemException(ProblemCode.GERAET_UNGUELTIG, "The device is revoked.")
         findById(deviceId) ?: error("Bound device not found after update.")
     }
 
