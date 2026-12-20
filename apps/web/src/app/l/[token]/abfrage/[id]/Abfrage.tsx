@@ -83,11 +83,17 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
     const [generalComment, setGeneralComment] = useState(request.generalComment ?? '')
     const [statuses, setStatuses] = useState<Record<string, SaveStatus | undefined>>({})
     const saveQueues = useRef(new Map<string, Promise<unknown>>())
-    const commentTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
+    const saveVersions = useRef(new Map<string, number>())
+    const pendingCommentSaves = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; saveNow: () => void }>())
 
     useEffect(() => {
-        const timers = commentTimers.current
-        return () => timers.forEach(clearTimeout)
+        const pending = pendingCommentSaves.current
+        const saveAllPendingNow = () => [...pending.values()].forEach((entry) => entry.saveNow())
+        window.addEventListener('pagehide', saveAllPendingNow)
+        return () => {
+            window.removeEventListener('pagehide', saveAllPendingNow)
+            saveAllPendingNow()
+        }
     }, [])
 
     const plannerAsSubject = request.plannerName ?? 'dein Planer'
@@ -95,7 +101,7 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
     const plannerAsDativeObject = request.plannerName ?? 'deinem Planer'
 
     const openCount = request.events.filter((event) => entries[event.eventId].answer === null).length
-    const nothingAnswered = openCount === request.events.length
+    const nothingAnswered = request.events.length > 0 && openCount === request.events.length
 
     function setStatus(key: string, status: SaveStatus | undefined) {
         setStatuses((current) => ({ ...current, [key]: status }))
@@ -103,20 +109,36 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
 
     function save<T>(key: string, send: () => Promise<SaveResult<T>>) {
         const attempt = () => {
+            const version = (saveVersions.current.get(key) ?? 0) + 1
+            saveVersions.current.set(key, version)
+            const setStatusIfLatest = (status: SaveStatus | undefined) => {
+                if (saveVersions.current.get(key) === version) {
+                    setStatus(key, status)
+                }
+            }
             setStatus(key, { state: 'saving' })
             const previous = saveQueues.current.get(key) ?? Promise.resolve()
             const finished = previous
                 .then(send)
-                .then((result) => setStatus(key, result.ok ? undefined : { state: 'failed', message: result.message, retry: attempt }))
-                .catch(() => setStatus(key, { state: 'failed', message: 'Das hat nicht geklappt. Bitte später erneut versuchen.', retry: attempt }))
+                .then((result) => setStatusIfLatest(result.ok ? undefined : { state: 'failed', message: result.message, retry: attempt }))
+                .catch(() => setStatusIfLatest({ state: 'failed', message: 'Das hat nicht geklappt. Bitte später erneut versuchen.', retry: attempt }))
             saveQueues.current.set(key, finished)
         }
         attempt()
     }
 
     function cancelPendingCommentSave(key: string) {
-        clearTimeout(commentTimers.current.get(key))
-        commentTimers.current.delete(key)
+        clearTimeout(pendingCommentSaves.current.get(key)?.timer)
+        pendingCommentSaves.current.delete(key)
+    }
+
+    function saveCommentLater(key: string, saveNow: () => void) {
+        cancelPendingCommentSave(key)
+        const saveOnce = () => {
+            cancelPendingCommentSave(key)
+            saveNow()
+        }
+        pendingCommentSaves.current.set(key, { timer: setTimeout(saveOnce, commentSaveDelayMs), saveNow: saveOnce })
     }
 
     function saveAvailability(eventId: string, answer: AvailabilityAnswer, comment: string) {
@@ -139,20 +161,12 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
         if (currentAnswer === null) {
             return
         }
-        cancelPendingCommentSave(eventId)
-        commentTimers.current.set(
-            eventId,
-            setTimeout(() => saveAvailability(eventId, currentAnswer, comment), commentSaveDelayMs),
-        )
+        saveCommentLater(eventId, () => saveAvailability(eventId, currentAnswer, comment))
     }
 
     function changeGeneralComment(comment: string) {
         setGeneralComment(comment)
-        cancelPendingCommentSave('general')
-        commentTimers.current.set(
-            'general',
-            setTimeout(() => save('general', () => saveGeneralCommentAction(token, request.id, commentOrNull(comment))), commentSaveDelayMs),
-        )
+        saveCommentLater('general', () => save('general', () => saveGeneralCommentAction(token, request.id, commentOrNull(comment))))
     }
 
     return (
@@ -173,16 +187,17 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
             </div>
 
             {nothingAnswered && (
-                <p className="text-sm text-muted-foreground">
-                    Kannst du fast immer oder fast nie? Dann nur die Ausnahmen ändern.{' '}
-                    <Button type="button" variant="link" className="h-auto p-0" onClick={() => answerAll('YES')}>
-                        Alle auf Ja
-                    </Button>
-                    {' · '}
-                    <Button type="button" variant="link" className="h-auto p-0" onClick={() => answerAll('NO')}>
-                        Alle auf Nein
-                    </Button>
-                </p>
+                <div className="space-y-2">
+                    <p className="text-sm text-muted-foreground">Kannst du fast immer oder fast nie? Dann nur die Ausnahmen ändern.</p>
+                    <div className="flex gap-2">
+                        <Button type="button" variant="secondary" className="h-11 flex-1" onClick={() => answerAll('YES')}>
+                            Alle auf Ja
+                        </Button>
+                        <Button type="button" variant="secondary" className="h-11 flex-1" onClick={() => answerAll('NO')}>
+                            Alle auf Nein
+                        </Button>
+                    </div>
+                </div>
             )}
 
             <ul className="space-y-3">
@@ -211,6 +226,7 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
                                         ＋ Anmerkung
                                     </Button>
                                 )}
+                                {isCommentOpen && entry.answer === null && entry.comment !== '' && <p className="text-sm text-muted-foreground">Wird gespeichert, sobald du eine Antwort wählst.</p>}
                                 <SaveNotice status={statuses[event.eventId]} />
                             </Card>
                         </li>
