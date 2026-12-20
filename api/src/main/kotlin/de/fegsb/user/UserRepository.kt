@@ -98,6 +98,7 @@ class UserRepository(private val personRepository: PersonRepository) {
         .map { it.toUser() }
         .firstOrNull()
 
+    // Eine gleichzeitige Anfrage kann den Nutzer zwischen den beiden Abfragen gebunden haben.
     private fun bindOrRegisterAccount(identity: TokenIdentity, isAdmin: Boolean): UserModel? {
         val unboundUsers = if (identity.isEmailVerified) {
             UserTable.selectAll()
@@ -108,7 +109,7 @@ class UserRepository(private val personRepository: PersonRepository) {
         }
         val existingUser = unboundUsers.singleOrNull()
         return when {
-            existingUser == null && !isAdmin -> null
+            existingUser == null && !isAdmin -> findByKeycloakId(identity.accountId)
 
             existingUser == null -> {
                 val person = personRepository.create(identity.toPersonRequest())
