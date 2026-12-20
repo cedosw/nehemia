@@ -30,6 +30,7 @@ import {
     commentOf,
     completeCount,
     eventsByStart,
+    eventTitle,
     pauseText,
     isMissingAnswer,
     ownRoleIdsOf,
@@ -44,7 +45,6 @@ import {
     unfilledMandatoryRoleIds,
     warningTextsForCell,
     type Planning,
-    type PlanningEvent,
 } from './planungsansicht'
 import type { ActionResult } from '@/api/actionResult'
 
@@ -55,10 +55,6 @@ type Props = {
 }
 
 type CellTarget = { eventId: string; personId: string }
-
-function eventTitle(event: PlanningEvent) {
-    return event.name ?? event.type
-}
 
 export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPerson }: Props) {
     const [planning, setPlanning] = useState(initialPlanning)

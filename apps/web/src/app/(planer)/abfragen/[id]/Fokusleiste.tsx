@@ -2,7 +2,7 @@ import type { RoleModel } from '@repo/api-client'
 import { formatDateWithWeekday } from '@/lib/formatDate'
 import { Button } from '@/components/ui/button'
 import { RollenKnoepfe } from './RollenKnoepfe'
-import { answerOption, assignedRoleIds, groupedByAnswer, isAssigned, ownRoleIdsOf, pauseText, personName, roleNamesById, type Planning, type PlanningEvent } from './planungsansicht'
+import { answerOption, eventTitle, assignedRoleIds, groupedByAnswer, isAssigned, ownRoleIdsOf, pauseText, personName, roleNamesById, type Planning, type PlanningEvent } from './planungsansicht'
 
 type Props = {
     planning: Planning
@@ -22,10 +22,10 @@ export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onTogg
         return person ? personName(person) : ''
     }
     return (
-        <section className="space-y-3 rounded-lg border border-border bg-card p-4" aria-label={`Fokus ${event.name ?? event.type}`}>
+        <section className="space-y-3 rounded-lg border border-border bg-card p-4" aria-label={`Fokus ${eventTitle(event)}`}>
             <div className="flex items-center justify-between gap-2">
                 <h2 className="font-heading text-xl">
-                    {formatDateWithWeekday(event.startTime)}, {event.name ?? event.type}
+                    {formatDateWithWeekday(event.startTime)}, {eventTitle(event)}
                 </h2>
                 <Button type="button" variant="ghost" size="sm" onClick={onClose}>
                     Schließen

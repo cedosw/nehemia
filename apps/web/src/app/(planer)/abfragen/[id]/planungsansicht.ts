@@ -26,6 +26,10 @@ export function commentOf(person: PlanningPerson, eventId: string) {
     return person.availabilities.find((availability) => availability.eventId === eventId)?.comment ?? null
 }
 
+export function eventTitle(event: PlanningEvent) {
+    return event.name ?? event.type
+}
+
 export function personName(person: PlanningPerson) {
     return `${person.firstName} ${person.lastName}`
 }
