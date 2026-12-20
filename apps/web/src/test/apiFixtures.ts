@@ -21,3 +21,19 @@ export function event(id: string, startTime: string, overrides: Record<string, u
 export function problem(status: number, code: string) {
     return HttpResponse.json({ type: 'about:blank', title: 'Fehler', status, detail: 'Fehler', code }, { status, headers: { 'Content-Type': 'application/problem+json' } })
 }
+
+export function person(id: string, firstName: string, lastName: string, overrides: Record<string, unknown> = {}) {
+    return {
+        id,
+        isMember: false,
+        firstName,
+        lastName,
+        emailAddresses: [],
+        phoneNumbers: [],
+        attributes: {},
+        roles: [],
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+        ...overrides,
+    }
+}
