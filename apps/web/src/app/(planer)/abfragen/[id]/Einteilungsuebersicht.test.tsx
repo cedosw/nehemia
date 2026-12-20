@@ -1,0 +1,189 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { describe, expect, it, vi } from 'vitest'
+import { baseUrl, event } from '@/test/apiFixtures'
+import { server } from '@/test/server'
+import { Einteilungsuebersicht } from './Einteilungsuebersicht'
+import type { Planning, PlanningPerson } from './planungsansicht'
+
+vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
+vi.stubEnv('API_URL', 'http://api.test')
+
+const timestamps = { createdAt: '2026-01-01T00:00:00', updatedAt: '2026-01-01T00:00:00' }
+const lead = { id: 'r-lead', ministryId: 'm1', name: 'Leitung', mandatory: true, ...timestamps }
+const piano = { id: 'r-piano', ministryId: 'm1', name: 'Piano', mandatory: false, ...timestamps }
+const roles = [piano, lead]
+const ownRoleIdsByPerson = { anna: ['r-lead'], ben: ['r-piano'], clara: ['r-piano'] }
+
+function person(id: string, firstName: string, overrides: Partial<PlanningPerson> = {}): PlanningPerson {
+    return { id, firstName, lastName: 'Test', roles: [], availabilities: [], assignmentCount: 0, responseStatus: 'COMPLETE', channel: 'EMAIL', ...overrides }
+}
+
+const sunday = event('e1', '2026-03-15T10:00:00', { name: 'Gottesdienst' })
+
+function planningOf(overrides: Partial<Planning> = {}): Planning {
+    return {
+        request: { id: 'req', ministryId: 'm1', title: 'Musik März', deadline: '2026-03-01T18:00:00', createdAt: '2026-02-01T10:00:00', eventIds: ['e1'] },
+        events: [sunday],
+        persons: [
+            person('anna', 'Anna', { availabilities: [{ eventId: 'e1', answer: 'YES' }], assignmentCount: 3 }),
+            person('ben', 'Ben', { availabilities: [{ eventId: 'e1', answer: 'NO', comment: 'Urlaub' }], responseStatus: 'INCOMPLETE', assignmentCount: 1 }),
+            person('clara', 'Clara', { responseStatus: 'NONE', channel: 'MANUAL' }),
+        ],
+        assignments: [],
+        warnings: [{ type: 'MANDATORY_ROLE_UNFILLED', eventId: 'e1', roleId: 'r-lead' }],
+        ...overrides,
+    }
+}
+
+function renderView(planning: Planning) {
+    render(<Einteilungsuebersicht initialPlanning={planning} roles={roles} ownRoleIdsByPerson={ownRoleIdsByPerson} />)
+}
+
+const assigned = planningOf({
+    assignments: [{ eventId: 'e1', personId: 'anna', roleId: 'r-lead' }],
+    warnings: [],
+    persons: planningOf().persons.map((candidate) => (candidate.id === 'anna' ? { ...candidate, assignmentCount: 4 } : candidate)),
+})
+
+describe('Einteilungsübersicht', () => {
+    it('teilt per Klick auf die Zelle mit Rolle ein und der Spaltenkopf wechselt auf besetzt', async () => {
+        server.use(
+            http.post(`${baseUrl}/events/e1/assignments`, () => HttpResponse.json({ eventId: 'e1', personId: 'anna', roleId: 'r-lead' })),
+            http.get(`${baseUrl}/availability-requests/req/planning`, () => HttpResponse.json(assigned))
+        )
+        renderView(planningOf())
+        expect(screen.getByRole('button', { name: /ohne Leitung/ })).toBeTruthy()
+
+        fireEvent.click(screen.getByRole('button', { name: /Anna Test, .*: Ja/ }))
+        fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Leitung' }))
+
+        await waitFor(() => expect(screen.getByRole('button', { name: /✓ besetzt/ })).toBeTruthy())
+        expect(screen.queryByText(/ohne Leitung/)).toBeNull()
+    })
+
+    it('zeigt die Warnung beim Einteilen trotz nein', async () => {
+        const warned = planningOf({
+            assignments: [{ eventId: 'e1', personId: 'ben', roleId: 'r-lead' }],
+            warnings: [
+                { type: 'ASSIGNED_DESPITE_UNAVAILABLE', eventId: 'e1', roleId: 'r-lead', personId: 'ben' },
+                { type: 'ASSIGNED_WITHOUT_MATCHING_ROLE', eventId: 'e1', roleId: 'r-lead', personId: 'ben' },
+            ],
+        })
+        server.use(
+            http.post(`${baseUrl}/events/e1/assignments`, () => HttpResponse.json({ eventId: 'e1', personId: 'ben', roleId: 'r-lead' })),
+            http.get(`${baseUrl}/availability-requests/req/planning`, () => HttpResponse.json(warned))
+        )
+        renderView(planningOf())
+
+        fireEvent.click(screen.getByRole('button', { name: /Ben Test, .*: Nein/ }))
+        fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Leitung' }))
+
+        expect(await screen.findByText(/Leitung: eingeteilt trotz „nein“/)).toBeTruthy()
+        expect(screen.getByText(/Leitung: ohne passende Rolle/)).toBeTruthy()
+    })
+
+    it('sortiert die Fokus-Leiste innerhalb von ja nach Einsatzzahl', () => {
+        const planning = planningOf({
+            persons: [
+                person('anna', 'Anna', { availabilities: [{ eventId: 'e1', answer: 'YES' }], assignmentCount: 5 }),
+                person('ben', 'Ben', { availabilities: [{ eventId: 'e1', answer: 'YES' }], assignmentCount: 1 }),
+                person('clara', 'Clara', { availabilities: [{ eventId: 'e1', answer: 'YES' }], assignmentCount: 3 }),
+            ],
+        })
+        renderView(planning)
+
+        fireEvent.click(screen.getByRole('button', { name: /ohne Leitung/ }))
+
+        const focus = screen.getByRole('region', { name: /Fokus/ })
+        const names = within(focus)
+            .getAllByRole('listitem')
+            .map((item) => item.textContent?.slice(0, 5))
+        expect(names).toEqual(['Ben T', 'Clara', 'Anna '])
+    })
+
+    it('teilt aus der Fokus-Leiste mit einem Knopf je Rolle ein', async () => {
+        let body: unknown
+        server.use(
+            http.post(`${baseUrl}/events/e1/assignments`, async ({ request }) => {
+                body = await request.json()
+                return HttpResponse.json({ eventId: 'e1', personId: 'anna', roleId: 'r-lead' })
+            }),
+            http.get(`${baseUrl}/availability-requests/req/planning`, () => HttpResponse.json(assigned))
+        )
+        renderView(planningOf())
+
+        fireEvent.click(screen.getByRole('button', { name: /ohne Leitung/ }))
+        fireEvent.click(screen.getByRole('button', { name: 'Anna Test als Leitung einteilen' }))
+
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Einteilung von Anna Test als Leitung entfernen' })).toBeTruthy())
+        expect(body).toEqual({ personId: 'anna', roleId: 'r-lead' })
+    })
+
+    it('zeigt mit dem Filter nur Musiker mit fehlenden Antworten', () => {
+        renderView(planningOf())
+
+        fireEvent.click(screen.getByRole('checkbox', { name: 'nur Musiker mit fehlenden Antworten' }))
+
+        expect(screen.queryByText('Anna Test')).toBeNull()
+        expect(screen.getByText('Ben Test')).toBeTruthy()
+        expect(screen.getByText('Clara Test')).toBeTruthy()
+    })
+
+    it('markiert eine pausierte Person und lässt sie einteilen', async () => {
+        const planning = planningOf({
+            persons: [person('anna', 'Anna', { pause: { until: '2026-04-01' }, responseStatus: 'NONE' })],
+        })
+        server.use(
+            http.post(`${baseUrl}/events/e1/assignments`, () => HttpResponse.json({ eventId: 'e1', personId: 'anna', roleId: 'r-lead' })),
+            http.get(`${baseUrl}/availability-requests/req/planning`, () => HttpResponse.json(assigned))
+        )
+        renderView(planning)
+
+        expect(screen.getByText(/pausiert bis .*1\. April 2026/)).toBeTruthy()
+        expect(screen.getByRole('button', { name: /Jetzt erinnern \(0 offen\)/ })).toBeTruthy()
+        fireEvent.click(screen.getByRole('button', { name: /Anna Test, .*: Offen/ }))
+        fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Leitung' }))
+
+        await waitFor(() => expect(screen.getByRole('button', { name: /✓ besetzt/ })).toBeTruthy())
+    })
+
+    it('zeigt das Ergebnis des Erinnerns je Kanal', async () => {
+        server.use(http.post(`${baseUrl}/availability-requests/req/remind`, () => HttpResponse.json({ emailCount: 1, manualCount: 1 })))
+        renderView(planningOf())
+
+        fireEvent.click(screen.getByRole('button', { name: /Jetzt erinnern \(2 offen\)/ }))
+
+        expect(await screen.findByText('Erinnerung an 1 gesendet (1 E-Mail), 1 ohne Kanal: selbst Bescheid geben')).toBeTruthy()
+    })
+
+    it('fragt beim Abschließen nach, danach fehlen Erinnern und Abschließen und Einteilen geht weiter', async () => {
+        const closed = { ...assigned, request: { ...assigned.request, closedAt: '2026-03-02T10:00:00' } }
+        server.use(
+            http.post(`${baseUrl}/availability-requests/req/close`, () => HttpResponse.json(closed.request)),
+            http.get(`${baseUrl}/availability-requests/req/planning`, () => HttpResponse.json(closed))
+        )
+        renderView(planningOf())
+
+        fireEvent.click(screen.getByRole('button', { name: 'Abfrage abschließen' }))
+        const dialog = await screen.findByRole('alertdialog')
+        expect(within(dialog).getByText('Abfrage abschließen?')).toBeTruthy()
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Abfrage abschließen' }))
+
+        expect(await screen.findByText(/Abgeschlossen\. Verfügbarkeiten sind eingefroren/)).toBeTruthy()
+        expect(screen.queryByRole('button', { name: /Jetzt erinnern/ })).toBeNull()
+        expect(screen.queryByRole('button', { name: 'Abfrage abschließen' })).toBeNull()
+        expect(screen.getByRole('button', { name: /Anna Test, .*: Ja/ })).toBeTruthy()
+    })
+
+    it('zeigt eine Fehlermeldung, wenn das Einteilen scheitert', async () => {
+        server.use(http.post(`${baseUrl}/events/e1/assignments`, () => HttpResponse.json({ status: 409, code: 'DIENSTEINTEILUNG_EXISTIERT_BEREITS' }, { status: 409 })))
+        renderView(planningOf())
+
+        fireEvent.click(screen.getByRole('button', { name: /Anna Test, .*: Ja/ }))
+        fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Leitung' }))
+
+        expect(await screen.findByText('Die Person ist für diese Rolle bei der Veranstaltung schon eingeteilt.')).toBeTruthy()
+    })
+})
