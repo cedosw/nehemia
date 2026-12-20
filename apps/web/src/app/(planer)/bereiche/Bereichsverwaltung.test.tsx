@@ -38,15 +38,15 @@ describe('Bereichsverwaltung', () => {
         server.use(
             http.post(`${baseUrl}/ministries`, async ({ request }) => {
                 expect(await request.json()).toEqual({ name: 'Musik' })
-                return HttpResponse.json(ministry('a1', 'Musik'), { status: 201 })
+                return HttpResponse.json(ministry('m1', 'Musik'), { status: 201 })
             }),
-            http.post(`${baseUrl}/ministries/a1/roles`, async ({ request }) => {
+            http.post(`${baseUrl}/ministries/m1/roles`, async ({ request }) => {
                 const { name } = (await request.json()) as { name: string }
-                return HttpResponse.json(role(`r-${name}`, 'a1', name), { status: 201 })
+                return HttpResponse.json(role(`r-${name}`, 'm1', name), { status: 201 })
             }),
-            http.put(`${baseUrl}/ministries/a1/roles/r-Leitung`, async ({ request }) => {
+            http.put(`${baseUrl}/ministries/m1/roles/r-Leitung`, async ({ request }) => {
                 leitungRequest = await request.json()
-                return HttpResponse.json(role('r-Leitung', 'a1', 'Leitung', true))
+                return HttpResponse.json(role('r-Leitung', 'm1', 'Leitung', true))
             })
         )
         render(<Bereichsverwaltung initialMinistries={[]} />)
@@ -69,8 +69,8 @@ describe('Bereichsverwaltung', () => {
     })
 
     it('zeigt beim Löschen eines Bereichs mit Rollen die Meldung zu BEREICH_HAT_ROLLEN', async () => {
-        server.use(http.delete(`${baseUrl}/ministries/a1`, () => problem(409, 'BEREICH_HAT_ROLLEN')))
-        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('a1', 'Musik'), roles: [role('r1', 'a1', 'Leitung', true)] }]} />)
+        server.use(http.delete(`${baseUrl}/ministries/m1`, () => problem(409, 'BEREICH_HAT_ROLLEN')))
+        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Musik'), roles: [role('r1', 'm1', 'Leitung', true)] }]} />)
 
         click(screen.getByRole('button', { name: 'Bereich Musik löschen' }))
 
@@ -79,8 +79,8 @@ describe('Bereichsverwaltung', () => {
     })
 
     it('zeigt beim Löschen einer Rolle in Verwendung die Meldung zu ROLLE_IN_VERWENDUNG', async () => {
-        server.use(http.delete(`${baseUrl}/ministries/a1/roles/r1`, () => problem(409, 'ROLLE_IN_VERWENDUNG')))
-        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('a1', 'Musik'), roles: [role('r1', 'a1', 'Leitung')] }]} />)
+        server.use(http.delete(`${baseUrl}/ministries/m1/roles/r1`, () => problem(409, 'ROLLE_IN_VERWENDUNG')))
+        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Musik'), roles: [role('r1', 'm1', 'Leitung')] }]} />)
 
         click(screen.getByRole('button', { name: 'Rolle Leitung löschen' }))
 
@@ -89,8 +89,8 @@ describe('Bereichsverwaltung', () => {
     })
 
     it('entfernt einen gelöschten Bereich ohne Rollen aus der Liste', async () => {
-        server.use(http.delete(`${baseUrl}/ministries/a1`, () => HttpResponse.json({ isDeleted: true })))
-        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('a1', 'Technik'), roles: [] }]} />)
+        server.use(http.delete(`${baseUrl}/ministries/m1`, () => HttpResponse.json({ isDeleted: true })))
+        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Technik'), roles: [] }]} />)
 
         click(screen.getByRole('button', { name: 'Bereich Technik löschen' }))
 
@@ -99,12 +99,12 @@ describe('Bereichsverwaltung', () => {
 
     it('zeigt den neuen Namen einer umbenannten Rolle sofort in der Liste', async () => {
         server.use(
-            http.put(`${baseUrl}/ministries/a1/roles/r1`, async ({ request }) => {
+            http.put(`${baseUrl}/ministries/m1/roles/r1`, async ({ request }) => {
                 expect(await request.json()).toEqual({ name: 'Klavier', mandatory: false })
-                return HttpResponse.json(role('r1', 'a1', 'Klavier'))
+                return HttpResponse.json(role('r1', 'm1', 'Klavier'))
             })
         )
-        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('a1', 'Musik'), roles: [role('r1', 'a1', 'Piano')] }]} />)
+        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Musik'), roles: [role('r1', 'm1', 'Piano')] }]} />)
 
         click(screen.getByRole('button', { name: 'Rolle Piano umbenennen' }))
         const input = screen.getByRole('textbox', { name: 'Neuer Name für Rolle Piano' })
@@ -117,8 +117,8 @@ describe('Bereichsverwaltung', () => {
     })
 
     it('zeigt den neuen Namen eines umbenannten Bereichs sofort', async () => {
-        server.use(http.put(`${baseUrl}/ministries/a1`, () => HttpResponse.json(ministry('a1', 'Band'))))
-        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('a1', 'Musik'), roles: [] }]} />)
+        server.use(http.put(`${baseUrl}/ministries/m1`, () => HttpResponse.json(ministry('m1', 'Band'))))
+        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Musik'), roles: [] }]} />)
 
         click(screen.getByRole('button', { name: 'Bereich Musik umbenennen' }))
         const input = screen.getByRole('textbox', { name: 'Neuer Name für Bereich Musik' })
@@ -132,12 +132,12 @@ describe('Bereichsverwaltung', () => {
     it('behält beide Änderungen, wenn die Antworten zweier überlappender Aktionen in umgekehrter Reihenfolge kommen', async () => {
         const answers: Record<string, () => void> = {}
         const answerWhenReleased = (roleId: string, name: string) =>
-            http.put(`${baseUrl}/ministries/a1/roles/${roleId}`, async () => {
+            http.put(`${baseUrl}/ministries/m1/roles/${roleId}`, async () => {
                 await new Promise<void>((release) => (answers[roleId] = release))
-                return HttpResponse.json(role(roleId, 'a1', name, true))
+                return HttpResponse.json(role(roleId, 'm1', name, true))
             })
         server.use(answerWhenReleased('r1', 'Leitung'), answerWhenReleased('r2', 'Piano'))
-        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('a1', 'Musik'), roles: [role('r1', 'a1', 'Leitung'), role('r2', 'a1', 'Piano')] }]} />)
+        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Musik'), roles: [role('r1', 'm1', 'Leitung'), role('r2', 'm1', 'Piano')] }]} />)
 
         click(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' }))
         click(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' }))
@@ -151,8 +151,8 @@ describe('Bereichsverwaltung', () => {
     })
 
     it('zeigt bei fehlender Berechtigung für den Bereich eine klare Meldung statt der allgemeinen', async () => {
-        server.use(http.delete(`${baseUrl}/ministries/a1/roles/r1`, () => problem(403, 'KEINE_BERECHTIGUNG')))
-        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('a1', 'Technik'), roles: [role('r1', 'a1', 'Ton')] }]} />)
+        server.use(http.delete(`${baseUrl}/ministries/m1/roles/r1`, () => problem(403, 'KEINE_BERECHTIGUNG')))
+        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Technik'), roles: [role('r1', 'm1', 'Ton')] }]} />)
 
         click(screen.getByRole('button', { name: 'Rolle Ton löschen' }))
 
