@@ -183,6 +183,7 @@ class UserControllerIntegrationTest : BaseTest() {
         httpClient.put(Users.User(Uuid.random(), Users())) { setBody(unknownPersonRequest) }
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.NotFound)
+                expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.NICHT_GEFUNDEN)
             }
     }
 
