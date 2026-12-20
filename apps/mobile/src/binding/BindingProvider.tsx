@@ -103,7 +103,7 @@ export function BindingProvider({ children }: { children: ReactNode }) {
             }
             return { ok: false, message: messageFor(bound.failure) }
         }
-        const newDevice = { deviceToken: bound.data.deviceToken, ...person }
+        const newDevice = { deviceToken: bound.data.deviceToken, firstName: person.firstName, lastName: person.lastName }
         await saveStoredDevice(newDevice)
         setState({ status: 'bound', device: newDevice })
         return { ok: true }
