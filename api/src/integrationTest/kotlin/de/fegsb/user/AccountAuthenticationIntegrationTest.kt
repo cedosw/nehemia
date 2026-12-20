@@ -55,6 +55,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 private const val CONCURRENT_FIRST_CALLS = 5
+private const val REPEATED_CONCURRENT_FIRST_CALL_ROUNDS = 20
 
 class AccountAuthenticationIntegrationTest : BaseTest() {
 
@@ -298,14 +299,21 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldBindAccountOnceForConcurrentFirstCalls() = testApp {
-        val user = createAccountUser(UserStatus.INVITED, listOf(createArea()), accountId = null)
-        val accountClient = httpClientWithToken(TestTokens.tokenFor(Uuid.random(), user.email))
+        repeat(REPEATED_CONCURRENT_FIRST_CALL_ROUNDS) {
+            val user = createAccountUser(UserStatus.INVITED, listOf(createArea()), accountId = null)
+            val accountId = Uuid.random()
+            val accountClient = httpClientWithToken(TestTokens.tokenFor(accountId, user.email))
 
-        val statuses = coroutineScope {
-            List(CONCURRENT_FIRST_CALLS) { async { accountClient.get(Persons()).status } }.awaitAll()
+            val statuses = coroutineScope {
+                List(CONCURRENT_FIRST_CALLS) { async { accountClient.get(Persons()).status } }.awaitAll()
+            }
+
+            expectThat(statuses).containsExactly(List(CONCURRENT_FIRST_CALLS) { HttpStatusCode.OK })
+            expectThat(httpClient.get(Users.User(user.userId, Users())).body<UserModel>()) {
+                get { keycloakId }.isEqualTo(accountId)
+                get { status }.isEqualTo(UserStatus.ACTIVE)
+            }
         }
-
-        expectThat(statuses).containsExactly(List(CONCURRENT_FIRST_CALLS) { HttpStatusCode.OK })
     }
 
     @Test
