@@ -32,7 +32,7 @@ Die API liest die Einstellungen aus Umgebungsvariablen:
 | `KEYCLOAK_ISSUER` | Issuer des Realms, daraus ergibt sich die Adresse der Schlüssel | `http://localhost:8180/realms/nehemia` |
 | `KEYCLOAK_CLIENT_ID` | Client, dessen Access-Tokens die API annimmt (`azp`) | `nehemia-web` |
 | `NEHEMIA_ADMIN_EMAIL` | Kontozugang mit dieser (verifizierten) E-Mail hat alle Berechtigungen, Person und Nutzer werden beim ersten Aufruf angelegt | nicht gesetzt, lokal `NEHEMIA_ADMIN_EMAIL=planer@nehemia.local ./gradlew run` |
-| `NEHEMIA_LINK_KEY` | Schlüssel für die gespeicherten persönlichen Links, 32 Zufallsbytes als Base64, Pflicht | lokal `NEHEMIA_LINK_KEY=$(openssl rand -base64 32) ./gradlew run` |
+| `NEHEMIA_LINK_KEY` | Schlüssel für die gespeicherten persönlichen Links, 32 Zufallsbytes als Base64, Pflicht | einmal mit `openssl rand -base64 32` erzeugen und dauerhaft setzen, z. B. in `.env`. Ein neuer Schlüssel pro Start macht gespeicherte Links unlesbar (`GET` antwortet dann `404`, der Fehler steht im Log) |
 | `NEHEMIA_WEB_URL` | Adresse der Web-App für persönliche Links (`…/l/{token}`) | `http://localhost:3000` |
 
 `directAccessGrantsEnabled` und `sslRequired: none` im Realm sind nur für die Entwicklung und müssen in Produktion aus

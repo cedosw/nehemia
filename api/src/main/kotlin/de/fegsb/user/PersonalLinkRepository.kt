@@ -52,7 +52,7 @@ class PersonalLinkRepository(
         (PersonalLinkTable innerJoin UserTable).selectAll()
             .where { (UserTable.personId eq personId) and PersonalLinkTable.revokedAt.isNull() }
             .firstOrNull()
-            ?.toPersonalLink()
+            ?.toPersonalLinkOrNull()
     }
 
     fun revokeForPerson(personId: Uuid): Boolean = transaction {
@@ -94,8 +94,8 @@ class PersonalLinkRepository(
         it[revokedAt] = CurrentDateTime
     }
 
-    private fun ResultRow.toPersonalLink() = PersonalLinkModel(
-        url = cipher.decrypt(this[PersonalLinkTable.encryptedLink]),
-        createdAt = this[PersonalLinkTable.createdAt],
-    )
+    private fun ResultRow.toPersonalLinkOrNull(): PersonalLinkModel? =
+        cipher.decryptOrNull(this[PersonalLinkTable.encryptedLink])?.let {
+            PersonalLinkModel(url = it, createdAt = this[PersonalLinkTable.createdAt])
+        }
 }

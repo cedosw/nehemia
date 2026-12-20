@@ -11,4 +11,6 @@ class AuthenticatedUser(private val plannableAreaIds: Set<Uuid>, private val has
     fun mayManageUsers(): Boolean = hasAllPermissions
 
     fun mayPlan(areaId: Uuid): Boolean = hasAllPermissions || areaId in plannableAreaIds
+
+    fun mayPlanAnyOf(areaIds: Collection<Uuid>): Boolean = hasAllPermissions || areaIds.any { it in plannableAreaIds }
 }
