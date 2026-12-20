@@ -86,11 +86,10 @@ class AvailabilityRequestRepository(
     }
 
     fun delete(id: Uuid, requireAllowedToPlan: (areaId: Uuid) -> Unit): Boolean = transaction {
-        val areaId = AvailabilityRequestTable.selectAll()
-            .where { AvailabilityRequestTable.id eq id }
-            .map { it[AvailabilityRequestTable.areaId].value }
-            .firstOrNull() ?: return@transaction false
-        requireAllowedToPlan(areaId)
+        val exists = AvailabilityRequestTable.selectAll().where { AvailabilityRequestTable.id eq id }.forUpdate()
+            .any()
+        if (!exists) return@transaction false
+        requireOpenAndAllowed(id, requireAllowedToPlan)
         AvailabilityRequestTable.deleteWhere { AvailabilityRequestTable.id eq id } == 1
     }
 

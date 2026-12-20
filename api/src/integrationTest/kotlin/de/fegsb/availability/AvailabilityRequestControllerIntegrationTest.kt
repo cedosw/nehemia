@@ -271,7 +271,7 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldRejectChangesAfterCloseButKeepAssignmentsChangeable() = testApp {
+    fun shouldRejectChangesAndDeleteAfterCloseButKeepAssignmentsChangeable() = testApp {
         val area = createArea()
         val role = createRole(area)
         val event = createEvent()
@@ -288,6 +288,8 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
             setBody(AvailabilityRequestUpdateRequest("Neu", now(), listOf(event.id)))
         }.apply { expectAbfrageAbgeschlossen() }
         httpClient.post(AvailabilityRequests.Request.Close(resource)).apply { expectAbfrageAbgeschlossen() }
+        httpClient.delete(resource).apply { expectAbfrageAbgeschlossen() }
+        httpClient.get(resource).apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
         httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) {
             setBody(EventAssignmentCreateRequest(person.id, role.id))
         }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
