@@ -121,8 +121,10 @@ class UserRepository(private val personRepository: PersonRepository) {
             existingUser.status.isBlocked -> existingUser
 
             isAdmin || hasPlanningPermission(existingUser.id) -> {
-                UserTable.update(where = { UserTable.id eq existingUser.id }) { it[keycloakId] = identity.accountId }
-                findById(existingUser.id) ?: error("User not found after binding the account.")
+                val boundRows = UserTable.update(
+                    where = { (UserTable.id eq existingUser.id) and UserTable.keycloakId.isNull() },
+                ) { it[keycloakId] = identity.accountId }
+                if (boundRows == 1) findById(existingUser.id) else findByKeycloakId(identity.accountId)
             }
 
             else -> null
