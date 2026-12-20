@@ -3,10 +3,9 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { Screen } from '@/components/Screen'
-import { notALinkMessage } from '@/components/StartScreen'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
-import { personalLinkToken } from '@/binding/personalLink'
+import { notALinkMessage, personalLinkToken } from '@/binding/personalLink'
 
 export function ScanScreen() {
     const router = useRouter()

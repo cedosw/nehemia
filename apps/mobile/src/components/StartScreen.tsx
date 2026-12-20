@@ -6,9 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
-import { personalLinkToken } from '@/binding/personalLink'
-
-export const notALinkMessage = 'Das ist kein persönlicher Link von Nehemia.'
+import { notALinkMessage, personalLinkToken } from '@/binding/personalLink'
 
 export function StartScreen({ notice }: { notice?: string }) {
     const router = useRouter()

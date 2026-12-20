@@ -1,7 +1,7 @@
 import * as Device from 'expo-device'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AppState, Platform } from 'react-native'
-import { bindThisDevice, fetchEmployee, signOutThisDevice, type Employee } from '@/api/deviceApi'
+import { bindThisDevice, fetchEmployee, isDeviceRevoked, signOutThisDevice, type Employee } from '@/api/deviceApi'
 import { messageFor } from '@/api/errorMessages'
 import { deleteStoredDevice, loadStoredDevice, saveStoredDevice, type StoredDevice } from '@/binding/storedDevice'
 
@@ -48,7 +48,7 @@ export function BindingProvider({ children }: { children: ReactNode }) {
                     await saveStoredDevice(updated)
                     setState({ status: 'bound', device: updated })
                 }
-            } else if (outcome.failure.code === 'GERAET_UNGUELTIG') {
+            } else if (isDeviceRevoked(outcome.failure)) {
                 await dropRevokedDevice()
             }
         },
@@ -90,13 +90,16 @@ export function BindingProvider({ children }: { children: ReactNode }) {
         const previous = deviceRef.current
         if (previous !== undefined) {
             const signedOut = await signOutThisDevice(previous.deviceToken)
-            const isAlreadyRevoked = !signedOut.ok && signedOut.failure.code === 'GERAET_UNGUELTIG'
-            if (!signedOut.ok && !isAlreadyRevoked) {
+            if (!signedOut.ok && !isDeviceRevoked(signedOut.failure)) {
                 return { ok: false, message: messageFor(signedOut.failure) }
             }
         }
         const bound = await bindThisDevice(linkToken, thisDeviceName())
         if (!bound.ok) {
+            if (previous !== undefined) {
+                await deleteStoredDevice()
+                setState({ status: 'unbound' })
+            }
             return { ok: false, message: messageFor(bound.failure) }
         }
         const newDevice = { deviceToken: bound.data.deviceToken, ...employee }
@@ -109,7 +112,7 @@ export function BindingProvider({ children }: { children: ReactNode }) {
         const current = deviceRef.current
         if (current === undefined) return { ok: true }
         const outcome = await signOutThisDevice(current.deviceToken)
-        if (!outcome.ok && outcome.failure.code !== 'GERAET_UNGUELTIG') {
+        if (!outcome.ok && !isDeviceRevoked(outcome.failure)) {
             return { ok: false, message: messageFor(outcome.failure) }
         }
         await deleteStoredDevice()
