@@ -1,4 +1,4 @@
-export function countOpenEvents(answers: unknown[]) {
+export function countOpenEvents(answers: (string | null)[]) {
     return answers.filter((answer) => answer === null).length
 }
 
