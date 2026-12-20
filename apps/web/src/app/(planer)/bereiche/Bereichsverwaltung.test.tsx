@@ -128,4 +128,34 @@ describe('Bereichsverwaltung', () => {
         await screen.findByText('Band')
         expect(screen.queryByText('Musik')).toBeNull()
     })
+
+    it('behält beide Änderungen, wenn die Antworten zweier überlappender Aktionen in umgekehrter Reihenfolge kommen', async () => {
+        const answers: Record<string, () => void> = {}
+        const answerWhenReleased = (roleId: string, name: string) =>
+            http.put(`${baseUrl}/areas/a1/roles/${roleId}`, async () => {
+                await new Promise<void>((release) => (answers[roleId] = release))
+                return HttpResponse.json(role(roleId, 'a1', name, true))
+            })
+        server.use(answerWhenReleased('r1', 'Leitung'), answerWhenReleased('r2', 'Piano'))
+        render(<Bereichsverwaltung initialAreas={[{ area: area('a1', 'Musik'), roles: [role('r1', 'a1', 'Leitung'), role('r2', 'a1', 'Piano')] }]} />)
+
+        click(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' }))
+        click(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' }))
+        await waitFor(() => expect(Object.keys(answers)).toHaveLength(2))
+        answers.r2()
+        await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'true'))
+        answers.r1()
+
+        await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'true'))
+        expect(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'true')
+    })
+
+    it('zeigt bei fehlender Berechtigung für den Bereich eine klare Meldung statt der allgemeinen', async () => {
+        server.use(http.delete(`${baseUrl}/areas/a1/roles/r1`, () => problem(403, 'KEINE_BERECHTIGUNG')))
+        render(<Bereichsverwaltung initialAreas={[{ area: area('a1', 'Technik'), roles: [role('r1', 'a1', 'Ton')] }]} />)
+
+        click(screen.getByRole('button', { name: 'Rolle Ton löschen' }))
+
+        expect((await screen.findByRole('alert')).textContent).toBe('Du darfst diesen Bereich nicht bearbeiten.')
+    })
 })
