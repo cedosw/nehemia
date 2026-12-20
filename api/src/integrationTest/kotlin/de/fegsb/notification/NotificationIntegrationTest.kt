@@ -1,0 +1,316 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
+package de.fegsb.notification
+
+import de.fegsb.area.AreaModel
+import de.fegsb.area.AreaRequest
+import de.fegsb.area.Areas
+import de.fegsb.area.RoleModel
+import de.fegsb.area.RoleRequest
+import de.fegsb.availability.AvailabilityAnswer
+import de.fegsb.availability.AvailabilityRequestCreateRequest
+import de.fegsb.availability.AvailabilityRequestModel
+import de.fegsb.availability.AvailabilityRequests
+import de.fegsb.availability.AvailabilityTable
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.ProblemDetailsModel
+import de.fegsb.event.EventModel
+import de.fegsb.event.EventRequest
+import de.fegsb.event.EventTable
+import de.fegsb.event.Events
+import de.fegsb.person.AddressRequest
+import de.fegsb.person.Gender
+import de.fegsb.person.PersonModel
+import de.fegsb.person.PersonRequest
+import de.fegsb.person.PersonRolesRequest
+import de.fegsb.person.PersonStatus
+import de.fegsb.person.PersonTable
+import de.fegsb.person.Persons
+import de.fegsb.testApp
+import de.fegsb.testclasses.BaseTest
+import de.fegsb.testclasses.TestMailServer
+import de.fegsb.testclasses.TestTokens
+import de.fegsb.user.PersonalLinkModel
+import de.fegsb.user.PersonalLinks
+import de.fegsb.user.PlanningPermissionTable
+import de.fegsb.user.UserStatus
+import de.fegsb.user.UserTable
+import io.ktor.client.call.*
+import io.ktor.client.plugins.resources.*
+import io.ktor.client.request.*
+import io.ktor.http.*
+import io.ktor.server.testing.ApplicationTestBuilder
+import jakarta.mail.internet.MimeMessage
+import jakarta.mail.internet.MimeMultipart
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.insertAndGetId
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.junit.Test
+import strikt.api.expectThat
+import strikt.assertions.contains
+import strikt.assertions.containsExactlyInAnyOrder
+import strikt.assertions.hasSize
+import strikt.assertions.isEmpty
+import strikt.assertions.isEqualTo
+import strikt.assertions.isNotNull
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+class NotificationIntegrationTest : BaseTest() {
+    @Test
+    fun shouldSendExactlyOneMailWithPersonalLinkToEachPersonWithEmailAndLinkWhenRequestStarts() = testApp {
+        val setup = createSetup()
+        val withEmailAndLink = createPerson(setup.role, email = uniqueEmail())
+        val link = createLink(withEmailAndLink)
+
+        val request = createRequest(setup)
+
+        val mails = TestMailServer.messagesTo(withEmailAndLink.emailAddresses.single())
+        expectThat(mails).hasSize(1)
+        expectThat(mails.single().plainText()) {
+            contains(link.url)
+            contains(request.title)
+            contains("1 Veranstaltung")
+            contains(withEmailAndLink.firstName)
+        }
+        expectThat(notificationsOf(withEmailAndLink)).containsExactlyInAnyOrder(
+            Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.EMAIL, NotificationResult.SENT),
+        )
+    }
+
+    @Test
+    fun shouldSendNoMailAndUseManualChannelForPersonWithoutEmailOrWithoutLink() = testApp {
+        val setup = createSetup()
+        val withoutLink = createPerson(setup.role, email = uniqueEmail())
+        val withoutEmail = createPerson(setup.role, email = null)
+        createLink(withoutEmail)
+
+        createRequest(setup)
+
+        expectThat(TestMailServer.messagesTo(withoutLink.emailAddresses.single())).isEmpty()
+        expectThat(notificationsOf(withoutLink)).containsExactlyInAnyOrder(
+            Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.MANUAL, NotificationResult.NOT_SENT),
+        )
+        expectThat(notificationsOf(withoutEmail)).containsExactlyInAnyOrder(
+            Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.MANUAL, NotificationResult.NOT_SENT),
+        )
+    }
+
+    @Test
+    fun shouldRemindOnlyOpenPersonsAndReportCountPerChannel() = testApp {
+        val setup = createSetup()
+        val open = createPerson(setup.role, email = uniqueEmail())
+        createLink(open)
+        val answered = createPerson(setup.role, email = uniqueEmail())
+        createLink(answered)
+        val openWithoutLink = createPerson(setup.role, email = uniqueEmail())
+        val request = createRequest(setup)
+        answer(answered, setup.event)
+
+        val response = httpClient.post(AvailabilityRequestReminders(request.id))
+
+        expectThat(response.status).isEqualTo(HttpStatusCode.OK)
+        expectThat(response.body<ReminderModel>()).isEqualTo(ReminderModel(emailCount = 1, manualCount = 1))
+        expectThat(TestMailServer.messagesTo(open.emailAddresses.single())).hasSize(2)
+        expectThat(TestMailServer.messagesTo(answered.emailAddresses.single())).hasSize(1)
+        expectThat(TestMailServer.messagesTo(openWithoutLink.emailAddresses.single())).isEmpty()
+        expectThat(notificationsOf(open)).contains(
+            Triple(NotificationKind.REMINDER, NotificationChannel.EMAIL, NotificationResult.SENT),
+        )
+    }
+
+    @Test
+    fun shouldRespondConflictWhenRemindingClosedRequest() = testApp {
+        val setup = createSetup()
+        val request = createRequest(setup)
+        httpClient.post(
+            AvailabilityRequests.Request.Close(AvailabilityRequests.Request(request.id, AvailabilityRequests())),
+        )
+
+        val response = httpClient.post(AvailabilityRequestReminders(request.id))
+
+        expectThat(response.status).isEqualTo(HttpStatusCode.Conflict)
+        expectThat(response.body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.ABFRAGE_ABGESCHLOSSEN)
+    }
+
+    @Test
+    fun shouldRespondNotFoundWhenRemindingUnknownRequest() = testApp {
+        val response = httpClient.post(AvailabilityRequestReminders(Uuid.random()))
+
+        expectThat(response.status).isEqualTo(HttpStatusCode.NotFound)
+    }
+
+    @Test
+    fun shouldRespondForbiddenWhenPlannerOfOtherAreaReminds() = testApp {
+        val request = createRequest(createSetup())
+        val otherAreaPlanner = createPlannerToken(createSetup().area)
+
+        val response = httpClientWithToken(otherAreaPlanner).post(AvailabilityRequestReminders(request.id))
+
+        expectThat(response.status).isEqualTo(HttpStatusCode.Forbidden)
+        expectThat(response.body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
+    }
+
+    @Test
+    fun shouldSendValidPersonalLinkByMail() = testApp {
+        val setup = createSetup()
+        val person = createPerson(setup.role, email = uniqueEmail())
+        val link = createLink(person)
+
+        val response = httpClient.post(PersonalLinkMails(person.id))
+
+        expectThat(response.status).isEqualTo(HttpStatusCode.OK)
+        expectThat(response.body<NotificationModel>()) {
+            get { channel }.isEqualTo(NotificationChannel.EMAIL)
+            get { result }.isEqualTo(NotificationResult.SENT)
+            get { requestId }.isEqualTo(null)
+        }
+        val mails = TestMailServer.messagesTo(person.emailAddresses.single())
+        expectThat(mails).hasSize(1)
+        expectThat(mails.single().plainText()).contains(link.url)
+    }
+
+    @Test
+    fun shouldReportManualChannelWhenSendingLinkOfPersonWithoutLink() = testApp {
+        val person = createPerson(createSetup().role, email = uniqueEmail())
+
+        val response = httpClient.post(PersonalLinkMails(person.id))
+
+        expectThat(response.status).isEqualTo(HttpStatusCode.OK)
+        expectThat(response.body<NotificationModel>().channel).isEqualTo(NotificationChannel.MANUAL)
+        expectThat(TestMailServer.messagesTo(person.emailAddresses.single())).isEmpty()
+    }
+
+    @Test
+    fun shouldRespondNotFoundWhenSendingLinkOfUnknownPerson() = testApp {
+        expectThat(httpClient.post(PersonalLinkMails(Uuid.random())).status).isEqualTo(HttpStatusCode.NotFound)
+    }
+
+    @Test
+    fun shouldLogDeliveryFailureAndStillCreateRequest() = testApp {
+        val setup = createSetup()
+        val person = createPerson(setup.role, email = "keine adresse")
+        createLink(person)
+
+        createRequest(setup)
+
+        val entries = transaction {
+            NotificationTable.selectAll().where { NotificationTable.personId eq person.id }.toList()
+        }
+        expectThat(entries).hasSize(1)
+        expectThat(entries.single()[NotificationTable.result]).isEqualTo(NotificationResult.FAILED)
+        expectThat(entries.single()[NotificationTable.error]).isNotNull()
+    }
+
+    private fun MimeMessage.plainText(): String = ((content as MimeMultipart).getBodyPart(0).content as String)
+
+    private fun uniqueEmail(): String = "${Uuid.random()}@mail.test"
+
+    private fun notificationsOf(
+        person: PersonModel,
+    ): List<Triple<NotificationKind, NotificationChannel, NotificationResult>> = transaction {
+        NotificationTable.selectAll().where { NotificationTable.personId eq person.id }.map {
+            Triple(it[NotificationTable.kind], it[NotificationTable.channel], it[NotificationTable.result])
+        }
+    }
+
+    private class Setup(val area: AreaModel, val role: RoleModel, val event: EventModel)
+
+    private suspend fun ApplicationTestBuilder.createSetup(): Setup {
+        val area = httpClient.post(Areas()) { setBody(AreaRequest("Bereich " + Uuid.random())) }.body<AreaModel>()
+        val role = httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+            setBody(RoleRequest("Rolle " + Uuid.random(), false))
+        }.body<RoleModel>()
+        val start = Clock.System.now() + 1.days
+        val event = httpClient.post(Events()) {
+            setBody(
+                EventRequest(
+                    name = faker.app().name(),
+                    type = "SERVICE",
+                    startTime = start.toLocalDateTime(TimeZone.UTC),
+                    endTime = (start + 2.hours).toLocalDateTime(TimeZone.UTC),
+                ),
+            )
+        }.body<EventModel>()
+        return Setup(area, role, event)
+    }
+
+    private suspend fun ApplicationTestBuilder.createRequest(setup: Setup): AvailabilityRequestModel =
+        httpClient.post(AvailabilityRequests()) {
+            setBody(
+                AvailabilityRequestCreateRequest(
+                    setup.area.id,
+                    "Abfrage " + Uuid.random(),
+                    LocalDateTime(2030, 1, 15, 18, 0),
+                    listOf(setup.event.id),
+                ),
+            )
+        }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }.body()
+
+    private suspend fun ApplicationTestBuilder.createPerson(role: RoleModel, email: String?): PersonModel {
+        val person = httpClient.post(Persons()) {
+            setBody(
+                PersonRequest(
+                    status = PersonStatus.ACTIVE,
+                    isMember = true,
+                    gender = Gender.FEMALE,
+                    firstName = faker.name().firstName(),
+                    lastName = faker.name().lastName(),
+                    emailAddresses = listOfNotNull(email),
+                    address = AddressRequest(
+                        street = faker.address().streetName(),
+                        streetNo = faker.address().streetAddressNumber(),
+                        zipCode = faker.address().zipCode(),
+                        city = faker.address().city(),
+                        countryCode = faker.address().countryCode(),
+                    ),
+                ),
+            )
+        }.body<PersonModel>()
+        httpClient.put(Persons.Person.Roles(Persons.Person(person.id, Persons()))) {
+            setBody(PersonRolesRequest(listOf(role.id)))
+        }
+        return person
+    }
+
+    private suspend fun ApplicationTestBuilder.createLink(person: PersonModel): PersonalLinkModel =
+        httpClient.post(PersonalLinks(person.id)).body()
+
+    private fun answer(person: PersonModel, event: EventModel) {
+        transaction {
+            AvailabilityTable.insert {
+                it[personId] = EntityID(person.id, PersonTable)
+                it[eventId] = EntityID(event.id, EventTable)
+                it[this.answer] = AvailabilityAnswer.YES
+            }
+        }
+    }
+
+    private suspend fun ApplicationTestBuilder.createPlannerToken(area: AreaModel): String {
+        val person = createPerson(createSetup().role, email = null)
+        val accountId = Uuid.random()
+        val email = faker.internet().emailAddress()
+        transaction {
+            val userId = UserTable.insertAndGetId {
+                it[keycloakId] = accountId
+                it[personId] = EntityID(person.id, PersonTable)
+                it[this.email] = email
+                it[status] = UserStatus.ACTIVE
+            }
+            PlanningPermissionTable.insert {
+                it[this.userId] = userId
+                it[areaId] = EntityID(area.id, de.fegsb.area.AreaTable)
+            }
+        }
+        return TestTokens.tokenFor(accountId, email)
+    }
+}

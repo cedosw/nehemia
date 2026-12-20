@@ -25,6 +25,9 @@ fun main(args: Array<String>) {
             "fegsb.auth.issuer" to "http://localhost/realms/openapi-export",
             "fegsb.auth.clientId" to "openapi-export",
             "fegsb.web.url" to "http://localhost",
+            "fegsb.smtp.host" to "localhost",
+            "fegsb.smtp.port" to "1025",
+            "fegsb.smtp.from" to "openapi-export@localhost",
             "fegsb.link.key" to Base64.getEncoder().encodeToString(ByteArray(32)),
         )
     }

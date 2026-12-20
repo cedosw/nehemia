@@ -11,7 +11,7 @@ Gemeindeverwaltung der FeG Saarbrücken.
 ## Lokal starten
 
 ```bash
-docker compose up -d        # Postgres, MinIO und Keycloak
+docker compose up -d        # Postgres, MinIO, Keycloak und Mailpit
 cd api && ./gradlew run     # API auf http://localhost:8000
 pnpm install && pnpm dev    # Web-App auf http://localhost:3000
 ```
@@ -33,6 +33,9 @@ Die API liest die Einstellungen aus Umgebungsvariablen:
 | `KEYCLOAK_CLIENT_ID` | Client, dessen Access-Tokens die API annimmt (`azp`) | `nehemia-web` |
 | `NEHEMIA_ADMIN_EMAIL` | Kontozugang mit dieser (verifizierten) E-Mail hat alle Berechtigungen, Person und Nutzer werden beim ersten Aufruf angelegt | nicht gesetzt, lokal `NEHEMIA_ADMIN_EMAIL=planer@nehemia.local ./gradlew run` |
 | `NEHEMIA_LINK_KEY` | Schlüssel für die gespeicherten persönlichen Links, 32 Zufallsbytes als Base64, Pflicht | einmal mit `openssl rand -base64 32` erzeugen und dauerhaft setzen, z. B. in `.env`. Ein neuer Schlüssel pro Start macht gespeicherte Links unlesbar (`GET` antwortet dann `404`, der Fehler steht im Log) |
+| `NEHEMIA_SMTP_HOST`, `NEHEMIA_SMTP_PORT` | SMTP-Server für Benachrichtigungen | `localhost`, `1025` (Mailpit aus `docker compose`, Oberfläche http://localhost:8025) |
+| `NEHEMIA_SMTP_USER`, `NEHEMIA_SMTP_PASSWORD` | Anmeldung am SMTP-Server, mit Benutzer nutzt die API Anmeldung und STARTTLS | nicht gesetzt |
+| `NEHEMIA_SMTP_FROM` | Absenderadresse | `nehemia@localhost` |
 | `NEHEMIA_WEB_URL` | Adresse der Web-App für persönliche Links (`…/l/{token}`) | `http://localhost:3000` |
 
 `directAccessGrantsEnabled` und `sslRequired: none` im Realm sind nur für die Entwicklung und müssen in Produktion aus

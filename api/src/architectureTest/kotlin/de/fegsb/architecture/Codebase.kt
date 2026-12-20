@@ -17,6 +17,7 @@ val FEATURE_DEPENDENCIES: Map<String, Set<String>> = mapOf(
     "user" to setOf("person", "area"),
     "event" to setOf("person", "area"),
     "availability" to setOf("area", "event", "person", "user"),
+    "notification" to setOf("availability", "person", "user"),
     "song" to emptySet(),
     "media" to emptySet(),
 )
