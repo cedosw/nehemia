@@ -158,6 +158,19 @@ class UserStatusIntegrationTest : BaseTest() {
         expectThat(after.status).isEqualTo(before.status)
     }
 
+    @Test
+    fun shouldRejectAdminLockingOrArchivingThemselves() = testApp {
+        val admin = httpClient.get(Users()).body<List<UserModel>>().single { it.email == TestTokens.ADMIN_EMAIL }
+
+        listOf(UserStatus.LOCKED, UserStatus.ARCHIVED).forEach { newStatus ->
+            changeStatus(admin, newStatus).apply {
+                expectThat(status).isEqualTo(HttpStatusCode.Conflict)
+                expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KONFLIKT)
+            }
+        }
+        expectThat(httpClient.get(Users.User(admin.id, Users())).body<UserModel>().status).isEqualTo(admin.status)
+    }
+
     private suspend fun HttpResponse.expectOk() {
         expectThat(status).isEqualTo(HttpStatusCode.OK)
     }
