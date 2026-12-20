@@ -30,12 +30,12 @@ class PersonController(private val personRepository: PersonRepository) :
                 call.respond(foundPerson ?: throw EntityNotFoundException("Person", person.id))
             }.describeJson<PersonModel>("getPerson", HttpStatusCode.NotFound)
             post<Persons> {
-                val createPersonRequest = call.receive<PersonRequest>()
+                val createPersonRequest = call.receive<PersonRequest>().also { request -> request.validate() }
                 val createdPerson = personRepository.create(createPersonRequest)
                 call.respond(createdPerson)
             }.describeJson<PersonRequest, PersonModel>("createPerson", HttpStatusCode.BadRequest)
             put<Persons.Person> { person ->
-                val updatePersonRequest = call.receive<PersonRequest>()
+                val updatePersonRequest = call.receive<PersonRequest>().also { request -> request.validate() }
                 val updatedPerson = personRepository.update(person.id, updatePersonRequest)
                 call.respond(updatedPerson)
             }.describeJson<PersonRequest, PersonModel>(

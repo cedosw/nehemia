@@ -9,12 +9,17 @@ import io.ktor.client.plugins.resources.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.datetime.toKotlinLocalDate
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.junit.Test
 import strikt.api.expectThat
 import strikt.assertions.containsExactlyInAnyOrder
 import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
+import strikt.assertions.isNotEqualTo
+import strikt.assertions.isNotNull
 import strikt.assertions.isNull
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -179,6 +184,84 @@ class PersonControllerIntegrationTest : BaseTest() {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
             expectThat(body<PersonModel>().address).isNull()
         }
+    }
+
+    @Test
+    fun shouldRespondBadRequestWhenCreatingPersonWithBlankNames() = testApp {
+        httpClient.post(Persons()) {
+            contentType(ContentType.Application.Json)
+            setBody("""{"firstName": "", "lastName": "  "}""")
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+        }
+    }
+
+    @Test
+    fun shouldRespondBadRequestWhenUpdatingPersonWithBlankNames() = testApp {
+        val createdPerson = httpClient.post(Persons()) { setBody(randomPersonRequest()) }.body<PersonModel>()
+
+        httpClient.put(Persons.Person(createdPerson.id, Persons())) {
+            setBody(randomPersonRequest().copy(firstName = " ", lastName = ""))
+        }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+        }
+    }
+
+    @Test
+    fun shouldDeleteAddressRowWhenRemovingAddressFromPerson() = testApp {
+        val createdPerson = httpClient.post(Persons()) { setBody(randomPersonRequest()) }.body<PersonModel>()
+        val addressId = createdPerson.address!!.id
+
+        httpClient.put(Persons.Person(createdPerson.id, Persons())) {
+            setBody(randomPersonRequest().copy(address = null, addressId = null))
+        }
+
+        expectThat(addressRowExists(addressId)).isEqualTo(false)
+    }
+
+    @Test
+    fun shouldDeleteOldAddressRowWhenReplacingAddress() = testApp {
+        val createdPerson = httpClient.post(Persons()) { setBody(randomPersonRequest()) }.body<PersonModel>()
+        val oldAddressId = createdPerson.address!!.id
+
+        val updatedPerson = httpClient.put(Persons.Person(createdPerson.id, Persons())) {
+            setBody(randomPersonRequest())
+        }.body<PersonModel>()
+
+        expectThat(updatedPerson.address?.id).isNotNull().isNotEqualTo(oldAddressId)
+        expectThat(addressRowExists(oldAddressId)).isEqualTo(false)
+    }
+
+    @Test
+    fun shouldDeleteAddressRowWhenDeletingPerson() = testApp {
+        val createdPerson = httpClient.post(Persons()) { setBody(randomPersonRequest()) }.body<PersonModel>()
+
+        httpClient.delete(Persons.Person(createdPerson.id, Persons()))
+
+        expectThat(addressRowExists(createdPerson.address!!.id)).isEqualTo(false)
+    }
+
+    @Test
+    fun shouldKeepSharedAddressRowForOtherPerson() = testApp {
+        val firstPerson = httpClient.post(Persons()) { setBody(randomPersonRequest()) }.body<PersonModel>()
+        val sharedAddressId = firstPerson.address!!.id
+        val secondPerson = httpClient.post(Persons()) {
+            setBody(randomPersonRequest().copy(address = null, addressId = sharedAddressId))
+        }.body<PersonModel>()
+
+        httpClient.delete(Persons.Person(firstPerson.id, Persons()))
+        expectThat(addressRowExists(sharedAddressId)).isEqualTo(true)
+
+        httpClient.put(Persons.Person(secondPerson.id, Persons())) {
+            setBody(randomPersonRequest().copy(address = null, addressId = null))
+        }
+        expectThat(addressRowExists(sharedAddressId)).isEqualTo(false)
+    }
+
+    private fun addressRowExists(addressId: Uuid): Boolean = transaction {
+        AddressTable.selectAll().where { AddressTable.id eq addressId }.any()
     }
 
     private fun randomPersonRequest(): PersonRequest = PersonRequest(

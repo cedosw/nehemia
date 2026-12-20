@@ -1,5 +1,6 @@
 package de.fegsb.person
 
+import de.fegsb.core.InvalidRequestException
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -19,4 +20,9 @@ data class PersonRequest(
     val attributes: Map<String, JsonElement> = emptyMap(),
     val addressId: Uuid? = null,
     val address: AddressRequest? = null,
-)
+) {
+    fun validate() {
+        if (firstName.isBlank()) throw InvalidRequestException("The first name must not be blank.")
+        if (lastName.isBlank()) throw InvalidRequestException("The last name must not be blank.")
+    }
+}
