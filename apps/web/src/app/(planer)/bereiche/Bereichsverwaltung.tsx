@@ -11,6 +11,8 @@ import { createAreaAction, createRoleAction, deleteAreaAction, deleteRoleAction,
 
 export type AreaWithRoles = { area: AreaModel; roles: RoleModel[] }
 
+type ChangeEntry = (change: (current: AreaWithRoles) => AreaWithRoles) => void
+
 type RunAction = <T>(request: Promise<ActionResult<T>>, onSuccess: (data: T) => void) => Promise<boolean>
 
 function NameForm({
@@ -91,7 +93,7 @@ function RoleRow({ role, runAction, onChanged, onDeleted }: { role: RoleModel; r
     )
 }
 
-function AreaCard({ entry, runAction, onChange, onDeleted }: { entry: AreaWithRoles; runAction: RunAction; onChange: (entry: AreaWithRoles) => void; onDeleted: () => void }) {
+function AreaCard({ entry, runAction, onChange, onDeleted }: { entry: AreaWithRoles; runAction: RunAction; onChange: ChangeEntry; onDeleted: () => void }) {
     const { area, roles } = entry
     const [isRenaming, setIsRenaming] = useState(false)
     return (
@@ -104,7 +106,7 @@ function AreaCard({ entry, runAction, onChange, onDeleted }: { entry: AreaWithRo
                         submitLabel="Speichern"
                         onSubmit={(name) =>
                             runAction(renameAreaAction(area.id, name), (renamed) => {
-                                onChange({ area: renamed, roles })
+                                onChange((current) => ({ ...current, area: renamed }))
                                 setIsRenaming(false)
                             })
                         }
@@ -134,15 +136,15 @@ function AreaCard({ entry, runAction, onChange, onDeleted }: { entry: AreaWithRo
                             key={role.id}
                             role={role}
                             runAction={runAction}
-                            onChanged={(changed) => onChange({ area, roles: roles.map((r) => (r.id === changed.id ? changed : r)) })}
-                            onDeleted={() => onChange({ area, roles: roles.filter((r) => r.id !== role.id) })}
+                            onChanged={(changed) => onChange((current) => ({ ...current, roles: current.roles.map((r) => (r.id === changed.id ? changed : r)) }))}
+                            onDeleted={() => onChange((current) => ({ ...current, roles: current.roles.filter((r) => r.id !== role.id) }))}
                         />
                     ))}
                 </ul>
                 <NameForm
                     label={`Neue Rolle in ${area.name}`}
                     submitLabel="Rolle anlegen"
-                    onSubmit={(name) => runAction(createRoleAction(area.id, name), (created) => onChange({ area, roles: [...roles, created] }))}
+                    onSubmit={(name) => runAction(createRoleAction(area.id, name), (created) => onChange((current) => ({ ...current, roles: [...current.roles, created] })))}
                 />
             </CardContent>
         </Card>
@@ -181,7 +183,7 @@ export function Bereichsverwaltung({ initialAreas }: { initialAreas: AreaWithRol
                     key={entry.area.id}
                     entry={entry}
                     runAction={runAction}
-                    onChange={(changed) => setEntries((current) => current.map((e) => (e.area.id === changed.area.id ? changed : e)))}
+                    onChange={(change) => setEntries((current) => current.map((e) => (e.area.id === entry.area.id ? change(e) : e)))}
                     onDeleted={() => setEntries((current) => current.filter((e) => e.area.id !== entry.area.id))}
                 />
             ))}
