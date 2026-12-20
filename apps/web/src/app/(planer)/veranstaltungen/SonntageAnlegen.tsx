@@ -8,7 +8,7 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogT
 import { Input } from '@/components/ui/input'
 import { createSundaysAction } from './actions'
 import { defaultEventType, eventTypeSuggestions, type SeriesFormValues } from './eventInput'
-import { Feld } from './Feld'
+import { Feld } from '@/components/Feld'
 
 const defaultValues: SeriesFormValues = {
     from: '',

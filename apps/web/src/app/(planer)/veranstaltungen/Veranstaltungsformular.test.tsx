@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
 import { Veranstaltungsformular } from './Veranstaltungsformular'
-import { baseUrl, event, problem } from './testSupport'
+import { baseUrl, event, problem } from '@/test/apiFixtures'
 
 const push = vi.fn()
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))

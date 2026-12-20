@@ -3,7 +3,7 @@
 import { createAvailabilityRequest, deleteAvailabilityRequest, updateAvailabilityRequest, type AvailabilityRequestModel } from '@repo/api-client'
 import { toActionResult, withoutData, type ActionResult } from '@/api/actionResult'
 import { apiOptions } from '@/api/apiOptions'
-import { toLocalDateTime } from '../veranstaltungen/eventInput'
+import { toLocalDateTime } from '@/lib/localDateTime'
 
 export type RequestFormValues = {
     title: string

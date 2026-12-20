@@ -14,14 +14,15 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
+import { Feld } from '@/components/Feld'
+import { LoeschenMitRueckfrage } from '@/components/LoeschenMitRueckfrage'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
-import { Feld } from '../veranstaltungen/Feld'
-import { toInputValue } from '../veranstaltungen/eventInput'
-import { LoeschenMitRueckfrage } from '../veranstaltungen/LoeschenMitRueckfrage'
+import { toInputValue } from '@/lib/localDateTime'
 import { deleteRequestAction, startRequestAction, updateRequestAction } from './actions'
 import { countRecipients, eventIdsInPeriod, recipientsQuestion, upcomingEvents } from './abfrageInput'
 
@@ -32,8 +33,6 @@ type Props = {
     ministries?: MinistryModel[]
     persons?: PersonModel[]
 }
-
-const selectClassName = 'h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
 
 export function Abfrageformular({ events, today, request, ministries = [], persons = [] }: Props) {
     const router = useRouter()
@@ -46,6 +45,7 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
     const [errorMessage, setErrorMessage] = useState<string>()
     const [isPending, startTransition] = useTransition()
 
+    const ministryNames = Object.fromEntries(ministries.map((ministry) => [ministry.id, ministry.name]))
     const shownEvents = upcomingEvents(events, today, request?.eventIds)
     const isComplete = title.trim() !== '' && deadline !== '' && selectedIds.length > 0 && (request !== undefined || ministryId !== '')
 
@@ -95,14 +95,18 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
             )}
             {!request && (
                 <Feld label="Bereich">
-                    <select className={selectClassName} value={ministryId} onChange={(changeEvent) => setMinistryId(changeEvent.target.value)}>
-                        {ministries.length !== 1 && <option value="">Bereich wählen</option>}
-                        {ministries.map((ministry) => (
-                            <option key={ministry.id} value={ministry.id}>
-                                {ministry.name}
-                            </option>
-                        ))}
-                    </select>
+                    <Select items={ministryNames} value={ministryId} onValueChange={(value) => setMinistryId(value ?? '')}>
+                        <SelectTrigger className="w-full" aria-label="Bereich">
+                            <SelectValue placeholder="Bereich wählen" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {ministries.map((ministry) => (
+                                <SelectItem key={ministry.id} value={ministry.id}>
+                                    {ministry.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </Feld>
             )}
             <Feld label="Titel">

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
-import { baseUrl, event } from '../veranstaltungen/testSupport'
+import { baseUrl, event } from '@/test/apiFixtures'
 import { Abfrageformular } from './Abfrageformular'
 
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
@@ -113,7 +113,7 @@ describe('Abfrageformular', () => {
         expect(body).toEqual({ ministryId: 'm1', title: 'Musik April', deadline: '2026-03-20T20:00:00', eventIds: ['e-apr1'] })
     })
 
-    it('verlangt bei mehreren Bereichen eine Auswahl', () => {
+    it('verlangt bei mehreren Bereichen eine Auswahl', async () => {
         render(<Abfrageformular ministries={[music, { ...music, id: 'm2', name: 'Technik' }]} events={events} persons={persons} today={today} />)
         fillIn('Titel', 'x')
         fillIn('Frist', '2026-03-20T20:00')
@@ -121,8 +121,12 @@ describe('Abfrageformular', () => {
 
         expect(startButton().disabled).toBe(true)
 
-        fireEvent.change(screen.getByLabelText('Bereich'), { target: { value: 'm2' } })
-        expect(startButton().disabled).toBe(false)
+        fireEvent.click(screen.getByRole('combobox', { name: 'Bereich' }))
+        const option = await screen.findByRole('option', { name: 'Technik' })
+        fireEvent.pointerDown(option)
+        fireEvent.pointerUp(option)
+        fireEvent.click(option)
+        await waitFor(() => expect(startButton().disabled).toBe(false))
     })
 
     it('ändert Titel, Frist und Veranstaltungen einer laufenden Abfrage und zeigt dabei schon enthaltene vergangene Veranstaltungen', async () => {
