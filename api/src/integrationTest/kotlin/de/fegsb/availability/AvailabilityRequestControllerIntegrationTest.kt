@@ -249,9 +249,9 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
         val otherArea = createArea()
         val role = createRole(area)
         val roleInOtherArea = createRole(otherArea)
-        val earlier = createEvent(daysAhead = 1, from = FAR_FUTURE)
-        val previous = createEvent(daysAhead = 2, from = FAR_FUTURE)
-        val first = createEvent(daysAhead = 3, from = FAR_FUTURE)
+        val earlier = createEvent(daysAhead = 1, baseTime = FAR_FUTURE)
+        val previous = createEvent(daysAhead = 2, baseTime = FAR_FUTURE)
+        val first = createEvent(daysAhead = 3, baseTime = FAR_FUTURE)
         val person = createPerson(listOf(role))
         assign(previous, person, role)
         assign(previous, person, roleInOtherArea)
@@ -269,7 +269,7 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
     @Test
     fun shouldHaveNoPreviousEventWhenNothingComesBefore() = testApp {
         val area = createArea()
-        val request = createRequest(area, listOf(createEvent(from = FAR_PAST)))
+        val request = createRequest(area, listOf(createEvent(baseTime = FAR_PAST)))
 
         expectThat(httpClient.getPlanning(request).previousEvent).isNull()
     }
@@ -369,9 +369,9 @@ class AvailabilityRequestControllerIntegrationTest : BaseTest() {
 
     private suspend fun ApplicationTestBuilder.createEvent(
         daysAhead: Int = 1,
-        from: Instant = Clock.System.now(),
+        baseTime: Instant = Clock.System.now(),
     ): EventModel {
-        val start = from + daysAhead.days
+        val start = baseTime + daysAhead.days
         return httpClient.post(Events()) {
             setBody(
                 EventRequest(
