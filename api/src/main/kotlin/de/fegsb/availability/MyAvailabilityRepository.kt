@@ -75,7 +75,7 @@ class MyAvailabilityRepository(
                     (AvailabilityRequestTable.id eq requestId) and
                         (AvailabilityRequestTable.areaId inList findAreaIds(personId))
                 }
-                .forUpdate(ForUpdateOption.PostgreSQL.ForShare)
+                .forUpdate(SHARED_LOCK_AGAINST_CLOSING)
                 .firstOrNull() ?: throw EntityNotFoundException("AvailabilityRequest", requestId)
             if (row[AvailabilityRequestTable.closedAt] != null) throw requestClosed(requestId)
             val comment = request.comment.normalized()
@@ -95,7 +95,7 @@ class MyAvailabilityRepository(
         }
 
     private fun requireEventInOpenRequest(personId: Uuid, eventId: Uuid) {
-        val lockedOpenRequestIds = openRequestRows(personId).forUpdate(ForUpdateOption.PostgreSQL.ForShare).map {
+        val lockedOpenRequestIds = openRequestRows(personId).forUpdate(SHARED_LOCK_AGAINST_CLOSING).map {
             it[AvailabilityRequestTable.id].value
         }
         val hasOpenRequest = AvailabilityRequestEventTable.selectAll()
@@ -171,6 +171,10 @@ private fun EventModel.toMyEvent(answer: AvailabilityAnswerWithComment?) = MyAva
     answer = answer?.answer,
     comment = answer?.comment,
 )
+
+// Geteilte Sperre: Schließen und Ändern der Abfrage warten darauf, gleichzeitige Antworten blockieren sich nicht
+// und können keinen Deadlock auslösen.
+private val SHARED_LOCK_AGAINST_CLOSING = ForUpdateOption.PostgreSQL.ForShare
 
 private fun requestClosed(requestId: Uuid) =
     ProblemException(ProblemCode.ABFRAGE_ABGESCHLOSSEN, "Availability request $requestId is closed.")
