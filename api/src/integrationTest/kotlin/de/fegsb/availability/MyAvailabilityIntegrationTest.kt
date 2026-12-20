@@ -2,16 +2,16 @@
 
 package de.fegsb.availability
 
-import de.fegsb.area.AreaModel
-import de.fegsb.area.AreaRequest
-import de.fegsb.area.Areas
-import de.fegsb.area.RoleModel
-import de.fegsb.area.RoleRequest
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.event.EventModel
 import de.fegsb.event.EventRequest
 import de.fegsb.event.Events
+import de.fegsb.ministry.Ministries
+import de.fegsb.ministry.MinistryModel
+import de.fegsb.ministry.MinistryRequest
+import de.fegsb.ministry.RoleModel
+import de.fegsb.ministry.RoleRequest
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -55,11 +55,11 @@ class MyAvailabilityIntegrationTest : BaseTest() {
     private val myRequests = MyAvailabilityRequests()
 
     @Test
-    fun shouldListRunningRequestOfAreaWithZeroAnswered() = testApp {
-        val area = createArea()
+    fun shouldListRunningRequestOfMinistryWithZeroAnswered() = testApp {
+        val ministry = createMinistry()
         val events = listOf(createEvent(1), createEvent(2))
-        val request = createRequest(area, events)
-        val musician = createMusician(area)
+        val request = createRequest(ministry, events)
+        val musician = createMusician(ministry)
 
         musician.client.get(myRequests).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
@@ -76,10 +76,10 @@ class MyAvailabilityIntegrationTest : BaseTest() {
 
     @Test
     fun shouldShowEventsOfRequestWithOwnAnswers() = testApp {
-        val area = createArea()
+        val ministry = createMinistry()
         val events = listOf(createEvent(2), createEvent(1))
-        val request = createRequest(area, events)
-        val musician = createMusician(area)
+        val request = createRequest(ministry, events)
+        val musician = createMusician(ministry)
         musician.client.setAvailability(events[1], AvailabilityAnswer.YES, "Gern")
 
         musician.client.get(MyAvailabilityRequests.Request(request.id)).apply {
@@ -98,10 +98,10 @@ class MyAvailabilityIntegrationTest : BaseTest() {
 
     @Test
     fun shouldSetAndChangeAvailabilityAndShowItInPlanning() = testApp {
-        val area = createArea()
+        val ministry = createMinistry()
         val events = listOf(createEvent(1), createEvent(2))
-        val request = createRequest(area, events)
-        val musician = createMusician(area)
+        val request = createRequest(ministry, events)
+        val musician = createMusician(ministry)
 
         musician.client.put(MyAvailabilities(events[0].id)) {
             setBody(MyAvailabilityRequest(AvailabilityAnswer.IF_NEEDED, " Nur abends "))
@@ -138,9 +138,9 @@ class MyAvailabilityIntegrationTest : BaseTest() {
 
     @Test
     fun shouldRemoveGeneralCommentWhenEmpty() = testApp {
-        val area = createArea()
-        val request = createRequest(area, listOf(createEvent()))
-        val musician = createMusician(area)
+        val ministry = createMinistry()
+        val request = createRequest(ministry, listOf(createEvent()))
+        val musician = createMusician(ministry)
         val resource = MyAvailabilityRequests.Request.Comment(MyAvailabilityRequests.Request(request.id))
         musician.client.put(resource) { setBody(MyGeneralCommentRequest("Hinweis")) }
 
@@ -152,10 +152,10 @@ class MyAvailabilityIntegrationTest : BaseTest() {
 
     @Test
     fun shouldAllowChangingAfterDeadline() = testApp {
-        val area = createArea()
+        val ministry = createMinistry()
         val event = createEvent()
-        val request = createRequest(area, listOf(event), deadline = daysAgo(3))
-        val musician = createMusician(area)
+        val request = createRequest(ministry, listOf(event), deadline = daysAgo(3))
+        val musician = createMusician(ministry)
 
         musician.client.get(myRequests).body<List<MyAvailabilityRequestSummaryModel>>().apply {
             expectThat(map { it.id }).containsExactly(request.id)
@@ -170,10 +170,10 @@ class MyAvailabilityIntegrationTest : BaseTest() {
 
     @Test
     fun shouldHideClosedRequestAndRejectChanges() = testApp {
-        val area = createArea()
+        val ministry = createMinistry()
         val event = createEvent()
-        val request = createRequest(area, listOf(event))
-        val musician = createMusician(area)
+        val request = createRequest(ministry, listOf(event))
+        val musician = createMusician(ministry)
         closeRequest(request)
 
         musician.client.get(myRequests).apply {
@@ -193,11 +193,11 @@ class MyAvailabilityIntegrationTest : BaseTest() {
 
     @Test
     fun shouldKeepEventInClosedAndRunningRequestChangeable() = testApp {
-        val area = createArea()
+        val ministry = createMinistry()
         val shared = createEvent(1)
-        val closed = createRequest(area, listOf(shared))
-        createRequest(area, listOf(shared, createEvent(2)))
-        val musician = createMusician(area)
+        val closed = createRequest(ministry, listOf(shared))
+        createRequest(ministry, listOf(shared, createEvent(2)))
+        val musician = createMusician(ministry)
         closeRequest(closed)
 
         musician.client.put(MyAvailabilities(shared.id)) {
@@ -207,12 +207,12 @@ class MyAvailabilityIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldNotShowRequestOfAreaWithoutRoleOfPerson() = testApp {
-        val area = createArea()
-        val otherArea = createArea()
+    fun shouldNotShowRequestOfMinistryWithoutRoleOfPerson() = testApp {
+        val ministry = createMinistry()
+        val otherMinistry = createMinistry()
         val event = createEvent()
-        val request = createRequest(area, listOf(event))
-        val outsider = createMusician(otherArea)
+        val request = createRequest(ministry, listOf(event))
+        val outsider = createMusician(otherMinistry)
 
         outsider.client.get(myRequests).apply {
             expectThat(body<List<MyAvailabilityRequestSummaryModel>>()).isEmpty()
@@ -230,7 +230,7 @@ class MyAvailabilityIntegrationTest : BaseTest() {
 
     @Test
     fun shouldRespondNotFoundForUnknownRequestAndEvent() = testApp {
-        val musician = createMusician(createArea())
+        val musician = createMusician(createMinistry())
 
         musician.client.get(MyAvailabilityRequests.Request(Uuid.random())).apply {
             expectThat(status).isEqualTo(HttpStatusCode.NotFound)
@@ -242,11 +242,11 @@ class MyAvailabilityIntegrationTest : BaseTest() {
 
     @Test
     fun shouldKeepAnswersOfDifferentPersonsApart() = testApp {
-        val area = createArea()
+        val ministry = createMinistry()
         val event = createEvent()
-        createRequest(area, listOf(event))
-        val first = createMusician(area)
-        val second = createMusician(area)
+        createRequest(ministry, listOf(event))
+        val first = createMusician(ministry)
+        val second = createMusician(ministry)
 
         first.client.setAvailability(event, AvailabilityAnswer.YES, "Ich")
 
@@ -256,10 +256,10 @@ class MyAvailabilityIntegrationTest : BaseTest() {
 
     @Test
     fun shouldAcceptConcurrentAnswersOnSameRequest() = testApp {
-        val area = createArea()
+        val ministry = createMinistry()
         val events = listOf(createEvent(1), createEvent(2))
-        val request = createRequest(area, events)
-        val musicians = List(CONCURRENT_MUSICIANS) { createMusician(area) }
+        val request = createRequest(ministry, events)
+        val musicians = List(CONCURRENT_MUSICIANS) { createMusician(ministry) }
 
         val statuses = coroutineScope {
             musicians.flatMap { musician ->
@@ -303,8 +303,8 @@ class MyAvailabilityIntegrationTest : BaseTest() {
 
     private fun daysAgo(days: Int): LocalDateTime = (Clock.System.now() - days.days).toLocalDateTime(TimeZone.UTC)
 
-    private suspend fun ApplicationTestBuilder.createArea(): AreaModel =
-        httpClient.post(Areas()) { setBody(AreaRequest("Bereich " + Uuid.random())) }.body()
+    private suspend fun ApplicationTestBuilder.createMinistry(): MinistryModel =
+        httpClient.post(Ministries()) { setBody(MinistryRequest("Bereich " + Uuid.random())) }.body()
 
     private suspend fun ApplicationTestBuilder.createEvent(daysAhead: Int = 1): EventModel {
         val start = Clock.System.now() + daysAhead.days
@@ -322,11 +322,20 @@ class MyAvailabilityIntegrationTest : BaseTest() {
     }
 
     private suspend fun ApplicationTestBuilder.createRequest(
-        area: AreaModel,
+        ministry: MinistryModel,
         events: List<EventModel>,
         deadline: LocalDateTime = now(),
     ): AvailabilityRequestModel = httpClient.post(requests) {
-        setBody(AvailabilityRequestCreateRequest(area.id, "Abfrage " + Uuid.random(), deadline, events.map { it.id }))
+        setBody(
+            AvailabilityRequestCreateRequest(
+                ministry.id,
+                "Abfrage " + Uuid.random(),
+                deadline,
+                events.map {
+                    it.id
+                },
+            ),
+        )
     }.body()
 
     private suspend fun ApplicationTestBuilder.closeRequest(request: AvailabilityRequestModel) {
@@ -335,7 +344,7 @@ class MyAvailabilityIntegrationTest : BaseTest() {
         }
     }
 
-    private suspend fun ApplicationTestBuilder.createMusician(area: AreaModel): Musician {
+    private suspend fun ApplicationTestBuilder.createMusician(ministry: MinistryModel): Musician {
         val person = httpClient.post(Persons()) {
             setBody(
                 PersonRequest(
@@ -355,7 +364,7 @@ class MyAvailabilityIntegrationTest : BaseTest() {
                 ),
             )
         }.body<PersonModel>()
-        val role = httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+        val role = httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
             setBody(RoleRequest("Rolle " + Uuid.random()))
         }.body<RoleModel>()
         httpClient.put(Persons.Person.Roles(Persons.Person(person.id, Persons()))) {

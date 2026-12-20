@@ -1,12 +1,12 @@
 package de.fegsb.availability
 
-import de.fegsb.area.RoleTable
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
 import de.fegsb.event.EventModel
 import de.fegsb.event.EventRepository
 import de.fegsb.event.EventTable
+import de.fegsb.ministry.RoleTable
 import de.fegsb.person.PersonRoleTable
 import de.fegsb.person.PersonTable
 import de.fegsb.user.UserTable
@@ -73,7 +73,7 @@ class MyAvailabilityRepository(
             val row = AvailabilityRequestTable.selectAll()
                 .where {
                     (AvailabilityRequestTable.id eq requestId) and
-                        (AvailabilityRequestTable.areaId inList findAreaIds(personId))
+                        (AvailabilityRequestTable.ministryId inList findMinistryIds(personId))
                 }
                 .forUpdate(SHARED_LOCK_AGAINST_CLOSING)
                 .firstOrNull() ?: throw EntityNotFoundException("AvailabilityRequest", requestId)
@@ -114,14 +114,14 @@ class MyAvailabilityRepository(
 
     private fun openRequestRows(personId: Uuid) = AvailabilityRequestTable.selectAll()
         .where {
-            (AvailabilityRequestTable.areaId inList findAreaIds(personId)) and
+            (AvailabilityRequestTable.ministryId inList findMinistryIds(personId)) and
                 AvailabilityRequestTable.closedAt.isNull()
         }
 
-    private fun findAreaIds(personId: Uuid): Set<Uuid> = PersonRoleTable.innerJoin(RoleTable)
+    private fun findMinistryIds(personId: Uuid): Set<Uuid> = PersonRoleTable.innerJoin(RoleTable)
         .selectAll()
         .where { PersonRoleTable.personId eq personId }
-        .map { it[RoleTable.areaId].value }
+        .map { it[RoleTable.ministryId].value }
         .toSet()
 
     private fun toRequestModel(personId: Uuid, row: ResultRow): MyAvailabilityRequestModel {

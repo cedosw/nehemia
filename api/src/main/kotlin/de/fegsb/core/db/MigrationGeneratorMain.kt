@@ -1,7 +1,5 @@
 package de.fegsb.core.db
 
-import de.fegsb.area.AreaTable
-import de.fegsb.area.RoleTable
 import de.fegsb.availability.AvailabilityRequestCommentTable
 import de.fegsb.availability.AvailabilityRequestEventTable
 import de.fegsb.availability.AvailabilityRequestTable
@@ -9,6 +7,8 @@ import de.fegsb.availability.AvailabilityTable
 import de.fegsb.event.EventAssignmentTable
 import de.fegsb.event.EventTable
 import de.fegsb.media.MediaAssetTable
+import de.fegsb.ministry.MinistryTable
+import de.fegsb.ministry.RoleTable
 import de.fegsb.person.AddressTable
 import de.fegsb.person.PersonRoleTable
 import de.fegsb.person.PersonTable
@@ -53,7 +53,7 @@ fun main(args: Array<String>) {
 
         val statements = MigrationUtils.statementsRequiredForDatabaseMigration(
             AddressTable,
-            AreaTable,
+            MinistryTable,
             AvailabilityRequestCommentTable,
             AvailabilityRequestEventTable,
             AvailabilityRequestTable,

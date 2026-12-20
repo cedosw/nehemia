@@ -2,10 +2,6 @@
 
 package de.fegsb.core
 
-import de.fegsb.area.AreaController
-import de.fegsb.area.AreaRepository
-import de.fegsb.area.RoleController
-import de.fegsb.area.RoleRepository
 import de.fegsb.availability.AvailabilityPlanningRepository
 import de.fegsb.availability.AvailabilityRequestController
 import de.fegsb.availability.AvailabilityRequestEventRepository
@@ -19,6 +15,10 @@ import de.fegsb.event.EventAssignmentController
 import de.fegsb.event.EventAssignmentRepository
 import de.fegsb.event.EventController
 import de.fegsb.event.EventRepository
+import de.fegsb.ministry.MinistryController
+import de.fegsb.ministry.MinistryRepository
+import de.fegsb.ministry.RoleController
+import de.fegsb.ministry.RoleRepository
 import de.fegsb.notification.MailSender
 import de.fegsb.notification.NotificationController
 import de.fegsb.notification.NotificationDispatcher
@@ -74,8 +74,8 @@ val appModule = module {
     singleOf(::EventAssignmentController) { bind<Controller>() }
     singleOf(::EventAssignmentRepository)
 
-    singleOf(::AreaController) { bind<Controller>() }
-    singleOf(::AreaRepository)
+    singleOf(::MinistryController) { bind<Controller>() }
+    singleOf(::MinistryRepository)
 
     singleOf(::RoleController) { bind<Controller>() }
     singleOf(::RoleRepository)

@@ -7,14 +7,15 @@ import kotlin.uuid.Uuid
 
 class AuthenticatedUser(
     val userId: Uuid?,
-    private val plannableAreaIds: Set<Uuid>,
+    private val plannableMinistryIds: Set<Uuid>,
     private val hasAllPermissions: Boolean,
 ) {
-    fun hasAnyPermission(): Boolean = hasAllPermissions || plannableAreaIds.isNotEmpty()
+    fun hasAnyPermission(): Boolean = hasAllPermissions || plannableMinistryIds.isNotEmpty()
 
     fun mayManageUsers(): Boolean = hasAllPermissions
 
-    fun mayPlan(areaId: Uuid): Boolean = hasAllPermissions || areaId in plannableAreaIds
+    fun mayPlan(ministryId: Uuid): Boolean = hasAllPermissions || ministryId in plannableMinistryIds
 
-    fun mayPlanAnyOf(areaIds: Collection<Uuid>): Boolean = hasAllPermissions || areaIds.any { it in plannableAreaIds }
+    fun mayPlanAnyOf(ministryIds: Collection<Uuid>): Boolean =
+        hasAllPermissions || ministryIds.any { it in plannableMinistryIds }
 }

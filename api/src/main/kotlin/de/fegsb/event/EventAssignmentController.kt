@@ -1,9 +1,9 @@
 package de.fegsb.event
 
-import de.fegsb.area.RoleRepository
 import de.fegsb.core.Controller
 import de.fegsb.core.describeJson
 import de.fegsb.core.requirePlanningPermission
+import de.fegsb.ministry.RoleRepository
 import io.ktor.http.*
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.*
@@ -52,6 +52,6 @@ class EventAssignmentController(
     }
 
     private fun requirePlanningPermissionForRole(call: ApplicationCall, roleId: Uuid) {
-        roleRepository.findAreaId(roleId)?.let { call.requirePlanningPermission(it) }
+        roleRepository.findMinistryId(roleId)?.let { call.requirePlanningPermission(it) }
     }
 }

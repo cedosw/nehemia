@@ -2,11 +2,6 @@
 
 package de.fegsb.notification
 
-import de.fegsb.area.AreaModel
-import de.fegsb.area.AreaRequest
-import de.fegsb.area.Areas
-import de.fegsb.area.RoleModel
-import de.fegsb.area.RoleRequest
 import de.fegsb.availability.AvailabilityAnswer
 import de.fegsb.availability.AvailabilityRequestCreateRequest
 import de.fegsb.availability.AvailabilityRequestModel
@@ -18,6 +13,11 @@ import de.fegsb.event.EventModel
 import de.fegsb.event.EventRequest
 import de.fegsb.event.EventTable
 import de.fegsb.event.Events
+import de.fegsb.ministry.Ministries
+import de.fegsb.ministry.MinistryModel
+import de.fegsb.ministry.MinistryRequest
+import de.fegsb.ministry.RoleModel
+import de.fegsb.ministry.RoleRequest
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -216,11 +216,13 @@ class ReminderIntegrationTest : BaseTest() {
             .toList()
     }
 
-    private class Setup(val area: AreaModel, val role: RoleModel, val event: EventModel)
+    private class Setup(val ministry: MinistryModel, val role: RoleModel, val event: EventModel)
 
     private suspend fun ApplicationTestBuilder.createSetup(): Setup {
-        val area = httpClient.post(Areas()) { setBody(AreaRequest("Bereich " + Uuid.random())) }.body<AreaModel>()
-        val role = httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+        val ministry = httpClient.post(Ministries()) {
+            setBody(MinistryRequest("Bereich " + Uuid.random()))
+        }.body<MinistryModel>()
+        val role = httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
             setBody(RoleRequest("Rolle " + Uuid.random(), false))
         }.body<RoleModel>()
         val start = Clock.System.now() + 60.days
@@ -234,7 +236,7 @@ class ReminderIntegrationTest : BaseTest() {
                 ),
             )
         }.body<EventModel>()
-        return Setup(area, role, event)
+        return Setup(ministry, role, event)
     }
 
     private suspend fun ApplicationTestBuilder.createRequest(
@@ -246,7 +248,7 @@ class ReminderIntegrationTest : BaseTest() {
         return httpClient.post(AvailabilityRequests()) {
             setBody(
                 AvailabilityRequestCreateRequest(
-                    setup.area.id,
+                    setup.ministry.id,
                     "Abfrage " + Uuid.random(),
                     LocalDateTime(deadlineDay, LocalTime(18, 0)),
                     listOf(setup.event.id),

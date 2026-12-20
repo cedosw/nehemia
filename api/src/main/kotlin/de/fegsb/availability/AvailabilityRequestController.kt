@@ -29,7 +29,11 @@ class AvailabilityRequestController(
     override fun registerRoutes(route: Route) {
         route.apply {
             get<AvailabilityRequests> {
-                call.respond(availabilityRequestRepository.findAll().filter { request -> call.mayPlan(request.areaId) })
+                call.respond(
+                    availabilityRequestRepository.findAll().filter { request ->
+                        call.mayPlan(request.ministryId)
+                    },
+                )
             }.describeJson<List<AvailabilityRequestModel>>("listAvailabilityRequests")
 
             post<AvailabilityRequests> {

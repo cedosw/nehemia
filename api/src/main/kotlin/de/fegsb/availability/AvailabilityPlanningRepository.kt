@@ -1,12 +1,12 @@
 package de.fegsb.availability
 
-import de.fegsb.area.AreaTable
-import de.fegsb.area.RoleTable
 import de.fegsb.event.EventAssignmentModel
 import de.fegsb.event.EventAssignmentRepository
 import de.fegsb.event.EventModel
 import de.fegsb.event.EventRepository
-import de.fegsb.person.PersonRoleAreaModel
+import de.fegsb.ministry.MinistryTable
+import de.fegsb.ministry.RoleTable
+import de.fegsb.person.PersonRoleMinistryModel
 import de.fegsb.person.PersonRoleModel
 import de.fegsb.person.PersonRoleTable
 import de.fegsb.person.PersonStatus
@@ -30,24 +30,26 @@ class AvailabilityPlanningRepository(
 ) {
     private val warningCalculator = PlanningWarningCalculator()
 
-    fun getPlanning(requestId: Uuid, requireAllowedToPlan: (areaId: Uuid) -> Unit): AvailabilityPlanningModel =
+    fun getPlanning(requestId: Uuid, requireAllowedToPlan: (ministryId: Uuid) -> Unit): AvailabilityPlanningModel =
         transaction {
             val request = availabilityRequestRepository.getById(requestId, requireAllowedToPlan)
-            val areaName = AreaTable.selectAll().where { AreaTable.id eq request.areaId }.first()[AreaTable.name]
-            val areaRoles = RoleTable.selectAll().where { RoleTable.areaId eq request.areaId }.toList()
-            val areaRoleIds = areaRoles.map { it[RoleTable.id].value }
+            val ministryName = MinistryTable.selectAll().where {
+                MinistryTable.id eq request.ministryId
+            }.first()[MinistryTable.name]
+            val ministryRoles = RoleTable.selectAll().where { RoleTable.ministryId eq request.ministryId }.toList()
+            val ministryRoleIds = ministryRoles.map { it[RoleTable.id].value }
             val events = eventRepository.findByIds(request.eventIds)
-            val assignments = findAssignments(request.eventIds, areaRoleIds)
-            val roleIdsByPerson = findRoleIdsByPerson(areaRoleIds)
+            val assignments = findAssignments(request.eventIds, ministryRoleIds)
+            val roleIdsByPerson = findRoleIdsByPerson(ministryRoleIds)
             val assignedPersonIds = assignments.map { it.personId }.toSet()
             val persons = findPersons(roleIdsByPerson.keys + assignedPersonIds, assignedPersonIds)
             val answers = findAnswers(request.eventIds, persons.map { it[PersonTable.id].value })
             val generalComments = findGeneralComments(requestId)
-            val rolesById = areaRoles.associate {
+            val rolesById = ministryRoles.associate {
                 it[RoleTable.id].value to PersonRoleModel(
                     id = it[RoleTable.id].value,
                     name = it[RoleTable.name],
-                    area = PersonRoleAreaModel(request.areaId, areaName),
+                    ministry = PersonRoleMinistryModel(request.ministryId, ministryName),
                 )
             }
 
@@ -76,10 +78,10 @@ class AvailabilityPlanningRepository(
                     )
                 },
                 assignments = assignments,
-                previousEvent = findPreviousEvent(events, areaRoleIds),
+                previousEvent = findPreviousEvent(events, ministryRoleIds),
                 warnings = warningCalculator.calculate(
                     eventIds = request.eventIds,
-                    mandatoryRoleIds = areaRoles.filter { it[RoleTable.mandatory] }.map { it[RoleTable.id].value },
+                    mandatoryRoleIds = ministryRoles.filter { it[RoleTable.mandatory] }.map { it[RoleTable.id].value },
                     assignments = assignments,
                     answersByPersonAndEvent = answers.mapValues { (_, byEvent) ->
                         byEvent.mapValues { it.value.answer }
@@ -89,13 +91,13 @@ class AvailabilityPlanningRepository(
             )
         }
 
-    private fun findAssignments(eventIds: List<Uuid>, areaRoleIds: List<Uuid>): List<EventAssignmentModel> {
-        val areaRoleIdSet = areaRoleIds.toSet()
-        return eventAssignmentRepository.findByEventIds(eventIds).filter { it.roleId in areaRoleIdSet }
+    private fun findAssignments(eventIds: List<Uuid>, ministryRoleIds: List<Uuid>): List<EventAssignmentModel> {
+        val ministryRoleIdSet = ministryRoleIds.toSet()
+        return eventAssignmentRepository.findByEventIds(eventIds).filter { it.roleId in ministryRoleIdSet }
     }
 
-    private fun findRoleIdsByPerson(areaRoleIds: List<Uuid>): Map<Uuid, Set<Uuid>> = PersonRoleTable.selectAll()
-        .where { PersonRoleTable.roleId inList areaRoleIds }
+    private fun findRoleIdsByPerson(ministryRoleIds: List<Uuid>): Map<Uuid, Set<Uuid>> = PersonRoleTable.selectAll()
+        .where { PersonRoleTable.roleId inList ministryRoleIds }
         .groupBy({ it[PersonRoleTable.personId].value }, { it[PersonRoleTable.roleId].value })
         .mapValues { it.value.toSet() }
 
@@ -125,9 +127,9 @@ class AvailabilityPlanningRepository(
         .where { AvailabilityRequestCommentTable.requestId eq requestId }
         .associate { it[AvailabilityRequestCommentTable.personId].value to it[AvailabilityRequestCommentTable.comment] }
 
-    private fun findPreviousEvent(events: List<EventModel>, areaRoleIds: List<Uuid>): PlanningPreviousEventModel? {
+    private fun findPreviousEvent(events: List<EventModel>, ministryRoleIds: List<Uuid>): PlanningPreviousEventModel? {
         val firstStart = events.minOfOrNull { it.startTime } ?: return null
         return eventRepository.findLatestStartingBefore(firstStart)
-            ?.let { PlanningPreviousEventModel(it, findAssignments(listOf(it.id), areaRoleIds)) }
+            ?.let { PlanningPreviousEventModel(it, findAssignments(listOf(it.id), ministryRoleIds)) }
     }
 }

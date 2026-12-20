@@ -1,6 +1,6 @@
 package de.fegsb.event
 
-import de.fegsb.area.RoleTable
+import de.fegsb.ministry.RoleTable
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ReferenceOption
 import org.jetbrains.exposed.v1.core.Table

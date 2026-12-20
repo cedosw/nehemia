@@ -25,8 +25,8 @@ class PersonRoleController(private val personRoleRepository: PersonRoleRepositor
                 val replaced = personRoleRepository.replace(
                     roles.person.id,
                     call.receive<PersonRolesRequest>(),
-                ) { areaIds ->
-                    areaIds.forEach { call.requirePlanningPermission(it) }
+                ) { ministryIds ->
+                    ministryIds.forEach { call.requirePlanningPermission(it) }
                 }
                 call.respond(replaced)
             }.describeJson<PersonRolesRequest, List<PersonRoleModel>>(

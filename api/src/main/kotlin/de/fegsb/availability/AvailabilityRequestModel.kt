@@ -10,7 +10,7 @@ import kotlin.uuid.Uuid
 @Serializable
 data class AvailabilityRequestModel(
     val id: Uuid,
-    val areaId: Uuid,
+    val ministryId: Uuid,
     val title: String,
     val deadline: LocalDateTime,
     val createdByUserId: Uuid?,

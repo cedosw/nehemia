@@ -1,6 +1,6 @@
 @file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
 
-package de.fegsb.area
+package de.fegsb.ministry
 
 import de.fegsb.core.Controller
 import de.fegsb.core.describeJson
@@ -22,30 +22,34 @@ class RoleController(private val roleRepository: RoleRepository) :
     Controller {
     override fun registerRoutes(route: Route) {
         route.apply {
-            get<Areas.Area.Roles> { roles ->
-                call.respond(roleRepository.findByAreaId(roles.area.id))
+            get<Ministries.Ministry.Roles> { roles ->
+                call.respond(roleRepository.findByMinistryId(roles.ministry.id))
             }.describeJson<List<RoleModel>>("listRoles", HttpStatusCode.NotFound)
-            post<Areas.Area.Roles> { roles ->
-                call.requirePlanningPermission(roles.area.id)
-                val createdRole = roleRepository.create(roles.area.id, call.receive<RoleRequest>())
+            post<Ministries.Ministry.Roles> { roles ->
+                call.requirePlanningPermission(roles.ministry.id)
+                val createdRole = roleRepository.create(roles.ministry.id, call.receive<RoleRequest>())
                 call.respond(createdRole)
             }.describeJson<RoleRequest, RoleModel>(
                 "createRole",
                 HttpStatusCode.NotFound,
                 HttpStatusCode.Conflict,
             )
-            put<Areas.Area.Roles.Role> { role ->
-                call.requirePlanningPermission(role.roles.area.id)
-                val updatedRole = roleRepository.update(role.roles.area.id, role.roleId, call.receive<RoleRequest>())
+            put<Ministries.Ministry.Roles.Role> { role ->
+                call.requirePlanningPermission(role.roles.ministry.id)
+                val updatedRole = roleRepository.update(
+                    role.roles.ministry.id,
+                    role.roleId,
+                    call.receive<RoleRequest>(),
+                )
                 call.respond(updatedRole)
             }.describeJson<RoleRequest, RoleModel>(
                 "updateRole",
                 HttpStatusCode.NotFound,
                 HttpStatusCode.Conflict,
             )
-            delete<Areas.Area.Roles.Role> { role ->
-                call.requirePlanningPermission(role.roles.area.id)
-                val isDeleted = roleRepository.delete(role.roles.area.id, role.roleId)
+            delete<Ministries.Ministry.Roles.Role> { role ->
+                call.requirePlanningPermission(role.roles.ministry.id)
+                val isDeleted = roleRepository.delete(role.roles.ministry.id, role.roleId)
                 call.respond(mapOf("isDeleted" to isDeleted))
             }.describeJson<Map<String, Boolean>>("deleteRole", HttpStatusCode.Conflict)
         }

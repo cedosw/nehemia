@@ -1,12 +1,12 @@
 package de.fegsb.person
 
-import de.fegsb.area.AreaTable
-import de.fegsb.area.RoleTable
 import de.fegsb.core.ConflictException
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
 import de.fegsb.core.db.REFERENCE_VIOLATION_STATES
 import de.fegsb.core.db.UNIQUE_VIOLATION_STATE
+import de.fegsb.ministry.MinistryTable
+import de.fegsb.ministry.RoleTable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
@@ -31,10 +31,10 @@ class PersonRoleRepository {
     fun findByPersonIds(personIds: Collection<Uuid>): Map<Uuid, List<PersonRoleModel>> = transaction {
         PersonRoleTable
             .innerJoin(RoleTable)
-            .innerJoin(AreaTable)
+            .innerJoin(MinistryTable)
             .selectAll()
             .where { PersonRoleTable.personId inList personIds }
-            .orderBy(AreaTable.name)
+            .orderBy(MinistryTable.name)
             .orderBy(RoleTable.name)
             .groupBy({ it[PersonRoleTable.personId].value }, { it.toPersonRole() })
     }
@@ -42,13 +42,13 @@ class PersonRoleRepository {
     fun replace(
         personId: Uuid,
         request: PersonRolesRequest,
-        requireAllowedToChangeRolesIn: (areaIds: Set<Uuid>) -> Unit,
+        requireAllowedToChangeRolesIn: (ministryIds: Set<Uuid>) -> Unit,
     ): List<PersonRoleModel> = transaction {
         requirePersonExists(personId)
         val roleIds = request.roleIds.toSet()
         requireRolesExist(roleIds)
         val alreadyAssigned = currentRoleIds(personId)
-        requireAllowedToChangeRolesIn(findAreaIds((alreadyAssigned - roleIds) + (roleIds - alreadyAssigned)))
+        requireAllowedToChangeRolesIn(findMinistryIds((alreadyAssigned - roleIds) + (roleIds - alreadyAssigned)))
 
         PersonRoleTable.deleteWhere {
             (PersonRoleTable.personId eq personId) and (PersonRoleTable.roleId notInList roleIds)
@@ -78,9 +78,9 @@ class PersonRoleRepository {
         .map { it[PersonRoleTable.roleId].value }
         .toSet()
 
-    private fun findAreaIds(roleIds: Set<Uuid>): Set<Uuid> = RoleTable.selectAll()
+    private fun findMinistryIds(roleIds: Set<Uuid>): Set<Uuid> = RoleTable.selectAll()
         .where { RoleTable.id inList roleIds }
-        .map { it[RoleTable.areaId].value }
+        .map { it[RoleTable.ministryId].value }
         .toSet()
 
     private fun requirePersonExists(personId: Uuid) {
@@ -101,6 +101,6 @@ class PersonRoleRepository {
     private fun ResultRow.toPersonRole(): PersonRoleModel = PersonRoleModel(
         id = this[RoleTable.id].value,
         name = this[RoleTable.name],
-        area = PersonRoleAreaModel(id = this[AreaTable.id].value, name = this[AreaTable.name]),
+        ministry = PersonRoleMinistryModel(id = this[MinistryTable.id].value, name = this[MinistryTable.name]),
     )
 }

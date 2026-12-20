@@ -16,7 +16,7 @@ class UserAccountResolver(
             !adminEmail.isNullOrBlank() && identity.isEmailVerified &&
                 identity.email.equals(adminEmail, ignoreCase = true)
         val user = userRepository.signInWithAccount(identity, isAdmin = isAdmin)
-            ?: return AuthenticatedUser(userId = null, plannableAreaIds = emptySet(), hasAllPermissions = false)
+            ?: return AuthenticatedUser(userId = null, plannableMinistryIds = emptySet(), hasAllPermissions = false)
 
         if (user.status.isBlocked) {
             throw ForbiddenException(ProblemCode.NUTZER_GESPERRT, "The user is locked.")
@@ -24,7 +24,7 @@ class UserAccountResolver(
 
         return AuthenticatedUser(
             userId = user.id,
-            plannableAreaIds = planningPermissionRepository.findPlannableAreaIds(user.id),
+            plannableMinistryIds = planningPermissionRepository.findPlannableMinistryIds(user.id),
             hasAllPermissions = isAdmin,
         )
     }

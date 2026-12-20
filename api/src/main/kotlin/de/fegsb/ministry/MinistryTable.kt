@@ -1,7 +1,7 @@
-package de.fegsb.area
+package de.fegsb.ministry
 
 import de.fegsb.core.db.AbstractTable
 
-object AreaTable : AbstractTable("areas") {
+object MinistryTable : AbstractTable("ministries") {
     val name = varchar("name", 255).uniqueIndex()
 }

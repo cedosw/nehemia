@@ -1,4 +1,4 @@
-package de.fegsb.area
+package de.fegsb.ministry
 
 import kotlinx.serialization.Serializable
 

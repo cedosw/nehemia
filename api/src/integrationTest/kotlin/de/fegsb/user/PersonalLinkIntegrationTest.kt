@@ -2,13 +2,13 @@
 
 package de.fegsb.user
 
-import de.fegsb.area.AreaModel
-import de.fegsb.area.AreaRequest
-import de.fegsb.area.Areas
-import de.fegsb.area.RoleModel
-import de.fegsb.area.RoleRequest
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
+import de.fegsb.ministry.Ministries
+import de.fegsb.ministry.MinistryModel
+import de.fegsb.ministry.MinistryRequest
+import de.fegsb.ministry.RoleModel
+import de.fegsb.ministry.RoleRequest
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
@@ -236,10 +236,10 @@ class PersonalLinkIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldAllowPlannerOfAreaOfPersonToHandleLink() = testApp {
-        val area = createArea()
-        val person = createPersonWithRoleIn(area)
-        val planner = httpClientWithToken(createPlannerToken(listOf(area)))
+    fun shouldAllowPlannerOfMinistryOfPersonToHandleLink() = testApp {
+        val ministry = createMinistry()
+        val person = createPersonWithRoleIn(ministry)
+        val planner = httpClientWithToken(createPlannerToken(listOf(ministry)))
 
         val created = planner.post(PersonalLinks(person.id))
         expectThat(created.status).isEqualTo(HttpStatusCode.OK)
@@ -252,10 +252,10 @@ class PersonalLinkIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldRespondForbiddenForPlannerOfOtherAreaOnAllLinkEndpoints() = testApp {
-        val person = createPersonWithRoleIn(createArea())
+    fun shouldRespondForbiddenForPlannerOfOtherMinistryOnAllLinkEndpoints() = testApp {
+        val person = createPersonWithRoleIn(createMinistry())
         val link = httpClient.post(PersonalLinks(person.id)).body<PersonalLinkModel>()
-        val planner = httpClientWithToken(createPlannerToken(listOf(createArea())))
+        val planner = httpClientWithToken(createPlannerToken(listOf(createMinistry())))
 
         listOf(
             planner.post(PersonalLinks(person.id)),
@@ -268,7 +268,7 @@ class PersonalLinkIntegrationTest : BaseTest() {
     @Test
     fun shouldAllowOnlyAdminToHandleLinkOfPersonWithoutRole() = testApp {
         val person = createPerson()
-        val planner = httpClientWithToken(createPlannerToken(listOf(createArea())))
+        val planner = httpClientWithToken(createPlannerToken(listOf(createMinistry())))
 
         planner.post(PersonalLinks(person.id)).expectForbiddenWithoutPermission()
 
@@ -277,7 +277,7 @@ class PersonalLinkIntegrationTest : BaseTest() {
 
     @Test
     fun shouldRespondNotFoundForUnknownPersonToPlanner() = testApp {
-        val planner = httpClientWithToken(createPlannerToken(listOf(createArea())))
+        val planner = httpClientWithToken(createPlannerToken(listOf(createMinistry())))
 
         expectThat(planner.post(PersonalLinks(Uuid.random())).status).isEqualTo(HttpStatusCode.NotFound)
     }
@@ -297,12 +297,12 @@ class PersonalLinkIntegrationTest : BaseTest() {
         expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
     }
 
-    private suspend fun ApplicationTestBuilder.createArea(): AreaModel =
-        httpClient.post(Areas()) { setBody(AreaRequest("Bereich " + Uuid.random())) }.body()
+    private suspend fun ApplicationTestBuilder.createMinistry(): MinistryModel =
+        httpClient.post(Ministries()) { setBody(MinistryRequest("Bereich " + Uuid.random())) }.body()
 
-    private suspend fun ApplicationTestBuilder.createPersonWithRoleIn(area: AreaModel): PersonModel {
+    private suspend fun ApplicationTestBuilder.createPersonWithRoleIn(ministry: MinistryModel): PersonModel {
         val person = createPerson()
-        val role = httpClient.post(Areas.Area.Roles(Areas.Area(area.id, Areas()))) {
+        val role = httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
             setBody(RoleRequest("Rolle " + Uuid.random()))
         }.body<RoleModel>()
         httpClient.put(Persons.Person.Roles(Persons.Person(person.id, Persons()))) {
@@ -311,7 +311,7 @@ class PersonalLinkIntegrationTest : BaseTest() {
         return person
     }
 
-    private suspend fun ApplicationTestBuilder.createPlannerToken(plannableAreas: List<AreaModel>): String {
+    private suspend fun ApplicationTestBuilder.createPlannerToken(plannableMinistries: List<MinistryModel>): String {
         val person = createPerson()
         val accountId = Uuid.random()
         val email = faker.internet().emailAddress()
@@ -322,10 +322,10 @@ class PersonalLinkIntegrationTest : BaseTest() {
                 it[this.email] = email
                 it[status] = UserStatus.ACTIVE
             }
-            plannableAreas.forEach { area ->
+            plannableMinistries.forEach { ministry ->
                 PlanningPermissionTable.insert {
                     it[this.userId] = userId
-                    it[areaId] = EntityID(area.id, de.fegsb.area.AreaTable)
+                    it[ministryId] = EntityID(ministry.id, de.fegsb.ministry.MinistryTable)
                 }
             }
         }

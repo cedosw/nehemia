@@ -12,11 +12,11 @@ const val ADR = "Siehe docs/adr/0001-api-architektur-feature-pakete.md."
 const val TEST_ADR = "Siehe docs/adr/0002-teststrategie.md."
 
 val FEATURE_DEPENDENCIES: Map<String, Set<String>> = mapOf(
-    "area" to emptySet(),
-    "person" to setOf("area"),
-    "user" to setOf("person", "area"),
-    "event" to setOf("person", "area"),
-    "availability" to setOf("area", "event", "person", "user"),
+    "ministry" to emptySet(),
+    "person" to setOf("ministry"),
+    "user" to setOf("person", "ministry"),
+    "event" to setOf("person", "ministry"),
+    "availability" to setOf("ministry", "event", "person", "user"),
     "notification" to setOf("availability", "person", "user"),
     "song" to emptySet(),
     "media" to emptySet(),

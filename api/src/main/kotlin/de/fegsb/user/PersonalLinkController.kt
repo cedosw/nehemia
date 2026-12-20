@@ -45,7 +45,7 @@ class PersonalLinkController(
     }
 
     private fun requirePlanningPermissionForLinkOf(call: ApplicationCall, personId: Uuid) {
-        val areaIds = personRoleRepository.findByPersonId(personId).map { it.area.id }
-        call.requirePlanningPermissionInAnyOf(areaIds)
+        val ministryIds = personRoleRepository.findByPersonId(personId).map { it.ministry.id }
+        call.requirePlanningPermissionInAnyOf(ministryIds)
     }
 }
