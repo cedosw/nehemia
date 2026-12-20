@@ -10,7 +10,7 @@ function renderApp(initialUrl = '/') {
     return renderRouter('./src/app', { initialUrl })
 }
 
-function answerAsEmployees() {
+function answerAsPeople() {
     respondTo('GET', '/api/v1/me', ({ bearerToken }) => {
         if (bearerToken === 'link-anna' || bearerToken === 'device.anna') return { status: 200, body: anna }
         if (bearerToken === 'link-ben' || bearerToken === 'device.ben') return { status: 200, body: ben }
@@ -51,7 +51,7 @@ describe('Startbildschirm ohne Bindung', () => {
 
 describe('Gerät binden', () => {
     it('bindet das Gerät über den eingefügten Link und bleibt nach dem Neustart angemeldet', async () => {
-        answerAsEmployees()
+        answerAsPeople()
         const firstStart = await renderApp()
         await screen.findByText('Link einfügen')
 
@@ -72,7 +72,7 @@ describe('Gerät binden', () => {
     })
 
     it('bindet das Gerät beim Öffnen des Links in der App', async () => {
-        answerAsEmployees()
+        answerAsPeople()
 
         await renderApp('/l/link-anna')
 
@@ -81,7 +81,7 @@ describe('Gerät binden', () => {
     })
 
     it('nennt den Grund, wenn der Link nicht mehr gilt', async () => {
-        answerAsEmployees()
+        answerAsPeople()
 
         await renderApp('/l/widerrufen')
 
@@ -92,7 +92,7 @@ describe('Gerät binden', () => {
 
 describe('Gerät auf einen anderen Mitarbeiter umstellen', () => {
     it('fragt nach, meldet das alte Gerät ab und bindet neu', async () => {
-        answerAsEmployees()
+        answerAsPeople()
         await saveStoredDevice(annasDevice)
 
         await renderApp('/l/link-ben')
@@ -109,7 +109,7 @@ describe('Gerät auf einen anderen Mitarbeiter umstellen', () => {
     })
 
     it('lässt das Gerät unverändert, wenn die Rückfrage abgebrochen wird', async () => {
-        answerAsEmployees()
+        answerAsPeople()
         await saveStoredDevice(annasDevice)
 
         await renderApp('/l/link-ben')
@@ -124,7 +124,7 @@ describe('Gerät auf einen anderen Mitarbeiter umstellen', () => {
 
 describe('Umstellen, wenn das neue Binden scheitert', () => {
     it('vergisst das bereits abgemeldete alte Gerät', async () => {
-        answerAsEmployees()
+        answerAsPeople()
         respondTo('POST', '/api/v1/me/devices', problem(500, 'INTERNER_FEHLER'))
         await saveStoredDevice(annasDevice)
 
@@ -139,7 +139,7 @@ describe('Umstellen, wenn das neue Binden scheitert', () => {
 
 describe('Abmelden', () => {
     it('widerruft das Gerät und führt zum Startbildschirm', async () => {
-        answerAsEmployees()
+        answerAsPeople()
         await saveStoredDevice(annasDevice)
         await renderApp('/einstellungen')
         expect(await screen.findByText('Anna Muster')).toBeOnTheScreen()
@@ -156,7 +156,7 @@ describe('Abmelden', () => {
     })
 
     it('bleibt angemeldet, wenn das Abmelden am Netz scheitert', async () => {
-        answerAsEmployees()
+        answerAsPeople()
         respondTo('DELETE', '/api/v1/me/devices/current', { status: 503 })
         await saveStoredDevice(annasDevice)
         await renderApp('/einstellungen')

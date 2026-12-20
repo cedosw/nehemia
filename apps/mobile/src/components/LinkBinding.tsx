@@ -6,11 +6,11 @@ import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { useBinding } from '@/binding/BindingProvider'
-import type { Employee } from '@/api/deviceApi'
+import type { MeModel } from '@repo/api-client'
 
-type Step = { name: 'checking' } | { name: 'confirmingSwitch'; employee: Employee } | { name: 'binding' } | { name: 'failed'; message: string }
+type Step = { name: 'checking' } | { name: 'confirmingSwitch'; person: MeModel } | { name: 'binding' } | { name: 'failed'; message: string }
 
-function fullName({ firstName, lastName }: Employee) {
+function fullName({ firstName, lastName }: MeModel) {
     return `${firstName} ${lastName}`
 }
 
@@ -22,9 +22,9 @@ export function LinkBinding({ linkToken }: { linkToken: string }) {
     const isLoading = state.status === 'loading'
     const currentDevice = state.status === 'bound' ? state.device : undefined
 
-    async function bind(employee: Employee) {
+    async function bind(person: MeModel) {
         setStep({ name: 'binding' })
-        const outcome = await bindLink(linkToken, employee)
+        const outcome = await bindLink(linkToken, person)
         if (outcome.ok) {
             router.replace('/')
         } else {
@@ -40,9 +40,9 @@ export function LinkBinding({ linkToken }: { linkToken: string }) {
             if (!lookup.ok) {
                 setStep({ name: 'failed', message: lookup.message })
             } else if (currentDevice !== undefined) {
-                setStep({ name: 'confirmingSwitch', employee: lookup.employee })
+                setStep({ name: 'confirmingSwitch', person: lookup.person })
             } else {
-                await bind(lookup.employee)
+                await bind(lookup.person)
             }
         })()
         // eslint-disable-next-line react-hooks/exhaustive-deps -- läuft einmal, sobald der Zustand geladen ist
@@ -68,11 +68,11 @@ export function LinkBinding({ linkToken }: { linkToken: string }) {
             {step.name === 'confirmingSwitch' && currentDevice !== undefined && (
                 <ConfirmDialog
                     visible
-                    title={`Gerät auf ${fullName(step.employee)} umstellen?`}
-                    message={`Dieses Gerät gehört bisher zu ${fullName(currentDevice)}. Danach zeigt es nur noch die Termine von ${fullName(step.employee)}.`}
+                    title={`Gerät auf ${fullName(step.person)} umstellen?`}
+                    message={`Dieses Gerät gehört bisher zu ${fullName(currentDevice)}. Danach zeigt es nur noch die Termine von ${fullName(step.person)}.`}
                     confirmLabel="Umstellen"
                     cancelLabel="Abbrechen"
-                    onConfirm={() => void bind(step.employee)}
+                    onConfirm={() => void bind(step.person)}
                     onCancel={() => router.replace('/')}
                 />
             )}

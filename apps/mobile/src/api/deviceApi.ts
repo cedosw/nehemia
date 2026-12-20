@@ -32,9 +32,7 @@ function bearer(token: string) {
     return { Authorization: `Bearer ${token}` }
 }
 
-export type Employee = { firstName: string; lastName: string }
-
-export function fetchEmployee(bearerToken: string) {
+export function fetchMe(bearerToken: string) {
     return callApi(getMe({ baseUrl: apiBaseUrl, headers: bearer(bearerToken) }))
 }
 
