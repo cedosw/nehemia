@@ -25,7 +25,7 @@ class PersonPauseController(
         route.apply {
             put<Persons.Person.Pause> { pause ->
                 requirePlanningPermissionForPauseOf(call, pause.person.id)
-                val request = call.receive<PersonPauseRequest>()
+                val request = call.receive<PersonPauseRequest>().also { it.validate() }
                 call.respond(personPauseRepository.pause(pause.person.id, request.until))
             }.describeJson<PersonPauseRequest, PersonModel>("pausePerson", HttpStatusCode.NotFound)
             delete<Persons.Person.Pause> { pause ->
