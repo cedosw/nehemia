@@ -1,0 +1,230 @@
+'use client'
+
+import type { MyAvailabilityEventModel, MyAvailabilityRequestModel } from '@repo/api-client'
+import { Check } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
+import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
+import { saveAvailabilityAction, saveGeneralCommentAction, type AvailabilityAnswer, type SaveResult } from '../../actions'
+
+const commentSaveDelayMs = 600
+
+const answerOptions: { answer: AvailabilityAnswer; label: string; className: string; selectedClassName: string }[] = [
+    { answer: 'YES', label: 'Ja', className: 'text-verfuegbar-ja-foreground', selectedClassName: 'border-verfuegbar-ja-foreground bg-verfuegbar-ja text-verfuegbar-ja-foreground' },
+    {
+        answer: 'IF_NEEDED',
+        label: 'Wenn nötig',
+        className: 'text-verfuegbar-wenn-noetig-foreground',
+        selectedClassName: 'border-verfuegbar-wenn-noetig-foreground bg-verfuegbar-wenn-noetig text-verfuegbar-wenn-noetig-foreground',
+    },
+    { answer: 'NO', label: 'Nein', className: 'text-verfuegbar-nein-foreground', selectedClassName: 'border-verfuegbar-nein-foreground bg-verfuegbar-nein text-verfuegbar-nein-foreground' },
+]
+
+type EventEntry = { answer: AvailabilityAnswer | null; comment: string }
+
+type SaveStatus = { state: 'saving' } | { state: 'failed'; message: string; retry: () => void }
+
+function toEntry(event: MyAvailabilityEventModel): EventEntry {
+    return { answer: event.answer ?? null, comment: event.comment ?? '' }
+}
+
+function commentOrNull(comment: string) {
+    const trimmed = comment.trim()
+    return trimmed === '' ? null : trimmed
+}
+
+function eventTitle(event: MyAvailabilityEventModel) {
+    return event.name ?? event.type
+}
+
+function SaveNotice({ status }: { status: SaveStatus | undefined }) {
+    if (status?.state !== 'failed') {
+        return null
+    }
+    return (
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+            <span>Nicht gespeichert: {status.message}</span>
+            <Button type="button" variant="outline" className="h-11" onClick={status.retry}>
+                Erneut versuchen
+            </Button>
+        </div>
+    )
+}
+
+function AnswerButtons({ event, answer, onAnswer }: { event: MyAvailabilityEventModel; answer: AvailabilityAnswer | null; onAnswer: (answer: AvailabilityAnswer) => void }) {
+    return (
+        <div role="group" aria-label={`Verfügbarkeit für ${eventTitle(event)}`} className="flex gap-2">
+            {answerOptions.map((option) => {
+                const isSelected = answer === option.answer
+                return (
+                    <Button
+                        key={option.answer}
+                        type="button"
+                        variant="outline"
+                        aria-pressed={isSelected}
+                        className={cn('h-11 flex-1 px-1 text-base', option.className, isSelected && option.selectedClassName)}
+                        onClick={() => onAnswer(option.answer)}
+                    >
+                        {isSelected && <Check aria-hidden />}
+                        {option.label}
+                    </Button>
+                )
+            })}
+        </div>
+    )
+}
+
+export function Abfrage({ token, request }: { token: string; request: MyAvailabilityRequestModel }) {
+    const [entries, setEntries] = useState(() => Object.fromEntries(request.events.map((event) => [event.eventId, toEntry(event)])))
+    const [openCommentIds, setOpenCommentIds] = useState(() => new Set(request.events.filter((event) => event.comment).map((event) => event.eventId)))
+    const [generalComment, setGeneralComment] = useState(request.generalComment ?? '')
+    const [statuses, setStatuses] = useState<Record<string, SaveStatus | undefined>>({})
+    const saveQueues = useRef(new Map<string, Promise<unknown>>())
+    const commentTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
+
+    useEffect(() => {
+        const timers = commentTimers.current
+        return () => timers.forEach(clearTimeout)
+    }, [])
+
+    const plannerAsSubject = request.plannerName ?? 'dein Planer'
+    const plannerAsObject = request.plannerName ?? 'deinen Planer'
+    const plannerAsDativeObject = request.plannerName ?? 'deinem Planer'
+
+    const openCount = request.events.filter((event) => entries[event.eventId].answer === null).length
+    const nothingAnswered = openCount === request.events.length
+
+    function setStatus(key: string, status: SaveStatus | undefined) {
+        setStatuses((current) => ({ ...current, [key]: status }))
+    }
+
+    function save<T>(key: string, send: () => Promise<SaveResult<T>>) {
+        const attempt = () => {
+            setStatus(key, { state: 'saving' })
+            const previous = saveQueues.current.get(key) ?? Promise.resolve()
+            const finished = previous
+                .then(send)
+                .then((result) => setStatus(key, result.ok ? undefined : { state: 'failed', message: result.message, retry: attempt }))
+                .catch(() => setStatus(key, { state: 'failed', message: 'Das hat nicht geklappt. Bitte später erneut versuchen.', retry: attempt }))
+            saveQueues.current.set(key, finished)
+        }
+        attempt()
+    }
+
+    function cancelPendingCommentSave(key: string) {
+        clearTimeout(commentTimers.current.get(key))
+        commentTimers.current.delete(key)
+    }
+
+    function saveAvailability(eventId: string, answer: AvailabilityAnswer, comment: string) {
+        save(eventId, () => saveAvailabilityAction(token, eventId, answer, commentOrNull(comment)))
+    }
+
+    function selectAnswer(eventId: string, selected: AvailabilityAnswer) {
+        cancelPendingCommentSave(eventId)
+        setEntries((current) => ({ ...current, [eventId]: { ...current[eventId], answer: selected } }))
+        saveAvailability(eventId, selected, entries[eventId].comment)
+    }
+
+    function answerAll(answerForAll: AvailabilityAnswer) {
+        request.events.forEach((event) => selectAnswer(event.eventId, answerForAll))
+    }
+
+    function changeComment(eventId: string, comment: string) {
+        setEntries((current) => ({ ...current, [eventId]: { ...current[eventId], comment } }))
+        const currentAnswer = entries[eventId].answer
+        if (currentAnswer === null) {
+            return
+        }
+        cancelPendingCommentSave(eventId)
+        commentTimers.current.set(
+            eventId,
+            setTimeout(() => saveAvailability(eventId, currentAnswer, comment), commentSaveDelayMs),
+        )
+    }
+
+    function changeGeneralComment(comment: string) {
+        setGeneralComment(comment)
+        cancelPendingCommentSave('general')
+        commentTimers.current.set(
+            'general',
+            setTimeout(() => save('general', () => saveGeneralCommentAction(token, request.id, commentOrNull(comment))), commentSaveDelayMs),
+        )
+    }
+
+    return (
+        <div className="space-y-4">
+            <header className="space-y-1">
+                <h1 className="font-heading text-2xl">{request.title}</h1>
+                <p>
+                    Wann kannst du dabei sein? Frage von {plannerAsDativeObject}, bitte bis {formatDateWithWeekday(request.deadline)}.
+                </p>
+            </header>
+
+            <div
+                className={cn('sticky top-0 z-10 -mx-4 space-y-1 px-4 py-3', openCount === 0 ? 'bg-verfuegbar-ja text-verfuegbar-ja-foreground' : 'bg-primary text-primary-foreground')}
+                role="status"
+            >
+                <p className="font-medium">{openCount === 0 ? 'Fertig, alles beantwortet ✓' : `Noch ${openCount} ${openCount === 1 ? 'Termin' : 'Termine'} offen`}</p>
+                <p className="text-sm">Jede Antwort wird sofort gespeichert. Ändern geht auch nach der Frist, bis {plannerAsSubject} die Planung abschließt.</p>
+            </div>
+
+            {nothingAnswered && (
+                <p className="text-sm text-muted-foreground">
+                    Kannst du fast immer oder fast nie? Dann nur die Ausnahmen ändern.{' '}
+                    <Button type="button" variant="link" className="h-auto p-0" onClick={() => answerAll('YES')}>
+                        Alle auf Ja
+                    </Button>
+                    {' · '}
+                    <Button type="button" variant="link" className="h-auto p-0" onClick={() => answerAll('NO')}>
+                        Alle auf Nein
+                    </Button>
+                </p>
+            )}
+
+            <ul className="space-y-3">
+                {request.events.map((event) => {
+                    const entry = entries[event.eventId]
+                    const isCommentOpen = openCommentIds.has(event.eventId)
+                    return (
+                        <li key={event.eventId}>
+                            <Card className={cn('gap-3 p-4', entry.answer === null && 'border-2 border-primary')}>
+                                <div>
+                                    <p className="text-sm text-muted-foreground">
+                                        {formatDateWithWeekday(event.startTime)}, {formatTime(event.startTime)}
+                                    </p>
+                                    <h2 className="text-lg font-medium">{eventTitle(event)}</h2>
+                                    {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
+                                </div>
+                                <AnswerButtons event={event} answer={entry.answer} onAnswer={(selected) => selectAnswer(event.eventId, selected)} />
+                                {isCommentOpen ? (
+                                    <Textarea
+                                        aria-label={`Anmerkung zu ${eventTitle(event)}`}
+                                        value={entry.comment}
+                                        onChange={(changeEvent) => changeComment(event.eventId, changeEvent.target.value)}
+                                    />
+                                ) : (
+                                    <Button type="button" variant="ghost" className="h-11 justify-start" onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
+                                        ＋ Anmerkung
+                                    </Button>
+                                )}
+                                <SaveNotice status={statuses[event.eventId]} />
+                            </Card>
+                        </li>
+                    )
+                })}
+            </ul>
+
+            <div className="space-y-2">
+                <label htmlFor="allgemeiner-kommentar" className="font-medium">
+                    Noch etwas für {plannerAsObject}? (freiwillig)
+                </label>
+                <Textarea id="allgemeiner-kommentar" value={generalComment} onChange={(changeEvent) => changeGeneralComment(changeEvent.target.value)} />
+                <SaveNotice status={statuses.general} />
+            </div>
+        </div>
+    )
+}

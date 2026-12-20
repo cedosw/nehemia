@@ -13,6 +13,8 @@ const messagesByCode: Record<string, string> = {
     ROLLE_IN_VERWENDUNG: 'Die Rolle ist Personen oder Diensteinteilungen zugeordnet.',
     ROLLE_EXISTIERT_BEREITS: 'Eine Rolle mit diesem Namen gibt es in diesem Bereich schon.',
     DIENSTEINTEILUNG_EXISTIERT_BEREITS: 'Die Person ist für diese Rolle bei der Veranstaltung schon eingeteilt.',
+    LINK_UNGUELTIG: 'Dieser Link ist nicht mehr gültig. Frag bei deinem Planer nach einem neuen.',
+    ABFRAGE_ABGESCHLOSSEN: 'Diese Abfrage ist abgeschlossen.',
 }
 
 export function errorMessageFor(code: string | undefined) {

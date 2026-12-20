@@ -1,0 +1,45 @@
+import { getMe, listMyAvailabilityRequests } from '@repo/api-client'
+import Link from 'next/link'
+import { callApiWithoutSignIn } from '@/api/callApi'
+import { Card } from '@/components/ui/card'
+import { formatDateWithWeekday } from '@/lib/formatDate'
+import { AppHinweis } from './AppHinweis'
+import { LinkFehler } from './LinkFehler'
+import { linkOptions } from './linkOptions'
+
+export default async function UebersichtPage({ params }: PageProps<'/l/[token]'>) {
+    const { token } = await params
+    const options = linkOptions(token)
+    const [me, requests] = await Promise.all([callApiWithoutSignIn(getMe(options)), callApiWithoutSignIn(listMyAvailabilityRequests(options))])
+    if (!me.ok) {
+        return <LinkFehler failure={me.failure} />
+    }
+    if (!requests.ok) {
+        return <LinkFehler failure={requests.failure} />
+    }
+    return (
+        <div className="space-y-6">
+            <h1 className="font-heading text-2xl">Hallo {me.data.firstName}</h1>
+            {requests.data.length === 0 ? (
+                <p>Gerade keine offene Abfrage. Du bekommst Bescheid, sobald es eine neue gibt.</p>
+            ) : (
+                <ul className="space-y-3">
+                    {requests.data.map((request) => (
+                        <li key={request.id}>
+                            <Link href={`/l/${token}/abfrage/${request.id}`} className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                                <Card className="gap-1 p-4">
+                                    <span className="text-lg font-medium">{request.title}</span>
+                                    <span className="text-sm text-muted-foreground">bitte bis {formatDateWithWeekday(request.deadline)}</span>
+                                    <span className="text-sm">
+                                        {request.answeredEventCount} von {request.eventCount} beantwortet
+                                    </span>
+                                </Card>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <AppHinweis />
+        </div>
+    )
+}
