@@ -5,6 +5,8 @@ import de.fegsb.area.RoleTable
 import de.fegsb.core.ConflictException
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
+import de.fegsb.core.db.REFERENCE_VIOLATION_STATE
+import de.fegsb.core.db.UNIQUE_VIOLATION_STATE
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
@@ -18,9 +20,6 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-
-private const val UNIQUE_VIOLATION_STATE = "23505"
-private val REFERENCE_VIOLATION_STATES = setOf("23001", "23503")
 
 @OptIn(ExperimentalUuidApi::class)
 class PersonRoleRepository {
@@ -65,7 +64,7 @@ class PersonRoleRepository {
             throw when (exception.sqlState) {
                 UNIQUE_VIOLATION_STATE -> ConflictException("Roles of person $personId were changed concurrently.")
 
-                in REFERENCE_VIOLATION_STATES ->
+                REFERENCE_VIOLATION_STATE ->
                     InvalidRequestException("Person $personId or one of the roles no longer exists.")
 
                 else -> exception

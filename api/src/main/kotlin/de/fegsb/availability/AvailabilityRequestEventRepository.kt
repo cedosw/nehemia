@@ -1,6 +1,7 @@
 package de.fegsb.availability
 
 import de.fegsb.core.InvalidRequestException
+import de.fegsb.core.db.REFERENCE_VIOLATION_STATE
 import de.fegsb.event.EventTable
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
@@ -12,8 +13,6 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-
-private val REFERENCE_VIOLATION_STATES = setOf("23001", "23503")
 
 @OptIn(ExperimentalUuidApi::class)
 class AvailabilityRequestEventRepository {
@@ -39,7 +38,7 @@ class AvailabilityRequestEventRepository {
                 this[AvailabilityRequestEventTable.eventId] = EntityID(eventId, EventTable)
             }
         } catch (exception: ExposedSQLException) {
-            if (exception.sqlState !in REFERENCE_VIOLATION_STATES) throw exception
+            if (exception.sqlState != REFERENCE_VIOLATION_STATE) throw exception
             throw InvalidRequestException("One of the events no longer exists.")
         }
     }

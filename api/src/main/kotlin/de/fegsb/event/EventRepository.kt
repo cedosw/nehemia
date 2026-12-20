@@ -3,8 +3,11 @@ package de.fegsb.event
 import de.fegsb.core.EntityNotFoundException
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
@@ -27,6 +30,24 @@ class EventRepository {
         EventTable
             .selectAll()
             .where { EventTable.id eq id }
+            .map { it.toEvent() }
+            .firstOrNull()
+    }
+
+    fun findByIds(ids: Collection<Uuid>): List<EventModel> = transaction {
+        EventTable
+            .selectAll()
+            .where { EventTable.id inList ids }
+            .orderBy(EventTable.startTime)
+            .map { it.toEvent() }
+    }
+
+    fun findLatestStartingBefore(startTime: LocalDateTime): EventModel? = transaction {
+        EventTable
+            .selectAll()
+            .where { EventTable.startTime less startTime }
+            .orderBy(EventTable.startTime, SortOrder.DESC)
+            .limit(1)
             .map { it.toEvent() }
             .firstOrNull()
     }

@@ -5,6 +5,7 @@ package de.fegsb.user
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
 import de.fegsb.core.TokenIdentity
+import de.fegsb.core.db.UNIQUE_VIOLATION_STATE
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonRepository
@@ -25,8 +26,6 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.Uuid
-
-private const val UNIQUE_VIOLATION_STATE = "23505"
 
 class UserRepository(private val personRepository: PersonRepository) {
     fun findAll(): List<UserModel> = transaction {
