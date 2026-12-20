@@ -155,7 +155,7 @@ describe('Abfrage-Bildschirm', () => {
         expect(requests.find((request) => request.path.endsWith('/comment'))?.body).toEqual({ comment: 'Im Urlaub vom 17. bis 24.' })
     })
 
-    it('nennt ABFRAGE_ABGESCHLOSSEN beim Speichern und bietet erneutes Versuchen an', async () => {
+    it('nennt ABFRAGE_ABGESCHLOSSEN beim Speichern ohne erneuten Versuch', async () => {
         respondTo('GET', '/api/v1/me/availability-requests/r1', { status: 200, body: detail() })
         respondTo('PUT', '/api/v1/me/availabilities/e1', problem(409, 'ABFRAGE_ABGESCHLOSSEN'))
         await renderApp('/abfrage/r1')
@@ -163,7 +163,7 @@ describe('Abfrage-Bildschirm', () => {
         await fireEvent.press(await screen.findByLabelText('Ja, Gottesdienst 3. Mai'))
 
         expect(await screen.findByText(/Nicht gespeichert: Diese Abfrage ist abgeschlossen/)).toBeOnTheScreen()
-        expect(screen.getByText('Erneut versuchen')).toBeOnTheScreen()
+        expect(screen.queryByText('Erneut versuchen')).not.toBeOnTheScreen()
     })
 
     it('nennt ABFRAGE_ABGESCHLOSSEN beim Öffnen', async () => {

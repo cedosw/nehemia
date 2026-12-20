@@ -4,7 +4,7 @@ import { messageFor } from '@/api/errorMessages'
 
 const commentSaveDelayMs = 600
 
-export type SaveStatus = { state: 'saving' } | { state: 'failed'; message: string; retry: () => void }
+export type SaveStatus = { state: 'saving' } | { state: 'failed'; message: string; canRetry: boolean; retry: () => void }
 
 export function useAutosave() {
     const [statuses, setStatuses] = useState<Record<string, SaveStatus | undefined>>({})
@@ -38,7 +38,15 @@ export function useAutosave() {
                 const previous = queues.current.get(key) ?? Promise.resolve()
                 queues.current.set(
                     key,
-                    previous.then(send).then((outcome) => setStatusIfLatest(outcome.ok ? undefined : { state: 'failed', message: messageFor(outcome.failure), retry: attempt }))
+                    previous
+                        .then(send)
+                        .then((outcome) =>
+                            setStatusIfLatest(
+                                outcome.ok
+                                    ? undefined
+                                    : { state: 'failed', message: messageFor(outcome.failure), canRetry: outcome.failure.code !== 'ABFRAGE_ABGESCHLOSSEN', retry: attempt }
+                            )
+                        )
                 )
             }
             attempt()
