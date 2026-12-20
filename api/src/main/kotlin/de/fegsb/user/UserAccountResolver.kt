@@ -15,7 +15,7 @@ class UserAccountResolver(
         val isAdmin =
             !adminEmail.isNullOrBlank() && identity.isEmailVerified &&
                 identity.email.equals(adminEmail, ignoreCase = true)
-        val user = userRepository.signInWithAccount(identity, registerIfMissing = isAdmin)
+        val user = userRepository.signInWithAccount(identity, isAdmin = isAdmin)
             ?: return AuthenticatedUser(userId = null, plannableAreaIds = emptySet(), hasAllPermissions = false)
 
         if (user.status.isBlocked) {
