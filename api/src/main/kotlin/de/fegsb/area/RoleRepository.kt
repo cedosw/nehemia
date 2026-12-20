@@ -4,6 +4,7 @@ import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
+import de.fegsb.core.db.REFERENCE_VIOLATION_STATE
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
@@ -16,8 +17,6 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-
-private val REFERENCE_VIOLATION_STATES = setOf("23001", "23503")
 
 @OptIn(ExperimentalUuidApi::class)
 class RoleRepository {
@@ -57,7 +56,7 @@ class RoleRepository {
         try {
             RoleTable.deleteWhere { (RoleTable.id eq id) and (RoleTable.areaId eq areaId) } == 1
         } catch (exception: ExposedSQLException) {
-            if (exception.sqlState !in REFERENCE_VIOLATION_STATES) throw exception
+            if (exception.sqlState != REFERENCE_VIOLATION_STATE) throw exception
             throw ProblemException(ProblemCode.ROLLE_IN_VERWENDUNG, "Role $id is in use.")
         }
     }

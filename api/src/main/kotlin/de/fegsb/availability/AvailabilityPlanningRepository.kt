@@ -3,27 +3,29 @@ package de.fegsb.availability
 import de.fegsb.area.AreaTable
 import de.fegsb.area.RoleTable
 import de.fegsb.event.EventAssignmentModel
-import de.fegsb.event.EventAssignmentTable
+import de.fegsb.event.EventAssignmentRepository
 import de.fegsb.event.EventModel
-import de.fegsb.event.EventTable
+import de.fegsb.event.EventRepository
 import de.fegsb.person.PersonRoleAreaModel
 import de.fegsb.person.PersonRoleModel
 import de.fegsb.person.PersonRoleTable
 import de.fegsb.person.PersonStatus
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
-import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
-import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-class AvailabilityPlanningRepository(private val availabilityRequestRepository: AvailabilityRequestRepository) {
+class AvailabilityPlanningRepository(
+    private val availabilityRequestRepository: AvailabilityRequestRepository,
+    private val eventRepository: EventRepository,
+    private val eventAssignmentRepository: EventAssignmentRepository,
+) {
     private val warningCalculator = PlanningWarningCalculator()
 
     fun getPlanning(requestId: Uuid, requireAllowedToPlan: (areaId: Uuid) -> Unit): AvailabilityPlanningModel =
@@ -32,7 +34,7 @@ class AvailabilityPlanningRepository(private val availabilityRequestRepository: 
             val areaName = AreaTable.selectAll().where { AreaTable.id eq request.areaId }.first()[AreaTable.name]
             val areaRoles = RoleTable.selectAll().where { RoleTable.areaId eq request.areaId }.toList()
             val areaRoleIds = areaRoles.map { it[RoleTable.id].value }
-            val events = findEvents(request.eventIds)
+            val events = eventRepository.findByIds(request.eventIds)
             val assignments = findAssignments(request.eventIds, areaRoleIds)
             val roleIdsByPerson = findRoleIdsByPerson(areaRoleIds)
             val assignedPersonIds = assignments.map { it.personId }.toSet()
@@ -81,17 +83,8 @@ class AvailabilityPlanningRepository(private val availabilityRequestRepository: 
             )
         }
 
-    private fun findEvents(eventIds: List<Uuid>): List<EventModel> = EventTable.selectAll()
-        .where { EventTable.id inList eventIds }
-        .orderBy(EventTable.startTime)
-        .map { it.toEvent() }
-
     private fun findAssignments(eventIds: List<Uuid>, areaRoleIds: List<Uuid>): List<EventAssignmentModel> =
-        EventAssignmentTable.selectAll()
-            .where {
-                (EventAssignmentTable.eventId inList eventIds) and (EventAssignmentTable.roleId inList areaRoleIds)
-            }
-            .map { it.toEventAssignment() }
+        eventAssignmentRepository.findByEventIds(eventIds).filter { it.roleId in areaRoleIds }
 
     private fun findRoleIdsByPerson(areaRoleIds: List<Uuid>): Map<Uuid, Set<Uuid>> = PersonRoleTable.selectAll()
         .where { PersonRoleTable.roleId inList areaRoleIds }
@@ -126,31 +119,7 @@ class AvailabilityPlanningRepository(private val availabilityRequestRepository: 
 
     private fun findPreviousEvent(events: List<EventModel>, areaRoleIds: List<Uuid>): PlanningPreviousEventModel? {
         val firstStart = events.minOfOrNull { it.startTime } ?: return null
-        return EventTable.selectAll()
-            .where { EventTable.startTime less firstStart }
-            .orderBy(EventTable.startTime, SortOrder.DESC)
-            .limit(1)
-            .map { it.toEvent() }
-            .firstOrNull()
+        return eventRepository.findLatestStartingBefore(firstStart)
             ?.let { PlanningPreviousEventModel(it, findAssignments(listOf(it.id), areaRoleIds)) }
     }
-
-    private fun ResultRow.toEventAssignment() = EventAssignmentModel(
-        eventId = this[EventAssignmentTable.eventId].value,
-        personId = this[EventAssignmentTable.personId].value,
-        roleId = this[EventAssignmentTable.roleId].value,
-    )
-
-    private fun ResultRow.toEvent() = EventModel(
-        id = this[EventTable.id].value,
-        name = this[EventTable.name],
-        type = this[EventTable.type],
-        startTime = this[EventTable.startTime],
-        endTime = this[EventTable.endTime],
-        location = this[EventTable.location],
-        description = this[EventTable.description],
-        sequence = this[EventTable.sequence],
-        createdAt = this[EventTable.createdAt],
-        updatedAt = this[EventTable.updatedAt],
-    )
 }

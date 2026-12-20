@@ -5,11 +5,14 @@ import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.InvalidRequestException
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
+import de.fegsb.core.db.REFERENCE_VIOLATION_STATE
+import de.fegsb.core.db.UNIQUE_VIOLATION_STATE
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
@@ -18,9 +21,6 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-private const val UNIQUE_VIOLATION_STATE = "23505"
-private val REFERENCE_VIOLATION_STATES = setOf("23001", "23503")
-
 @OptIn(ExperimentalUuidApi::class)
 class EventAssignmentRepository {
     fun findByEventId(eventId: Uuid): List<EventAssignmentModel> = transaction {
@@ -28,6 +28,13 @@ class EventAssignmentRepository {
         EventAssignmentTable
             .selectAll()
             .where { EventAssignmentTable.eventId eq eventId }
+            .map { it.toEventAssignment() }
+    }
+
+    fun findByEventIds(eventIds: Collection<Uuid>): List<EventAssignmentModel> = transaction {
+        EventAssignmentTable
+            .selectAll()
+            .where { EventAssignmentTable.eventId inList eventIds }
             .map { it.toEventAssignment() }
     }
 
@@ -65,7 +72,7 @@ class EventAssignmentRepository {
             throw when (exception.sqlState) {
                 UNIQUE_VIOLATION_STATE -> assignmentAlreadyExists(request)
 
-                in REFERENCE_VIOLATION_STATES ->
+                REFERENCE_VIOLATION_STATE ->
                     InvalidRequestException("Person ${request.personId} or role ${request.roleId} no longer exists.")
 
                 else -> exception
