@@ -5,9 +5,11 @@ package de.fegsb.user
 import de.fegsb.core.ConflictException
 import de.fegsb.core.Controller
 import de.fegsb.core.EntityNotFoundException
+import de.fegsb.core.authenticatedUserId
 import de.fegsb.core.describeJson
 import de.fegsb.core.requireAllPermissions
 import io.ktor.http.*
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.*
 import io.ktor.server.resources.*
 import io.ktor.server.resources.post
@@ -16,6 +18,7 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.Route
 import io.ktor.utils.io.ExperimentalKtorApi
 import org.koin.core.component.KoinComponent
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalKtorApi::class)
 class UserController(private val userRepository: UserRepository) :
@@ -46,9 +49,10 @@ class UserController(private val userRepository: UserRepository) :
             put<Users.User> { user ->
                 call.requireAllPermissions()
                 val updateUserRequest = call.receive<UserRequest>()
+                call.requireNotLockingOrArchivingSelf(user.id, updateUserRequest.status)
                 val updatedUser = userRepository.update(user.id, updateUserRequest)
                 call.respond(updatedUser)
-            }.describeJson<UserRequest, UserModel>("updateUser", HttpStatusCode.NotFound)
+            }.describeJson<UserRequest, UserModel>("updateUser", HttpStatusCode.NotFound, HttpStatusCode.Conflict)
             delete<Users.User> { user ->
                 call.requireAllPermissions()
                 val isDeleted = userRepository.deleteById(user.id)
@@ -56,5 +60,11 @@ class UserController(private val userRepository: UserRepository) :
                 call.respond(mapOf("isDeleted" to isDeleted))
             }.describeJson<Map<String, Boolean>>("deleteUser")
         }
+    }
+}
+
+private fun ApplicationCall.requireNotLockingOrArchivingSelf(userId: Uuid, newStatus: UserStatus) {
+    if (userId == authenticatedUserId() && newStatus.isBlocked) {
+        throw ConflictException("Users may not lock or archive themselves.")
     }
 }
