@@ -7,17 +7,17 @@ const FARBUTILITIES =
   "bg|text|border|border-[xylrtbse]|ring|ring-offset|outline|fill|stroke|from|via|to|divide|decoration|accent|caret|shadow|inset-shadow|placeholder";
 
 const FESTER_FARBWERT_IN_KLAMMERN = new RegExp(
-  `^(?:${FARBUTILITIES})-\\[(?:color:)?(?:#|rgba?\\(|hsla?\\(|hwb\\(|lab\\(|lch\\(|oklab\\(|oklch\\(|color\\()`,
+  `^(?:${FARBUTILITIES})-\\[(?:color:)?(?:[^\\]]*#|rgba?\\(|hsla?\\(|hwb\\(|lab\\(|lch\\(|oklab\\(|oklch\\(|color\\()`,
 );
 const STANDARDPALETTE_KLASSE = new RegExp(
-  `^(?:${FARBUTILITIES})-(?:${STANDARDPALETTE})(?:-\\d{2,3})?(?:/\\d+)?$`,
+  `^(?:${FARBUTILITIES})-(?:${STANDARDPALETTE})(?:-\\d{2,3})?(?:/(?:\\d+|\\[[^\\]]*\\]))?$`,
 );
 const FARBEIGENSCHAFT_IN_STYLE =
-  /^(?:color|background|backgroundColor|fill|stroke|accentColor|caretColor|.*Color)$/;
+  /^(?:color|background|fill|stroke|.*Color)$/;
 
 const KLASSENFUNKTIONEN = new Set(["cn", "cva", "clsx", "twMerge"]);
 
-function ohneVarianten(klasse) {
+function ohneVariantenUndImportant(klasse) {
   let tiefe = 0;
   let start = 0;
   for (let i = 0; i < klasse.length; i++) {
@@ -29,7 +29,7 @@ function ohneVarianten(klasse) {
 }
 
 function istFesteFarbklasse(klasse) {
-  const utility = ohneVarianten(klasse);
+  const utility = ohneVariantenUndImportant(klasse);
   return FESTER_FARBWERT_IN_KLAMMERN.test(utility) || STANDARDPALETTE_KLASSE.test(utility);
 }
 
@@ -39,7 +39,7 @@ function enthaeltFesteFarbklasse(text) {
 
 function istInKlassenkontext(node) {
   for (let aktuell = node.parent; aktuell; aktuell = aktuell.parent) {
-    if (aktuell.type === "JSXAttribute" && aktuell.name.name === "className") return true;
+    if (aktuell.type === "JSXAttribute" && /(?:^className|ClassName)$/.test(aktuell.name.name)) return true;
     if (
       aktuell.type === "CallExpression" &&
       aktuell.callee.type === "Identifier" &&

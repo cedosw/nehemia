@@ -23,6 +23,8 @@ describe("Lint-Regel nur-farb-tokens", () => {
     ["Standardpalette", komponente("text-blue-600")],
     ["Standardpalette mit Präfixen", komponente("md:hover:bg-gray-100")],
     ["Standardpalette mit Deckkraft", komponente("bg-red-500/50")],
+    ["Schatten mit Farbwert", komponente("shadow-[0_0_4px_#f00]")],
+    ["Deckkraft in Klammern", komponente("bg-red-500/[0.5]")],
     ["weiß", komponente("bg-white")],
     ["cn-Aufruf", `export const k = cn("p-2", cond && "text-red-500");`],
     ["cva-Aufruf", `export const v = cva("p-2", { variants: { a: { b: "border-green-300" } } });`],
