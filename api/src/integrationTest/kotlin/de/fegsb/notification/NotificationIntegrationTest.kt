@@ -8,10 +8,12 @@ import de.fegsb.area.Areas
 import de.fegsb.area.RoleModel
 import de.fegsb.area.RoleRequest
 import de.fegsb.availability.AvailabilityAnswer
+import de.fegsb.availability.AvailabilityPlanningModel
 import de.fegsb.availability.AvailabilityRequestCreateRequest
 import de.fegsb.availability.AvailabilityRequestModel
 import de.fegsb.availability.AvailabilityRequests
 import de.fegsb.availability.AvailabilityTable
+import de.fegsb.availability.NotificationChannel
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemDetailsModel
 import de.fegsb.event.EventModel
@@ -45,6 +47,7 @@ import jakarta.mail.internet.MimeMultipart
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.insert
@@ -62,6 +65,7 @@ import strikt.assertions.isNotNull
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -74,6 +78,9 @@ class NotificationIntegrationTest : BaseTest() {
 
         val request = createRequest(setup)
 
+        expectThat(notificationsOf(withEmailAndLink, expectedCount = 1)).containsExactlyInAnyOrder(
+            Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.EMAIL, NotificationResult.SENT),
+        )
         val mails = TestMailServer.messagesTo(withEmailAndLink.emailAddresses.single())
         expectThat(mails).hasSize(1)
         expectThat(mails.single().plainText()) {
@@ -82,9 +89,6 @@ class NotificationIntegrationTest : BaseTest() {
             contains("1 Veranstaltung")
             contains(withEmailAndLink.firstName)
         }
-        expectThat(notificationsOf(withEmailAndLink)).containsExactlyInAnyOrder(
-            Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.EMAIL, NotificationResult.SENT),
-        )
     }
 
     @Test
@@ -96,13 +100,13 @@ class NotificationIntegrationTest : BaseTest() {
 
         createRequest(setup)
 
+        expectThat(notificationsOf(withoutLink, expectedCount = 1)).containsExactlyInAnyOrder(
+            Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.MANUAL, NotificationResult.NOT_SENT),
+        )
+        expectThat(notificationsOf(withoutEmail, expectedCount = 1)).containsExactlyInAnyOrder(
+            Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.MANUAL, NotificationResult.NOT_SENT),
+        )
         expectThat(TestMailServer.messagesTo(withoutLink.emailAddresses.single())).isEmpty()
-        expectThat(notificationsOf(withoutLink)).containsExactlyInAnyOrder(
-            Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.MANUAL, NotificationResult.NOT_SENT),
-        )
-        expectThat(notificationsOf(withoutEmail)).containsExactlyInAnyOrder(
-            Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.MANUAL, NotificationResult.NOT_SENT),
-        )
     }
 
     @Test
@@ -115,17 +119,21 @@ class NotificationIntegrationTest : BaseTest() {
         val openWithoutLink = createPerson(setup.role, email = uniqueEmail())
         val request = createRequest(setup)
         answer(answered, setup.event)
+        notificationsOf(open, expectedCount = 1)
+        notificationsOf(answered, expectedCount = 1)
+        notificationsOf(openWithoutLink, expectedCount = 1)
 
         val response = httpClient.post(AvailabilityRequestReminders(request.id))
 
         expectThat(response.status).isEqualTo(HttpStatusCode.OK)
         expectThat(response.body<ReminderModel>()).isEqualTo(ReminderModel(emailCount = 1, manualCount = 1))
+        expectThat(notificationsOf(open, expectedCount = 2)).contains(
+            Triple(NotificationKind.REMINDER, NotificationChannel.EMAIL, NotificationResult.SENT),
+        )
+        notificationsOf(openWithoutLink, expectedCount = 2)
         expectThat(TestMailServer.messagesTo(open.emailAddresses.single())).hasSize(2)
         expectThat(TestMailServer.messagesTo(answered.emailAddresses.single())).hasSize(1)
         expectThat(TestMailServer.messagesTo(openWithoutLink.emailAddresses.single())).isEmpty()
-        expectThat(notificationsOf(open)).contains(
-            Triple(NotificationKind.REMINDER, NotificationChannel.EMAIL, NotificationResult.SENT),
-        )
     }
 
     @Test
@@ -203,12 +211,37 @@ class NotificationIntegrationTest : BaseTest() {
 
         createRequest(setup)
 
-        val entries = transaction {
-            NotificationTable.selectAll().where { NotificationTable.personId eq person.id }.toList()
+        awaitNotificationRows(person, expectedCount = 1)
+        val entry = transaction {
+            NotificationTable.selectAll().where { NotificationTable.personId eq person.id }.single()
         }
-        expectThat(entries).hasSize(1)
-        expectThat(entries.single()[NotificationTable.result]).isEqualTo(NotificationResult.FAILED)
-        expectThat(entries.single()[NotificationTable.error]).isNotNull()
+        expectThat(entry[NotificationTable.result]).isEqualTo(NotificationResult.FAILED)
+        expectThat(entry[NotificationTable.error]).isNotNull()
+    }
+
+    @Test
+    fun shouldShowChannelPerPersonInPlanning() = testApp {
+        val setup = createSetup()
+        val withEmailAndLink = createPerson(setup.role, email = uniqueEmail())
+        createLink(withEmailAndLink)
+        val withoutLink = createPerson(setup.role, email = uniqueEmail())
+        val withoutEmail = createPerson(setup.role, email = null)
+        createLink(withoutEmail)
+        val request = createRequest(setup)
+
+        val response = httpClient.get(
+            AvailabilityRequests.Request.Planning(AvailabilityRequests.Request(request.id, AvailabilityRequests())),
+        )
+
+        expectThat(response.status).isEqualTo(HttpStatusCode.OK)
+        val channelByPersonId = response.body<AvailabilityPlanningModel>().persons.associate { it.id to it.channel }
+        expectThat(channelByPersonId).isEqualTo(
+            mapOf(
+                withEmailAndLink.id to NotificationChannel.EMAIL,
+                withoutLink.id to NotificationChannel.MANUAL,
+                withoutEmail.id to NotificationChannel.MANUAL,
+            ),
+        )
     }
 
     private fun MimeMessage.plainText(): String = ((content as MimeMultipart).getBodyPart(0).content as String)
@@ -217,10 +250,26 @@ class NotificationIntegrationTest : BaseTest() {
 
     private fun notificationsOf(
         person: PersonModel,
-    ): List<Triple<NotificationKind, NotificationChannel, NotificationResult>> = transaction {
-        NotificationTable.selectAll().where { NotificationTable.personId eq person.id }.map {
+        expectedCount: Int,
+    ): List<Triple<NotificationKind, NotificationChannel, NotificationResult>> =
+        awaitNotificationRows(person, expectedCount).map {
             Triple(it[NotificationTable.kind], it[NotificationTable.channel], it[NotificationTable.result])
         }
+
+    private fun awaitNotificationRows(person: PersonModel, expectedCount: Int): List<ResultRow> {
+        val deadline = System.nanoTime() + BACKGROUND_SENDING_TIMEOUT.inWholeNanoseconds
+        while (true) {
+            val rows = transaction {
+                NotificationTable.selectAll().where { NotificationTable.personId eq person.id }.toList()
+            }
+            if (rows.size >= expectedCount || System.nanoTime() > deadline) return rows
+            Thread.sleep(POLL_INTERVAL_MILLIS)
+        }
+    }
+
+    private companion object {
+        val BACKGROUND_SENDING_TIMEOUT = 10.seconds
+        const val POLL_INTERVAL_MILLIS = 50L
     }
 
     private class Setup(val area: AreaModel, val role: RoleModel, val event: EventModel)

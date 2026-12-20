@@ -21,6 +21,7 @@ import de.fegsb.event.EventController
 import de.fegsb.event.EventRepository
 import de.fegsb.notification.MailSender
 import de.fegsb.notification.NotificationController
+import de.fegsb.notification.NotificationDispatcher
 import de.fegsb.notification.NotificationRepository
 import de.fegsb.notification.NotificationService
 import de.fegsb.notification.SmtpMailSender
@@ -42,9 +43,11 @@ import de.fegsb.user.UserLinkResolver
 import de.fegsb.user.UserRepository
 import io.ktor.server.application.*
 import io.ktor.server.config.*
+import kotlinx.coroutines.cancel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
+import org.koin.dsl.onClose
 import org.koin.ktor.plugin.Koin
 import org.koin.logger.slf4jLogger
 import kotlin.uuid.ExperimentalUuidApi
@@ -92,7 +95,9 @@ val appModule = module {
             ),
         )
     }
+    single { createBackgroundScope() } onClose { it?.cancel() }
     singleOf(::NotificationRepository)
+    singleOf(::NotificationDispatcher)
     singleOf(::NotificationService) { bind<AvailabilityRequestStartedListener>() }
     singleOf(::NotificationController) { bind<Controller>() }
 

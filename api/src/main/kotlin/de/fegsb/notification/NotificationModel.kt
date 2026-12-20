@@ -1,5 +1,6 @@
 package de.fegsb.notification
 
+import de.fegsb.availability.NotificationChannel
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
