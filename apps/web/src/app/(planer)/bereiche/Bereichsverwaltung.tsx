@@ -7,19 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import {
-    createAreaAction,
-    createRoleAction,
-    deleteAreaAction,
-    deleteRoleAction,
-    renameAreaAction,
-    updateRoleAction,
-    type ActionResult,
-} from './actions'
+import { createAreaAction, createRoleAction, deleteAreaAction, deleteRoleAction, renameAreaAction, updateRoleAction, type ActionResult } from './actions'
 
 export type AreaWithRoles = { area: AreaModel; roles: RoleModel[] }
 
-type Perform = <T>(request: Promise<ActionResult<T>>, onSuccess: (data: T) => void) => Promise<boolean>
+type RunAction = <T>(request: Promise<ActionResult<T>>, onSuccess: (data: T) => void) => Promise<boolean>
 
 function NameForm({
     label,
@@ -45,13 +37,7 @@ function NameForm({
                 }
             }}
         >
-            <Input
-                aria-label={label}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                className="w-56"
-                required
-            />
+            <Input aria-label={label} value={name} onChange={(event) => setName(event.target.value)} className="w-56" required />
             <Button type="submit" variant="secondary">
                 {submitLabel}
             </Button>
@@ -64,20 +50,10 @@ function NameForm({
     )
 }
 
-function RoleRow({
-    role,
-    perform,
-    onChanged,
-    onDeleted,
-}: {
-    role: RoleModel
-    perform: Perform
-    onChanged: (role: RoleModel) => void
-    onDeleted: () => void
-}) {
+function RoleRow({ role, runAction, onChanged, onDeleted }: { role: RoleModel; runAction: RunAction; onChanged: (role: RoleModel) => void; onDeleted: () => void }) {
     const [isRenaming, setIsRenaming] = useState(false)
     const update = (changes: { name: string; mandatory: boolean }) =>
-        perform(updateRoleAction(role.areaId, role.id, changes), (updated) => {
+        runAction(updateRoleAction(role.areaId, role.id, changes), (updated) => {
             onChanged(updated)
             setIsRenaming(false)
         })
@@ -95,11 +71,7 @@ function RoleRow({
                 <>
                     <span className="min-w-32 font-medium">{role.name}</span>
                     <label className="flex items-center gap-2 text-sm">
-                        <Checkbox
-                            aria-label={`${role.name} ist Pflichtrolle`}
-                            checked={role.mandatory}
-                            onCheckedChange={(mandatory) => update({ name: role.name, mandatory })}
-                        />
+                        <Checkbox aria-label={`${role.name} ist Pflichtrolle`} checked={role.mandatory} onCheckedChange={(mandatory) => update({ name: role.name, mandatory })} />
                         Pflichtrolle
                     </label>
                     <Button variant="ghost" onClick={() => setIsRenaming(true)} aria-label={`Rolle ${role.name} umbenennen`}>
@@ -109,7 +81,7 @@ function RoleRow({
                         variant="ghost"
                         className="text-destructive"
                         aria-label={`Rolle ${role.name} löschen`}
-                        onClick={() => perform(deleteRoleAction(role.areaId, role.id), onDeleted)}
+                        onClick={() => runAction(deleteRoleAction(role.areaId, role.id), onDeleted)}
                     >
                         Löschen
                     </Button>
@@ -119,17 +91,7 @@ function RoleRow({
     )
 }
 
-function AreaCard({
-    entry,
-    perform,
-    onChange,
-    onDeleted,
-}: {
-    entry: AreaWithRoles
-    perform: Perform
-    onChange: (entry: AreaWithRoles) => void
-    onDeleted: () => void
-}) {
+function AreaCard({ entry, runAction, onChange, onDeleted }: { entry: AreaWithRoles; runAction: RunAction; onChange: (entry: AreaWithRoles) => void; onDeleted: () => void }) {
     const { area, roles } = entry
     const [isRenaming, setIsRenaming] = useState(false)
     return (
@@ -141,7 +103,7 @@ function AreaCard({
                         initialName={area.name}
                         submitLabel="Speichern"
                         onSubmit={(name) =>
-                            perform(renameAreaAction(area.id, name), (renamed) => {
+                            runAction(renameAreaAction(area.id, name), (renamed) => {
                                 onChange({ area: renamed, roles })
                                 setIsRenaming(false)
                             })
@@ -158,7 +120,7 @@ function AreaCard({
                             variant="ghost"
                             className="text-destructive"
                             aria-label={`Bereich ${area.name} löschen`}
-                            onClick={() => perform(deleteAreaAction(area.id), onDeleted)}
+                            onClick={() => runAction(deleteAreaAction(area.id), onDeleted)}
                         >
                             Löschen
                         </Button>
@@ -171,10 +133,8 @@ function AreaCard({
                         <RoleRow
                             key={role.id}
                             role={role}
-                            perform={perform}
-                            onChanged={(changed) =>
-                                onChange({ area, roles: roles.map((r) => (r.id === changed.id ? changed : r)) })
-                            }
+                            runAction={runAction}
+                            onChanged={(changed) => onChange({ area, roles: roles.map((r) => (r.id === changed.id ? changed : r)) })}
                             onDeleted={() => onChange({ area, roles: roles.filter((r) => r.id !== role.id) })}
                         />
                     ))}
@@ -182,11 +142,7 @@ function AreaCard({
                 <NameForm
                     label={`Neue Rolle in ${area.name}`}
                     submitLabel="Rolle anlegen"
-                    onSubmit={(name) =>
-                        perform(createRoleAction(area.id, name), (created) =>
-                            onChange({ area, roles: [...roles, created] }),
-                        )
-                    }
+                    onSubmit={(name) => runAction(createRoleAction(area.id, name), (created) => onChange({ area, roles: [...roles, created] }))}
                 />
             </CardContent>
         </Card>
@@ -198,7 +154,7 @@ export function Bereichsverwaltung({ initialAreas }: { initialAreas: AreaWithRol
     const [errorMessage, setErrorMessage] = useState<string>()
     const [isPending, startTransition] = useTransition()
 
-    const perform: Perform = (request, onSuccess) =>
+    const runAction: RunAction = (request, onSuccess) =>
         new Promise((resolve) => {
             startTransition(async () => {
                 const result = await request
@@ -214,9 +170,7 @@ export function Bereichsverwaltung({ initialAreas }: { initialAreas: AreaWithRol
 
     return (
         <div className="space-y-4" aria-busy={isPending}>
-            <p className="text-sm text-muted-foreground">
-                Fehlt eine Pflichtrolle bei einer Veranstaltung, warnt die Einteilungsübersicht.
-            </p>
+            <p className="text-sm text-muted-foreground">Fehlt eine Pflichtrolle bei einer Veranstaltung, warnt die Einteilungsübersicht.</p>
             {errorMessage && (
                 <Alert variant="destructive">
                     <AlertDescription>{errorMessage}</AlertDescription>
@@ -226,21 +180,15 @@ export function Bereichsverwaltung({ initialAreas }: { initialAreas: AreaWithRol
                 <AreaCard
                     key={entry.area.id}
                     entry={entry}
-                    perform={perform}
-                    onChange={(changed) =>
-                        setEntries((current) => current.map((e) => (e.area.id === changed.area.id ? changed : e)))
-                    }
+                    runAction={runAction}
+                    onChange={(changed) => setEntries((current) => current.map((e) => (e.area.id === changed.area.id ? changed : e)))}
                     onDeleted={() => setEntries((current) => current.filter((e) => e.area.id !== entry.area.id))}
                 />
             ))}
             <NameForm
                 label="Name des neuen Bereichs"
                 submitLabel="Bereich anlegen"
-                onSubmit={(name) =>
-                    perform(createAreaAction(name), (area) =>
-                        setEntries((current) => [...current, { area, roles: [] }]),
-                    )
-                }
+                onSubmit={(name) => runAction(createAreaAction(name), (area) => setEntries((current) => [...current, { area, roles: [] }]))}
             />
         </div>
     )
