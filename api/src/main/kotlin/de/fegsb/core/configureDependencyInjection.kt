@@ -11,6 +11,8 @@ import de.fegsb.availability.AvailabilityRequestController
 import de.fegsb.availability.AvailabilityRequestEventRepository
 import de.fegsb.availability.AvailabilityRequestRepository
 import de.fegsb.availability.AvailabilityRequestStartedListener
+import de.fegsb.availability.MyAvailabilityController
+import de.fegsb.availability.MyAvailabilityRepository
 import de.fegsb.core.db.DatabaseFactory
 import de.fegsb.core.db.PostgresDatabaseFactory
 import de.fegsb.event.EventAssignmentController
@@ -69,6 +71,8 @@ val appModule = module {
     singleOf(::AvailabilityRequestEventRepository)
     singleOf(::AvailabilityRequestRepository)
     singleOf(::AvailabilityPlanningRepository)
+    singleOf(::MyAvailabilityController) { bind<Controller>() }
+    singleOf(::MyAvailabilityRepository)
     single<AvailabilityRequestStartedListener> { AvailabilityRequestStartedListener { } }
 
     singleOf(::UserController) { bind<Controller>() }

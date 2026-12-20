@@ -108,7 +108,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Bereich, Rolle, Pflichtrolle | `area` | `Area…`, `Role…` (`mandatory`) |
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
 | Diensteinteilung | `event` | `EventAssignment…` (`event_assignments`, ohne Status) |
-| Verfügbarkeitsabfrage, Verfügbarkeit | `availability` | `AvailabilityRequest…` (`availability_requests`, `availability_request_events`, `availability_request_comments`), `Availability…` (`availabilities`), `Planning…` (Planungsansicht und Warnungen) |
+| Verfügbarkeitsabfrage, Verfügbarkeit | `availability` | `AvailabilityRequest…` (`availability_requests`, `availability_request_events`, `availability_request_comments`), `Availability…` (`availabilities`), `Planning…` (Planungsansicht und Warnungen), `My…` (Endpunkte des Musikers unter `/me`, persönlicher Link) |
 | Lied, Liedanhang | `song` | `Song…`, `SongAsset…` |
 | Notenerkennung | `song.omr` | `OmrJob…` |
 | Mediendatei | `media` | `MediaAsset…` |
