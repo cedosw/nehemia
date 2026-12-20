@@ -8,13 +8,14 @@ import { Abfrageformular } from '../Abfrageformular'
 export default async function NeueAbfragePage() {
     const options = await apiOptions()
     const [ministries, events, persons] = await Promise.all([callApi(listMinistries(options)), callApi(listEvents(options)), callApi(listPersons(options))])
-    for (const outcome of [ministries, events, persons]) {
-        if (!outcome.ok) {
-            return <ApiFehler failure={outcome.failure} />
-        }
+    if (!ministries.ok) {
+        return <ApiFehler failure={ministries.failure} />
     }
-    if (!ministries.ok || !events.ok || !persons.ok) {
-        return null
+    if (!events.ok) {
+        return <ApiFehler failure={events.failure} />
+    }
+    if (!persons.ok) {
+        return <ApiFehler failure={persons.failure} />
     }
     return (
         <div className="space-y-4">
