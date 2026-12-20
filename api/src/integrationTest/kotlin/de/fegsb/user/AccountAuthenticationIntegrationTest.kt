@@ -287,6 +287,23 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldBindOnlyOneOfConcurrentAccountsWithSameEmail() = testApp {
+        val user = createAccountUser(UserStatus.INVITED, listOf(createArea()), accountId = null)
+        val accountIds = List(CONCURRENT_FIRST_CALLS) { Uuid.random() }
+
+        val statuses = coroutineScope {
+            accountIds.map { accountId ->
+                async { httpClientWithToken(TestTokens.tokenFor(accountId, user.email)).get(Persons()).status }
+            }.awaitAll()
+        }
+
+        expectThat(statuses.count { it == HttpStatusCode.OK }).isEqualTo(1)
+        expectThat(statuses.count { it == HttpStatusCode.Forbidden }).isEqualTo(CONCURRENT_FIRST_CALLS - 1)
+        expectThat(httpClient.get(Users.User(user.userId, Users())).body<UserModel>().keycloakId)
+            .isNotNull().get { this in accountIds }.isEqualTo(true)
+    }
+
+    @Test
     fun shouldNotTreatUnverifiedAdminEmailAsAdmin() = testApp {
         val token = TestTokens.tokenFor(Uuid.random(), TestTokens.ADMIN_EMAIL, emailVerified = false)
 

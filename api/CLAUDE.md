@@ -32,7 +32,9 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Schreibwege auf `/users` verlangen alle Berechtigungen (`call.requireAllPermissions()`, nur der Admin), Lesen reicht
   mit einer Berechtigung. `/openapi.json` ist bewusst ohne Anmeldung erreichbar.
   `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für
-  `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Tests nutzen `TestTokens` (eigener Schlüssel, `fegsb.auth.publicKey`),
+  `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Ein unbekannter Kontozugang wird nur bei bestätigter E-Mail an genau einen
+  ungebundenen Nutzer mit gleicher E-Mail gebunden, und nur wenn dieser eine Berechtigung hat oder der Admin ist (gesperrt:
+  nie, 403 `NUTZER_GESPERRT`). Tests nutzen `TestTokens` (eigener Schlüssel, `fegsb.auth.publicKey`),
   `httpClient` meldet sich als Admin an, `httpClientWithToken(token)` als anderes Konto oder ohne Token.
 - Persönlicher Link: Ein Controller mit `override val authentication = LINK_AUTHENTICATION` (`MeController`, Pfad
   `/me`) läuft hinter dem Bearer-Token des Links statt hinter dem JWT, `RequireLink` löst ihn über `LinkResolver`
