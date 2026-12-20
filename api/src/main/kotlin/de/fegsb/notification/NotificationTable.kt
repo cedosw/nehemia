@@ -1,6 +1,7 @@
 package de.fegsb.notification
 
 import de.fegsb.availability.AvailabilityRequestTable
+import de.fegsb.availability.NotificationChannel
 import de.fegsb.core.db.AbstractTable
 import de.fegsb.person.PersonTable
 import org.jetbrains.exposed.v1.core.ReferenceOption

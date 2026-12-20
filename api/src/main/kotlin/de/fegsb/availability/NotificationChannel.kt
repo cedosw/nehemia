@@ -1,4 +1,4 @@
-package de.fegsb.notification
+package de.fegsb.availability
 
 enum class NotificationChannel {
     EMAIL,

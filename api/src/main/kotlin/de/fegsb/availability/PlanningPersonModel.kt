@@ -17,4 +17,5 @@ data class PlanningPersonModel(
     val generalComment: String?,
     val assignmentCount: Int,
     val responseStatus: AvailabilityResponseStatus,
+    val channel: NotificationChannel,
 )

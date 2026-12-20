@@ -4949,7 +4949,8 @@
                                 "roles",
                                 "availabilities",
                                 "assignmentCount",
-                                "responseStatus"
+                                "responseStatus",
+                                "channel"
                             ],
                             "properties": {
                                 "id": {
@@ -5009,6 +5010,13 @@
                                         "COMPLETE",
                                         "INCOMPLETE",
                                         "NONE"
+                                    ]
+                                },
+                                "channel": {
+                                    "type": "string",
+                                    "enum": [
+                                        "EMAIL",
+                                        "MANUAL"
                                     ]
                                 }
                             }

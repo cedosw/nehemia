@@ -1,5 +1,6 @@
 package de.fegsb.notification
 
+import de.fegsb.availability.NotificationChannel
 import kotlin.uuid.Uuid
 
 data class NotificationRequest(
