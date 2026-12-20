@@ -37,6 +37,7 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
   `src/proxy.ts` verlangt sie für alle Routen außer `/anmelden`, `/api/auth/`, `/l/`, `/.well-known/` und statische Dateien (`/_next/static`, `/_next/image`, `favicon.ico`, ausgenommen über Präfix, nicht über die
   Endung). Das Layout von `(planer)` leitet ohne Sitzung selbst zur Anmeldung.
   `/api/auth/session` ist gesperrt, weil die Sitzung das Access-Token enthält. Abmelden beendet auch die Keycloak-Sitzung.
+- Umleitungen des Proxys und der Auth-Callback nutzen den `Host` der Anfrage (`src/auth/requestOrigin.ts`), nicht den Host, an den Next gebunden ist. So läuft die App auch unter `devbox` statt `localhost`. `proxy.ts` exportiert eine benannte Funktion `proxy`, die das Promise von `auth(…)` (Lazy-Konfiguration) abwartet.
 - Umgebungsvariablen: `API_URL`, `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `AUTH_SECRET` (siehe `.env.example`). Optional `APPLE_TEAM_ID` und `ANDROID_CERT_SHA256_FINGERPRINTS` für die App Links (siehe unten).
 - Serverseitige API-Aufrufe: `listPersons(await apiOptions())` (`src/api/apiOptions.ts`, setzt Basis-URL und Token),
   eingepackt in `callApi(...)` (`src/api/callApi.ts`). `callApi` leitet bei 401 auf `/anmelden?erneut=1` (Keycloak zeigt dann das Anmeldeformular, damit ein dauerhaft abgelehntes

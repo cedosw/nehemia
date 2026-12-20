@@ -1,11 +1,11 @@
 import { NextRequest } from 'next/server'
 
-export function requestOrigin(headers: Headers, boundUrl: URL) {
+export function requestOrigin(headers: Headers, devServerUrl: URL) {
     const host = headers.get('x-forwarded-host') ?? headers.get('host')
     if (!host) {
-        return boundUrl.origin
+        return devServerUrl.origin
     }
-    const protocol = headers.get('x-forwarded-proto') ?? boundUrl.protocol.replace(':', '')
+    const protocol = headers.get('x-forwarded-proto') ?? devServerUrl.protocol.replace(':', '')
     return `${protocol}://${host}`
 }
 
