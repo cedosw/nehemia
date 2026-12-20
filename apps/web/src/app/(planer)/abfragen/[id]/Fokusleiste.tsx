@@ -1,7 +1,8 @@
 import type { RoleModel } from '@repo/api-client'
 import { formatDateWithWeekday } from '@/lib/formatDate'
+import { Button } from '@/components/ui/button'
 import { RollenKnoepfe } from './RollenKnoepfe'
-import { answerLabels, pauseText, assignedRoleIds, groupedByAnswer, isAssigned, personName, rolesOwnFirst, type Planning, type PlanningEvent } from './planungsansicht'
+import { answerOption, assignedRoleIds, groupedByAnswer, isAssigned, ownRoleIdsOf, pauseText, personName, roleNamesById, type Planning, type PlanningEvent } from './planungsansicht'
 
 type Props = {
     planning: Planning
@@ -10,11 +11,11 @@ type Props = {
     ownRoleIdsByPerson: Record<string, string[]>
     onToggle: (personId: string, role: RoleModel, isAssigned: boolean) => void
     disabled: boolean
+    onClose: () => void
 }
 
-export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onToggle, disabled }: Props) {
-    const ownRoleIdsOf = (personId: string) => new Set(ownRoleIdsByPerson[personId] ?? [])
-    const roleNames = new Map(roles.map((role) => [role.id, role.name]))
+export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onToggle, disabled, onClose }: Props) {
+    const roleNames = roleNamesById(roles)
     const assignedHere = planning.assignments.filter((assignment) => assignment.eventId === event.id)
     const nameOf = (personId: string) => {
         const person = planning.persons.find((candidate) => candidate.id === personId)
@@ -22,29 +23,37 @@ export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onTogg
     }
     return (
         <section className="space-y-3 rounded-lg border border-border bg-card p-4" aria-label={`Fokus ${event.name ?? event.type}`}>
-            <h2 className="font-heading text-xl">
-                {formatDateWithWeekday(event.startTime)}, {event.name ?? event.type}
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+                <h2 className="font-heading text-xl">
+                    {formatDateWithWeekday(event.startTime)}, {event.name ?? event.type}
+                </h2>
+                <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+                    Schließen
+                </Button>
+            </div>
             <p className="text-sm">
-                <span className="font-medium">Besetzung:</span>{' '}
+                <span className="font-medium">Team:</span>{' '}
                 {assignedHere.length === 0 ? 'noch niemand eingeteilt' : assignedHere.map((assignment) => `${nameOf(assignment.personId)} (${roleNames.get(assignment.roleId)})`).join(', ')}
             </p>
             {groupedByAnswer(planning, event.id).map(({ answer, persons }) => (
                 <div key={answer} className="space-y-1">
                     <h3 className="text-sm font-medium">
-                        {answerLabels[answer]} ({persons.length})
+                        {answerOption(answer).label} ({persons.length})
                     </h3>
                     <ul className="divide-y divide-border">
-                        {persons.map((person) => (
+                        {persons.map((person) => {
+                            const ownRoleIds = ownRoleIdsOf(ownRoleIdsByPerson, person.id)
+                            const pause = pauseText(person)
+                            return (
                             <li key={person.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
                                 <span className="min-w-40 text-sm">
                                     {personName(person)}
-                                    {pauseText(person) && <span className="block text-xs text-muted-foreground">{pauseText(person)}</span>}
+                                    {pause && <span className="block text-xs text-muted-foreground">{pause}</span>}
                                 </span>
                                 <span className="min-w-24 text-xs text-muted-foreground">{person.assignmentCount} Einsätze</span>
                                 <RollenKnoepfe
-                                    roles={rolesOwnFirst(roles, ownRoleIdsOf(person.id))}
-                                    ownRoleIds={ownRoleIdsOf(person.id)}
+                                    roles={roles}
+                                    ownRoleIds={ownRoleIds}
                                     assignedRoleIds={assignedRoleIds(planning, event.id, person.id)}
                                     labelFor={(role) =>
                                         isAssigned(planning, event.id, person.id, role.id) ? `Einteilung von ${personName(person)} als ${role.name} entfernen` : `${personName(person)} als ${role.name} einteilen`
@@ -53,7 +62,8 @@ export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onTogg
                                     disabled={disabled}
                                 />
                             </li>
-                        ))}
+                            )
+                        })}
                     </ul>
                 </div>
             ))}

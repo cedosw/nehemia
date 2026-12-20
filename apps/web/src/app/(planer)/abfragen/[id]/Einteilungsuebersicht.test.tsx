@@ -59,7 +59,7 @@ describe('Einteilungsübersicht', () => {
         fireEvent.click(screen.getByRole('button', { name: /Anna Test, .*: Ja/ }))
         fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Leitung' }))
 
-        await waitFor(() => expect(screen.getByRole('button', { name: /✓ besetzt/ })).toBeTruthy())
+        await waitFor(() => expect(screen.getByRole('button', { name: /besetzt/ })).toBeTruthy())
         expect(screen.queryByText(/ohne Leitung/)).toBeNull()
     })
 
@@ -121,10 +121,10 @@ describe('Einteilungsübersicht', () => {
         expect(body).toEqual({ personId: 'anna', roleId: 'r-lead' })
     })
 
-    it('zeigt mit dem Filter nur Musiker mit fehlenden Antworten', () => {
+    it('zeigt mit dem Filter nur Mitarbeiter mit fehlenden Antworten', () => {
         renderView(planningOf())
 
-        fireEvent.click(screen.getByRole('checkbox', { name: 'nur Musiker mit fehlenden Antworten' }))
+        fireEvent.click(screen.getByRole('checkbox', { name: 'nur Mitarbeiter mit fehlenden Antworten' }))
 
         expect(screen.queryByText('Anna Test')).toBeNull()
         expect(screen.getByText('Ben Test')).toBeTruthy()
@@ -146,7 +146,27 @@ describe('Einteilungsübersicht', () => {
         fireEvent.click(screen.getByRole('button', { name: /Anna Test, .*: Offen/ }))
         fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Leitung' }))
 
-        await waitFor(() => expect(screen.getByRole('button', { name: /✓ besetzt/ })).toBeTruthy())
+        await waitFor(() => expect(screen.getByRole('button', { name: /besetzt/ })).toBeTruthy())
+    })
+
+    it('zählt Pausierte weder im Rücklauf noch im Filter für fehlende Antworten', () => {
+        const planning = planningOf({
+            persons: [person('anna', 'Anna'), person('ben', 'Ben', { pause: {}, responseStatus: 'NONE' })],
+        })
+        renderView(planning)
+
+        expect(screen.getByText('1 von 1 vollständig')).toBeTruthy()
+        fireEvent.click(screen.getByRole('checkbox', { name: 'nur Mitarbeiter mit fehlenden Antworten' }))
+        expect(screen.queryByText('Ben Test')).toBeNull()
+    })
+
+    it('schließt die Fokus-Leiste wieder', () => {
+        renderView(planningOf())
+
+        fireEvent.click(screen.getByRole('button', { name: /ohne Leitung/ }))
+        fireEvent.click(within(screen.getByRole('region', { name: /Fokus/ })).getByRole('button', { name: 'Schließen' }))
+
+        expect(screen.queryByRole('region', { name: /Fokus/ })).toBeNull()
     })
 
     it('zeigt das Ergebnis des Erinnerns je Kanal', async () => {
