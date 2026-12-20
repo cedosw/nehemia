@@ -88,7 +88,6 @@ class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
         personRequest: PersonRequest,
         referenceAddressId: Uuid?,
     ) {
-        statement[status] = personRequest.status
         statement[isMember] = personRequest.isMember
         statement[gender] = personRequest.gender
         statement[title] = personRequest.title
@@ -111,7 +110,7 @@ class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
 
     private fun ResultRow.toPerson(roles: List<PersonRoleModel>): PersonModel = PersonModel(
         id = this[PersonTable.id].value,
-        status = this[PersonTable.status],
+        pause = PersonPauseModel.of(this[PersonTable.isPaused], this[PersonTable.pausedUntil]),
         isMember = this[PersonTable.isMember],
         gender = this[PersonTable.gender],
         title = this[PersonTable.title],

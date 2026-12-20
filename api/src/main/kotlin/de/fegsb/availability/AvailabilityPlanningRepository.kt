@@ -6,10 +6,10 @@ import de.fegsb.event.EventModel
 import de.fegsb.event.EventRepository
 import de.fegsb.ministry.MinistryTable
 import de.fegsb.ministry.RoleTable
+import de.fegsb.person.PersonPauseModel
 import de.fegsb.person.PersonRoleMinistryModel
 import de.fegsb.person.PersonRoleModel
 import de.fegsb.person.PersonRoleTable
-import de.fegsb.person.PersonStatus
 import de.fegsb.person.PersonTable
 import de.fegsb.user.PersonalLinkRepository
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -42,7 +42,7 @@ class AvailabilityPlanningRepository(
             val assignments = findAssignments(request.eventIds, ministryRoleIds)
             val roleIdsByPerson = findRoleIdsByPerson(ministryRoleIds)
             val assignedPersonIds = assignments.map { it.personId }.toSet()
-            val persons = findPersons(roleIdsByPerson.keys + assignedPersonIds, assignedPersonIds)
+            val persons = findPersons(roleIdsByPerson.keys + assignedPersonIds)
             val answers = findAnswers(request.eventIds, persons.map { it[PersonTable.id].value })
             val generalComments = findGeneralComments(requestId)
             val rolesById = ministryRoles.associate {
@@ -63,6 +63,7 @@ class AvailabilityPlanningRepository(
                         id = personId,
                         firstName = person[PersonTable.firstName],
                         lastName = person[PersonTable.lastName],
+                        pause = person.toPause(),
                         roles = roleIdsByPerson[personId].orEmpty().mapNotNull { rolesById[it] }.sortedBy { it.name },
                         availabilities = request.eventIds.mapNotNull { personAnswers[it] },
                         generalComment = generalComments[personId],
@@ -91,6 +92,9 @@ class AvailabilityPlanningRepository(
             )
         }
 
+    private fun ResultRow.toPause(): PersonPauseModel? =
+        PersonPauseModel.of(this[PersonTable.isPaused], this[PersonTable.pausedUntil])
+
     private fun findAssignments(eventIds: List<Uuid>, ministryRoleIds: List<Uuid>): List<EventAssignmentModel> {
         val ministryRoleIdSet = ministryRoleIds.toSet()
         return eventAssignmentRepository.findByEventIds(eventIds).filter { it.roleId in ministryRoleIdSet }
@@ -101,11 +105,9 @@ class AvailabilityPlanningRepository(
         .groupBy({ it[PersonRoleTable.personId].value }, { it[PersonRoleTable.roleId].value })
         .mapValues { it.value.toSet() }
 
-    private fun findPersons(candidateIds: Set<Uuid>, assignedPersonIds: Set<Uuid>): List<ResultRow> =
-        PersonTable.selectAll()
-            .where { PersonTable.id inList candidateIds }
-            .filter { it[PersonTable.status] == PersonStatus.ACTIVE || it[PersonTable.id].value in assignedPersonIds }
-            .sortedWith(compareBy({ it[PersonTable.lastName] }, { it[PersonTable.firstName] }))
+    private fun findPersons(candidateIds: Set<Uuid>): List<ResultRow> = PersonTable.selectAll()
+        .where { PersonTable.id inList candidateIds }
+        .sortedWith(compareBy({ it[PersonTable.lastName] }, { it[PersonTable.firstName] }))
 
     private fun findAnswers(
         eventIds: List<Uuid>,

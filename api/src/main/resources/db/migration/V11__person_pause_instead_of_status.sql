@@ -1,0 +1,4 @@
+ALTER TABLE persons
+    DROP COLUMN status,
+    ADD COLUMN is_paused BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN paused_until DATE;

@@ -21,9 +21,10 @@ import de.fegsb.ministry.RoleRequest
 import de.fegsb.person.AddressRequest
 import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
+import de.fegsb.person.PersonPauseModel
+import de.fegsb.person.PersonPauseRequest
 import de.fegsb.person.PersonRequest
 import de.fegsb.person.PersonRolesRequest
-import de.fegsb.person.PersonStatus
 import de.fegsb.person.PersonTable
 import de.fegsb.person.Persons
 import de.fegsb.testApp
@@ -33,11 +34,13 @@ import de.fegsb.user.PersonalLinks
 import io.ktor.client.call.*
 import io.ktor.client.plugins.resources.*
 import io.ktor.client.request.*
+import io.ktor.http.*
 import io.ktor.server.testing.ApplicationTestBuilder
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -76,6 +79,24 @@ class ReminderIntegrationTest : BaseTest() {
         expectThat(reminderMailsOf(open)).hasSize(1)
         expectThat(remindersOf(complete, request)).isEmpty()
         expectThat(reminderMailsOf(complete)).isEmpty()
+    }
+
+    @Test
+    fun shouldNotRemindPausedPersonButRemindPersonWhosePauseHasEnded() = testApp {
+        val setup = createSetup()
+        val paused = createPersonWithLink(setup.role)
+        val pauseEnded = createPersonWithLink(setup.role)
+        httpClient.put(pauseOf(paused)) { setBody(PersonPauseRequest()) }
+        httpClient.put(pauseOf(pauseEnded)) {
+            setBody(PersonPauseRequest(PersonPauseModel.today().minus(1, DateTimeUnit.DAY)))
+        }
+        val request = createRequest(setup, deadlineInDays = 30)
+
+        sendDueReminders(request.firstDueTime())
+
+        expectThat(remindersOf(paused, request)).isEmpty()
+        expectThat(reminderMailsOf(paused)).isEmpty()
+        expectThat(remindersOf(pauseEnded, request)).hasSize(1)
     }
 
     @Test
@@ -193,6 +214,8 @@ class ReminderIntegrationTest : BaseTest() {
         expectThat(reminderMailsOf(open)).isEmpty()
     }
 
+    private fun pauseOf(person: PersonModel) = Persons.Person.Pause(Persons.Person(person.id, Persons()))
+
     private fun AvailabilityRequestModel.firstDueTime(): Instant =
         ReminderSchedule.dueTimes(deadline).first().toInstant(ReminderSchedule.zone)
 
@@ -261,7 +284,6 @@ class ReminderIntegrationTest : BaseTest() {
         val person = httpClient.post(Persons()) {
             setBody(
                 PersonRequest(
-                    status = PersonStatus.ACTIVE,
                     isMember = true,
                     gender = Gender.FEMALE,
                     firstName = faker.name().firstName(),

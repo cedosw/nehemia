@@ -9,5 +9,8 @@ class Persons {
     class Person(val id: Uuid, val persons: Persons) {
         @Resource("/roles")
         class Roles(val person: Person)
+
+        @Resource("/pause")
+        class Pause(val person: Person)
     }
 }

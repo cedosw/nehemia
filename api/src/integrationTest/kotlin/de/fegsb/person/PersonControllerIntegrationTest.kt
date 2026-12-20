@@ -269,7 +269,6 @@ class PersonControllerIntegrationTest : BaseTest() {
     }
 
     private fun randomPersonRequest(): PersonRequest = PersonRequest(
-        status = PersonStatus.ACTIVE,
         isMember = true,
         gender = Gender.MALE,
         firstName = faker.name().firstName(),

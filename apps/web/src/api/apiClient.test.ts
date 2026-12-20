@@ -7,7 +7,7 @@ const baseUrl = 'http://api.test'
 
 const maria: PersonModel = {
     id: '6f1f2c3e-8f55-4c1a-9a43-2f6a0a6f0d11',
-    status: 'ACTIVE',
+    pause: null,
     isMember: true,
     gender: 'FEMALE',
     firstName: 'Maria',

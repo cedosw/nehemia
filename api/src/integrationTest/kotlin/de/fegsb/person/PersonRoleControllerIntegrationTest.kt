@@ -150,7 +150,6 @@ class PersonRoleControllerIntegrationTest : BaseTest() {
 
     private suspend fun ApplicationTestBuilder.createPerson(): PersonModel {
         val personRequest = PersonRequest(
-            status = PersonStatus.ACTIVE,
             isMember = true,
             gender = Gender.MALE,
             firstName = faker.name().firstName(),

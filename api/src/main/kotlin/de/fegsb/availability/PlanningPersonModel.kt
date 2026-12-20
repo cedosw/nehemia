@@ -2,6 +2,7 @@
 
 package de.fegsb.availability
 
+import de.fegsb.person.PersonPauseModel
 import de.fegsb.person.PersonRoleModel
 import kotlinx.serialization.Serializable
 import kotlin.uuid.ExperimentalUuidApi
@@ -12,6 +13,7 @@ data class PlanningPersonModel(
     val id: Uuid,
     val firstName: String,
     val lastName: String,
+    val pause: PersonPauseModel?,
     val roles: List<PersonRoleModel>,
     val availabilities: List<PlanningAvailabilityModel>,
     val generalComment: String?,

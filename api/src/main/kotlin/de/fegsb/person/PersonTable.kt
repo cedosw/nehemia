@@ -8,7 +8,8 @@ import org.jetbrains.exposed.v1.datetime.date
 import org.jetbrains.exposed.v1.json.jsonb
 
 object PersonTable : AbstractTable("persons") {
-    val status = enumerationByName<PersonStatus>("status", 20).default(PersonStatus.ACTIVE)
+    val isPaused = bool("is_paused").default(false)
+    val pausedUntil = date("paused_until").nullable()
     val isMember = bool("is_member")
     val gender = enumerationByName<Gender>("gender", 10).nullable()
     val title = varchar("title", 20).nullable()

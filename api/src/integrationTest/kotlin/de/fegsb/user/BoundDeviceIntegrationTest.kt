@@ -15,7 +15,6 @@ import de.fegsb.person.Gender
 import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRequest
 import de.fegsb.person.PersonRolesRequest
-import de.fegsb.person.PersonStatus
 import de.fegsb.person.Persons
 import de.fegsb.testApp
 import de.fegsb.testclasses.BaseTest
@@ -357,7 +356,6 @@ class BoundDeviceIntegrationTest : BaseTest() {
     private suspend fun ApplicationTestBuilder.createPerson(): PersonModel = httpClient.post(Persons()) {
         setBody(
             PersonRequest(
-                status = PersonStatus.ACTIVE,
                 isMember = true,
                 gender = Gender.FEMALE,
                 firstName = faker.name().firstName(),

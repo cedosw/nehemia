@@ -24,7 +24,7 @@ _Avoid_: Musiker als Fachbegriff (nur als Alltagswort für die Mitarbeiter im Be
 
 **Pausiert**:
 Ein Mitarbeiter, der eine Zeit lang nicht mitarbeitet, z. B. in Elternzeit, optional bis zu einem Datum, danach ist er von selbst wieder dabei. Die Pause gilt für alle Bereiche, die Rollen bleiben erhalten. Wer pausiert, bekommt keine Verfügbarkeitsabfragen und Benachrichtigungen, steht aber weiter in der Planung und kann eingeteilt werden. Pausieren dürfen die Planer seiner Bereiche und der Admin.
-_Im Code_: noch nicht umgesetzt (heute `PersonStatus`)
+_Im Code_: `PersonPauseModel` (`persons.is_paused`, `persons.paused_until`, Endpunkt `/persons/{id}/pause`)
 _Avoid_: archiviert, inaktiv, beurlaubt
 
 **Nutzer**:
