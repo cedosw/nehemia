@@ -51,6 +51,7 @@ describe("Lint-Regel nur-farb-tokens", () => {
     "bg-[var(--card)]",
     "text-[length:12px]",
     "bg-red-card",
+    "stroke-width to-do",
   ])("meldet Token-Klassen nicht: %s", async (className) => {
     expect(await meldungen(komponente(className))).toStrictEqual([]);
   });
