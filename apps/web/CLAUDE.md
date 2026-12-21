@@ -47,7 +47,7 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
   eigenen Text eine allgemeine Meldung). Neue Fehlercodes mit eigenem Text kommen in `errorMessages.ts`. Server Actions zeigen den Text aus `errorMessages.ts` auch bei `KEINE_BERECHTIGUNG` („Dafür fehlt dir die Berechtigung.“), weil die Seite selbst geladen ist.
 - Das Access-Token wird im Proxy und in Server Components erneuert. Das setzt nicht rotierende Refresh-Tokens voraus:
   Im Keycloak-Realm ist `revokeRefreshToken` aus.
-- Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation.
+- Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation. Die meisten liegen in der Untergruppe `(schmal)` und sind auf `max-w-6xl` begrenzt. Seiten mit breiten Tabellen (`abfragen/[id]`) liegen direkt in `(planer)` und nutzen die volle Fensterbreite.
 - Die Abfrageseite für Mitarbeiter liegt unter `src/app/l/[token]/` (persönlicher Link, ohne Anmeldung). Sie reicht den Token als Bearer an
   die API (`linkOptions`, `callApiWithoutSignIn`, kein Redirect bei 401) und speichert über Server Actions. Optional `APP_STORE_URL`
   und `PLAY_STORE_URL` für den App-Hinweis.
