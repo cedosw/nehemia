@@ -63,6 +63,30 @@ describe('Einteilungsübersicht', () => {
         expect(screen.queryByText(/ohne Leitung/)).toBeNull()
     })
 
+    it('nimmt eine Einteilung mit dem X in der Zelle heraus, ohne die Rollen-Auswahl zu öffnen', async () => {
+        let removedRoleId: string | undefined
+        server.use(
+            http.delete(`${baseUrl}/events/e1/assignments/anna/:roleId`, ({ params }) => {
+                removedRoleId = String(params.roleId)
+                return new HttpResponse(null, { status: 204 })
+            }),
+            http.get(`${baseUrl}/availability-requests/req/planning`, () => HttpResponse.json(planningOf()))
+        )
+        renderView(assigned)
+
+        fireEvent.click(screen.getByRole('button', { name: 'Einteilung Anna Test als Leitung entfernen' }))
+
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'Einteilung Anna Test als Leitung entfernen' })).toBeNull())
+        expect(removedRoleId).toBe('r-lead')
+        expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('hat keine Spalte vorher', () => {
+        renderView(planningOf())
+
+        expect(screen.queryByRole('columnheader', { name: /vorher/ })).toBeNull()
+    })
+
     it('zeigt die Warnung beim Einteilen trotz nein', async () => {
         const warned = planningOf({
             assignments: [{ eventId: 'e1', personId: 'ben', roleId: 'r-lead' }],

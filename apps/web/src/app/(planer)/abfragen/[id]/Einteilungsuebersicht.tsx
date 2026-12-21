@@ -1,7 +1,7 @@
 'use client'
 
 import type { RoleModel } from '@repo/api-client'
-import { Check, MessageSquare, TriangleAlert } from 'lucide-react'
+import { Check, MessageSquare, TriangleAlert, X } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
@@ -169,10 +169,6 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                     <thead>
                         <tr className="border-b border-border text-left align-bottom">
                             <th className="min-w-56 p-2 font-medium">Mitarbeiter</th>
-                            <th className="min-w-28 p-2 font-medium">
-                                vorher
-                                {planning.previousEvent && <span className="block text-xs font-normal text-muted-foreground">{formatDateWithWeekday(planning.previousEvent.event.startTime)}</span>}
-                            </th>
                             {events.map((event) => {
                                 const missingRoleIds = unfilledMandatoryRoleIds(planning, event.id)
                                 return (
@@ -199,7 +195,6 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                         {persons.map((person) => {
                             const channel = channelSigns[person.channel]
                             const pause = pauseText(person)
-                            const previousRoleIds = planning.previousEvent?.assignments.filter((assignment) => assignment.personId === person.id).map((assignment) => assignment.roleId) ?? []
                             return (
                                 <tr key={person.id} className="border-b border-border last:border-b-0 align-top">
                                     <th scope="row" className="p-2 text-left font-normal">
@@ -223,25 +218,46 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                             </div>
                                         )}
                                     </th>
-                                    <td className="p-2 text-xs text-muted-foreground">{previousRoleIds.map((roleId) => abbreviations.get(roleId)).join(', ')}</td>
                                     {events.map((event) => {
                                         const answer = answerOf(person, event.id)
                                         const option = answerOption(answer)
                                         const warnings = warningTextsForCell(planning, event.id, person.id, roleNames)
                                         return (
                                             <td key={event.id} className="p-1">
-                                                <button
-                                                    type="button"
-                                                    className={`w-full rounded-md p-1.5 text-left ${option.className}`}
-                                                    aria-label={`${personName(person)}, ${formatDateWithWeekday(event.startTime)}: ${option.label}`}
-                                                    onClick={() => setCellTarget({ eventId: event.id, personId: person.id })}
-                                                >
-                                                    <span className="block text-xs">{option.label}</span>
-                                                    <span className="block font-medium">
-                                                        {assignedRoleIds(planning, event.id, person.id).map((roleId) => abbreviations.get(roleId)).join(', ')}
-                                                        {commentOf(person, event.id) && <MessageSquare className="ml-1 inline size-3" aria-label="Kommentar" />}
-                                                    </span>
-                                                </button>
+                                                <div className={`rounded-md ${option.className}`}>
+                                                    <button
+                                                        type="button"
+                                                        className="block w-full p-1.5 text-left"
+                                                        aria-label={`${personName(person)}, ${formatDateWithWeekday(event.startTime)}: ${option.label}`}
+                                                        onClick={() => setCellTarget({ eventId: event.id, personId: person.id })}
+                                                    >
+                                                        <span className="block text-xs">
+                                                            {option.label}
+                                                            {commentOf(person, event.id) && <MessageSquare className="ml-1 inline size-3" aria-label="Kommentar" />}
+                                                        </span>
+                                                    </button>
+                                                    <ul className="flex flex-wrap gap-1 px-1.5 pb-1.5 empty:hidden">
+                                                        {assignedRoleIds(planning, event.id, person.id).map((roleId) => {
+                                                            const role = roles.find((candidate) => candidate.id === roleId)
+                                                            return (
+                                                                role && (
+                                                                    <li key={roleId} className="group/assignment flex items-center rounded-sm bg-card pl-1.5 font-medium text-card-foreground">
+                                                                        {abbreviations.get(roleId)}
+                                                                        <button
+                                                                            type="button"
+                                                                            className="flex size-5 items-center justify-center opacity-0 transition-opacity group-hover/assignment:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none"
+                                                                            aria-label={`Einteilung ${personName(person)} als ${role.name} entfernen`}
+                                                                            disabled={isPending}
+                                                                            onClick={() => toggleAssignment(event.id, person.id, role, true)}
+                                                                        >
+                                                                            <X className="size-3" aria-hidden="true" />
+                                                                        </button>
+                                                                    </li>
+                                                                )
+                                                            )
+                                                        })}
+                                                    </ul>
+                                                </div>
                                                 {warnings.map((warning) => (
                                                     <p key={warning} className="mt-1 flex items-center gap-1 rounded-md bg-warnung px-1.5 py-0.5 text-xs text-warnung-foreground">
                                                         <TriangleAlert className="size-3 shrink-0" aria-hidden="true" />

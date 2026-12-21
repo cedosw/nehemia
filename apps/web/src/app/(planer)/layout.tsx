@@ -12,7 +12,7 @@ export default async function PlanerLayout({ children }: LayoutProps<'/'>) {
     return (
         <>
             <Navigation userName={userName} signOutAction={abmelden} />
-            <main className="mx-auto w-full max-w-6xl flex-1 p-4">{children}</main>
+            <main className="w-full flex-1 p-4">{children}</main>
         </>
     )
 }
