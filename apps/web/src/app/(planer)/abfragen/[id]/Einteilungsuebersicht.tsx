@@ -245,7 +245,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                                                         {abbreviations.get(roleId)}
                                                                         <button
                                                                             type="button"
-                                                                            className="flex size-5 items-center justify-center opacity-0 transition-opacity group-hover/assignment:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none"
+                                                                            className="flex size-5 items-center justify-center opacity-0 transition-opacity group-hover/assignment:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 disabled:pointer-events-none"
                                                                             aria-label={`Einteilung ${personName(person)} als ${role.name} entfernen`}
                                                                             disabled={isPending}
                                                                             onClick={() => toggleAssignment(event.id, person.id, role, true)}
