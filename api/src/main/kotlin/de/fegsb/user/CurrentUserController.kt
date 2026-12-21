@@ -11,17 +11,17 @@ import io.ktor.utils.io.ExperimentalKtorApi
 import org.koin.core.component.KoinComponent
 
 @OptIn(ExperimentalKtorApi::class)
-class AccountController :
+class CurrentUserController :
     KoinComponent,
     Controller {
-    override val requiresAnyPermission = false
+    override val requireAnyPermission = false
 
     override fun registerRoutes(route: Route) {
-        route.get<Account> {
-            call.respond(AccountModel(mayManageUsers = call.mayManageUsers()))
-        }.describeJson<AccountModel>("getAccount")
+        route.get<CurrentUser> {
+            call.respond(CurrentUserModel(mayManageUsers = call.mayManageUsers()))
+        }.describeJson<CurrentUserModel>("getCurrentUser")
             .describe {
-                description = "Whether the account may manage users, only for showing or hiding controls in the " +
+                description = "Whether the user may manage users, only for showing or hiding controls in the " +
                     "interface. The API checks the permission itself on every call."
             }
     }

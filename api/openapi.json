@@ -4134,17 +4134,17 @@
                 ]
             }
         },
-        "/api/v1/account": {
+        "/api/v1/users/current": {
             "get": {
-                "operationId": "getAccount",
-                "description": "Whether the account may manage users, only for showing or hiding controls in the interface. The API checks the permission itself on every call.",
+                "operationId": "getCurrentUser",
+                "description": "Whether the user may manage users, only for showing or hiding controls in the interface. The API checks the permission itself on every call.",
                 "responses": {
                     "200": {
                         "description": "",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/AccountModel"
+                                    "$ref": "#/components/schemas/CurrentUserModel"
                                 }
                             }
                         }
@@ -6365,9 +6365,9 @@
                     }
                 }
             },
-            "AccountModel": {
+            "CurrentUserModel": {
                 "type": "object",
-                "title": "de.fegsb.user.AccountModel",
+                "title": "de.fegsb.user.CurrentUserModel",
                 "required": [
                     "mayManageUsers"
                 ],

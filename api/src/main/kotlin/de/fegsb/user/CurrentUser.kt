@@ -2,5 +2,5 @@ package de.fegsb.user
 
 import io.ktor.resources.*
 
-@Resource("/account")
-class Account
+@Resource("/users/current")
+class CurrentUser

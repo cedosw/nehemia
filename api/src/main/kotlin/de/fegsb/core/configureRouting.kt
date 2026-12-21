@@ -42,7 +42,7 @@ private fun Route.registerAccountControllers(
         }
         controllers
             .filter { it.authentication == ACCOUNT_AUTHENTICATION }
-            .filter { it.requiresAnyPermission == requireAnyPermission }
+            .filter { it.requireAnyPermission == requireAnyPermission }
             .forEach { it.registerRoutes(this) }
     }
 }

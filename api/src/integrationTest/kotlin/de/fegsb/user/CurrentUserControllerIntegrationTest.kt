@@ -31,13 +31,13 @@ import strikt.assertions.isEqualTo
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-class AccountControllerIntegrationTest : BaseTest() {
+class CurrentUserControllerIntegrationTest : BaseTest() {
 
     @Test
     fun shouldTellAdminToManageUsers() = testApp {
-        httpClient.get(Account()).apply {
+        httpClient.get(CurrentUser()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
-            expectThat(body<AccountModel>().mayManageUsers).isEqualTo(true)
+            expectThat(body<CurrentUserModel>().mayManageUsers).isEqualTo(true)
         }
     }
 
@@ -45,9 +45,9 @@ class AccountControllerIntegrationTest : BaseTest() {
     fun shouldTellPlannerNotToManageUsers() = testApp {
         val planner = createAccountUser(UserStatus.ACTIVE, listOf(createMinistry()))
 
-        httpClientWithToken(planner.token()).get(Account()).apply {
+        httpClientWithToken(planner.token()).get(CurrentUser()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
-            expectThat(body<AccountModel>().mayManageUsers).isEqualTo(false)
+            expectThat(body<CurrentUserModel>().mayManageUsers).isEqualTo(false)
         }
     }
 
@@ -55,9 +55,9 @@ class AccountControllerIntegrationTest : BaseTest() {
     fun shouldRespondOkWithoutPermissionForKnownUser() = testApp {
         val account = createAccountUser(UserStatus.ACTIVE)
 
-        httpClientWithToken(account.token()).get(Account()).apply {
+        httpClientWithToken(account.token()).get(CurrentUser()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
-            expectThat(body<AccountModel>().mayManageUsers).isEqualTo(false)
+            expectThat(body<CurrentUserModel>().mayManageUsers).isEqualTo(false)
         }
     }
 
@@ -65,9 +65,23 @@ class AccountControllerIntegrationTest : BaseTest() {
     fun shouldRespondOkWithoutPermissionForUnknownAccount() = testApp {
         val token = TestTokens.tokenFor(Uuid.random(), faker.internet().emailAddress())
 
-        httpClientWithToken(token).get(Account()).apply {
+        httpClientWithToken(token).get(CurrentUser()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
-            expectThat(body<AccountModel>().mayManageUsers).isEqualTo(false)
+            expectThat(body<CurrentUserModel>().mayManageUsers).isEqualTo(false)
+        }
+    }
+
+    @Test
+    fun shouldRespondForbiddenOnOtherEndpointsWithoutPermission() = testApp {
+        val account = createAccountUser(UserStatus.ACTIVE)
+        val client = httpClientWithToken(account.token())
+
+        client.get(CurrentUser()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+        client.get(Users()).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
         }
     }
 
@@ -75,7 +89,7 @@ class AccountControllerIntegrationTest : BaseTest() {
     fun shouldRespondForbiddenForLockedUser() = testApp {
         val account = createAccountUser(UserStatus.LOCKED, listOf(createMinistry()))
 
-        httpClientWithToken(account.token()).get(Account()).apply {
+        httpClientWithToken(account.token()).get(CurrentUser()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.NUTZER_GESPERRT)
         }
@@ -85,7 +99,7 @@ class AccountControllerIntegrationTest : BaseTest() {
     fun shouldRespondForbiddenForLockedUserWithoutPermission() = testApp {
         val account = createAccountUser(UserStatus.LOCKED)
 
-        httpClientWithToken(account.token()).get(Account()).apply {
+        httpClientWithToken(account.token()).get(CurrentUser()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.NUTZER_GESPERRT)
         }
@@ -93,7 +107,7 @@ class AccountControllerIntegrationTest : BaseTest() {
 
     @Test
     fun shouldRespondUnauthorizedWithoutToken() = testApp {
-        httpClientWithToken(null).get(Account()).apply {
+        httpClientWithToken(null).get(CurrentUser()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Unauthorized)
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.NICHT_ANGEMELDET)
         }
@@ -103,7 +117,7 @@ class AccountControllerIntegrationTest : BaseTest() {
     fun shouldRespondForbiddenWithPersonalLink() = testApp {
         val linkToken = tokenOfNewLink(createPerson())
 
-        httpClientWithToken(linkToken).get(Account()).apply {
+        httpClientWithToken(linkToken).get(CurrentUser()).apply {
             expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
             expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
         }
