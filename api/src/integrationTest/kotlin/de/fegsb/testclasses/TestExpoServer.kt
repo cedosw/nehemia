@@ -9,15 +9,22 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.net.InetSocketAddress
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
 object TestExpoServer {
     const val UNREGISTERED_MARKER = "unregistered"
     const val FAILING_MARKER = "failing"
+    const val RECEIPT_UNREGISTERED_MARKER = "receiptgone"
 
     class ReceivedPush(val to: String, val title: String, val body: String, val data: Map<String, String>)
 
     private val received = CopyOnWriteArrayList<ReceivedPush>()
+    private val tokenByTicketId = ConcurrentHashMap<String, String>()
+    private val requestedReceiptIds = CopyOnWriteArrayList<String>()
+
+    @Volatile
+    var failReceiptRequests = false
 
     private val server: HttpServer by lazy {
         HttpServer.create(InetSocketAddress("localhost", 0), 0).apply {
@@ -36,6 +43,22 @@ object TestExpoServer {
                 exchange.sendResponseHeaders(200, answer.size.toLong())
                 exchange.responseBody.use { it.write(answer) }
             }
+            createContext("/push/getReceipts") { exchange ->
+                val ids = Json.parseToJsonElement(exchange.requestBody.readBytes().decodeToString()).jsonObject
+                    .getValue("ids").jsonArray.map { it.jsonPrimitive.content }
+                requestedReceiptIds += ids
+                if (failReceiptRequests) {
+                    exchange.sendResponseHeaders(500, -1)
+                    exchange.close()
+                    return@createContext
+                }
+                val receipts = ids.filter { tokenByTicketId.containsKey(it) }
+                    .associateWith { receiptFor(tokenByTicketId.getValue(it)) }
+                val answer = JsonObject(mapOf("data" to JsonObject(receipts))).toString().encodeToByteArray()
+                exchange.responseHeaders.add("Content-Type", "application/json")
+                exchange.sendResponseHeaders(200, answer.size.toLong())
+                exchange.responseBody.use { it.write(answer) }
+            }
             start()
         }
     }
@@ -47,6 +70,14 @@ object TestExpoServer {
     }
 
     fun pushesTo(expoPushToken: String): List<ReceivedPush> = received.filter { it.to == expoPushToken }
+
+    fun receiptRequestsFor(ticketId: String): Int = requestedReceiptIds.count { it == ticketId }
+
+    fun ticketIdsOf(expoPushToken: String): List<String> =
+        tokenByTicketId.filterValues { it == expoPushToken }.keys.toList()
+
+    fun receiptUnregisteredToken(): String =
+        "ExponentPushToken[$RECEIPT_UNREGISTERED_MARKER-${java.util.UUID.randomUUID()}]"
 
     fun unregisteredToken(): String = "ExponentPushToken[$UNREGISTERED_MARKER-${java.util.UUID.randomUUID()}]"
 
@@ -71,6 +102,20 @@ object TestExpoServer {
                 ),
             )
         } else {
-            JsonObject(mapOf("status" to JsonPrimitive("ok"), "id" to JsonPrimitive("ticket")))
+            val ticketId = "ticket-${java.util.UUID.randomUUID()}"
+            tokenByTicketId[ticketId] = getValue("to").jsonPrimitive.content
+            JsonObject(mapOf("status" to JsonPrimitive("ok"), "id" to JsonPrimitive(ticketId)))
         }
+
+    private fun receiptFor(token: String): JsonObject = if (token.contains(RECEIPT_UNREGISTERED_MARKER)) {
+        JsonObject(
+            mapOf(
+                "status" to JsonPrimitive("error"),
+                "message" to JsonPrimitive("The device cannot receive push notifications anymore."),
+                "details" to JsonObject(mapOf("error" to JsonPrimitive("DeviceNotRegistered"))),
+            ),
+        )
+    } else {
+        JsonObject(mapOf("status" to JsonPrimitive("ok")))
+    }
 }

@@ -1,3 +1,3 @@
 package de.fegsb.notification
 
-data class PushDeliveryResult(val status: PushDeliveryStatus, val error: String? = null)
+data class PushDeliveryResult(val status: PushDeliveryStatus, val error: String? = null, val ticketId: String? = null)
