@@ -126,7 +126,9 @@ class NotificationIntegrationTest : BaseTest() {
         val response = httpClient.post(AvailabilityRequestReminders(request.id))
 
         expectThat(response.status).isEqualTo(HttpStatusCode.OK)
-        expectThat(response.body<ReminderModel>()).isEqualTo(ReminderModel(emailCount = 1, manualCount = 1))
+        expectThat(
+            response.body<ReminderModel>(),
+        ).isEqualTo(ReminderModel(pushCount = 0, emailCount = 1, manualCount = 1))
         expectThat(notificationsOf(open, expectedCount = 2)).contains(
             Triple(NotificationKind.REMINDER, NotificationChannel.EMAIL, NotificationResult.SENT),
         )
@@ -147,7 +149,9 @@ class NotificationIntegrationTest : BaseTest() {
 
         val response = httpClient.post(AvailabilityRequestReminders(request.id))
 
-        expectThat(response.body<ReminderModel>()).isEqualTo(ReminderModel(emailCount = 0, manualCount = 1))
+        expectThat(
+            response.body<ReminderModel>(),
+        ).isEqualTo(ReminderModel(pushCount = 0, emailCount = 0, manualCount = 1))
         notificationsOf(notPaused, expectedCount = 2)
         expectThat(notificationsOf(paused, expectedCount = 0)).isEmpty()
         expectThat(TestMailServer.messagesTo(paused.emailAddresses.single())).isEmpty()

@@ -43,6 +43,8 @@ Die API liest die Einstellungen aus Umgebungsvariablen:
 | `NEHEMIA_SMTP_HOST`, `NEHEMIA_SMTP_PORT` | SMTP-Server für Benachrichtigungen | `localhost`, `1025` (Mailpit aus `docker compose`, Oberfläche http://localhost:8025) |
 | `NEHEMIA_SMTP_USER`, `NEHEMIA_SMTP_PASSWORD` | Anmeldung am SMTP-Server, mit Benutzer nutzt die API Anmeldung und STARTTLS | nicht gesetzt |
 | `NEHEMIA_SMTP_FROM` | Absenderadresse | `nehemia@localhost` |
+| `NEHEMIA_EXPO_ACCESS_TOKEN` | Zugangstoken des Expo Push Service (Push-Benachrichtigungen an die App) | nicht gesetzt, der Dienst nimmt dann nur Pushes ohne erweiterte Sicherheit an |
+| `NEHEMIA_EXPO_PUSH_URL` | Adresse des Expo Push Service | `https://exp.host/--/api/v2/push/send` |
 | `NEHEMIA_WEB_URL` | Adresse der Web-App für persönliche Links (`…/l/{token}`) | `http://localhost:3000` |
 
 `directAccessGrantsEnabled` und `sslRequired: none` im Realm sind nur für die Entwicklung und müssen in Produktion aus

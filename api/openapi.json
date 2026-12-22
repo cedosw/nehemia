@@ -5255,6 +5255,7 @@
                     "channel": {
                         "type": "string",
                         "enum": [
+                            "PUSH",
                             "EMAIL",
                             "MANUAL"
                         ]
@@ -6108,6 +6109,7 @@
                                 "channel": {
                                     "type": "string",
                                     "enum": [
+                                        "PUSH",
                                         "EMAIL",
                                         "MANUAL"
                                     ]
@@ -6275,10 +6277,14 @@
                 "type": "object",
                 "title": "de.fegsb.notification.ReminderModel",
                 "required": [
+                    "pushCount",
                     "emailCount",
                     "manualCount"
                 ],
                 "properties": {
+                    "pushCount": {
+                        "type": "integer"
+                    },
                     "emailCount": {
                         "type": "integer"
                     },

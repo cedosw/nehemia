@@ -1,7 +1,6 @@
 package de.fegsb.notification
 
 import de.fegsb.availability.AvailabilityRequestModel
-import kotlinx.datetime.LocalDateTime
 
 class NotificationMailComposer {
     fun requestStarted(
@@ -12,7 +11,7 @@ class NotificationMailComposer {
         recipient = recipient,
         subject = "Verfügbarkeiten: ${request.title}",
         paragraph = "${plannerName ?: "Die Planung"} möchte wissen, wann Du Zeit hast. " +
-            "Bitte gib bis ${request.deadline.formatted()} an, bei welchen der " +
+            "Bitte gib bis ${request.deadline.formattedForNotification()} an, bei welchen der " +
             "${eventCountText(request.eventIds.size)} Du dabei sein kannst: ${request.title}.",
     )
 
@@ -20,7 +19,7 @@ class NotificationMailComposer {
         recipient = recipient,
         subject = "Erinnerung: Verfügbarkeiten: ${request.title}",
         paragraph = "Du hast noch nicht alle Verfügbarkeiten für \"${request.title}\" angegeben. " +
-            "Bitte hole das bis ${request.deadline.formatted()} nach.",
+            "Bitte hole das bis ${request.deadline.formattedForNotification()} nach.",
     )
 
     fun personalLink(recipient: MailRecipient): MailMessage = mail(
@@ -44,11 +43,6 @@ class NotificationMailComposer {
 
     private fun eventCountText(eventCount: Int): String =
         if (eventCount == 1) "1 Veranstaltung" else "$eventCount Veranstaltungen"
-
-    private fun LocalDateTime.formatted(): String = "${twoDigits(day)}.${twoDigits(month.ordinal + 1)}.$year " +
-        "um ${twoDigits(hour)}:${twoDigits(minute)} Uhr"
-
-    private fun twoDigits(value: Int): String = value.toString().padStart(2, '0')
 
     private fun String.escapedHtml(): String = replace("&", "&amp;")
         .replace("<", "&lt;")

@@ -1,6 +1,7 @@
 package de.fegsb
 
 import de.fegsb.testclasses.SingletonTestContainers
+import de.fegsb.testclasses.TestExpoServer
 import de.fegsb.testclasses.TestMailServer
 import de.fegsb.testclasses.TestTokens
 import io.ktor.server.config.*
@@ -25,6 +26,7 @@ fun MapApplicationConfig.updateConfig(
     put("fegsb.smtp.host", "localhost")
     put("fegsb.smtp.port", TestMailServer.port.toString())
     put("fegsb.smtp.from", "nehemia@web.test")
+    put("fegsb.expo.url", TestExpoServer.url)
 }
 
 fun testApp(adminEmail: String = TestTokens.ADMIN_EMAIL, block: suspend ApplicationTestBuilder.() -> Unit) {

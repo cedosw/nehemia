@@ -54,8 +54,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   401 `GERAET_UNGUELTIG`. `PUT`/`DELETE /me/devices/current` verlangen ihn (`call.requireDevice()`). Ein neuer Link
   widerruft Geräte nur mit `signOutDevices=true` (Query-Parameter).
 - Benachrichtigungen: `NotificationDispatcher` verschickt Mails über `MailSender` (SMTP, `NEHEMIA_SMTP_*`, siehe README) und
-  schreibt jeden Versuch ins Versandprotokoll. Kanal ist E-Mail bei E-Mail-Adresse und gültigem persönlichem Link, sonst
-  manuell (nichts wird verschickt). Der Kanal je Person kommt aus der Planungsansicht (`NotificationChannel` in
+  schreibt jeden Versuch ins Versandprotokoll. Kanal ist Push (Expo Push Service, `PushSender`/`ExpoPushSender`, Token `NEHEMIA_EXPO_ACCESS_TOKEN`), wenn die Person mindestens ein nicht widerrufenes gebundenes Gerät mit Push-Token und Push-Erlaubnis hat (`BoundDevicePushRepository`), sonst E-Mail bei E-Mail-Adresse und gültigem persönlichem Link, sonst
+  manuell (nichts wird verschickt). Push gilt nur für Start und Erinnerungen, der persönliche Link geht immer per Mail. Der Push trägt den Titel der Abfrage, „Bitte bis {Frist}“ und die Daten `type=availabilityRequest` und `requestId`. Antwortet Expo `DeviceNotRegistered`, setzt die API die Push-Erlaubnis dieses Geräts auf false, die nächste Benachrichtigung geht per E-Mail. Integrationstests nutzen `TestExpoServer`. Der Kanal je Person kommt aus der Planungsansicht (`NotificationChannel` in
   `availability`). Versandfehler werden protokolliert und blockieren die Anfrage nicht. Start-Mails und Erinnerungen
   laufen im Hintergrund über einen Coroutine-Scope der Anwendung, `remind` antwortet mit den Zahlen aus dem
   Kanal, bevor verschickt ist. Nur `personal-link/send` sendet in der Anfrage. Integrationstests nutzen GreenMail (`TestMailServer`) und warten auf das Versandprotokoll.
@@ -126,7 +126,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
 | Diensteinteilung | `event` | `EventAssignment…` (`event_assignments`, ohne Status) |
 | Verfügbarkeitsabfrage, Verfügbarkeit | `availability` | `AvailabilityRequest…` (`availability_requests`, `availability_request_events`, `availability_request_comments`), `Availability…` (`availabilities`), `Planning…` (Planungsansicht und Warnungen), `My…` (Endpunkte des Mitarbeiters unter `/me`, persönlicher Link) |
-| Benachrichtigung, Versandprotokoll | `notification` | `Notification…` (`notifications`: Person, Abfrage, Art, Kanal, Ergebnis), `NotificationService`, `NotificationDispatcher`, `MailSender`, `SmtpMailSender`, `NotificationMailComposer`; implementiert `AvailabilityRequestStartedListener` |
+| Benachrichtigung, Versandprotokoll | `notification` | `Notification…` (`notifications`: Person, Abfrage, Art, Kanal, Ergebnis), `NotificationService`, `NotificationDispatcher`, `MailSender`, `SmtpMailSender`, `NotificationMailComposer`, `NotificationPushComposer`, `ExpoPushSender`; implementiert `AvailabilityRequestStartedListener` |
 | Lied, Liedanhang | `song` | `Song…`, `SongAsset…` |
 | Notenerkennung | `song.omr` | `OmrJob…` |
 | Mediendatei | `media` | `MediaAsset…` |

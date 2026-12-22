@@ -28,6 +28,7 @@ fun main(args: Array<String>) {
             "fegsb.smtp.host" to "localhost",
             "fegsb.smtp.port" to "1025",
             "fegsb.smtp.from" to "openapi-export@localhost",
+            "fegsb.expo.url" to "http://localhost/push/send",
             "fegsb.link.key" to Base64.getEncoder().encodeToString(ByteArray(32)),
         )
     }

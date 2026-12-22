@@ -1,5 +1,5 @@
 import type { AvailabilityPlanningModel, RoleModel } from '@repo/api-client'
-import { Hand, Mail } from 'lucide-react'
+import { Hand, Mail, Smartphone } from 'lucide-react'
 import { formatDateWithWeekday } from '@/lib/formatDate'
 
 export type Planning = AvailabilityPlanningModel
@@ -116,11 +116,13 @@ export function groupedByAnswer(planning: Planning, eventId: string): { answer: 
     }))
 }
 
-export function reminderResultText(result: { emailCount: number; manualCount: number }) {
-    return `Erinnerung an ${result.emailCount} gesendet (${result.emailCount} E-Mail), ${result.manualCount} ohne Kanal: selbst Bescheid geben`
+export function reminderResultText(result: { pushCount: number; emailCount: number; manualCount: number }) {
+    const sentCount = result.pushCount + result.emailCount
+    return `Erinnerung an ${sentCount} gesendet (${result.pushCount} Push, ${result.emailCount} E-Mail), ${result.manualCount} ohne Kanal: selbst Bescheid geben`
 }
 
 export const channelSigns = {
+    PUSH: { Icon: Smartphone, explanation: 'Push: bekommt Abfrage und Erinnerung als Push in der App' },
     EMAIL: { Icon: Mail, explanation: 'E-Mail: bekommt Abfrage und Erinnerung per E-Mail' },
     MANUAL: { Icon: Hand, explanation: 'Manuell: du gibst den persönlichen Link selbst weiter' },
 } as const

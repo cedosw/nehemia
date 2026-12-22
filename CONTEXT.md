@@ -128,8 +128,8 @@ _Im Code_: `Notification`
 _Avoid_: Mitteilung
 
 **Kanal**:
-Der Weg einer Benachrichtigung zu einer Person: E-Mail, wenn die Person eine E-Mail-Adresse und einen gültigen persönlichen Link hat, sonst manuell (der Planer gibt den Link selbst weiter, z. B. per Messenger). Eine E-Mail-Adresse ist keine Pflicht. Auch der persönliche Link lässt sich per E-Mail an eine Person schicken.
-_Im Code_: `NotificationChannel` (`EMAIL`, `MANUAL`)
+Der Weg einer Benachrichtigung zu einer Person: Push, wenn die Person mindestens ein gebundenes Gerät mit Push-Erlaubnis und Push-Token hat, sonst E-Mail, wenn die Person eine E-Mail-Adresse und einen gültigen persönlichen Link hat, sonst manuell (der Planer gibt den Link selbst weiter, z. B. per Messenger). Eine E-Mail-Adresse ist keine Pflicht. Auch der persönliche Link lässt sich per E-Mail an eine Person schicken.
+_Im Code_: `NotificationChannel` (`PUSH`, `EMAIL`, `MANUAL`)
 
 **Versandprotokoll**:
 Die Liste aller Versuche, eine Benachrichtigung oder einen persönlichen Link zu verschicken, mit Person, Abfrage, Art, Zeitpunkt, Kanal und Ergebnis. Versandfehler stehen dort und blockieren nichts.
