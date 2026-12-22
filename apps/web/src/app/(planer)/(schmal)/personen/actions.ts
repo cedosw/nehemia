@@ -1,5 +1,6 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import {
     createPerson,
     createPersonalLink,
@@ -47,7 +48,11 @@ export async function createPersonalLinkAction(personId: string, signOutDevices 
 }
 
 export async function revokePersonDeviceAction(personId: string, deviceId: string): Promise<ActionResult> {
-    return withoutData(await toActionResult(revokePersonDevice({ ...(await apiOptions()), path: { personId, deviceId } })))
+    const revoked = withoutData(await toActionResult(revokePersonDevice({ ...(await apiOptions()), path: { personId, deviceId } })))
+    if (revoked.ok) {
+        revalidatePath('/personen')
+    }
+    return revoked
 }
 
 export async function revokePersonalLinkAction(personId: string): Promise<ActionResult> {

@@ -4,9 +4,15 @@ import type { BoundDeviceModel } from '@repo/api-client'
 import { useState } from 'react'
 import { Rueckfrage } from '@/components/Rueckfrage'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { berlinLocalDateTime } from '@/lib/berlinLocalDateTime'
+import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { revokePersonDeviceAction } from './actions'
-import { formatGermanDateTime } from './formatGermanDateTime'
 import { useAction } from './useAction'
+
+function formatInstant(instant: string) {
+    const localDateTime = berlinLocalDateTime(instant)
+    return `${formatDateWithWeekday(localDateTime)}, ${formatTime(localDateTime)}`
+}
 
 export function Geraeteabschnitt({ personId, initialDevices }: { personId: string; initialDevices: BoundDeviceModel[] }) {
     const [devices, setDevices] = useState(initialDevices)
@@ -20,7 +26,7 @@ export function Geraeteabschnitt({ personId, initialDevices }: { personId: strin
 
     return (
         <section className="max-w-xl space-y-3" aria-labelledby="geraete-titel" aria-busy={isPending}>
-            <h2 id="geraete-titel" className="font-heading text-xl">
+            <h2 id="geraete-titel" className="text-xl font-medium">
                 Geräte
             </h2>
             {errorMessage && (
@@ -36,8 +42,8 @@ export function Geraeteabschnitt({ personId, initialDevices }: { personId: strin
                         <li key={device.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
                             <div className="min-w-44 flex-1 space-y-0.5">
                                 <p className="font-medium">{device.name}</p>
-                                <p className="text-sm text-muted-foreground">Angelegt: {formatGermanDateTime(device.createdAt)}</p>
-                                <p className="text-sm text-muted-foreground">Zuletzt gesehen: {formatGermanDateTime(device.lastSeenAt)}</p>
+                                <p className="text-sm text-muted-foreground">Angelegt: {formatInstant(device.createdAt)}</p>
+                                <p className="text-sm text-muted-foreground">Zuletzt gesehen: {formatInstant(device.lastSeenAt)}</p>
                                 <p className="text-sm text-muted-foreground">Push erlaubt: {device.isPushAllowed ? 'ja' : 'nein'}</p>
                             </div>
                             <Rueckfrage

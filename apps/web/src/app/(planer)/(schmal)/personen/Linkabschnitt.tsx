@@ -19,7 +19,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
 
     const [signsOutDevices, setSignsOutDevices] = useState(false)
 
-    const createLink = (signOutDevices = false) =>
+    const createLink = (signOutDevices: boolean) =>
         run(
             () => createPersonalLinkAction(personId, signOutDevices),
             (created) => {
@@ -41,7 +41,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
 
     return (
         <section className="max-w-xl space-y-3" aria-labelledby="link-titel" aria-busy={isPending}>
-            <h2 id="link-titel" className="font-heading text-xl">
+            <h2 id="link-titel" className="text-xl font-medium">
                 Persönlicher Link
             </h2>
             {errorMessage && (
@@ -55,7 +55,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
                 </Alert>
             )}
             {link === undefined ? (
-                <Button onClick={() => createLink()}>Link erzeugen</Button>
+                <Button onClick={() => createLink(false)}>Link erzeugen</Button>
             ) : (
                 <div className="space-y-3">
                     <Input aria-label="Persönlicher Link" readOnly value={link.url} />
@@ -92,10 +92,8 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
                                 </span>
                             }
                             confirmLabel="Neuer Link"
-                            onConfirm={() => {
-                                createLink(signsOutDevices)
-                                setSignsOutDevices(false)
-                            }}
+                            onOpenChange={() => setSignsOutDevices(false)}
+                            onConfirm={() => createLink(signsOutDevices)}
                         />
                         <Rueckfrage
                             triggerLabel="Widerrufen"

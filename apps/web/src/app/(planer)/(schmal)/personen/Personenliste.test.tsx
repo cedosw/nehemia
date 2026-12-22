@@ -17,7 +17,7 @@ const clara = person('p3', 'Clara', 'Probe', { pause: { until: null } }) as unkn
 
 describe('Personenliste', () => {
     it('zeigt Name, E-Mail, Rollen nach Bereich und den Status des Links', () => {
-        render(<Personenliste persons={[anna, ben]} linkStatuses={{ p1: 'gueltig', p2: 'keiner' }} deviceCounts={{}} />)
+        render(<Personenliste persons={[anna, ben]} linkStatuses={{ p1: 'gueltig', p2: 'keiner' }} channels={{}} />)
 
         const annaRow = screen.getByRole('link', { name: 'Anna Muster' }).closest('li') as HTMLElement
         expect(within(annaRow).getByText('anna@example.org')).toBeTruthy()
@@ -28,14 +28,14 @@ describe('Personenliste', () => {
     })
 
     it('markiert pausierte Personen mit Datum und ohne', () => {
-        render(<Personenliste persons={[ben, clara]} linkStatuses={{}} deviceCounts={{}} />)
+        render(<Personenliste persons={[ben, clara]} linkStatuses={{}} channels={{}} />)
 
         expect(screen.getByText('pausiert bis 24.12.2026')).toBeTruthy()
         expect(screen.getByText('pausiert')).toBeTruthy()
     })
 
     it('sucht nach Name', () => {
-        render(<Personenliste persons={[anna, ben]} linkStatuses={{}} deviceCounts={{}} />)
+        render(<Personenliste persons={[anna, ben]} linkStatuses={{}} channels={{}} />)
 
         fireEvent.change(screen.getByLabelText('Nach Name suchen'), { target: { value: 'bei' } })
 
@@ -43,12 +43,12 @@ describe('Personenliste', () => {
         expect(screen.getByRole('link', { name: 'Ben Beispiel' })).toBeTruthy()
     })
 
-    it('zeigt den Kanal je Person: App, E-Mail oder von Hand', () => {
-        render(<Personenliste persons={[anna, ben, clara]} linkStatuses={{ p1: 'gueltig', p2: 'gueltig', p3: 'gueltig' }} deviceCounts={{ p1: 0, p2: 1, p3: 0 }} />)
+    it('zeigt den Kanal je Person: App, E-Mail oder manuell', () => {
+        render(<Personenliste persons={[anna, ben, clara]} linkStatuses={{ p1: 'gueltig', p2: 'gueltig', p3: 'gueltig' }} channels={{ p1: 'email', p2: 'app', p3: 'manuell' }} />)
 
         const channelOf = (name: string) => within(screen.getByRole('link', { name }).closest('li') as HTMLElement).getByRole('img').getAttribute('aria-label')
         expect(channelOf('Anna Muster')).toBe('Kanal: E-Mail')
         expect(channelOf('Ben Beispiel')).toBe('Kanal: App')
-        expect(channelOf('Clara Probe')).toBe('Kanal: von Hand')
+        expect(channelOf('Clara Probe')).toBe('Kanal: manuell')
     })
 })

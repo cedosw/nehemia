@@ -21,6 +21,7 @@ export function Rueckfrage({
     confirmLabel,
     destructive = false,
     onConfirm,
+    onOpenChange,
 }: {
     triggerLabel: string
     title: string
@@ -28,9 +29,10 @@ export function Rueckfrage({
     confirmLabel: string
     destructive?: boolean
     onConfirm: () => void
+    onOpenChange?: (isOpen: boolean) => void
 }) {
     return (
-        <AlertDialog>
+        <AlertDialog onOpenChange={onOpenChange}>
             <AlertDialogTrigger render={<Button variant={destructive ? 'ghost' : 'outline'} className={destructive ? 'text-destructive' : undefined} />}>
                 {triggerLabel}
             </AlertDialogTrigger>

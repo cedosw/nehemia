@@ -128,7 +128,7 @@ _Im Code_: `Notification`
 _Avoid_: Mitteilung
 
 **Kanal**:
-Der Weg einer Benachrichtigung zu einer Person: E-Mail, wenn die Person eine E-Mail-Adresse und einen gültigen persönlichen Link hat, sonst manuell (der Planer gibt den Link selbst weiter, z. B. per Messenger). Eine E-Mail-Adresse ist keine Pflicht. Auch der persönliche Link lässt sich per E-Mail an eine Person schicken. In der Personenliste der Web-App steht zusätzlich 📱, wenn die Person mindestens ein gebundenes Gerät hat (Push in der App), vor E-Mail und manuell.
+Der Weg einer Benachrichtigung zu einer Person: E-Mail, wenn die Person eine E-Mail-Adresse und einen gültigen persönlichen Link hat, sonst manuell (der Planer gibt den Link selbst weiter, z. B. per Messenger). Eine E-Mail-Adresse ist keine Pflicht. Auch der persönliche Link lässt sich per E-Mail an eine Person schicken.
 _Im Code_: `NotificationChannel` (`EMAIL`, `MANUAL`)
 
 **Versandprotokoll**:

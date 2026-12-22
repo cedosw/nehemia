@@ -5,6 +5,7 @@ import { baseUrl, problem } from '@/test/apiFixtures'
 import { server } from '@/test/server'
 import { Geraeteabschnitt } from './Geraeteabschnitt'
 
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 
@@ -18,8 +19,8 @@ describe('Geraeteabschnitt', () => {
         render(<Geraeteabschnitt personId="p1" initialDevices={[pixel, iphone]} />)
 
         const pixelRow = screen.getByText('Pixel 9').closest('li') as HTMLElement
-        expect(within(pixelRow).getByText('Zuletzt gesehen: 05.03.2026, 19:30')).toBeTruthy()
-        expect(within(pixelRow).getByText('Angelegt: 01.03.2026, 11:00')).toBeTruthy()
+        expect(within(pixelRow).getByText('Zuletzt gesehen: Do., 5. März 2026, 19:30 Uhr')).toBeTruthy()
+        expect(within(pixelRow).getByText('Angelegt: So., 1. März 2026, 11:00 Uhr')).toBeTruthy()
         expect(within(pixelRow).getByText('Push erlaubt: ja')).toBeTruthy()
         expect(within(screen.getByText('iPhone').closest('li') as HTMLElement).getByText('Push erlaubt: nein')).toBeTruthy()
     })
