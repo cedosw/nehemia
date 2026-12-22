@@ -7,6 +7,8 @@ import de.fegsb.availability.AvailabilityRequestCreateRequest
 import de.fegsb.availability.AvailabilityRequestModel
 import de.fegsb.availability.AvailabilityRequests
 import de.fegsb.availability.NotificationChannel
+import de.fegsb.availability.Reachability
+import de.fegsb.availability.ReachabilityRepository
 import de.fegsb.event.EventModel
 import de.fegsb.event.EventRequest
 import de.fegsb.event.Events
@@ -60,6 +62,7 @@ import strikt.assertions.contains
 import strikt.assertions.containsExactly
 import strikt.assertions.containsExactlyInAnyOrder
 import strikt.assertions.hasSize
+import strikt.assertions.isA
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
 import strikt.assertions.isFalse
@@ -235,6 +238,29 @@ class PushNotificationIntegrationTest : BaseTest() {
         expectThat(response.body<NotificationModel>().channel).isEqualTo(NotificationChannel.EMAIL)
         expectThat(TestMailServer.messagesTo(person.emailAddresses.single())).hasSize(1)
         expectThat(TestExpoServer.pushesTo(token)).isEmpty()
+    }
+
+    @Test
+    fun shouldDetermineReachabilityOfManyPersonsInOneCall() = testApp {
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val withPush = fixtures.createPersonWithLink(setup.role)
+        val token = TestExpoServer.registeredToken()
+        bindDeviceWithPush(withPush, token, isPushAllowed = true)
+        val withMail = fixtures.createPersonWithLink(setup.role)
+        val withoutLink = fixtures.createPerson(setup.role, fixtures.uniqueEmail())
+
+        val reachabilities = GlobalContext.get().get<ReachabilityRepository>()
+            .findByPersonIds(listOf(withPush.id, withMail.id, withoutLink.id))
+
+        expectThat(reachabilities.getValue(withPush.id)).isA<Reachability.Push>().and {
+            get { targets.map { it.expoPushToken } }.containsExactly(token)
+            get { mailFallback?.emailAddress }.isEqualTo(withPush.emailAddresses.single())
+        }
+        expectThat(reachabilities.getValue(withPush.id).withoutPush()).isA<Reachability.Email>()
+        expectThat(reachabilities.getValue(withMail.id)).isA<Reachability.Email>()
+            .get { emailAddress }.isEqualTo(withMail.emailAddresses.single())
+        expectThat(reachabilities.getValue(withoutLink.id)).isEqualTo(Reachability.Manual)
     }
 
     private suspend fun ApplicationTestBuilder.bindDeviceWithPush(

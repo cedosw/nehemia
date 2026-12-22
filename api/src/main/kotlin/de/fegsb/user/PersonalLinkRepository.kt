@@ -7,6 +7,7 @@ import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.datetime.CurrentDateTime
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
@@ -55,6 +56,13 @@ class PersonalLinkRepository(
             .where { (UserTable.personId eq personId) and PersonalLinkTable.revokedAt.isNull() }
             .firstOrNull()
             ?.toPersonalLinkOrNull()
+    }
+
+    fun findValidForPersons(personIds: Collection<Uuid>): Map<Uuid, PersonalLinkModel> = transaction {
+        (PersonalLinkTable innerJoin UserTable).selectAll()
+            .where { (UserTable.personId inList personIds) and PersonalLinkTable.revokedAt.isNull() }
+            .mapNotNull { row -> row.toPersonalLinkOrNull()?.let { row[UserTable.personId].value to it } }
+            .toMap()
     }
 
     fun revokeForPerson(personId: Uuid): Boolean = transaction {

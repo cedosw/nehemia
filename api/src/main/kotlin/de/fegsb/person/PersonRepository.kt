@@ -5,6 +5,7 @@ import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
@@ -17,10 +18,11 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
-    fun findAll(): List<PersonModel> = transaction {
+    fun findAll(onlyIds: Collection<Uuid>? = null): List<PersonModel> = transaction {
         PersonTable
             .join(AddressTable, JoinType.LEFT, PersonTable.addressId, AddressTable.id)
             .selectAll()
+            .let { query -> onlyIds?.let { ids -> query.where { PersonTable.id inList ids } } ?: query }
             .toList()
             .let { rows ->
                 val rolesByPersonId = personRoleRepository.findByPersonIds(rows.map { it[PersonTable.id].value })
