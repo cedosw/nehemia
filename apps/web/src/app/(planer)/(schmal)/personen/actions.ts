@@ -6,6 +6,7 @@ import {
     pausePerson,
     replacePersonRoles,
     resumePerson,
+    revokePersonDevice,
     revokePersonalLink,
     sendPersonalLink,
     updatePerson,
@@ -41,8 +42,12 @@ export async function resumePersonAction(id: string): Promise<ActionResult<Perso
     return toActionResult(resumePerson({ ...(await apiOptions()), path: { id } }))
 }
 
-export async function createPersonalLinkAction(personId: string): Promise<ActionResult<PersonalLinkModel>> {
-    return toActionResult(createPersonalLink({ ...(await apiOptions()), path: { personId } }))
+export async function createPersonalLinkAction(personId: string, signOutDevices = false): Promise<ActionResult<PersonalLinkModel>> {
+    return toActionResult(createPersonalLink({ ...(await apiOptions()), path: { personId }, query: signOutDevices ? { signOutDevices: 'true' } : undefined }))
+}
+
+export async function revokePersonDeviceAction(personId: string, deviceId: string): Promise<ActionResult> {
+    return withoutData(await toActionResult(revokePersonDevice({ ...(await apiOptions()), path: { personId, deviceId } })))
 }
 
 export async function revokePersonalLinkAction(personId: string): Promise<ActionResult> {

@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Rueckfrage } from '@/components/Rueckfrage'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { createPersonalLinkAction, revokePersonalLinkAction, sendPersonalLinkAction } from './actions'
 import { useAction } from './useAction'
@@ -16,9 +17,11 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
     const [notice, setNotice] = useState<string>()
     const { errorMessage, setErrorMessage, isPending, run } = useAction()
 
-    const createLink = () =>
+    const [signsOutDevices, setSignsOutDevices] = useState(false)
+
+    const createLink = (signOutDevices = false) =>
         run(
-            () => createPersonalLinkAction(personId),
+            () => createPersonalLinkAction(personId, signOutDevices),
             (created) => {
                 setLink(created)
                 setNotice(undefined)
@@ -52,7 +55,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
                 </Alert>
             )}
             {link === undefined ? (
-                <Button onClick={createLink}>Link erzeugen</Button>
+                <Button onClick={() => createLink()}>Link erzeugen</Button>
             ) : (
                 <div className="space-y-3">
                     <Input aria-label="Persönlicher Link" readOnly value={link.url} />
@@ -79,9 +82,20 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
                         <Rueckfrage
                             triggerLabel="Neuer Link"
                             title="Neuen Link erzeugen?"
-                            description="Der alte Link wird ungültig."
+                            description={
+                                <span className="block space-y-3">
+                                    <span className="block">Der alte Link wird ungültig.</span>
+                                    <span className="flex items-center gap-2">
+                                        <Checkbox id="alle-geraete-abmelden" checked={signsOutDevices} onCheckedChange={(isChecked) => setSignsOutDevices(isChecked === true)} />
+                                        <label htmlFor="alle-geraete-abmelden">Auch alle Geräte abmelden</label>
+                                    </span>
+                                </span>
+                            }
                             confirmLabel="Neuer Link"
-                            onConfirm={createLink}
+                            onConfirm={() => {
+                                createLink(signsOutDevices)
+                                setSignsOutDevices(false)
+                            }}
                         />
                         <Rueckfrage
                             triggerLabel="Widerrufen"

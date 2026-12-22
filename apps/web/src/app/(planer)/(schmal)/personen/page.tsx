@@ -1,4 +1,4 @@
-import { getPersonalLink, listPersons } from '@repo/api-client'
+import { getPersonalLink, listPersonDevices, listPersons } from '@repo/api-client'
 import { apiOptions } from '@/api/apiOptions'
 import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
@@ -11,8 +11,13 @@ export default async function PersonenPage() {
         return <ApiFehler failure={outcome.failure} />
     }
     const linkStatuses: Record<string, LinkStatus> = {}
+    const deviceCounts: Record<string, number> = {}
     await Promise.all(
         outcome.data.map(async (person) => {
+            const devicesOutcome = await callApi(listPersonDevices({ ...options, path: { personId: person.id } }))
+            if (devicesOutcome.ok) {
+                deviceCounts[person.id] = devicesOutcome.data.length
+            }
             const linkOutcome = await callApi(getPersonalLink({ ...options, path: { personId: person.id } }))
             if (linkOutcome.ok) {
                 linkStatuses[person.id] = 'gueltig'
@@ -21,5 +26,5 @@ export default async function PersonenPage() {
             }
         })
     )
-    return <Personenliste persons={outcome.data} linkStatuses={linkStatuses} />
+    return <Personenliste persons={outcome.data} linkStatuses={linkStatuses} deviceCounts={deviceCounts} />
 }

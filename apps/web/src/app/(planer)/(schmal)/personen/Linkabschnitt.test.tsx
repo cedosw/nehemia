@@ -67,6 +67,39 @@ describe('Linkabschnitt', () => {
         expect(await screen.findByDisplayValue('https://nehemia.test/l/neu')).toBeTruthy()
     })
 
+    it('sendet signOutDevices=true, wenn „Auch alle Geräte abmelden“ angehakt ist', async () => {
+        const queries: string[] = []
+        server.use(
+            http.post(`${baseUrl}/persons/p1/personal-link`, ({ request }) => {
+                queries.push(new URL(request.url).search)
+                return HttpResponse.json(link)
+            })
+        )
+        render(<Linkabschnitt personId="p1" hasEmailAddress initialLink={link} />)
+
+        fireEvent.click(screen.getByRole('button', { name: 'Neuer Link' }))
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Auch alle Geräte abmelden' }))
+        fireEvent.click(screen.getAllByRole('button', { name: 'Neuer Link' }).at(-1) as HTMLElement)
+
+        await waitFor(() => expect(queries).toEqual(['?signOutDevices=true']))
+    })
+
+    it('sendet ohne Häkchen kein signOutDevices', async () => {
+        const queries: string[] = []
+        server.use(
+            http.post(`${baseUrl}/persons/p1/personal-link`, ({ request }) => {
+                queries.push(new URL(request.url).search)
+                return HttpResponse.json(link)
+            })
+        )
+        render(<Linkabschnitt personId="p1" hasEmailAddress initialLink={link} />)
+
+        fireEvent.click(screen.getByRole('button', { name: 'Neuer Link' }))
+        fireEvent.click(screen.getAllByRole('button', { name: 'Neuer Link' }).at(-1) as HTMLElement)
+
+        await waitFor(() => expect(queries).toEqual(['']))
+    })
+
     it('fragt vor „Widerrufen“ nach und zeigt danach „Link erzeugen“', async () => {
         let revoked = 0
         server.use(
