@@ -38,15 +38,18 @@ class MeDeviceController(private val boundDeviceRepository: BoundDeviceRepositor
                 )
             }.describeJson<BoundDevicePushRequest, BoundDeviceModel>(
                 "reportDevicePush",
-                description = "Accepts only the device token of a bound device as bearer token, not the personal link.",
+                description = ONLY_DEVICE_TOKEN_DESCRIPTION,
             )
             delete<MeDevices.Current> {
                 val deviceId = call.requireDevice()
                 call.respond(BoundDeviceRevocationModel(boundDeviceRepository.revoke(deviceId)))
             }.describeJson<BoundDeviceRevocationModel>(
                 "signOutDevice",
-                description = "Accepts only the device token of a bound device as bearer token, not the personal link.",
+                description = ONLY_DEVICE_TOKEN_DESCRIPTION,
             )
         }
     }
 }
+
+private const val ONLY_DEVICE_TOKEN_DESCRIPTION =
+    "Accepts only the device token of a bound device as bearer token, not the personal link."
