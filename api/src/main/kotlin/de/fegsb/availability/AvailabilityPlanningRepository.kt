@@ -11,8 +11,6 @@ import de.fegsb.person.PersonRoleMinistryModel
 import de.fegsb.person.PersonRoleModel
 import de.fegsb.person.PersonRoleTable
 import de.fegsb.person.PersonTable
-import de.fegsb.user.BoundDevicePushRepository
-import de.fegsb.user.PersonalLinkRepository
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
@@ -27,8 +25,7 @@ class AvailabilityPlanningRepository(
     private val availabilityRequestRepository: AvailabilityRequestRepository,
     private val eventRepository: EventRepository,
     private val eventAssignmentRepository: EventAssignmentRepository,
-    private val personalLinkRepository: PersonalLinkRepository,
-    private val boundDevicePushRepository: BoundDevicePushRepository,
+    private val reachabilityRepository: ReachabilityRepository,
 ) {
     private val warningCalculator = PlanningWarningCalculator()
 
@@ -45,6 +42,7 @@ class AvailabilityPlanningRepository(
             val roleIdsByPerson = findRoleIdsByPerson(ministryRoleIds)
             val assignedPersonIds = assignments.map { it.personId }.toSet()
             val persons = findPersons(roleIdsByPerson.keys + assignedPersonIds)
+            val reachabilities = reachabilityRepository.findByPersonIds(persons.map { it[PersonTable.id].value })
             val answers = findAnswers(request.eventIds, persons.map { it[PersonTable.id].value })
             val generalComments = findGeneralComments(requestId)
             val rolesById = ministryRoles.associate {
@@ -74,11 +72,7 @@ class AvailabilityPlanningRepository(
                             answeredEventCount = personAnswers.size,
                             eventCount = request.eventIds.size,
                         ),
-                        channel = NotificationChannel.of(
-                            emailAddress = person[PersonTable.emailAddresses].firstOrNull { it.isNotBlank() },
-                            personalLinkUrl = personalLinkRepository.findValidForPerson(personId)?.url,
-                            hasPushDevice = boundDevicePushRepository.findPushTargets(personId).isNotEmpty(),
-                        ),
+                        channel = reachabilities.getValue(personId).channel,
                     )
                 },
                 assignments = assignments,

@@ -10,23 +10,27 @@ import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.Uuid
 
 class BoundDevicePushRepository {
-    fun findPushTargets(personId: Uuid): List<BoundDevicePushTarget> = transaction {
+    fun findPushTargets(personIds: Collection<Uuid>): Map<Uuid, List<BoundDevicePushTarget>> = transaction {
         (BoundDeviceTable innerJoin UserTable).selectAll()
             .where {
-                (UserTable.personId eq personId) and
+                (UserTable.personId inList personIds) and
                     (UserTable.status inList UserStatus.entries.filterNot { it.isBlocked }) and
                     BoundDeviceTable.revokedAt.isNull() and
                     (BoundDeviceTable.isPushAllowed eq true)
             }
             .orderBy(BoundDeviceTable.createdAt)
             .mapNotNull { row ->
-                row[BoundDeviceTable.expoPushToken]?.let { BoundDevicePushTarget(row[BoundDeviceTable.id].value, it) }
+                row[BoundDeviceTable.expoPushToken]?.let {
+                    row[UserTable.personId].value to BoundDevicePushTarget(row[BoundDeviceTable.id].value, it)
+                }
             }
+            .groupBy({ it.first }, { it.second })
     }
 
-    fun disablePush(deviceId: Uuid) {
+    fun disablePush(deviceIds: Collection<Uuid>) {
+        if (deviceIds.isEmpty()) return
         transaction {
-            BoundDeviceTable.update({ BoundDeviceTable.id eq deviceId }) { it[isPushAllowed] = false }
+            BoundDeviceTable.update({ BoundDeviceTable.id inList deviceIds }) { it[isPushAllowed] = false }
         }
     }
 }

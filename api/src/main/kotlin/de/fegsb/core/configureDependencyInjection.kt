@@ -9,6 +9,7 @@ import de.fegsb.availability.AvailabilityRequestRepository
 import de.fegsb.availability.AvailabilityRequestStartedListener
 import de.fegsb.availability.MyAvailabilityController
 import de.fegsb.availability.MyAvailabilityRepository
+import de.fegsb.availability.ReachabilityRepository
 import de.fegsb.core.db.DatabaseFactory
 import de.fegsb.core.db.PostgresDatabaseFactory
 import de.fegsb.event.EventAssignmentController
@@ -142,6 +143,7 @@ val appModule = module {
     singleOf(::MeController) { bind<Controller>() }
     singleOf(::BoundDeviceRepository)
     singleOf(::BoundDevicePushRepository)
+    singleOf(::ReachabilityRepository)
     singleOf(::MeDeviceController) { bind<Controller>() }
     singleOf(::PersonDeviceController) { bind<Controller>() }
     singleOf(::UserLinkResolver) { bind<LinkResolver>() }

@@ -13,7 +13,6 @@ import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRepository
 import de.fegsb.user.UserRepository
 import kotlinx.datetime.LocalDateTime
-import org.slf4j.LoggerFactory
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -24,7 +23,6 @@ class NotificationService(
     private val userRepository: UserRepository,
     private val notificationDispatcher: NotificationDispatcher,
 ) : AvailabilityRequestStartedListener {
-    private val logger = LoggerFactory.getLogger(NotificationService::class.java)
     private val mailComposer = NotificationMailComposer()
     private val pushComposer = NotificationPushComposer()
 
@@ -47,9 +45,8 @@ class NotificationService(
             throw ProblemException(ProblemCode.ABFRAGE_ABGESCHLOSSEN, "Availability request $requestId is closed.")
         }
         val openPersons = planning.persons.filter { it.responseStatus != AvailabilityResponseStatus.COMPLETE }
-        val channelByPersonId = openPersons.associate { it.id to it.channel }
         val recipients = findNotPausedPersons(openPersons.map { it.id })
-        notificationDispatcher.sendInBackground(
+        val channels = notificationDispatcher.sendInBackground(
             recipients,
             requestId,
             NotificationKind.REMINDER,
@@ -57,11 +54,10 @@ class NotificationService(
                 mailComposer.reminder(recipient, planning.request)
             },
         )
-        val channels = recipients.map { channelByPersonId.getValue(it.id) }
         return ReminderModel(
-            pushCount = channels.count { it == NotificationChannel.PUSH },
-            emailCount = channels.count { it == NotificationChannel.EMAIL },
-            manualCount = channels.count { it == NotificationChannel.MANUAL },
+            pushCount = channels.values.count { it == NotificationChannel.PUSH },
+            emailCount = channels.values.count { it == NotificationChannel.EMAIL },
+            manualCount = channels.values.count { it == NotificationChannel.MANUAL },
         )
     }
 
@@ -79,21 +75,14 @@ class NotificationService(
         val openPersonIds = planning.persons
             .filter { it.responseStatus != AvailabilityResponseStatus.COMPLETE }
             .map { it.id }
-        findNotPausedPersons(openPersonIds)
-            .forEach { person ->
-                try {
-                    notificationDispatcher.sendReminderOnce(
-                        person,
-                        request.id,
-                        dueTime,
-                        NotificationContent(pushComposer.availabilityRequest(request)) { recipient ->
-                            mailComposer.reminder(recipient, request)
-                        },
-                    )
-                } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
-                    logger.error("Reminder for request {} to person {} failed.", request.id, person.id, exception)
-                }
-            }
+        notificationDispatcher.sendRemindersOnce(
+            findNotPausedPersons(openPersonIds),
+            request.id,
+            dueTime,
+            NotificationContent(pushComposer.availabilityRequest(request)) { recipient ->
+                mailComposer.reminder(recipient, request)
+            },
+        )
     }
 
     fun sendPersonalLink(personId: Uuid): NotificationModel {
@@ -106,9 +95,8 @@ class NotificationService(
         )
     }
 
-    private fun findNotPausedPersons(personIds: List<Uuid>): List<PersonModel> = personIds
-        .mapNotNull { personRepository.findById(it) }
-        .filter { it.pause == null }
+    private fun findNotPausedPersons(personIds: List<Uuid>): List<PersonModel> =
+        personRepository.findAll(personIds).filter { it.pause == null }
 
     private fun findPlannerName(request: AvailabilityRequestModel): String? = request.createdByUserId
         ?.let { userRepository.findById(it) }
