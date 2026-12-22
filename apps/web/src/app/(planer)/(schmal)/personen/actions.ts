@@ -43,7 +43,7 @@ export async function resumePersonAction(id: string): Promise<ActionResult<Perso
     return toActionResult(resumePerson({ ...(await apiOptions()), path: { id } }))
 }
 
-export async function createPersonalLinkAction(personId: string, signOutDevices = false): Promise<ActionResult<PersonalLinkModel>> {
+export async function createPersonalLinkAction(personId: string, signOutDevices: boolean): Promise<ActionResult<PersonalLinkModel>> {
     return toActionResult(createPersonalLink({ ...(await apiOptions()), path: { personId }, query: signOutDevices ? { signOutDevices: 'true' } : undefined }))
 }
 
