@@ -38,7 +38,7 @@ export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onTogg
     return (
         <section className="space-y-3 rounded-lg border border-border bg-card p-4" aria-label={`Fokus ${eventTitle(event)}`}>
             <div className="flex items-center justify-between gap-2">
-                <h2 className="font-heading text-xl">
+                <h2 className="text-xl font-medium">
                     {formatDateWithWeekday(event.startTime)}, {eventTitle(event)}
                 </h2>
                 <Button type="button" variant="ghost" size="sm" onClick={onClose}>
