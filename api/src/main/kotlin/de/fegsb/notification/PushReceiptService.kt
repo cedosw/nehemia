@@ -13,8 +13,8 @@ class PushReceiptService(
     private val logger = LoggerFactory.getLogger(PushReceiptService::class.java)
 
     fun fetchDueReceipts(now: Instant) {
-        pushTicketRepository.deleteSentBefore((now - TICKET_LIFETIME))
-        pushTicketRepository.findSentUntil((now - RECEIPT_DELAY))
+        pushTicketRepository.deleteSentBefore(now - TICKET_LIFETIME)
+        pushTicketRepository.findSentUntil(now - RECEIPT_DELAY)
             .chunked(MAX_TICKETS_PER_REQUEST)
             .forEach { tickets ->
                 try {

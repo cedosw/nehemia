@@ -4,6 +4,7 @@ import de.fegsb.availability.ChannelChoice
 import de.fegsb.availability.NotificationChannel
 import de.fegsb.availability.chooseChannel
 import de.fegsb.person.PersonModel
+import de.fegsb.user.BoundDevicePushTarget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -61,9 +62,7 @@ class NotificationDispatcher(
     ) {
         try {
             val claimed = chooseChannels(recipients, content).mapNotNull { delivery ->
-                notificationRepository.claimReminder(
-                    delivery.toRequest(requestId, NotificationKind.REMINDER, INTERRUPTED_OUTCOME, reminderDueAt),
-                )?.let { claimedId -> claimedId to delivery }
+                claimReminder(delivery, requestId, reminderDueAt)?.let { claimedId -> claimedId to delivery }
             }
             val outcomes = try {
                 deliver(claimed.map { it.second }, NotificationKind.REMINDER, content)
@@ -80,6 +79,15 @@ class NotificationDispatcher(
         } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
             logger.error("Reminders for request {} failed.", requestId, exception)
         }
+    }
+
+    private fun claimReminder(delivery: Delivery, requestId: Uuid, reminderDueAt: LocalDateTime): Uuid? = try {
+        notificationRepository.claimReminder(
+            delivery.toRequest(requestId, NotificationKind.REMINDER, INTERRUPTED_OUTCOME, reminderDueAt),
+        )
+    } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
+        logger.error("Reminder for request {} to person {} failed.", requestId, delivery.person.id, exception)
+        null
     }
 
     private fun chooseChannels(recipients: List<NotificationRecipient>, content: NotificationContent) =
@@ -109,9 +117,6 @@ class NotificationDispatcher(
         val recipient = MailRecipient(choice.contact.emailAddress, person.firstName, choice.contact.personalLinkUrl)
         mailSender.send(content.composeMail(recipient))
         Outcome(NotificationResult.SENT)
-    } catch (exception: MailDeliveryException) {
-        logger.warn("Notification {} to person {} failed.", kind, person.id, exception)
-        Outcome(NotificationResult.FAILED, exception.message)
     } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
         logger.error("Notification {} to person {} failed.", kind, person.id, exception)
         Outcome(NotificationResult.FAILED, exception.message)
@@ -130,7 +135,7 @@ class NotificationDispatcher(
         val allTargets = targetsByPerson.flatMap { it.second }
         return try {
             val results = pushSender.send(allTargets.map { it.expoPushToken }, pushContent)
-            pushDeliveryRecorder.record(allTargets, results)
+            recordPushDeliveries(allTargets, results)
             val remainingResults = results.iterator()
             targetsByPerson.associate { (personId, targets) ->
                 personId to targets.map { remainingResults.next() }.toOutcome()
@@ -140,6 +145,14 @@ class NotificationDispatcher(
             targetsByPerson.associate { (personId, _) ->
                 personId to Outcome(NotificationResult.FAILED, exception.message)
             }
+        }
+    }
+
+    private fun recordPushDeliveries(targets: List<BoundDevicePushTarget>, results: List<PushDeliveryResult>) {
+        try {
+            pushDeliveryRecorder.record(targets, results)
+        } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
+            logger.error("Recording {} push deliveries failed.", results.size, exception)
         }
     }
 
