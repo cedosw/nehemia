@@ -12,20 +12,27 @@ type Props = {
     hasComment: boolean
     warnings: string[]
     assignedRoles: { role: RoleModel; abbreviation: string }[]
+    directRole?: RoleModel
     disabled: boolean
     onOpen: () => void
     onRemove: (role: RoleModel) => void
 }
 
-export function Zelle({ person, event, answer, hasComment, warnings, assignedRoles, disabled, onOpen, onRemove }: Props) {
+export function Zelle({ person, event, answer, hasComment, warnings, assignedRoles, directRole, disabled, onOpen, onRemove }: Props) {
     const option = answerOption(answer)
     const visibleRoles = assignedRoles.slice(0, maxVisibleRoles)
     const hiddenRoles = assignedRoles.slice(maxVisibleRoles)
     const warningText = warnings.join('; ')
-    const accessibleName = `${personName(person)}, ${formatDateWithWeekday(event.startTime)}: ${option.label}${warnings.length > 0 ? `. Warnung: ${warningText}` : ''}`
+    const accessibleName = `${personName(person)}, ${formatDateWithWeekday(event.startTime)}: ${option.label}${warnings.length > 0 ? `. Warnung: ${warningText}` : ''}${directRole ? `. Als ${directRole.name} einteilen` : ''}`
     return (
         <div className={`flex h-18 w-36 flex-col justify-between overflow-hidden rounded-md p-1 ${option.className}`}>
-            <button type="button" className="flex min-h-0 flex-1 items-start gap-1 text-left text-xs" aria-label={accessibleName} onClick={onOpen}>
+            <button
+                type="button"
+                className="flex min-h-0 flex-1 items-start gap-1 text-left text-xs"
+                aria-label={accessibleName}
+                disabled={Boolean(directRole) && disabled}
+                onClick={onOpen}
+            >
                 <span className="px-0.5">{option.label}</span>
                 {hasComment && <MessageSquare className="mt-0.5 size-3 shrink-0" aria-label="Kommentar" />}
                 {warnings.length > 0 && (

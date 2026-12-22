@@ -14,7 +14,7 @@ const timestamps = { createdAt: '2026-01-01T00:00:00', updatedAt: '2026-01-01T00
 const lead = { id: 'r-lead', ministryId: 'm1', name: 'Leitung', mandatory: true, ...timestamps }
 const piano = { id: 'r-piano', ministryId: 'm1', name: 'Piano', mandatory: false, ...timestamps }
 const roles = [piano, lead]
-const ownRoleIdsByPerson = { anna: ['r-lead'], ben: ['r-piano'], clara: ['r-piano'] }
+const ownRoleIdsByPerson = { anna: ['r-lead', 'r-piano'], ben: ['r-lead', 'r-piano'], clara: ['r-piano'] }
 
 function person(id: string, firstName: string, overrides: Partial<PlanningPerson> = {}): PlanningPerson {
     return { id, firstName, lastName: 'Test', roles: [], availabilities: [], assignmentCount: 0, responseStatus: 'COMPLETE', channel: 'EMAIL', ...overrides }
@@ -37,8 +37,8 @@ function planningOf(overrides: Partial<Planning> = {}): Planning {
     }
 }
 
-function renderView(planning: Planning) {
-    render(<Einteilungsuebersicht initialPlanning={planning} roles={roles} ownRoleIdsByPerson={ownRoleIdsByPerson} />)
+function renderView(planning: Planning, ownRoles: Record<string, string[]> = ownRoleIdsByPerson) {
+    render(<Einteilungsuebersicht initialPlanning={planning} roles={roles} ownRoleIdsByPerson={ownRoles} />)
 }
 
 const assigned = planningOf({
@@ -79,6 +79,86 @@ describe('Einteilungsübersicht', () => {
         await waitFor(() => expect(screen.queryByRole('button', { name: 'Einteilung Anna Test als Leitung entfernen' })).toBeNull())
         expect(removedRoleId).toBe('r-lead')
         expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('teilt eine Person mit genau einer eigenen Rolle per Klick auf die Zelle direkt ein, ohne Dialog', async () => {
+        let body: unknown
+        server.use(
+            http.post(`${baseUrl}/events/e1/assignments`, async ({ request }) => {
+                body = await request.json()
+                return HttpResponse.json({ eventId: 'e1', personId: 'anna', roleId: 'r-lead' })
+            }),
+            http.get(`${baseUrl}/availability-requests/req/planning`, () => HttpResponse.json(assigned))
+        )
+        renderView(planningOf(), { ...ownRoleIdsByPerson, anna: ['r-lead'] })
+
+        fireEvent.click(screen.getByRole('button', { name: /Anna Test, .*: Ja\. Als Leitung einteilen/ }))
+
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Einteilung Anna Test als Leitung entfernen' })).toBeTruthy())
+        expect(body).toEqual({ personId: 'anna', roleId: 'r-lead' })
+        expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('teilt eine Person mit einer eigenen Rolle auch bei nein direkt ein und zeigt die Warnung als Icon', async () => {
+        const warned = planningOf({
+            assignments: [{ eventId: 'e1', personId: 'ben', roleId: 'r-piano' }],
+            warnings: [{ type: 'ASSIGNED_DESPITE_UNAVAILABLE', eventId: 'e1', roleId: 'r-piano', personId: 'ben' }],
+        })
+        server.use(
+            http.post(`${baseUrl}/events/e1/assignments`, () => HttpResponse.json({ eventId: 'e1', personId: 'ben', roleId: 'r-piano' })),
+            http.get(`${baseUrl}/availability-requests/req/planning`, () => HttpResponse.json(warned))
+        )
+        renderView(planningOf(), { ...ownRoleIdsByPerson, ben: ['r-piano'] })
+
+        fireEvent.click(screen.getByRole('button', { name: /Ben Test, .*: Nein\. Als Piano einteilen/ }))
+
+        expect(await screen.findByRole('button', { name: /Ben Test, .*: Nein\. Warnung: Piano: eingeteilt trotz „nein“/ })).toBeTruthy()
+        expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('öffnet bei einer Person mit mehreren eigenen Rollen den Dialog', () => {
+        renderView(planningOf())
+
+        fireEvent.click(screen.getByRole('button', { name: /Anna Test, .*: Ja$/ }))
+
+        expect(screen.getByRole('dialog')).toBeTruthy()
+    })
+
+    it('öffnet bei einer schon eingeteilten Person mit einer eigenen Rolle den Dialog', () => {
+        renderView(assigned, { ...ownRoleIdsByPerson, anna: ['r-lead'] })
+
+        fireEvent.click(screen.getByRole('button', { name: /Anna Test, .*: Ja$/ }))
+
+        expect(screen.getByRole('dialog')).toBeTruthy()
+    })
+
+    it('sperrt die Zelle mit direkter Einteilung, solange die Aktion läuft', async () => {
+        let calls = 0
+        server.use(
+            http.post(`${baseUrl}/events/e1/assignments`, async () => {
+                calls += 1
+                await new Promise((resolve) => setTimeout(resolve, 50))
+                return HttpResponse.json({ eventId: 'e1', personId: 'anna', roleId: 'r-lead' })
+            }),
+            http.get(`${baseUrl}/availability-requests/req/planning`, () => HttpResponse.json(assigned))
+        )
+        renderView(planningOf(), { ...ownRoleIdsByPerson, anna: ['r-lead'] })
+
+        const cell = screen.getByRole('button', { name: /Anna Test, .*: Ja\. Als Leitung einteilen/ })
+        fireEvent.click(cell)
+        fireEvent.click(cell)
+
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Einteilung Anna Test als Leitung entfernen' })).toBeTruthy())
+        expect(calls).toBe(1)
+    })
+
+    it('zeigt eine Fehlermeldung, wenn die direkte Einteilung scheitert', async () => {
+        server.use(http.post(`${baseUrl}/events/e1/assignments`, () => HttpResponse.json({ status: 409, code: 'DIENSTEINTEILUNG_EXISTIERT_BEREITS' }, { status: 409 })))
+        renderView(planningOf(), { ...ownRoleIdsByPerson, anna: ['r-lead'] })
+
+        fireEvent.click(screen.getByRole('button', { name: /Anna Test, .*: Ja\. Als Leitung einteilen/ }))
+
+        expect(await screen.findByText('Die Person ist für diese Rolle bei der Veranstaltung schon eingeteilt.')).toBeTruthy()
     })
 
     it('hat keine Spalte vorher', () => {
@@ -136,9 +216,19 @@ describe('Einteilungsübersicht', () => {
     it('gibt jeder Zelle dieselbe Größe und kürzt viele Rollen auf einen Zähler', () => {
         const manyRoles = ['r-lead', 'r-piano', 'r-drums', 'r-bass'].map((roleId) => ({ eventId: 'e1', personId: 'anna', roleId }))
         const extraRoles = ['r-drums', 'r-bass'].map((id) => ({ ...piano, id, name: id.slice(2) }))
-        render(<Einteilungsuebersicht initialPlanning={planningOf({ assignments: manyRoles, warnings: [] })} roles={[...roles, ...extraRoles]} ownRoleIdsByPerson={ownRoleIdsByPerson} />)
+        render(
+            <Einteilungsuebersicht
+                initialPlanning={planningOf({ assignments: manyRoles, warnings: [] })}
+                roles={[...roles, ...extraRoles]}
+                ownRoleIdsByPerson={ownRoleIdsByPerson}
+            />
+        )
 
-        const sizeOf = (buttonName: RegExp) => screen.getByRole('button', { name: buttonName }).parentElement?.className.split(' ').filter((className) => /^(h|w)-/.test(className))
+        const sizeOf = (buttonName: RegExp) =>
+            screen
+                .getByRole('button', { name: buttonName })
+                .parentElement?.className.split(' ')
+                .filter((className) => /^(h|w)-/.test(className))
         expect(sizeOf(/Anna Test, .*: Ja/)).toEqual(sizeOf(/Clara Test, .*: Offen/))
         expect(screen.getAllByRole('button', { name: /Einteilung Anna Test als .* entfernen/ })).toHaveLength(2)
         expect(screen.getByText('+2')).toBeTruthy()
