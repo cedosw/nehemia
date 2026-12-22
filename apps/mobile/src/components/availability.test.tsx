@@ -1,4 +1,5 @@
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library'
+import '@/test/preloadRoutes'
 import { problem, requests, respondTo } from '@/test/fakeApi'
 import { saveStoredDevice } from '@/binding/storedDevice'
 
