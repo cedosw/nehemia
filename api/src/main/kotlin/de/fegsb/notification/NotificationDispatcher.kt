@@ -4,7 +4,6 @@ import de.fegsb.availability.NotificationChannel
 import de.fegsb.availability.Reachability
 import de.fegsb.availability.ReachabilityRepository
 import de.fegsb.person.PersonModel
-import de.fegsb.user.BoundDevicePushRepository
 import de.fegsb.user.BoundDevicePushTarget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -16,7 +15,7 @@ import kotlin.uuid.Uuid
 class NotificationDispatcher(
     private val notificationRepository: NotificationRepository,
     private val reachabilityRepository: ReachabilityRepository,
-    private val boundDevicePushRepository: BoundDevicePushRepository,
+    private val pushDeliveryRecorder: PushDeliveryRecorder,
     private val mailSender: MailSender,
     private val pushSender: PushSender,
     private val backgroundScope: CoroutineScope,
@@ -156,11 +155,7 @@ class NotificationDispatcher(
         content: PushContent,
     ): Outcome = try {
         val results = pushSender.send(targets.map { it.expoPushToken }, content)
-        boundDevicePushRepository.disablePush(
-            targets.zip(results)
-                .filter { (_, result) -> result.status == PushDeliveryStatus.DEVICE_NOT_REGISTERED }
-                .map { (target, _) -> target.deviceId },
-        )
+        pushDeliveryRecorder.record(targets, results)
         if (results.any { it.status == PushDeliveryStatus.ACCEPTED }) {
             Outcome(NotificationResult.SENT)
         } else {

@@ -2,6 +2,7 @@ package de.fegsb.notification
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -22,8 +23,10 @@ private const val SUCCESS_STATUS_CODE = 200
 class ExpoPushSender(private val settings: ExpoPushSettings) : PushSender {
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIMEOUT_SECONDS)).build()
 
+    private val receiptsUrl = settings.url.removeSuffix("/send") + "/getReceipts"
+
     override fun send(expoPushTokens: List<String>, content: PushContent): List<PushDeliveryResult> {
-        val response = post(toHttpRequest(expoPushTokens, content))
+        val response = post(jsonPostRequest(settings.url, toMessages(expoPushTokens, content)))
         val results = parseResults(response)
         if (results.size != expoPushTokens.size) {
             throw PushDeliveryException(
@@ -31,6 +34,11 @@ class ExpoPushSender(private val settings: ExpoPushSettings) : PushSender {
             )
         }
         return results
+    }
+
+    override fun fetchReceipts(ticketIds: List<String>): Map<String, PushDeliveryResult> {
+        val body = JsonObject(mapOf("ids" to JsonArray(ticketIds.map { JsonPrimitive(it) })))
+        return parseReceipts(post(jsonPostRequest(receiptsUrl, body)))
     }
 
     private fun post(request: HttpRequest): String {
@@ -52,30 +60,35 @@ class ExpoPushSender(private val settings: ExpoPushSettings) : PushSender {
         }
     }
 
-    private fun toHttpRequest(expoPushTokens: List<String>, content: PushContent): HttpRequest {
-        val messages = JsonArray(
-            expoPushTokens.map { token ->
-                JsonObject(
-                    mapOf(
-                        "to" to JsonPrimitive(token),
-                        "title" to JsonPrimitive(content.title),
-                        "body" to JsonPrimitive(content.body),
-                        "data" to JsonObject(content.data.mapValues { JsonPrimitive(it.value) }),
-                    ),
-                )
-            },
-        )
-        return HttpRequest.newBuilder(URI.create(settings.url))
-            .timeout(Duration.ofSeconds(TIMEOUT_SECONDS))
-            .header("Content-Type", "application/json")
-            .header("Accept", "application/json")
-            .apply { settings.accessToken?.let { header("Authorization", "Bearer $it") } }
-            .POST(HttpRequest.BodyPublishers.ofString(messages.toString()))
-            .build()
-    }
+    private fun toMessages(expoPushTokens: List<String>, content: PushContent): JsonArray = JsonArray(
+        expoPushTokens.map { token ->
+            JsonObject(
+                mapOf(
+                    "to" to JsonPrimitive(token),
+                    "title" to JsonPrimitive(content.title),
+                    "body" to JsonPrimitive(content.body),
+                    "data" to JsonObject(content.data.mapValues { JsonPrimitive(it.value) }),
+                ),
+            )
+        },
+    )
 
-    private fun parseResults(body: String): List<PushDeliveryResult> = try {
-        Json.parseToJsonElement(body).jsonObject.getValue("data").jsonArray.map { it.jsonObject.toResult() }
+    private fun jsonPostRequest(url: String, body: JsonElement): HttpRequest = HttpRequest.newBuilder(URI.create(url))
+        .timeout(Duration.ofSeconds(TIMEOUT_SECONDS))
+        .header("Content-Type", "application/json")
+        .header("Accept", "application/json")
+        .apply { settings.accessToken?.let { header("Authorization", "Bearer $it") } }
+        .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+        .build()
+
+    private fun parseResults(body: String): List<PushDeliveryResult> =
+        parseData(body) { data -> data.jsonArray.map { it.jsonObject.toResult() } }
+
+    private fun parseReceipts(body: String): Map<String, PushDeliveryResult> =
+        parseData(body) { data -> data.jsonObject.mapValues { it.value.jsonObject.toResult() } }
+
+    private fun <T> parseData(body: String, read: (JsonElement) -> T): T = try {
+        read(Json.parseToJsonElement(body).jsonObject.getValue("data"))
     } catch (exception: IllegalArgumentException) {
         throw PushDeliveryException("Expo Push Service answered with an unreadable body.", exception)
     } catch (exception: NoSuchElementException) {
@@ -83,7 +96,9 @@ class ExpoPushSender(private val settings: ExpoPushSettings) : PushSender {
     }
 
     private fun JsonObject.toResult(): PushDeliveryResult {
-        if (getValue("status").jsonPrimitive.content == "ok") return PushDeliveryResult(PushDeliveryStatus.ACCEPTED)
+        if (getValue("status").jsonPrimitive.content == "ok") {
+            return PushDeliveryResult(PushDeliveryStatus.ACCEPTED, ticketId = get("id")?.jsonPrimitive?.contentOrNull)
+        }
         val message = get("message")?.jsonPrimitive?.contentOrNull
         val errorCode = get("details")?.jsonObject?.get("error")?.jsonPrimitive?.contentOrNull
         val status =
