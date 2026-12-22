@@ -1,6 +1,5 @@
 package de.fegsb.notification
 
-import de.fegsb.user.BoundDevicePushRepository
 import org.slf4j.LoggerFactory
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -8,7 +7,7 @@ import kotlin.time.Instant
 
 class PushReceiptService(
     private val pushTicketRepository: PushTicketRepository,
-    private val boundDevicePushRepository: BoundDevicePushRepository,
+    private val pushDeliveryRecorder: PushDeliveryRecorder,
     private val pushSender: PushSender,
 ) {
     private val logger = LoggerFactory.getLogger(PushReceiptService::class.java)
@@ -35,10 +34,8 @@ class PushReceiptService(
                 logger.warn("Push receipt {} reports an error: {}", ticket.ticketId, receipt.error)
             }
         }
-        boundDevicePushRepository.disablePush(
-            answered.filter { receipts.getValue(it.ticketId).status == PushDeliveryStatus.DEVICE_NOT_REGISTERED }
-                .map { it.deviceId }
-                .distinct(),
+        pushDeliveryRecorder.disableUnregisteredDevices(
+            answered.map { it.deviceId to receipts.getValue(it.ticketId) },
         )
         pushTicketRepository.deleteByTicketIds(answered.map { it.ticketId })
     }

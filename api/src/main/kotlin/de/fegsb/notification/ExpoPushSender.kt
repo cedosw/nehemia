@@ -89,9 +89,7 @@ class ExpoPushSender(private val settings: ExpoPushSettings) : PushSender {
 
     private fun <T> parseData(body: String, read: (JsonElement) -> T): T = try {
         read(Json.parseToJsonElement(body).jsonObject.getValue("data"))
-    } catch (exception: IllegalArgumentException) {
-        throw PushDeliveryException("Expo Push Service answered with an unreadable body.", exception)
-    } catch (exception: NoSuchElementException) {
+    } catch (@Suppress("TooGenericExceptionCaught") exception: RuntimeException) {
         throw PushDeliveryException("Expo Push Service answered with an unreadable body.", exception)
     }
 
@@ -101,14 +99,11 @@ class ExpoPushSender(private val settings: ExpoPushSettings) : PushSender {
         }
         val message = get("message")?.jsonPrimitive?.contentOrNull
         val errorCode = get("details")?.jsonObject?.get("error")?.jsonPrimitive?.contentOrNull
-        val status =
-            if (errorCode ==
-                DEVICE_NOT_REGISTERED
-            ) {
-                PushDeliveryStatus.DEVICE_NOT_REGISTERED
-            } else {
-                PushDeliveryStatus.REJECTED
-            }
+        val status = if (errorCode == DEVICE_NOT_REGISTERED) {
+            PushDeliveryStatus.DEVICE_NOT_REGISTERED
+        } else {
+            PushDeliveryStatus.REJECTED
+        }
         return PushDeliveryResult(status, message ?: errorCode)
     }
 }
