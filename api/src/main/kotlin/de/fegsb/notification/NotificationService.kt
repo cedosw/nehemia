@@ -35,10 +35,10 @@ class NotificationService(
             findNotPausedPersons(personIds),
             request.id,
             NotificationKind.REQUEST_STARTED,
-            pushComposer.availabilityRequest(request),
-        ) { recipient ->
-            mailComposer.requestStarted(recipient, request, plannerName)
-        }
+            NotificationContent(pushComposer.availabilityRequest(request)) { recipient ->
+                mailComposer.requestStarted(recipient, request, plannerName)
+            },
+        )
     }
 
     fun remind(requestId: Uuid, requireAllowedToPlan: (ministryId: Uuid) -> Unit): ReminderModel {
@@ -53,10 +53,10 @@ class NotificationService(
             recipients,
             requestId,
             NotificationKind.REMINDER,
-            pushComposer.availabilityRequest(planning.request),
-        ) { recipient ->
-            mailComposer.reminder(recipient, planning.request)
-        }
+            NotificationContent(pushComposer.availabilityRequest(planning.request)) { recipient ->
+                mailComposer.reminder(recipient, planning.request)
+            },
+        )
         val channels = recipients.map { channelByPersonId.getValue(it.id) }
         return ReminderModel(
             pushCount = channels.count { it == NotificationChannel.PUSH },
@@ -86,10 +86,10 @@ class NotificationService(
                         person,
                         request.id,
                         dueTime,
-                        pushComposer.availabilityRequest(request),
-                    ) { recipient ->
-                        mailComposer.reminder(recipient, request)
-                    }
+                        NotificationContent(pushComposer.availabilityRequest(request)) { recipient ->
+                            mailComposer.reminder(recipient, request)
+                        },
+                    )
                 } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
                     logger.error("Reminder for request {} to person {} failed.", request.id, person.id, exception)
                 }
@@ -102,8 +102,7 @@ class NotificationService(
             person,
             requestId = null,
             NotificationKind.PERSONAL_LINK,
-            pushContent = null,
-            composeMail = mailComposer::personalLink,
+            NotificationContent.mailOnly(mailComposer::personalLink),
         )
     }
 

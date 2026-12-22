@@ -27,12 +27,17 @@ import de.fegsb.testclasses.TestExpoServer
 import de.fegsb.testclasses.TestMailServer
 import de.fegsb.user.BoundDeviceBindRequest
 import de.fegsb.user.BoundDeviceBindingModel
+import de.fegsb.user.BoundDeviceModel
 import de.fegsb.user.BoundDevicePushRequest
-import de.fegsb.user.BoundDeviceTable
 import de.fegsb.user.MeDevices
+import de.fegsb.user.PersonDevices
 import de.fegsb.user.PersonalLinkModel
 import de.fegsb.user.PersonalLinkReplacement
 import de.fegsb.user.PersonalLinks
+import de.fegsb.user.UserModel
+import de.fegsb.user.UserRequest
+import de.fegsb.user.UserStatus
+import de.fegsb.user.Users
 import io.ktor.client.call.*
 import io.ktor.client.plugins.resources.*
 import io.ktor.client.request.*
@@ -58,6 +63,7 @@ import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
 import strikt.assertions.isFalse
+import strikt.assertions.isNotEqualTo
 import strikt.assertions.isNotNull
 import strikt.assertions.isTrue
 import kotlin.time.Clock
@@ -68,16 +74,19 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 class PushNotificationIntegrationTest : BaseTest() {
+    private fun ApplicationTestBuilder.fixtures() = NotificationFixtures(httpClient, faker)
+
     @Test
     fun shouldSendPushInsteadOfMailWhenRequestStartsForPersonWithPushAllowedDevice() = testApp {
-        val setup = createSetup()
-        val person = createPersonWithLink(setup.role)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val person = fixtures.createPersonWithLink(setup.role)
         val token = TestExpoServer.registeredToken()
         bindDeviceWithPush(person, token, isPushAllowed = true)
 
-        val request = createRequest(setup)
+        val request = fixtures.createRequest(setup)
 
-        expectThat(notificationsOf(person, expectedCount = 1)).containsExactly(
+        expectThat(fixtures.notificationsOf(person, expectedCount = 1)).containsExactly(
             Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.PUSH, NotificationResult.SENT),
         )
         expectThat(TestMailServer.messagesTo(person.emailAddresses.single())).isEmpty()
@@ -89,14 +98,15 @@ class PushNotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldSendMailWhenDevicePushIsNotAllowed() = testApp {
-        val setup = createSetup()
-        val person = createPersonWithLink(setup.role)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val person = fixtures.createPersonWithLink(setup.role)
         val token = TestExpoServer.registeredToken()
         bindDeviceWithPush(person, token, isPushAllowed = false)
 
-        createRequest(setup)
+        fixtures.createRequest(setup)
 
-        expectThat(notificationsOf(person, expectedCount = 1)).containsExactly(
+        expectThat(fixtures.notificationsOf(person, expectedCount = 1)).containsExactly(
             Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.EMAIL, NotificationResult.SENT),
         )
         expectThat(TestMailServer.messagesTo(person.emailAddresses.single())).hasSize(1)
@@ -105,19 +115,20 @@ class PushNotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldDisablePushOnDeviceNotRegisteredAndSendNextNotificationByMail() = testApp {
-        val setup = createSetup()
-        val person = createPersonWithLink(setup.role)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val person = fixtures.createPersonWithLink(setup.role)
         val token = TestExpoServer.unregisteredToken()
         val device = bindDeviceWithPush(person, token, isPushAllowed = true)
-        val request = createRequest(setup)
-        expectThat(notificationsOf(person, expectedCount = 1)).containsExactly(
+        val request = fixtures.createRequest(setup)
+        expectThat(fixtures.notificationsOf(person, expectedCount = 1)).containsExactly(
             Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.PUSH, NotificationResult.FAILED),
         )
 
-        expectThat(isPushAllowed(device)).isFalse()
+        expectThat(isPushAllowed(person, device)).isFalse()
         httpClient.post(AvailabilityRequestReminders(request.id))
 
-        expectThat(notificationsOf(person, expectedCount = 2)).contains(
+        expectThat(fixtures.notificationsOf(person, expectedCount = 2)).contains(
             Triple(NotificationKind.REMINDER, NotificationChannel.EMAIL, NotificationResult.SENT),
         )
         expectThat(TestMailServer.messagesTo(person.emailAddresses.single())).hasSize(1)
@@ -126,17 +137,18 @@ class PushNotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldUsePushForTimedReminder() = testApp {
-        val setup = createSetup()
-        val person = createPersonWithLink(setup.role)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup(eventStartsInDays = 60)
+        val person = fixtures.createPersonWithLink(setup.role)
         val token = TestExpoServer.registeredToken()
         bindDeviceWithPush(person, token, isPushAllowed = true)
-        val request = createRequest(setup, deadlineInDays = 30)
-        notificationsOf(person, expectedCount = 1)
+        val request = fixtures.createRequest(setup, deadlineIn(30))
+        fixtures.notificationsOf(person, expectedCount = 1)
 
         val firstDueTime = ReminderSchedule.dueTimes(request.deadline).first().toInstant(ReminderSchedule.zone)
         GlobalContext.get().get<NotificationService>().sendDueReminders(firstDueTime + 1.hours)
 
-        expectThat(notificationsOf(person, expectedCount = 2)).containsExactlyInAnyOrder(
+        expectThat(fixtures.notificationsOf(person, expectedCount = 2)).containsExactlyInAnyOrder(
             Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.PUSH, NotificationResult.SENT),
             Triple(NotificationKind.REMINDER, NotificationChannel.PUSH, NotificationResult.SENT),
         )
@@ -146,13 +158,14 @@ class PushNotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldShowPushChannelInPlanningAndCountPushOnRemind() = testApp {
-        val setup = createSetup()
-        val withPush = createPersonWithLink(setup.role)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val withPush = fixtures.createPersonWithLink(setup.role)
         bindDeviceWithPush(withPush, TestExpoServer.registeredToken(), isPushAllowed = true)
-        val withMail = createPersonWithLink(setup.role)
-        val request = createRequest(setup)
-        notificationsOf(withPush, expectedCount = 1)
-        notificationsOf(withMail, expectedCount = 1)
+        val withMail = fixtures.createPersonWithLink(setup.role)
+        val request = fixtures.createRequest(setup)
+        fixtures.notificationsOf(withPush, expectedCount = 1)
+        fixtures.notificationsOf(withMail, expectedCount = 1)
 
         val planning = httpClient.get(
             AvailabilityRequests.Request.Planning(AvailabilityRequests.Request(request.id, AvailabilityRequests())),
@@ -170,9 +183,49 @@ class PushNotificationIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldRecordFailedPushAndStillCreateRequestWhenExpoAnswersWithError() = testApp {
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val person = fixtures.createPersonWithLink(setup.role)
+        val token = TestExpoServer.failingToken()
+        val device = bindDeviceWithPush(person, token, isPushAllowed = true)
+
+        fixtures.createRequest(setup)
+
+        expectThat(fixtures.notificationsOf(person, expectedCount = 1)).containsExactly(
+            Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.PUSH, NotificationResult.FAILED),
+        )
+        expectThat(isPushAllowed(person, device)).isTrue()
+    }
+
+    @Test
+    fun shouldNotPushToLockedUserAndNotShowPushChannel() = testApp {
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val person = fixtures.createPersonWithLink(setup.role)
+        val token = TestExpoServer.registeredToken()
+        bindDeviceWithPush(person, token, isPushAllowed = true)
+        val user = httpClient.get(Users()).body<List<UserModel>>().single { it.personId == person.id }
+        httpClient.put(Users.User(user.id, Users())) { setBody(UserRequest(person.id, user.email, UserStatus.LOCKED)) }
+            .apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
+
+        val request = fixtures.createRequest(setup)
+
+        expectThat(
+            fixtures.notificationsOf(person, expectedCount = 1).single().second,
+        ).isNotEqualTo(NotificationChannel.PUSH)
+        expectThat(TestExpoServer.pushesTo(token)).isEmpty()
+        val planning = httpClient.get(
+            AvailabilityRequests.Request.Planning(AvailabilityRequests.Request(request.id, AvailabilityRequests())),
+        ).body<AvailabilityPlanningModel>()
+        expectThat(planning.persons.single { it.id == person.id }.channel).isNotEqualTo(NotificationChannel.PUSH)
+    }
+
+    @Test
     fun shouldSendPersonalLinkByMailEvenWhenPersonHasPushDevice() = testApp {
-        val setup = createSetup()
-        val person = createPersonWithLink(setup.role)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val person = fixtures.createPersonWithLink(setup.role)
         val token = TestExpoServer.registeredToken()
         bindDeviceWithPush(person, token, isPushAllowed = true)
 
@@ -200,105 +253,12 @@ class PushNotificationIntegrationTest : BaseTest() {
         return binding
     }
 
-    private fun isPushAllowed(device: BoundDeviceBindingModel): Boolean = transaction {
-        BoundDeviceTable.selectAll().where { BoundDeviceTable.id eq device.deviceId }.single()[
-            BoundDeviceTable.isPushAllowed,
-        ]
-    }
+    private suspend fun ApplicationTestBuilder.isPushAllowed(person: PersonModel, device: BoundDeviceBindingModel) =
+        httpClient.get(PersonDevices(person.id)).body<List<BoundDeviceModel>>()
+            .single { it.id == device.deviceId }.isPushAllowed
 
-    private fun notificationsOf(
-        person: PersonModel,
-        expectedCount: Int,
-    ): List<Triple<NotificationKind, NotificationChannel, NotificationResult>> {
-        val deadline = System.nanoTime() + 10.seconds.inWholeNanoseconds
-        while (true) {
-            val rows = transaction {
-                NotificationTable.selectAll().where { NotificationTable.personId eq person.id }.toList()
-            }
-            if (rows.size >= expectedCount || System.nanoTime() > deadline) {
-                return rows.map {
-                    Triple(it[NotificationTable.kind], it[NotificationTable.channel], it[NotificationTable.result])
-                }
-            }
-            Thread.sleep(POLL_INTERVAL_MILLIS)
-        }
-    }
-
-    private companion object {
-        const val POLL_INTERVAL_MILLIS = 50L
-    }
-
-    private class Setup(val ministry: MinistryModel, val role: RoleModel, val event: EventModel)
-
-    private suspend fun ApplicationTestBuilder.createSetup(): Setup {
-        val ministry = httpClient.post(Ministries()) {
-            setBody(MinistryRequest("Bereich " + Uuid.random()))
-        }.body<MinistryModel>()
-        val role = httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
-            setBody(RoleRequest("Rolle " + Uuid.random(), false))
-        }.body<RoleModel>()
-        val start = Clock.System.now() + 60.days
-        val event = httpClient.post(Events()) {
-            setBody(
-                EventRequest(
-                    name = faker.app().name(),
-                    type = "SERVICE",
-                    startTime = start.toLocalDateTime(TimeZone.UTC),
-                    endTime = (start + 2.hours).toLocalDateTime(TimeZone.UTC),
-                ),
-            )
-        }.body<EventModel>()
-        return Setup(ministry, role, event)
-    }
-
-    private suspend fun ApplicationTestBuilder.createRequest(
-        setup: Setup,
-        deadlineInDays: Int? = null,
-    ): AvailabilityRequestModel {
-        val deadline = if (deadlineInDays == null) {
-            LocalDateTime(2030, 1, 15, 18, 0)
-        } else {
-            LocalDateTime(
-                Clock.System.now().toLocalDateTime(ReminderSchedule.zone).date
-                    .plus(deadlineInDays, DateTimeUnit.DAY),
-                LocalTime(18, 0),
-            )
-        }
-        return httpClient.post(AvailabilityRequests()) {
-            setBody(
-                AvailabilityRequestCreateRequest(
-                    setup.ministry.id,
-                    "Abfrage " + Uuid.random(),
-                    deadline,
-                    listOf(setup.event.id),
-                ),
-            )
-        }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }.body()
-    }
-
-    private suspend fun ApplicationTestBuilder.createPersonWithLink(role: RoleModel): PersonModel {
-        val person = httpClient.post(Persons()) {
-            setBody(
-                PersonRequest(
-                    isMember = true,
-                    gender = Gender.FEMALE,
-                    firstName = faker.name().firstName(),
-                    lastName = faker.name().lastName(),
-                    emailAddresses = listOf("${Uuid.random()}@mail.test"),
-                    address = AddressRequest(
-                        street = faker.address().streetName(),
-                        streetNo = faker.address().streetAddressNumber(),
-                        zipCode = faker.address().zipCode(),
-                        city = faker.address().city(),
-                        countryCode = faker.address().countryCode(),
-                    ),
-                ),
-            )
-        }.body<PersonModel>()
-        httpClient.put(Persons.Person.Roles(Persons.Person(person.id, Persons()))) {
-            setBody(PersonRolesRequest(listOf(role.id)))
-        }
-        httpClient.post(PersonalLinks(person.id))
-        return person
-    }
+    private fun deadlineIn(days: Int): LocalDateTime = LocalDateTime(
+        Clock.System.now().toLocalDateTime(ReminderSchedule.zone).date.plus(days, DateTimeUnit.DAY),
+        LocalTime(18, 0),
+    )
 }
