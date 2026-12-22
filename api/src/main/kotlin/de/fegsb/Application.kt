@@ -14,8 +14,8 @@ fun main(args: Array<String>) {
 fun Application.module() {
     configureApiWithoutDatabase()
     configureDatabase()
-    val reminderScheduler by inject<NotificationScheduler>()
-    reminderScheduler.start()
+    val notificationScheduler by inject<NotificationScheduler>()
+    notificationScheduler.start()
 }
 
 fun Application.configureApiWithoutDatabase() {

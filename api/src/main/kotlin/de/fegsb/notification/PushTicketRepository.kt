@@ -20,14 +20,14 @@ class PushTicketRepository {
             PushTicketTable.batchInsert(tickets) { ticket ->
                 this[PushTicketTable.deviceId] = EntityID(ticket.deviceId, BoundDeviceTable)
                 this[PushTicketTable.ticketId] = ticket.ticketId
-                this[PushTicketTable.createdAt] = sentAt.toStoredTime()
+                this[PushTicketTable.sentAt] = sentAt.toStoredTime()
             }
         }
     }
 
-    fun findSentUntil(sentAt: Instant): List<PushTicketModel> = transaction {
-        PushTicketTable.selectAll().where { PushTicketTable.createdAt lessEq sentAt.toStoredTime() }
-            .orderBy(PushTicketTable.createdAt)
+    fun findSentUntil(cutoff: Instant): List<PushTicketModel> = transaction {
+        PushTicketTable.selectAll().where { PushTicketTable.sentAt lessEq cutoff.toStoredTime() }
+            .orderBy(PushTicketTable.sentAt)
             .map { PushTicketModel(it[PushTicketTable.deviceId].value, it[PushTicketTable.ticketId]) }
     }
 
@@ -35,8 +35,8 @@ class PushTicketRepository {
         transaction { PushTicketTable.deleteWhere { ticketId inList ticketIds } }
     }
 
-    fun deleteSentBefore(sentAt: Instant) {
-        transaction { PushTicketTable.deleteWhere { createdAt less sentAt.toStoredTime() } }
+    fun deleteSentBefore(cutoff: Instant) {
+        transaction { PushTicketTable.deleteWhere { sentAt less cutoff.toStoredTime() } }
     }
 
     private fun Instant.toStoredTime() = toLocalDateTime(TimeZone.UTC)

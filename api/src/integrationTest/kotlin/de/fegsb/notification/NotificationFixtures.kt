@@ -20,7 +20,12 @@ import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRequest
 import de.fegsb.person.PersonRolesRequest
 import de.fegsb.person.Persons
+import de.fegsb.user.BoundDeviceBindRequest
+import de.fegsb.user.BoundDeviceBindingModel
+import de.fegsb.user.BoundDevicePushRequest
+import de.fegsb.user.MeDevices
 import de.fegsb.user.PersonalLinkModel
+import de.fegsb.user.PersonalLinkReplacement
 import de.fegsb.user.PersonalLinks
 import io.ktor.client.HttpClient
 import io.ktor.client.call.*
@@ -126,6 +131,23 @@ class NotificationFixtures(private val httpClient: HttpClient, private val faker
             setBody(PersonRolesRequest(listOf(role.id)))
         }
         return person
+    }
+
+    suspend fun bindDeviceWithPush(
+        person: PersonModel,
+        expoPushToken: String,
+        isPushAllowed: Boolean,
+        clientWithToken: (String) -> HttpClient,
+    ): BoundDeviceBindingModel {
+        val linkToken = httpClient.post(PersonalLinkReplacement(person.id)).body<PersonalLinkModel>().url
+            .substringAfterLast("/l/")
+        val binding = clientWithToken(linkToken).post(MeDevices()) {
+            setBody(BoundDeviceBindRequest("Gerät"))
+        }.body<BoundDeviceBindingModel>()
+        clientWithToken(binding.deviceToken).put(MeDevices.Current(MeDevices())) {
+            setBody(BoundDevicePushRequest(expoPushToken, isPushAllowed))
+        }
+        return binding
     }
 
     suspend fun createLink(person: PersonModel): PersonalLinkModel = httpClient.post(PersonalLinks(person.id)).body()

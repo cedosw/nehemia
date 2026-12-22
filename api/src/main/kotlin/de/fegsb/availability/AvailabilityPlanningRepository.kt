@@ -30,64 +30,70 @@ class AvailabilityPlanningRepository(
     private val warningCalculator = PlanningWarningCalculator()
 
     fun getPlanning(requestId: Uuid, requireAllowedToPlan: (ministryId: Uuid) -> Unit): AvailabilityPlanningModel =
-        transaction {
-            val request = availabilityRequestRepository.getById(requestId, requireAllowedToPlan)
-            val ministryName = MinistryTable.selectAll().where {
-                MinistryTable.id eq request.ministryId
-            }.first()[MinistryTable.name]
-            val ministryRoles = RoleTable.selectAll().where { RoleTable.ministryId eq request.ministryId }.toList()
-            val ministryRoleIds = ministryRoles.map { it[RoleTable.id].value }
-            val events = eventRepository.findByIds(request.eventIds)
-            val assignments = findAssignments(request.eventIds, ministryRoleIds)
-            val roleIdsByPerson = findRoleIdsByPerson(ministryRoleIds)
-            val assignedPersonIds = assignments.map { it.personId }.toSet()
-            val persons = findPersons(roleIdsByPerson.keys + assignedPersonIds)
-            val reachabilities = reachabilityRepository.findByPersonIds(persons.map { it[PersonTable.id].value })
-            val answers = findAnswers(request.eventIds, persons.map { it[PersonTable.id].value })
-            val generalComments = findGeneralComments(requestId)
-            val rolesById = ministryRoles.associate {
-                it[RoleTable.id].value to PersonRoleModel(
-                    id = it[RoleTable.id].value,
-                    name = it[RoleTable.name],
-                    ministry = PersonRoleMinistryModel(request.ministryId, ministryName),
-                )
-            }
+        getPlanningWithReachability(requestId, requireAllowedToPlan).planning
 
-            AvailabilityPlanningModel(
-                request = request,
-                events = events,
-                persons = persons.map { person ->
-                    val personId = person[PersonTable.id].value
-                    val personAnswers = answers[personId].orEmpty()
-                    PlanningPersonModel(
-                        id = personId,
-                        firstName = person[PersonTable.firstName],
-                        lastName = person[PersonTable.lastName],
-                        pause = person.toPause(),
-                        roles = roleIdsByPerson[personId].orEmpty().mapNotNull { rolesById[it] }.sortedBy { it.name },
-                        availabilities = request.eventIds.mapNotNull { personAnswers[it] },
-                        generalComment = generalComments[personId],
-                        assignmentCount = assignments.filter { it.personId == personId }.distinctBy { it.eventId }.size,
-                        responseStatus = AvailabilityResponseStatus.of(
-                            answeredEventCount = personAnswers.size,
-                            eventCount = request.eventIds.size,
-                        ),
-                        channel = reachabilities.getValue(personId).channel,
-                    )
-                },
-                assignments = assignments,
-                previousEvent = findPreviousEvent(events, ministryRoleIds),
-                warnings = warningCalculator.calculate(
-                    eventIds = request.eventIds,
-                    mandatoryRoleIds = ministryRoles.filter { it[RoleTable.mandatory] }.map { it[RoleTable.id].value },
-                    assignments = assignments,
-                    answersByPersonAndEvent = answers.mapValues { (_, byEvent) ->
-                        byEvent.mapValues { it.value.answer }
-                    },
-                    roleIdsByPerson = roleIdsByPerson,
-                ),
+    fun getPlanningWithReachability(
+        requestId: Uuid,
+        requireAllowedToPlan: (ministryId: Uuid) -> Unit,
+    ): PlanningWithReachability = transaction {
+        val request = availabilityRequestRepository.getById(requestId, requireAllowedToPlan)
+        val ministryName = MinistryTable.selectAll().where {
+            MinistryTable.id eq request.ministryId
+        }.first()[MinistryTable.name]
+        val ministryRoles = RoleTable.selectAll().where { RoleTable.ministryId eq request.ministryId }.toList()
+        val ministryRoleIds = ministryRoles.map { it[RoleTable.id].value }
+        val events = eventRepository.findByIds(request.eventIds)
+        val assignments = findAssignments(request.eventIds, ministryRoleIds)
+        val roleIdsByPerson = findRoleIdsByPerson(ministryRoleIds)
+        val assignedPersonIds = assignments.map { it.personId }.toSet()
+        val persons = findPersons(roleIdsByPerson.keys + assignedPersonIds)
+        val reachabilities = reachabilityRepository.findByPersonIds(persons.map { it[PersonTable.id].value })
+        val answers = findAnswers(request.eventIds, persons.map { it[PersonTable.id].value })
+        val generalComments = findGeneralComments(requestId)
+        val rolesById = ministryRoles.associate {
+            it[RoleTable.id].value to PersonRoleModel(
+                id = it[RoleTable.id].value,
+                name = it[RoleTable.name],
+                ministry = PersonRoleMinistryModel(request.ministryId, ministryName),
             )
         }
+
+        val planning = AvailabilityPlanningModel(
+            request = request,
+            events = events,
+            persons = persons.map { person ->
+                val personId = person[PersonTable.id].value
+                val personAnswers = answers[personId].orEmpty()
+                PlanningPersonModel(
+                    id = personId,
+                    firstName = person[PersonTable.firstName],
+                    lastName = person[PersonTable.lastName],
+                    pause = person.toPause(),
+                    roles = roleIdsByPerson[personId].orEmpty().mapNotNull { rolesById[it] }.sortedBy { it.name },
+                    availabilities = request.eventIds.mapNotNull { personAnswers[it] },
+                    generalComment = generalComments[personId],
+                    assignmentCount = assignments.filter { it.personId == personId }.distinctBy { it.eventId }.size,
+                    responseStatus = AvailabilityResponseStatus.of(
+                        answeredEventCount = personAnswers.size,
+                        eventCount = request.eventIds.size,
+                    ),
+                    channel = chooseChannel(reachabilities.getValue(personId), pushAllowed = true).channel,
+                )
+            },
+            assignments = assignments,
+            previousEvent = findPreviousEvent(events, ministryRoleIds),
+            warnings = warningCalculator.calculate(
+                eventIds = request.eventIds,
+                mandatoryRoleIds = ministryRoles.filter { it[RoleTable.mandatory] }.map { it[RoleTable.id].value },
+                assignments = assignments,
+                answersByPersonAndEvent = answers.mapValues { (_, byEvent) ->
+                    byEvent.mapValues { it.value.answer }
+                },
+                roleIdsByPerson = roleIdsByPerson,
+            ),
+        )
+        PlanningWithReachability(planning, reachabilities)
+    }
 
     private fun ResultRow.toPause(): PersonPauseModel? =
         PersonPauseModel.of(this[PersonTable.isPaused], this[PersonTable.pausedUntil])

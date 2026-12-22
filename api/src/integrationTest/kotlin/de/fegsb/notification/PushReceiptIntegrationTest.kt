@@ -156,17 +156,8 @@ class PushReceiptIntegrationTest : BaseTest() {
     private suspend fun ApplicationTestBuilder.bindDeviceWithPush(
         person: PersonModel,
         expoPushToken: String,
-    ): BoundDeviceBindingModel {
-        val linkToken = httpClient.post(PersonalLinkReplacement(person.id)).body<PersonalLinkModel>().url
-            .substringAfterLast("/l/")
-        val binding = httpClientWithToken(linkToken).post(MeDevices()) {
-            setBody(BoundDeviceBindRequest("Gerät"))
-        }.body<BoundDeviceBindingModel>()
-        httpClientWithToken(binding.deviceToken).put(MeDevices.Current(MeDevices())) {
-            setBody(BoundDevicePushRequest(expoPushToken, true))
-        }
-        return binding
-    }
+    ): BoundDeviceBindingModel =
+        fixtures().bindDeviceWithPush(person, expoPushToken, isPushAllowed = true) { httpClientWithToken(it) }
 
     private suspend fun ApplicationTestBuilder.isPushAllowed(person: PersonModel, device: BoundDeviceBindingModel) =
         httpClient.get(PersonDevices(person.id)).body<List<BoundDeviceModel>>()

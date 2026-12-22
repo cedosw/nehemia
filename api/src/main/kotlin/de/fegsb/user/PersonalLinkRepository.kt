@@ -51,16 +51,12 @@ class PersonalLinkRepository(
         PersonalLinkModel(url = url, createdAt = createdAt)
     }
 
-    fun findValidForPerson(personId: Uuid): PersonalLinkModel? = transaction {
-        (PersonalLinkTable innerJoin UserTable).selectAll()
-            .where { (UserTable.personId eq personId) and PersonalLinkTable.revokedAt.isNull() }
-            .firstOrNull()
-            ?.toPersonalLinkOrNull()
-    }
+    fun findValidForPerson(personId: Uuid): PersonalLinkModel? = findValidForPersons(listOf(personId))[personId]
 
     fun findValidForPersons(personIds: Collection<Uuid>): Map<Uuid, PersonalLinkModel> = transaction {
         (PersonalLinkTable innerJoin UserTable).selectAll()
             .where { (UserTable.personId inList personIds) and PersonalLinkTable.revokedAt.isNull() }
+            .orderBy(PersonalLinkTable.createdAt)
             .mapNotNull { row -> row.toPersonalLinkOrNull()?.let { row[UserTable.personId].value to it } }
             .toMap()
     }

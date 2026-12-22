@@ -20,6 +20,7 @@ object TestExpoServer {
     class ReceivedPush(val to: String, val title: String, val body: String, val data: Map<String, String>)
 
     private val received = CopyOnWriteArrayList<ReceivedPush>()
+    private val sendRequests = CopyOnWriteArrayList<List<String>>()
     private val tokenByTicketId = ConcurrentHashMap<String, String>()
     private val requestedReceiptIds = CopyOnWriteArrayList<String>()
 
@@ -32,6 +33,7 @@ object TestExpoServer {
                 val messages = Json.parseToJsonElement(exchange.requestBody.readBytes().decodeToString()).jsonArray
                     .map { it.jsonObject }
                 received += messages.map { it.toReceivedPush() }
+                sendRequests += listOf(messages.map { it.getValue("to").jsonPrimitive.content })
                 if (messages.any { it.getValue("to").jsonPrimitive.content.contains(FAILING_MARKER) }) {
                     exchange.sendResponseHeaders(500, -1)
                     exchange.close()
@@ -63,13 +65,16 @@ object TestExpoServer {
         }
     }
 
-    val url: String get() = "http://localhost:${server.address.port}/push/send"
+    val baseUrl: String get() = "http://localhost:${server.address.port}"
 
     init {
         Runtime.getRuntime().addShutdownHook(Thread { server.stop(0) })
     }
 
     fun pushesTo(expoPushToken: String): List<ReceivedPush> = received.filter { it.to == expoPushToken }
+
+    fun sendRequestSizesContaining(expoPushToken: String): List<Int> =
+        sendRequests.filter { expoPushToken in it }.map { it.size }
 
     fun receiptRequestsFor(ticketId: String): Int = requestedReceiptIds.count { it == ticketId }
 

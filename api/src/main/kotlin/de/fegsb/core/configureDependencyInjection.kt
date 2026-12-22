@@ -34,6 +34,7 @@ import de.fegsb.notification.PushSender
 import de.fegsb.notification.PushTicketRepository
 import de.fegsb.notification.SmtpMailSender
 import de.fegsb.notification.SmtpSettings
+import de.fegsb.person.AddressRepository
 import de.fegsb.person.PersonController
 import de.fegsb.person.PersonPauseController
 import de.fegsb.person.PersonPauseRepository
@@ -72,6 +73,7 @@ val appModule = module {
     singleOf(::PostgresDatabaseFactory) { bind<DatabaseFactory>() }
 
     singleOf(::PersonRepository)
+    singleOf(::AddressRepository)
     singleOf(::PersonPauseRepository)
     singleOf(::PersonController) { bind<Controller>() }
     singleOf(::PersonRoleRepository)
@@ -116,7 +118,7 @@ val appModule = module {
         val expo = get<ApplicationConfig>().config("expo")
         ExpoPushSender(
             ExpoPushSettings(
-                url = expo.property("url").getString(),
+                baseUrl = expo.property("baseUrl").getString(),
                 accessToken = expo.propertyOrNull("accessToken")?.getString()?.takeIf { token -> token.isNotBlank() },
             ),
         )

@@ -7,6 +7,7 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
+import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.select
@@ -17,30 +18,22 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
-    fun findAll(onlyIds: Collection<Uuid>? = null): List<PersonModel> = transaction {
-        PersonTable
-            .join(AddressTable, JoinType.LEFT, PersonTable.addressId, AddressTable.id)
-            .selectAll()
-            .let { query -> onlyIds?.let { ids -> query.where { PersonTable.id inList ids } } ?: query }
-            .toList()
-            .let { rows ->
-                val rolesByPersonId = personRoleRepository.findByPersonIds(rows.map { it[PersonTable.id].value })
-                rows.map { it.toPerson(rolesByPersonId[it[PersonTable.id].value].orEmpty()) }
-            }
+class PersonRepository(
+    private val personRoleRepository: PersonRoleRepository,
+    private val addressRepository: AddressRepository,
+) {
+    fun findAll(): List<PersonModel> = transaction { personsWithAddress().toPersons() }
+
+    fun findByIds(ids: Collection<Uuid>): List<PersonModel> = transaction {
+        personsWithAddress().where { PersonTable.id inList ids }.toPersons()
     }
 
     fun findById(id: Uuid): PersonModel? = transaction {
-        PersonTable
-            .join(AddressTable, JoinType.LEFT, PersonTable.addressId, AddressTable.id)
-            .selectAll()
-            .where { PersonTable.id eq id }
-            .firstOrNull()
-            ?.let { it.toPerson(personRoleRepository.findByPersonIds(listOf(id))[id].orEmpty()) }
+        personsWithAddress().where { PersonTable.id eq id }.toPersons().firstOrNull()
     }
 
     fun create(personRequest: PersonRequest): PersonModel = transaction {
-        val addressId = existingOrNewAddressId(personRequest)
+        val addressId = addressRepository.resolveId(personRequest.addressId, personRequest.address)
 
         val insertedId = PersonTable.insertAndGetId { mapRequestToStatement(it, personRequest, addressId) }
 
@@ -49,13 +42,13 @@ class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
 
     fun update(id: Uuid, personRequest: PersonRequest): PersonModel = transaction {
         val previousAddressId = findAddressId(id)
-        val addressId = existingOrNewAddressId(personRequest)
+        val addressId = addressRepository.resolveId(personRequest.addressId, personRequest.address)
 
         val updatedRows = PersonTable.update(
             where = { PersonTable.id eq id },
         ) { mapRequestToStatement(it, personRequest, addressId) }
         if (updatedRows == 0) throw EntityNotFoundException("Person", id)
-        if (previousAddressId != addressId) deleteAddressIfUnused(previousAddressId)
+        if (previousAddressId != addressId) addressRepository.deleteIfUnused(previousAddressId)
 
         findById(id) ?: error("Person not found after update.")
     }
@@ -63,7 +56,7 @@ class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
     fun deleteById(id: Uuid): Boolean = transaction {
         val previousAddressId = findAddressId(id)
         val deletedRows = PersonTable.deleteWhere { PersonTable.id eq id }
-        deleteAddressIfUnused(previousAddressId)
+        addressRepository.deleteIfUnused(previousAddressId)
         deletedRows == 1
     }
 
@@ -73,17 +66,6 @@ class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
         .firstOrNull()
         ?.get(PersonTable.addressId)
         ?.value
-
-    private fun deleteAddressIfUnused(addressId: Uuid?) {
-        if (addressId == null) return
-        val isStillReferenced = PersonTable.select(PersonTable.id).where { PersonTable.addressId eq addressId }.any()
-        if (!isStillReferenced) AddressTable.deleteWhere { AddressTable.id eq addressId }
-    }
-
-    private fun existingOrNewAddressId(personRequest: PersonRequest): Uuid? = personRequest.addressId
-        ?: personRequest.address?.let { address ->
-            AddressTable.insertAndGetId { mapRequestToStatement(it, address) }.value
-        }
 
     private fun PersonTable.mapRequestToStatement(
         statement: UpdateBuilder<*>,
@@ -102,12 +84,12 @@ class PersonRepository(private val personRoleRepository: PersonRoleRepository) {
         statement[addressId] = referenceAddressId?.let { EntityID(it, AddressTable) }
     }
 
-    private fun AddressTable.mapRequestToStatement(statement: UpdateBuilder<*>, addressRequest: AddressRequest) {
-        statement[street] = addressRequest.street
-        statement[streetNo] = addressRequest.streetNo
-        statement[zipCode] = addressRequest.zipCode
-        statement[city] = addressRequest.city
-        statement[countryCode] = addressRequest.countryCode
+    private fun personsWithAddress(): Query =
+        PersonTable.join(AddressTable, JoinType.LEFT, PersonTable.addressId, AddressTable.id).selectAll()
+
+    private fun Query.toPersons(): List<PersonModel> = toList().let { rows ->
+        val rolesByPersonId = personRoleRepository.findByPersonIds(rows.map { it[PersonTable.id].value })
+        rows.map { it.toPerson(rolesByPersonId[it[PersonTable.id].value].orEmpty()) }
     }
 
     private fun ResultRow.toPerson(roles: List<PersonRoleModel>): PersonModel = PersonModel(
