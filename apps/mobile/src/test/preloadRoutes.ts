@@ -6,5 +6,5 @@ import path from 'path'
 const routesDirectory = path.resolve(__dirname, '../app')
 
 fs.readdirSync(routesDirectory, { recursive: true, encoding: 'utf8' })
-  .filter((file) => file.endsWith('.tsx'))
+  .filter((file) => /\.tsx?$/.test(file))
   .forEach((file) => require(path.join(routesDirectory, file)))
