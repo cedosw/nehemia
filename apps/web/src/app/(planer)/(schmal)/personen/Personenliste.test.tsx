@@ -46,9 +46,9 @@ describe('Personenliste', () => {
     it('zeigt den Kanal je Person: App, E-Mail oder von Hand', () => {
         render(<Personenliste persons={[anna, ben, clara]} linkStatuses={{ p1: 'gueltig', p2: 'gueltig', p3: 'gueltig' }} deviceCounts={{ p1: 0, p2: 1, p3: 0 }} />)
 
-        const channelOf = (name: string) => within(screen.getByRole('link', { name }).closest('li') as HTMLElement).getByRole('img').textContent
-        expect(channelOf('Anna Muster')).toBe('✉')
-        expect(channelOf('Ben Beispiel')).toBe('📱')
-        expect(channelOf('Clara Probe')).toBe('✋')
+        const channelOf = (name: string) => within(screen.getByRole('link', { name }).closest('li') as HTMLElement).getByRole('img').getAttribute('aria-label')
+        expect(channelOf('Anna Muster')).toBe('Kanal: E-Mail')
+        expect(channelOf('Ben Beispiel')).toBe('Kanal: App')
+        expect(channelOf('Clara Probe')).toBe('Kanal: von Hand')
     })
 })

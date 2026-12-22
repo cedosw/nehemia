@@ -14,11 +14,13 @@ export default async function PersonenPage() {
     const deviceCounts: Record<string, number> = {}
     await Promise.all(
         outcome.data.map(async (person) => {
-            const devicesOutcome = await callApi(listPersonDevices({ ...options, path: { personId: person.id } }))
+            const [devicesOutcome, linkOutcome] = await Promise.all([
+                callApi(listPersonDevices({ ...options, path: { personId: person.id } })),
+                callApi(getPersonalLink({ ...options, path: { personId: person.id } })),
+            ])
             if (devicesOutcome.ok) {
                 deviceCounts[person.id] = devicesOutcome.data.length
             }
-            const linkOutcome = await callApi(getPersonalLink({ ...options, path: { personId: person.id } }))
             if (linkOutcome.ok) {
                 linkStatuses[person.id] = 'gueltig'
             } else {
