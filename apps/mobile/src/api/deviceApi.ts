@@ -27,21 +27,16 @@ export async function callApi<T>(request: PromiseLike<ClientResult<T>>): Promise
     return { ok: true, data: result.data as T }
 }
 
-// Die Endpunkte unter /me deklarieren ihr Sicherheitsschema nicht in openapi.json, der Client setzt `auth` dort nicht.
-function bearer(token: string) {
-    return { Authorization: `Bearer ${token}` }
-}
-
 export function fetchMe(bearerToken: string) {
-    return callApi(getMe({ baseUrl: apiBaseUrl, headers: bearer(bearerToken) }))
+    return callApi(getMe({ baseUrl: apiBaseUrl, auth: bearerToken }))
 }
 
 export function bindThisDevice(linkToken: string, deviceName: string) {
-    return callApi(bindDevice({ baseUrl: apiBaseUrl, headers: bearer(linkToken), body: { name: deviceName } }))
+    return callApi(bindDevice({ baseUrl: apiBaseUrl, auth: linkToken, body: { name: deviceName } }))
 }
 
 export function signOutThisDevice(deviceToken: string) {
-    return callApi(signOutDevice({ baseUrl: apiBaseUrl, headers: bearer(deviceToken) }))
+    return callApi(signOutDevice({ baseUrl: apiBaseUrl, auth: deviceToken }))
 }
 
 export function isDeviceRevoked(failure: ApiFailure) {

@@ -65,6 +65,7 @@ class MyAvailabilityIntegrationTest : BaseTest() {
             expectThat(body<List<MyAvailabilityRequestSummaryModel>>().single()) {
                 get { id }.isEqualTo(request.id)
                 get { title }.isEqualTo(request.title)
+                get { ministryName }.isEqualTo(ministry.name)
                 get { deadline }.isEqualTo(request.deadline)
                 get { plannerName }.isNotNull()
                 get { eventCount }.isEqualTo(2)
@@ -85,6 +86,7 @@ class MyAvailabilityIntegrationTest : BaseTest() {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
             expectThat(body<MyAvailabilityRequestModel>()) {
                 get { id }.isEqualTo(request.id)
+                get { ministryName }.isEqualTo(ministry.name)
                 get { generalComment }.isNull()
                 get { this.events.map { it.eventId } }.containsExactly(events[1].id, events[0].id)
                 get { this.events.map { it.answer } }.containsExactly(AvailabilityAnswer.YES, null)

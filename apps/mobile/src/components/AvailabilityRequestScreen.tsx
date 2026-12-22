@@ -134,7 +134,7 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
                     </Button>
                     <Text variant="h1">{request.title}</Text>
                     <Text>
-                        Wann kannst du dabei sein? Frage von {planner}, bitte bis {formatDateWithWeekday(request.deadline)}.
+                        Wann kannst du im Bereich {request.ministryName} dabei sein? Frage von {planner}, bitte bis {formatDateWithWeekday(request.deadline)}.
                     </Text>
                 </View>
 

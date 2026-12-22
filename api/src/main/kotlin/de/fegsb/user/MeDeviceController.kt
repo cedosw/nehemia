@@ -26,18 +26,27 @@ class MeDeviceController(private val boundDeviceRepository: BoundDeviceRepositor
                 val identity = call.requireLinkSignIn()
                 val request = call.receive<BoundDeviceBindRequest>()
                 call.respond(boundDeviceRepository.bind(identity.userId, request.name))
-            }.describeJson<BoundDeviceBindRequest, BoundDeviceBindingModel>("bindDevice")
+            }.describeJson<BoundDeviceBindRequest, BoundDeviceBindingModel>(
+                "bindDevice",
+                description = "Accepts only the personal link as bearer token, not a device token.",
+            )
             put<MeDevices.Current> {
                 val deviceId = call.requireDevice()
                 val request = call.receive<BoundDevicePushRequest>()
                 call.respond(
                     boundDeviceRepository.reportPush(deviceId, request.expoPushToken, request.isPushAllowed),
                 )
-            }.describeJson<BoundDevicePushRequest, BoundDeviceModel>("reportDevicePush")
+            }.describeJson<BoundDevicePushRequest, BoundDeviceModel>(
+                "reportDevicePush",
+                description = "Accepts only the device token of a bound device as bearer token, not the personal link.",
+            )
             delete<MeDevices.Current> {
                 val deviceId = call.requireDevice()
                 call.respond(BoundDeviceRevocationModel(boundDeviceRepository.revoke(deviceId)))
-            }.describeJson<BoundDeviceRevocationModel>("signOutDevice")
+            }.describeJson<BoundDeviceRevocationModel>(
+                "signOutDevice",
+                description = "Accepts only the device token of a bound device as bearer token, not the personal link.",
+            )
         }
     }
 }

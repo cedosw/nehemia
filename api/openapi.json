@@ -4581,6 +4581,7 @@
         "/api/v1/me/devices": {
             "post": {
                 "operationId": "bindDevice",
+                "description": "Accepts only the personal link as bearer token, not a device token.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -4652,6 +4653,7 @@
         "/api/v1/me/devices/current": {
             "put": {
                 "operationId": "reportDevicePush",
+                "description": "Accepts only the device token of a bound device as bearer token, not the personal link.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -4721,6 +4723,7 @@
             },
             "delete": {
                 "operationId": "signOutDevice",
+                "description": "Accepts only the device token of a bound device as bearer token, not the personal link.",
                 "responses": {
                     "200": {
                         "description": "",
@@ -6385,6 +6388,7 @@
                 "required": [
                     "id",
                     "title",
+                    "ministryName",
                     "deadline",
                     "eventCount",
                     "answeredEventCount"
@@ -6394,6 +6398,9 @@
                         "type": "string"
                     },
                     "title": {
+                        "type": "string"
+                    },
+                    "ministryName": {
                         "type": "string"
                     },
                     "deadline": {
@@ -6419,6 +6426,7 @@
                 "required": [
                     "id",
                     "title",
+                    "ministryName",
                     "deadline",
                     "events"
                 ],
@@ -6427,6 +6435,9 @@
                         "type": "string"
                     },
                     "title": {
+                        "type": "string"
+                    },
+                    "ministryName": {
                         "type": "string"
                     },
                     "deadline": {
@@ -6660,6 +6671,11 @@
                 "scheme": "bearer",
                 "bearerFormat": "JWT",
                 "description": "Access token of an account from Keycloak.",
+                "type": "http"
+            },
+            "link": {
+                "scheme": "bearer",
+                "description": "Personal link of a user or device token of a bound device.",
                 "type": "http"
             }
         }

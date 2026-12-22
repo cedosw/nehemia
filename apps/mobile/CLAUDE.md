@@ -18,8 +18,8 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
 - `src/binding/`: Gerätebindung. `BindingProvider` hält den Zustand (`loading`, `unbound`, `bound`), der Gerätetoken liegt
   im SecureStore (`storedDevice.ts`). Beim Start und beim Zurückkehren in die App prüft ein Aufruf von `GET /me`, ob das
   Gerät noch gilt. `GERAET_UNGUELTIG` löscht den Token und zeigt den Startbildschirm mit Hinweis.
-- `src/api/`: Aufrufe über `@repo/api-client` (`deviceApi.ts`). Die Endpunkte unter `/me` deklarieren ihr
-  Sicherheitsschema nicht in `openapi.json`, deshalb steht der Bearer-Token dort in `headers`, nicht in `auth`.
+- `src/api/`: Aufrufe über `@repo/api-client` (`deviceApi.ts`). Den Bearer-Token der Endpunkte unter `/me`
+  (Gerätetoken, bei der Bindung der persönliche Link) übergibt der Aufrufer als `auth`, den Header setzt der Client.
 - `src/availability/`: UI-freie Logik der Verfügbarkeitsabfrage (`useAutosave` mit Warteschlange je Termin und
   verzögertem Speichern von Anmerkungen). Datumsformat und Zählen offener Termine liegen im Paket `@repo/availability`,
   das auch die Web-Abfrageseite nutzt.
