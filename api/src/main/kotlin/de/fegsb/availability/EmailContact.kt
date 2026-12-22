@@ -1,0 +1,3 @@
+package de.fegsb.availability
+
+data class EmailContact(val emailAddress: String, val personalLinkUrl: String)

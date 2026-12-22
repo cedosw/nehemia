@@ -9,6 +9,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -19,26 +20,38 @@ import java.time.Duration
 private const val TIMEOUT_SECONDS = 10L
 private const val DEVICE_NOT_REGISTERED = "DeviceNotRegistered"
 private const val SUCCESS_STATUS_CODE = 200
+private const val MAX_MESSAGES_PER_REQUEST = 100
 
 class ExpoPushSender(private val settings: ExpoPushSettings) : PushSender {
+    private val logger = LoggerFactory.getLogger(ExpoPushSender::class.java)
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(TIMEOUT_SECONDS)).build()
 
-    private val receiptsUrl = settings.url.removeSuffix("/send") + "/getReceipts"
+    private val sendUrl = "${settings.baseUrl.trimEnd('/')}/push/send"
+    private val receiptsUrl = "${settings.baseUrl.trimEnd('/')}/push/getReceipts"
 
-    override fun send(expoPushTokens: List<String>, content: PushContent): List<PushDeliveryResult> {
-        val response = post(jsonPostRequest(settings.url, toMessages(expoPushTokens, content)))
-        val results = parseResults(response)
+    override fun send(expoPushTokens: List<String>, content: PushContent): List<PushDeliveryResult> =
+        expoPushTokens.chunked(MAX_MESSAGES_PER_REQUEST).flatMap { tokens ->
+            try {
+                sendChunk(tokens, content)
+            } catch (exception: PushDeliveryException) {
+                logger.warn("Push to {} devices failed.", tokens.size, exception)
+                tokens.map { PushDeliveryResult(PushDeliveryStatus.REJECTED, exception.message) }
+            }
+        }
+
+    override fun fetchReceipts(ticketIds: List<String>): Map<String, PushDeliveryResult> {
+        val body = JsonObject(mapOf("ids" to JsonArray(ticketIds.map { JsonPrimitive(it) })))
+        return parseReceipts(post(jsonPostRequest(receiptsUrl, body)))
+    }
+
+    private fun sendChunk(expoPushTokens: List<String>, content: PushContent): List<PushDeliveryResult> {
+        val results = parseResults(post(jsonPostRequest(sendUrl, toMessages(expoPushTokens, content))))
         if (results.size != expoPushTokens.size) {
             throw PushDeliveryException(
                 "Expo Push Service answered ${results.size} results for ${expoPushTokens.size} tokens.",
             )
         }
         return results
-    }
-
-    override fun fetchReceipts(ticketIds: List<String>): Map<String, PushDeliveryResult> {
-        val body = JsonObject(mapOf("ids" to JsonArray(ticketIds.map { JsonPrimitive(it) })))
-        return parseReceipts(post(jsonPostRequest(receiptsUrl, body)))
     }
 
     private fun post(request: HttpRequest): String {

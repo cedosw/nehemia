@@ -6,10 +6,12 @@ import de.fegsb.availability.AvailabilityRequestRepository
 import de.fegsb.availability.AvailabilityRequestStartedListener
 import de.fegsb.availability.AvailabilityResponseStatus
 import de.fegsb.availability.NotificationChannel
+import de.fegsb.availability.PlanningPersonModel
+import de.fegsb.availability.PlanningWithReachability
+import de.fegsb.availability.ReachabilityRepository
 import de.fegsb.core.EntityNotFoundException
 import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
-import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRepository
 import de.fegsb.user.UserRepository
 import kotlinx.datetime.LocalDateTime
@@ -19,6 +21,7 @@ import kotlin.uuid.Uuid
 class NotificationService(
     private val availabilityPlanningRepository: AvailabilityPlanningRepository,
     private val availabilityRequestRepository: AvailabilityRequestRepository,
+    private val reachabilityRepository: ReachabilityRepository,
     private val personRepository: PersonRepository,
     private val userRepository: UserRepository,
     private val notificationDispatcher: NotificationDispatcher,
@@ -28,9 +31,9 @@ class NotificationService(
 
     override fun onStarted(request: AvailabilityRequestModel) {
         val plannerName = findPlannerName(request)
-        val personIds = availabilityPlanningRepository.getPlanning(request.id) {}.persons.map { it.id }
+        val planningWithReachability = availabilityPlanningRepository.getPlanningWithReachability(request.id) {}
         notificationDispatcher.sendInBackground(
-            findNotPausedPersons(personIds),
+            findNotPausedRecipients(planningWithReachability, planningWithReachability.planning.persons),
             request.id,
             NotificationKind.REQUEST_STARTED,
             NotificationContent(pushComposer.availabilityRequest(request)) { recipient ->
@@ -40,14 +43,14 @@ class NotificationService(
     }
 
     fun remind(requestId: Uuid, requireAllowedToPlan: (ministryId: Uuid) -> Unit): ReminderModel {
-        val planning = availabilityPlanningRepository.getPlanning(requestId, requireAllowedToPlan)
+        val planningWithReachability =
+            availabilityPlanningRepository.getPlanningWithReachability(requestId, requireAllowedToPlan)
+        val planning = planningWithReachability.planning
         if (planning.request.closedAt != null) {
             throw ProblemException(ProblemCode.ABFRAGE_ABGESCHLOSSEN, "Availability request $requestId is closed.")
         }
-        val openPersons = planning.persons.filter { it.responseStatus != AvailabilityResponseStatus.COMPLETE }
-        val recipients = findNotPausedPersons(openPersons.map { it.id })
         val channels = notificationDispatcher.sendInBackground(
-            recipients,
+            findNotPausedRecipients(planningWithReachability, planning.persons.filterNot { it.isComplete() }),
             requestId,
             NotificationKind.REMINDER,
             NotificationContent(pushComposer.availabilityRequest(planning.request)) { recipient ->
@@ -71,12 +74,12 @@ class NotificationService(
     }
 
     private fun sendReminderDueAt(request: AvailabilityRequestModel, dueTime: LocalDateTime) {
-        val planning = availabilityPlanningRepository.getPlanning(request.id) {}
-        val openPersonIds = planning.persons
-            .filter { it.responseStatus != AvailabilityResponseStatus.COMPLETE }
-            .map { it.id }
+        val planningWithReachability = availabilityPlanningRepository.getPlanningWithReachability(request.id) {}
         notificationDispatcher.sendRemindersOnce(
-            findNotPausedPersons(openPersonIds),
+            findNotPausedRecipients(
+                planningWithReachability,
+                planningWithReachability.planning.persons.filterNot { it.isComplete() },
+            ),
             request.id,
             dueTime,
             NotificationContent(pushComposer.availabilityRequest(request)) { recipient ->
@@ -88,15 +91,22 @@ class NotificationService(
     fun sendPersonalLink(personId: Uuid): NotificationModel {
         val person = personRepository.findById(personId) ?: throw EntityNotFoundException("Person", personId)
         return notificationDispatcher.send(
-            person,
+            NotificationRecipient(person, reachabilityRepository.findByPersonIds(listOf(personId)).getValue(personId)),
             requestId = null,
             NotificationKind.PERSONAL_LINK,
             NotificationContent.mailOnly(mailComposer::personalLink),
         )
     }
 
-    private fun findNotPausedPersons(personIds: List<Uuid>): List<PersonModel> =
-        personRepository.findAll(personIds).filter { it.pause == null }
+    private fun PlanningPersonModel.isComplete() = responseStatus == AvailabilityResponseStatus.COMPLETE
+
+    private fun findNotPausedRecipients(
+        planningWithReachability: PlanningWithReachability,
+        planningPersons: List<PlanningPersonModel>,
+    ): List<NotificationRecipient> =
+        personRepository.findByIds(planningPersons.map { it.id }).filter { it.pause == null }.map { person ->
+            NotificationRecipient(person, planningWithReachability.reachabilities.getValue(person.id))
+        }
 
     private fun findPlannerName(request: AvailabilityRequestModel): String? = request.createdByUserId
         ?.let { userRepository.findById(it) }

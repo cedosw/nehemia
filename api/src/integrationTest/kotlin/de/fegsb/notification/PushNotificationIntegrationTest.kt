@@ -241,6 +241,22 @@ class PushNotificationIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldSendPushesToExpoInRequestsOfAtMostOneHundred() = testApp {
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val person = fixtures.createPersonWithLink(setup.role)
+        val tokens = List(DEVICES_BEYOND_ONE_EXPO_REQUEST) { TestExpoServer.registeredToken() }
+        tokens.forEach { bindDeviceWithPush(person, it, isPushAllowed = true) }
+
+        fixtures.createRequest(setup)
+        fixtures.notificationsOf(person, expectedCount = 1)
+
+        expectThat(tokens.flatMap { TestExpoServer.pushesTo(it) }).hasSize(DEVICES_BEYOND_ONE_EXPO_REQUEST)
+        expectThat(tokens.flatMap { TestExpoServer.sendRequestSizesContaining(it) }.distinct().sorted())
+            .containsExactly(1, 100)
+    }
+
+    @Test
     fun shouldDetermineReachabilityOfManyPersonsInOneCall() = testApp {
         val fixtures = fixtures()
         val setup = fixtures.createSetup()
@@ -253,35 +269,31 @@ class PushNotificationIntegrationTest : BaseTest() {
         val reachabilities = GlobalContext.get().get<ReachabilityRepository>()
             .findByPersonIds(listOf(withPush.id, withMail.id, withoutLink.id))
 
-        expectThat(reachabilities.getValue(withPush.id)).isA<Reachability.Push>().and {
-            get { targets.map { it.expoPushToken } }.containsExactly(token)
-            get { mailFallback?.emailAddress }.isEqualTo(withPush.emailAddresses.single())
+        expectThat(reachabilities.getValue(withPush.id)).and {
+            get { pushTargets.map { it.expoPushToken } }.containsExactly(token)
+            get { emailContact?.emailAddress }.isEqualTo(withPush.emailAddresses.single())
         }
-        expectThat(reachabilities.getValue(withPush.id).withoutPush()).isA<Reachability.Email>()
-        expectThat(reachabilities.getValue(withMail.id)).isA<Reachability.Email>()
-            .get { emailAddress }.isEqualTo(withMail.emailAddresses.single())
-        expectThat(reachabilities.getValue(withoutLink.id)).isEqualTo(Reachability.Manual)
+        expectThat(reachabilities.getValue(withMail.id)).and {
+            get { pushTargets }.isEmpty()
+            get { emailContact?.emailAddress }.isEqualTo(withMail.emailAddresses.single())
+        }
+        expectThat(reachabilities.getValue(withoutLink.id)).isEqualTo(Reachability(null, emptyList()))
     }
 
     private suspend fun ApplicationTestBuilder.bindDeviceWithPush(
         person: PersonModel,
         expoPushToken: String,
         isPushAllowed: Boolean,
-    ): BoundDeviceBindingModel {
-        val linkToken = httpClient.post(PersonalLinkReplacement(person.id)).body<PersonalLinkModel>().url
-            .substringAfterLast("/l/")
-        val binding = httpClientWithToken(linkToken).post(MeDevices()) {
-            setBody(BoundDeviceBindRequest("Gerät"))
-        }.body<BoundDeviceBindingModel>()
-        httpClientWithToken(binding.deviceToken).put(MeDevices.Current(MeDevices())) {
-            setBody(BoundDevicePushRequest(expoPushToken, isPushAllowed))
-        }
-        return binding
-    }
+    ): BoundDeviceBindingModel =
+        fixtures().bindDeviceWithPush(person, expoPushToken, isPushAllowed) { httpClientWithToken(it) }
 
     private suspend fun ApplicationTestBuilder.isPushAllowed(person: PersonModel, device: BoundDeviceBindingModel) =
         httpClient.get(PersonDevices(person.id)).body<List<BoundDeviceModel>>()
             .single { it.id == device.deviceId }.isPushAllowed
+
+    private companion object {
+        const val DEVICES_BEYOND_ONE_EXPO_REQUEST = 101
+    }
 
     private fun deadlineIn(days: Int): LocalDateTime = LocalDateTime(
         Clock.System.now().toLocalDateTime(ReminderSchedule.zone).date.plus(days, DateTimeUnit.DAY),

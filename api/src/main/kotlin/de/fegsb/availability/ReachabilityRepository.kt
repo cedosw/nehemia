@@ -22,17 +22,14 @@ class ReachabilityRepository(
         personIds.associateWith { personId ->
             val emailAddress = emailAddresses[personId]
             val personalLinkUrl = personalLinkUrls[personId]
-            val mail = if (emailAddress != null && personalLinkUrl != null) {
-                Reachability.Email(emailAddress, personalLinkUrl)
-            } else {
-                null
-            }
-            val targets = pushTargets[personId].orEmpty()
-            when {
-                targets.isNotEmpty() -> Reachability.Push(targets, mail)
-                mail != null -> mail
-                else -> Reachability.Manual
-            }
+            Reachability(
+                emailContact = if (emailAddress != null && personalLinkUrl != null) {
+                    EmailContact(emailAddress, personalLinkUrl)
+                } else {
+                    null
+                },
+                pushTargets = pushTargets[personId].orEmpty(),
+            )
         }
     }
 }

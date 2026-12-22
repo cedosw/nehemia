@@ -26,7 +26,7 @@ fun MapApplicationConfig.updateConfig(
     put("fegsb.smtp.host", "localhost")
     put("fegsb.smtp.port", TestMailServer.port.toString())
     put("fegsb.smtp.from", "nehemia@web.test")
-    put("fegsb.expo.url", TestExpoServer.url)
+    put("fegsb.expo.baseUrl", TestExpoServer.baseUrl)
 }
 
 fun testApp(adminEmail: String = TestTokens.ADMIN_EMAIL, block: suspend ApplicationTestBuilder.() -> Unit) {

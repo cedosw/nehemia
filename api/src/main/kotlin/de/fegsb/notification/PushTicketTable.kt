@@ -3,6 +3,7 @@ package de.fegsb.notification
 import de.fegsb.core.db.AbstractTable
 import de.fegsb.user.BoundDeviceTable
 import org.jetbrains.exposed.v1.core.ReferenceOption
+import org.jetbrains.exposed.v1.datetime.datetime
 
 object PushTicketTable : AbstractTable("push_tickets") {
     val deviceId =
@@ -13,4 +14,5 @@ object PushTicketTable : AbstractTable("push_tickets") {
             onUpdate = ReferenceOption.RESTRICT,
         )
     val ticketId = varchar("ticket_id", 255).uniqueIndex()
+    val sentAt = datetime("sent_at")
 }

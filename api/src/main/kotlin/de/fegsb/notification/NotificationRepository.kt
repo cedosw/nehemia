@@ -6,6 +6,7 @@ import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
+import org.jetbrains.exposed.v1.jdbc.batchInsert
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.insertIgnoreAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -19,16 +20,24 @@ class NotificationRepository {
         NotificationTable.selectAll().where { NotificationTable.id eq insertedId.value }.first().toNotification()
     }
 
+    fun recordAll(notifications: List<NotificationRequest>) {
+        if (notifications.isEmpty()) return
+        transaction {
+            NotificationTable.batchInsert(notifications) { NotificationTable.mapRequestToStatement(this, it) }
+        }
+    }
+
     fun claimReminder(notification: NotificationRequest): Uuid? = transaction {
         NotificationTable.insertIgnoreAndGetId { NotificationTable.mapRequestToStatement(it, notification) }?.value
     }
 
-    fun updateOutcome(id: Uuid, result: NotificationResult, error: String?): NotificationModel = transaction {
-        NotificationTable.update({ NotificationTable.id eq id }) {
-            it[NotificationTable.result] = result
-            it[NotificationTable.error] = error
+    fun updateOutcome(id: Uuid, result: NotificationResult, error: String?) {
+        transaction {
+            NotificationTable.update({ NotificationTable.id eq id }) {
+                it[NotificationTable.result] = result
+                it[NotificationTable.error] = error
+            }
         }
-        NotificationTable.selectAll().where { NotificationTable.id eq id }.first().toNotification()
     }
 
     private fun NotificationTable.mapRequestToStatement(
