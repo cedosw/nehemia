@@ -240,6 +240,9 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                             const role = roles.find((candidate) => candidate.id === roleId)
                                             return role ? [{ role, abbreviation: abbreviations.get(roleId) ?? role.name }] : []
                                         })
+                                        const ownRoleIds = [...ownRoleIdsOf(ownRoleIdsByPerson, person.id)]
+                                        const soleOwnRole =
+                                            ownRoleIds.length === 1 && assignedRoles.length === 0 ? roles.find((candidate) => candidate.id === ownRoleIds[0]) : undefined
                                         return (
                                             <td key={event.id} className="p-1">
                                                 <Zelle
@@ -249,8 +252,13 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                                     hasComment={Boolean(commentOf(person, event.id))}
                                                     warnings={warningTextsForCell(planning, event.id, person.id, roleNames)}
                                                     assignedRoles={assignedRoles}
+                                                    directRole={soleOwnRole}
                                                     disabled={isPending}
-                                                    onOpen={() => setCellTarget({ eventId: event.id, personId: person.id })}
+                                                    onOpen={() =>
+                                                        soleOwnRole
+                                                            ? toggleAssignment(event.id, person.id, soleOwnRole, false)
+                                                            : setCellTarget({ eventId: event.id, personId: person.id })
+                                                    }
                                                     onRemove={(role) => toggleAssignment(event.id, person.id, role, true)}
                                                 />
                                             </td>
