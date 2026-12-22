@@ -1,11 +1,13 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import {
     createPerson,
     createPersonalLink,
     pausePerson,
     replacePersonRoles,
     resumePerson,
+    revokePersonDevice,
     revokePersonalLink,
     sendPersonalLink,
     updatePerson,
@@ -41,8 +43,16 @@ export async function resumePersonAction(id: string): Promise<ActionResult<Perso
     return toActionResult(resumePerson({ ...(await apiOptions()), path: { id } }))
 }
 
-export async function createPersonalLinkAction(personId: string): Promise<ActionResult<PersonalLinkModel>> {
-    return toActionResult(createPersonalLink({ ...(await apiOptions()), path: { personId } }))
+export async function createPersonalLinkAction(personId: string, signOutDevices: boolean): Promise<ActionResult<PersonalLinkModel>> {
+    return toActionResult(createPersonalLink({ ...(await apiOptions()), path: { personId }, query: signOutDevices ? { signOutDevices: 'true' } : undefined }))
+}
+
+export async function revokePersonDeviceAction(personId: string, deviceId: string): Promise<ActionResult> {
+    const revoked = withoutData(await toActionResult(revokePersonDevice({ ...(await apiOptions()), path: { personId, deviceId } })))
+    if (revoked.ok) {
+        revalidatePath('/personen')
+    }
+    return revoked
 }
 
 export async function revokePersonalLinkAction(personId: string): Promise<ActionResult> {
