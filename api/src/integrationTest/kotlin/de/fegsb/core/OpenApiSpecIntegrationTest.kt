@@ -118,7 +118,7 @@ class OpenApiSpecIntegrationTest : BaseTest() {
                 expectThat(required - declared).describedAs(
                     "Sicherheitsanforderungen ohne Eintrag unter components.securitySchemes",
                 ).isEmpty()
-                expectThat(declared).contains("link")
+                expectThat(declared).contains(LINK_AUTHENTICATION)
             }
     }
 
@@ -129,7 +129,7 @@ class OpenApiSpecIntegrationTest : BaseTest() {
                 expectThat(status).isEqualTo(HttpStatusCode.OK)
                 val paths = body<JsonObject>().getValue("paths").jsonObject
                 val operations = paths.flatMap { (path, pathItem) ->
-                    pathItem.jsonObject.map { (method, operation) ->
+                    pathItem.jsonObject.filterKeys { it in httpMethods }.map { (method, operation) ->
                         Triple(path, method, securityRequirementNames(operation))
                     }
                 }
@@ -140,18 +140,20 @@ class OpenApiSpecIntegrationTest : BaseTest() {
                 expectThat(meOperations).isNotEmpty()
                 expectThat(
                     meOperations.filterNot { (_, _, names) ->
-                        names == setOf("link")
+                        names == setOf(LINK_AUTHENTICATION)
                     }.map { "${it.second} ${it.first}" },
                 )
                     .describedAs("/me-Endpunkte ohne genau die Anforderung link").isEmpty()
                 expectThat(
                     operations.filterNot {
                         it in meOperations
-                    }.filter { (_, _, names) -> "link" in names }.map { "${it.second} ${it.first}" },
+                    }.filter { (_, _, names) -> LINK_AUTHENTICATION in names }.map { "${it.second} ${it.first}" },
                 )
                     .describedAs("Endpunkte außerhalb von /me mit der Anforderung link").isEmpty()
             }
     }
+
+    private val httpMethods = setOf("get", "put", "post", "delete", "patch", "head", "options", "trace")
 
     private fun securityRequirementNames(element: JsonElement?): Set<String> = when (element) {
         is JsonObject -> element.flatMap { (key, value) ->
