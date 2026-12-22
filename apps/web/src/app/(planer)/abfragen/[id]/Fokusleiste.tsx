@@ -1,8 +1,9 @@
 import type { RoleModel } from '@repo/api-client'
+import { TriangleAlert } from 'lucide-react'
 import { formatDateWithWeekday } from '@/lib/formatDate'
 import { Button } from '@/components/ui/button'
 import { RollenKnoepfe } from './RollenKnoepfe'
-import { answerOption, eventTitle, assignedRoleIds, groupedByAnswer, isAssigned, ownRoleIdsOf, pauseText, personName, roleNamesById, type Planning, type PlanningEvent } from './planungsansicht'
+import { answerOption, eventTitle, assignedRoleIds, groupedByAnswer, isAssigned, ownRoleIdsOf, pauseText, personName, roleNamesById, warningTextsForCell, type Planning, type PlanningEvent } from './planungsansicht'
 
 type Props = {
     planning: Planning
@@ -49,6 +50,12 @@ export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onTogg
                                 <span className="min-w-40 text-sm">
                                     {personName(person)}
                                     {pause && <span className="block text-xs text-muted-foreground">{pause}</span>}
+                                    {warningTextsForCell(planning, event.id, person.id, roleNames).map((warning) => (
+                                        <span key={warning} className="flex items-center gap-1 text-xs text-warnung-foreground">
+                                            <TriangleAlert className="size-3 shrink-0" aria-hidden="true" />
+                                            {warning}
+                                        </span>
+                                    ))}
                                 </span>
                                 <span className="min-w-24 text-xs text-muted-foreground">{person.assignmentCount} Einsätze</span>
                                 <RollenKnoepfe

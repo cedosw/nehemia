@@ -1,7 +1,7 @@
 'use client'
 
 import type { RoleModel } from '@repo/api-client'
-import { Check, MessageSquare, TriangleAlert, X } from 'lucide-react'
+import { Check, MessageSquare, TriangleAlert } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
@@ -22,6 +22,7 @@ import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { assignAction, closeRequestAction, remindAction, unassignAction } from './actions'
 import { Fokusleiste } from './Fokusleiste'
 import { RollenKnoepfe } from './RollenKnoepfe'
+import { Zelle } from './Zelle'
 import {
     answerOf,
     answerOption,
@@ -172,7 +173,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                             {events.map((event) => {
                                 const missingRoleIds = unfilledMandatoryRoleIds(planning, event.id)
                                 return (
-                                    <th key={event.id} className="min-w-32 p-1 font-normal">
+                                    <th key={event.id} className="w-36 min-w-36 max-w-36 p-1 font-normal">
                                         <Button type="button" variant="ghost" className="h-auto w-full flex-col items-start gap-0.5 whitespace-normal py-1 text-left" onClick={() => setFocusedEventId(event.id)}>
                                             <span className="font-medium">{formatDateWithWeekday(event.startTime)}</span>
                                             <span className="text-xs text-muted-foreground">{eventTitle(event)}</span>
@@ -197,17 +198,18 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                             const pause = pauseText(person)
                             return (
                                 <tr key={person.id} className="border-b border-border last:border-b-0 align-top">
-                                    <th scope="row" className="p-2 text-left font-normal">
+                                    <th scope="row" className="p-1 text-left font-normal">
+                                        <div className="h-18 overflow-hidden">
                                         <div className="flex items-center gap-2">
                                             <span title={channel.explanation} aria-label={channel.explanation}>
                                                 <channel.Icon className="size-4" aria-hidden="true" />
                                             </span>
                                             <span className="font-medium">{personName(person)}</span>
                                         </div>
-                                        <div className="text-xs text-muted-foreground">
+                                        <div className="max-w-56 truncate text-xs text-muted-foreground">
                                             {[...ownRoleIdsOf(ownRoleIdsByPerson, person.id)].map((roleId) => roleNames.get(roleId)).filter(Boolean).join(', ')}
                                         </div>
-                                        <div className="text-xs text-muted-foreground">
+                                        <div className="max-w-56 truncate text-xs text-muted-foreground">
                                             {pause ?? responseStatusLabels[person.responseStatus]}
                                             {pause && `, ${responseStatusLabels[person.responseStatus]}`}
                                         </div>
@@ -217,53 +219,26 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                                 <span className="truncate">{person.generalComment}</span>
                                             </div>
                                         )}
+                                        </div>
                                     </th>
                                     {events.map((event) => {
-                                        const answer = answerOf(person, event.id)
-                                        const option = answerOption(answer)
-                                        const warnings = warningTextsForCell(planning, event.id, person.id, roleNames)
+                                        const assignedRoles = assignedRoleIds(planning, event.id, person.id).flatMap((roleId) => {
+                                            const role = roles.find((candidate) => candidate.id === roleId)
+                                            return role ? [{ role, abbreviation: abbreviations.get(roleId) ?? role.name }] : []
+                                        })
                                         return (
                                             <td key={event.id} className="p-1">
-                                                <div className={`rounded-md ${option.className}`}>
-                                                    <button
-                                                        type="button"
-                                                        className="block w-full p-1.5 text-left"
-                                                        aria-label={`${personName(person)}, ${formatDateWithWeekday(event.startTime)}: ${option.label}`}
-                                                        onClick={() => setCellTarget({ eventId: event.id, personId: person.id })}
-                                                    >
-                                                        <span className="block text-xs">
-                                                            {option.label}
-                                                            {commentOf(person, event.id) && <MessageSquare className="ml-1 inline size-3" aria-label="Kommentar" />}
-                                                        </span>
-                                                    </button>
-                                                    <ul className="flex flex-wrap gap-1 px-1.5 pb-1.5 empty:hidden">
-                                                        {assignedRoleIds(planning, event.id, person.id).map((roleId) => {
-                                                            const role = roles.find((candidate) => candidate.id === roleId)
-                                                            return (
-                                                                role && (
-                                                                    <li key={roleId} className="group/assignment flex items-center rounded-sm bg-card pl-1.5 font-medium text-card-foreground">
-                                                                        {abbreviations.get(roleId)}
-                                                                        <button
-                                                                            type="button"
-                                                                            className="flex size-5 items-center justify-center opacity-0 transition-opacity group-hover/assignment:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 disabled:pointer-events-none"
-                                                                            aria-label={`Einteilung ${personName(person)} als ${role.name} entfernen`}
-                                                                            disabled={isPending}
-                                                                            onClick={() => toggleAssignment(event.id, person.id, role, true)}
-                                                                        >
-                                                                            <X className="size-3" aria-hidden="true" />
-                                                                        </button>
-                                                                    </li>
-                                                                )
-                                                            )
-                                                        })}
-                                                    </ul>
-                                                </div>
-                                                {warnings.map((warning) => (
-                                                    <p key={warning} className="mt-1 flex items-center gap-1 rounded-md bg-warnung px-1.5 py-0.5 text-xs text-warnung-foreground">
-                                                        <TriangleAlert className="size-3 shrink-0" aria-hidden="true" />
-                                                        {warning}
-                                                    </p>
-                                                ))}
+                                                <Zelle
+                                                    person={person}
+                                                    event={event}
+                                                    answer={answerOf(person, event.id)}
+                                                    hasComment={Boolean(commentOf(person, event.id))}
+                                                    warnings={warningTextsForCell(planning, event.id, person.id, roleNames)}
+                                                    assignedRoles={assignedRoles}
+                                                    disabled={isPending}
+                                                    onOpen={() => setCellTarget({ eventId: event.id, personId: person.id })}
+                                                    onRemove={(role) => toggleAssignment(event.id, person.id, role, true)}
+                                                />
                                             </td>
                                         )
                                     })}
@@ -288,6 +263,12 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                     <MessageSquare className="size-4 shrink-0" aria-hidden="true" />
                                     {commentOf(targetPerson, targetEvent.id)}
                                 </p>}
+                            {warningTextsForCell(planning, targetEvent.id, targetPerson.id, roleNames).map((warning) => (
+                                <p key={warning} className="flex items-center gap-1 text-sm text-warnung-foreground">
+                                    <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+                                    {warning}
+                                </p>
+                            ))}
                             <RollenKnoepfe
                                 roles={roles}
                                 ownRoleIds={ownRoleIdsOf(ownRoleIdsByPerson, targetPerson.id)}
