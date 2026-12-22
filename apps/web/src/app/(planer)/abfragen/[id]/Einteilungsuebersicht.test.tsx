@@ -108,6 +108,42 @@ describe('Einteilungsübersicht', () => {
         expect(screen.getByText(/Leitung: ohne passende Rolle/)).toBeTruthy()
     })
 
+    it('zeigt eine Warnung als Icon mit Text für Screenreader in der Zelle, ohne eigenen Warnungsblock', () => {
+        const warned = planningOf({
+            assignments: [{ eventId: 'e1', personId: 'ben', roleId: 'r-lead' }],
+            warnings: [{ type: 'ASSIGNED_DESPITE_UNAVAILABLE', eventId: 'e1', roleId: 'r-lead', personId: 'ben' }],
+        })
+        renderView(warned)
+
+        const cell = screen.getByRole('button', { name: /Ben Test, .*: Nein\. Warnung: Leitung: eingeteilt trotz „nein“/ })
+        expect(within(cell).getByText('Leitung: eingeteilt trotz „nein“').className).toContain('sr-only')
+        expect(cell.querySelector('[title="Leitung: eingeteilt trotz „nein“"]')).toBeTruthy()
+        expect(document.querySelectorAll('p.bg-warnung')).toHaveLength(0)
+    })
+
+    it('zeigt die Warnung in der Fokus-Leiste an der Person', () => {
+        const warned = planningOf({
+            assignments: [{ eventId: 'e1', personId: 'ben', roleId: 'r-lead' }],
+            warnings: [{ type: 'ASSIGNED_DESPITE_UNAVAILABLE', eventId: 'e1', roleId: 'r-lead', personId: 'ben' }],
+        })
+        renderView(warned)
+
+        fireEvent.click(screen.getByRole('button', { name: /besetzt|ohne Leitung/ }))
+
+        expect(within(screen.getByRole('region', { name: /Fokus/ })).getByText('Leitung: eingeteilt trotz „nein“')).toBeTruthy()
+    })
+
+    it('gibt jeder Zelle dieselbe Größe und kürzt viele Rollen auf einen Zähler', () => {
+        const manyRoles = ['r-lead', 'r-piano', 'r-drums', 'r-bass'].map((roleId) => ({ eventId: 'e1', personId: 'anna', roleId }))
+        const extraRoles = ['r-drums', 'r-bass'].map((id) => ({ ...piano, id, name: id.slice(2) }))
+        render(<Einteilungsuebersicht initialPlanning={planningOf({ assignments: manyRoles, warnings: [] })} roles={[...roles, ...extraRoles]} ownRoleIdsByPerson={ownRoleIdsByPerson} />)
+
+        const sizeOf = (buttonName: RegExp) => screen.getByRole('button', { name: buttonName }).parentElement?.className.split(' ').filter((className) => /^(h|w)-/.test(className))
+        expect(sizeOf(/Anna Test, .*: Ja/)).toEqual(sizeOf(/Clara Test, .*: Offen/))
+        expect(screen.getAllByRole('button', { name: /Einteilung Anna Test als .* entfernen/ })).toHaveLength(2)
+        expect(screen.getByText('+2')).toBeTruthy()
+    })
+
     it('sortiert die Fokus-Leiste innerhalb von ja nach Einsatzzahl', () => {
         const planning = planningOf({
             persons: [
