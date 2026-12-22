@@ -17,12 +17,8 @@ fun Application.configureRouting() {
     routing {
         route("/api") {
             route("/v1") {
-                authenticate(ACCOUNT_AUTHENTICATION) {
-                    install(RequireAccountPermission) { this.accountResolver = accountResolver }
-                    controllers.filter { it.authentication == ACCOUNT_AUTHENTICATION }.forEach {
-                        it.registerRoutes(this)
-                    }
-                }
+                registerAccountControllers(controllers, accountResolver, requireAnyPermission = true)
+                registerAccountControllers(controllers, accountResolver, requireAnyPermission = false)
                 authenticate(LINK_AUTHENTICATION) {
                     install(RequireLink) { this.linkResolver = linkResolver }
                     controllers.filter { it.authentication == LINK_AUTHENTICATION }.forEach {
@@ -31,5 +27,22 @@ fun Application.configureRouting() {
                 }
             }
         }
+    }
+}
+
+private fun Route.registerAccountControllers(
+    controllers: List<Controller>,
+    accountResolver: AccountResolver,
+    requireAnyPermission: Boolean,
+) {
+    authenticate(ACCOUNT_AUTHENTICATION) {
+        install(RequireAccountPermission) {
+            this.accountResolver = accountResolver
+            this.requireAnyPermission = requireAnyPermission
+        }
+        controllers
+            .filter { it.authentication == ACCOUNT_AUTHENTICATION }
+            .filter { it.requireAnyPermission == requireAnyPermission }
+            .forEach { it.registerRoutes(this) }
     }
 }
