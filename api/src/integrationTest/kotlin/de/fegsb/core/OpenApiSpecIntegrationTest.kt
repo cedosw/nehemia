@@ -14,8 +14,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 import strikt.api.expectThat
+import strikt.assertions.contains
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
+import strikt.assertions.isNotEmpty
 import java.io.File
 
 class OpenApiSpecIntegrationTest : BaseTest() {
@@ -103,6 +105,66 @@ class OpenApiSpecIntegrationTest : BaseTest() {
                     "Enums mit Typ null ohne null unter enum, der Client lehnt null sonst ab",
                 ).isEmpty()
             }
+    }
+
+    @Test
+    fun shouldDeclareEverySecuritySchemeThatOperationsRequire() = testApp {
+        httpClient.get("/openapi.json")
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                val spec = body<JsonObject>()
+                val declared = spec.getValue("components").jsonObject.getValue("securitySchemes").jsonObject.keys
+                val required = securityRequirementNames(spec)
+                expectThat(required - declared).describedAs(
+                    "Sicherheitsanforderungen ohne Eintrag unter components.securitySchemes",
+                ).isEmpty()
+                expectThat(declared).contains("link")
+            }
+    }
+
+    @Test
+    fun shouldRequireLinkOnMeEndpointsOnly() = testApp {
+        httpClient.get("/openapi.json")
+            .apply {
+                expectThat(status).isEqualTo(HttpStatusCode.OK)
+                val paths = body<JsonObject>().getValue("paths").jsonObject
+                val operations = paths.flatMap { (path, pathItem) ->
+                    pathItem.jsonObject.map { (method, operation) ->
+                        Triple(path, method, securityRequirementNames(operation))
+                    }
+                }
+                val meOperations = operations.filter { (path, _, _) ->
+                    path.startsWith("/api/v1/me/") ||
+                        path == "/api/v1/me"
+                }
+                expectThat(meOperations).isNotEmpty()
+                expectThat(
+                    meOperations.filterNot { (_, _, names) ->
+                        names == setOf("link")
+                    }.map { "${it.second} ${it.first}" },
+                )
+                    .describedAs("/me-Endpunkte ohne genau die Anforderung link").isEmpty()
+                expectThat(
+                    operations.filterNot {
+                        it in meOperations
+                    }.filter { (_, _, names) -> "link" in names }.map { "${it.second} ${it.first}" },
+                )
+                    .describedAs("Endpunkte außerhalb von /me mit der Anforderung link").isEmpty()
+            }
+    }
+
+    private fun securityRequirementNames(element: JsonElement?): Set<String> = when (element) {
+        is JsonObject -> element.flatMap { (key, value) ->
+            if (key == "security") {
+                (value as? JsonArray).orEmpty().flatMap { it.jsonObject.keys }
+            } else {
+                securityRequirementNames(value)
+            }
+        }.toSet()
+
+        is JsonArray -> element.flatMap { securityRequirementNames(it) }.toSet()
+
+        else -> emptySet()
     }
 
     private fun nullableEnumsWithoutNull(element: JsonElement, path: String): List<String> = when (element) {

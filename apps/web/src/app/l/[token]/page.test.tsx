@@ -25,7 +25,7 @@ describe('Übersicht der Abfragen', () => {
             http.get(`${baseUrl}/me`, () => HttpResponse.json({ firstName: 'Maria', lastName: 'Muster' })),
             http.get(`${baseUrl}/me/availability-requests`, ({ request }) => {
                 authorization = request.headers.get('Authorization')
-                return HttpResponse.json([{ id: 'a1', title: 'Musik Januar bis März', deadline: '2026-12-20T20:00:00', plannerName: 'Anna', eventCount: 11, answeredEventCount: 3 }])
+                return HttpResponse.json([{ id: 'a1', title: 'Musik Januar bis März', ministryName: 'Musik', deadline: '2026-12-20T20:00:00', plannerName: 'Anna', eventCount: 11, answeredEventCount: 3 }])
             }),
         )
 

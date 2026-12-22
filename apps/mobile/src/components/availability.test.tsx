@@ -4,7 +4,7 @@ import { saveStoredDevice } from '@/binding/storedDevice'
 
 const device = { deviceToken: 'device.anna', firstName: 'Anna', lastName: 'Muster' }
 
-const summary = { id: 'r1', title: 'Gottesdienste im Mai', deadline: '2026-04-26T12:00:00', plannerName: 'Petra', eventCount: 2, answeredEventCount: 1 }
+const summary = { id: 'r1', title: 'Gottesdienste im Mai', ministryName: 'Musik', deadline: '2026-04-26T12:00:00', plannerName: 'Petra', eventCount: 2, answeredEventCount: 1 }
 
 function eventModel(eventId: string, name: string, startTime: string, answer?: 'YES' | 'IF_NEEDED' | 'NO') {
     return { eventId, name, type: 'Gottesdienst', startTime, endTime: startTime, description: null, answer, comment: null }
@@ -15,6 +15,7 @@ function detail(answers: { e1?: 'YES' | 'IF_NEEDED' | 'NO'; e2?: 'YES' | 'IF_NEE
         id: 'r1',
         title: 'Gottesdienste im Mai',
         deadline: '2026-04-26T12:00:00',
+        ministryName: 'Musik',
         plannerName: 'Petra',
         generalComment: null,
         events: [eventModel('e1', 'Gottesdienst 3. Mai', '2026-05-03T10:00:00', answers.e1), eventModel('e2', 'Gottesdienst 10. Mai', '2026-05-10T10:00:00', answers.e2)],

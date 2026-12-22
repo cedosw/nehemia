@@ -11,6 +11,7 @@ import kotlin.uuid.Uuid
 data class MyAvailabilityRequestSummaryModel(
     val id: Uuid,
     val title: String,
+    val ministryName: String,
     val deadline: LocalDateTime,
     val plannerName: String?,
     val eventCount: Int,

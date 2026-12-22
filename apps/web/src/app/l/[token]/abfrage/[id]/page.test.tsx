@@ -19,6 +19,7 @@ function requestBody(events: EventFixture[], rest: Record<string, unknown> = {})
         id: 'a1',
         title: 'Musik Januar',
         deadline: '2026-12-20T20:00:00',
+        ministryName: 'Musik',
         plannerName: 'Anna',
         events: events.map((fixture) => ({ type: 'Gottesdienst', endTime: fixture.startTime, ...fixture })),
         ...rest,
@@ -72,7 +73,7 @@ describe('Abfrage beantworten', () => {
         await renderPage()
 
         expect(screen.getByRole('heading', { name: 'Musik Januar' })).toBeTruthy()
-        expect(screen.getByText('Wann kannst du dabei sein? Frage von Anna, bitte bis So., 20. Dezember 2026.')).toBeTruthy()
+        expect(screen.getByText('Wann kannst du im Bereich Musik dabei sein? Frage von Anna, bitte bis So., 20. Dezember 2026.')).toBeTruthy()
         expect(screen.getByText('So., 20. Dezember 2026, 10:00 Uhr')).toBeTruthy()
         expect(screen.getByText('Feiertag')).toBeTruthy()
         expect(screen.getByText('Noch 2 Termine offen')).toBeTruthy()

@@ -6,6 +6,7 @@ import de.fegsb.core.ProblemException
 import de.fegsb.event.EventModel
 import de.fegsb.event.EventRepository
 import de.fegsb.event.EventTable
+import de.fegsb.ministry.MinistryTable
 import de.fegsb.ministry.RoleTable
 import de.fegsb.person.PersonRoleTable
 import de.fegsb.person.PersonTable
@@ -37,11 +38,13 @@ class MyAvailabilityRepository(
         )
         val answeredEventIds = findAnswers(personId, eventIdsByRequest.values.flatten().toSet()).keys
         val plannerNames = findPlannerNames(requests)
+        val ministryNames = findMinistryNames(requests)
         requests.map { row ->
             val eventIds = eventIdsByRequest[row[AvailabilityRequestTable.id].value].orEmpty()
             MyAvailabilityRequestSummaryModel(
                 id = row[AvailabilityRequestTable.id].value,
                 title = row[AvailabilityRequestTable.title],
+                ministryName = ministryNames.getValue(row[AvailabilityRequestTable.ministryId].value),
                 deadline = row[AvailabilityRequestTable.deadline],
                 plannerName = row[AvailabilityRequestTable.createdByUserId]?.value?.let { plannerNames[it] },
                 eventCount = eventIds.size,
@@ -131,6 +134,7 @@ class MyAvailabilityRepository(
         return MyAvailabilityRequestModel(
             id = requestId,
             title = row[AvailabilityRequestTable.title],
+            ministryName = findMinistryNames(listOf(row)).getValue(row[AvailabilityRequestTable.ministryId].value),
             deadline = row[AvailabilityRequestTable.deadline],
             plannerName = findPlannerNames(listOf(row)).values.firstOrNull(),
             generalComment = AvailabilityRequestCommentTable.selectAll()
@@ -150,6 +154,10 @@ class MyAvailabilityRepository(
                 it[AvailabilityTable.eventId].value to
                     AvailabilityAnswerWithComment(it[AvailabilityTable.answer], it[AvailabilityTable.comment])
             }
+
+    private fun findMinistryNames(requests: List<ResultRow>): Map<Uuid, String> = MinistryTable.selectAll()
+        .where { MinistryTable.id inList requests.map { it[AvailabilityRequestTable.ministryId].value } }
+        .associate { it[MinistryTable.id].value to it[MinistryTable.name] }
 
     private fun findPlannerNames(requests: List<ResultRow>): Map<Uuid, String> {
         val userIds = requests.mapNotNull { it[AvailabilityRequestTable.createdByUserId]?.value }

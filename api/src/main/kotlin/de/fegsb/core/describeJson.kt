@@ -8,23 +8,29 @@ import io.ktor.server.routing.*
 import io.ktor.server.routing.openapi.describe
 import io.ktor.utils.io.*
 
-inline fun <reified Response : Any> Route.describeJson(operationId: String, vararg errors: HttpStatusCode): Route =
-    describe {
-        this.operationId = operationId
-        responses {
-            HttpStatusCode.OK {
-                schema = jsonSchema<Response>()
-            }
-            describeErrors(errors.toList() + badRequestWhenPathHasParameter())
+inline fun <reified Response : Any> Route.describeJson(
+    operationId: String,
+    vararg errors: HttpStatusCode,
+    description: String? = null,
+): Route = describe {
+    this.operationId = operationId
+    description?.let { this.description = it }
+    responses {
+        HttpStatusCode.OK {
+            schema = jsonSchema<Response>()
         }
+        describeErrors(errors.toList() + badRequestWhenPathHasParameter())
     }
+}
 
 @JvmName("describeJsonWithRequestBody")
 inline fun <reified Request : Any, reified Response : Any> Route.describeJson(
     operationId: String,
     vararg errors: HttpStatusCode,
+    description: String? = null,
 ): Route = describe {
     this.operationId = operationId
+    description?.let { this.description = it }
     requestBody {
         schema = jsonSchema<Request>()
     }

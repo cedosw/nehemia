@@ -24,6 +24,12 @@ fun Application.createOpenApiSpec(): JsonElement {
                         description = "Access token of an account from Keycloak.",
                     ),
                 ),
+                LINK_AUTHENTICATION to ReferenceOr.Value(
+                    HttpSecurityScheme(
+                        scheme = "bearer",
+                        description = "Personal link of a user or device token of a bound device.",
+                    ),
+                ),
             ),
         ),
         security = listOf(mapOf(ACCOUNT_AUTHENTICATION to emptyList())),

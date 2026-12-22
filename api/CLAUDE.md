@@ -48,6 +48,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Die Adresse der Web-App für `{url}/l/{token}` kommt aus `NEHEMIA_WEB_URL`. Erzeugen, Abrufen und Widerrufen eines Links
   dürfen der Admin und Planer mit „Bereich planen“ für mindestens einen Bereich, in dem die Person eine Rolle hat
   (`call.requirePlanningPermissionInAnyOf(ministryIds)`), eine Person ohne Rolle nur der Admin.
+- Die Spec deklariert unter `components.securitySchemes` `account` (JWT) und `link` (Link oder Gerätetoken). Alle `/me`-Endpunkte tragen `link`, `OpenApiSpecIntegrationTest` prüft das. Neue Anforderungen brauchen ein Schema.
 - Gebundenes Gerät: `POST /me/devices` (nur mit Link) liefert einmalig den Gerätetoken (`device.<Base64-URL>`, gespeichert nur als
   Hash). Er gilt als Bearer auf allen `/me`-Endpunkten wie der Link (`LinkIdentity.deviceId`), ungültig oder widerrufen ist
   401 `GERAET_UNGUELTIG`. `PUT`/`DELETE /me/devices/current` verlangen ihn (`call.requireDevice()`). Ein neuer Link
