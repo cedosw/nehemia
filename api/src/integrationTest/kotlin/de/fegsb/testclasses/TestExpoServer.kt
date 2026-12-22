@@ -13,6 +13,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 object TestExpoServer {
     const val UNREGISTERED_MARKER = "unregistered"
+    const val FAILING_MARKER = "failing"
 
     class ReceivedPush(val to: String, val title: String, val body: String, val data: Map<String, String>)
 
@@ -24,6 +25,11 @@ object TestExpoServer {
                 val messages = Json.parseToJsonElement(exchange.requestBody.readBytes().decodeToString()).jsonArray
                     .map { it.jsonObject }
                 received += messages.map { it.toReceivedPush() }
+                if (messages.any { it.getValue("to").jsonPrimitive.content.contains(FAILING_MARKER) }) {
+                    exchange.sendResponseHeaders(500, -1)
+                    exchange.close()
+                    return@createContext
+                }
                 val answer = JsonObject(mapOf("data" to JsonArray(messages.map { it.toTicket() }))).toString()
                     .encodeToByteArray()
                 exchange.responseHeaders.add("Content-Type", "application/json")
@@ -43,6 +49,8 @@ object TestExpoServer {
     fun pushesTo(expoPushToken: String): List<ReceivedPush> = received.filter { it.to == expoPushToken }
 
     fun unregisteredToken(): String = "ExponentPushToken[$UNREGISTERED_MARKER-${java.util.UUID.randomUUID()}]"
+
+    fun failingToken(): String = "ExponentPushToken[$FAILING_MARKER-${java.util.UUID.randomUUID()}]"
 
     fun registeredToken(): String = "ExponentPushToken[${java.util.UUID.randomUUID()}]"
 

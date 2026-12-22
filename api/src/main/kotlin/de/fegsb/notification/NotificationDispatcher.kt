@@ -26,13 +26,12 @@ class NotificationDispatcher(
         persons: List<PersonModel>,
         requestId: Uuid,
         kind: NotificationKind,
-        pushContent: PushContent?,
-        composeMail: (MailRecipient) -> MailMessage,
+        content: NotificationContent,
     ) {
         backgroundScope.launch {
             persons.forEach { person ->
                 try {
-                    send(person, requestId, kind, pushContent, composeMail)
+                    send(person, requestId, kind, content)
                 } catch (exception: CancellationException) {
                     throw exception
                 } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
@@ -46,11 +45,10 @@ class NotificationDispatcher(
         person: PersonModel,
         requestId: Uuid?,
         kind: NotificationKind,
-        pushContent: PushContent?,
-        composeMail: (MailRecipient) -> MailMessage,
+        content: NotificationContent,
     ): NotificationModel {
-        val delivery = resolveDelivery(person, pushContent)
-        val outcome = deliver(person, kind, delivery, pushContent, composeMail)
+        val delivery = resolveDelivery(person, content)
+        val outcome = deliver(person, kind, delivery, content)
         return notificationRepository.record(
             NotificationRequest(person.id, requestId, kind, delivery.channel, outcome.result, outcome.error),
         )
@@ -60,10 +58,9 @@ class NotificationDispatcher(
         person: PersonModel,
         requestId: Uuid,
         reminderDueAt: LocalDateTime,
-        pushContent: PushContent,
-        composeMail: (MailRecipient) -> MailMessage,
+        content: NotificationContent,
     ): NotificationModel? {
-        val delivery = resolveDelivery(person, pushContent)
+        val delivery = resolveDelivery(person, content)
         val claimedId = notificationRepository.claimReminder(
             NotificationRequest(
                 person.id,
@@ -76,7 +73,7 @@ class NotificationDispatcher(
             ),
         ) ?: return null
         val outcome = try {
-            deliver(person, NotificationKind.REMINDER, delivery, pushContent, composeMail)
+            deliver(person, NotificationKind.REMINDER, delivery, content)
         } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
             notificationRepository.updateOutcome(claimedId, NotificationResult.FAILED, exception.message)
             throw exception
@@ -84,10 +81,16 @@ class NotificationDispatcher(
         return notificationRepository.updateOutcome(claimedId, outcome.result, outcome.error)
     }
 
-    private fun resolveDelivery(person: PersonModel, pushContent: PushContent?): Delivery {
+    private fun resolveDelivery(person: PersonModel, content: NotificationContent): Delivery {
         val emailAddress = person.emailAddresses.firstOrNull { it.isNotBlank() }
         val personalLinkUrl = personalLinkRepository.findValidForPerson(person.id)?.url
-        val pushTargets = if (pushContent == null) emptyList() else boundDevicePushRepository.findPushTargets(person.id)
+        val pushTargets = if (content.push ==
+            null
+        ) {
+            emptyList()
+        } else {
+            boundDevicePushRepository.findPushTargets(person.id)
+        }
         return Delivery(
             mailRecipient = if (emailAddress != null && personalLinkUrl != null) {
                 MailRecipient(emailAddress, person.firstName, personalLinkUrl)
@@ -103,14 +106,13 @@ class NotificationDispatcher(
         person: PersonModel,
         kind: NotificationKind,
         delivery: Delivery,
-        pushContent: PushContent?,
-        composeMail: (MailRecipient) -> MailMessage,
+        content: NotificationContent,
     ): Outcome = when {
-        delivery.channel == NotificationChannel.PUSH && pushContent != null ->
-            deliverPush(person, kind, delivery.pushTargets, pushContent)
+        delivery.channel == NotificationChannel.PUSH && content.push != null ->
+            deliverPush(person, kind, delivery.pushTargets, content.push)
 
         delivery.channel == NotificationChannel.EMAIL && delivery.mailRecipient != null ->
-            deliverMail(person, kind, delivery.mailRecipient, composeMail)
+            deliverMail(person, kind, delivery.mailRecipient, content.composeMail)
 
         else -> Outcome(NotificationResult.NOT_SENT)
     }

@@ -70,15 +70,18 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 class NotificationIntegrationTest : BaseTest() {
+    private fun ApplicationTestBuilder.fixtures() = NotificationFixtures(httpClient, faker)
+
     @Test
     fun shouldSendExactlyOneMailWithPersonalLinkToEachPersonWithEmailAndLinkWhenRequestStarts() = testApp {
-        val setup = createSetup()
-        val withEmailAndLink = createPerson(setup.role, email = uniqueEmail())
-        val link = createLink(withEmailAndLink)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val withEmailAndLink = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
+        val link = fixtures.createLink(withEmailAndLink)
 
-        val request = createRequest(setup)
+        val request = fixtures.createRequest(setup)
 
-        expectThat(notificationsOf(withEmailAndLink, expectedCount = 1)).containsExactlyInAnyOrder(
+        expectThat(fixtures.notificationsOf(withEmailAndLink, expectedCount = 1)).containsExactlyInAnyOrder(
             Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.EMAIL, NotificationResult.SENT),
         )
         val mails = TestMailServer.messagesTo(withEmailAndLink.emailAddresses.single())
@@ -93,17 +96,18 @@ class NotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldSendNoMailAndUseManualChannelForPersonWithoutEmailOrWithoutLink() = testApp {
-        val setup = createSetup()
-        val withoutLink = createPerson(setup.role, email = uniqueEmail())
-        val withoutEmail = createPerson(setup.role, email = null)
-        createLink(withoutEmail)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val withoutLink = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
+        val withoutEmail = fixtures.createPerson(setup.role, email = null)
+        fixtures.createLink(withoutEmail)
 
-        createRequest(setup)
+        fixtures.createRequest(setup)
 
-        expectThat(notificationsOf(withoutLink, expectedCount = 1)).containsExactlyInAnyOrder(
+        expectThat(fixtures.notificationsOf(withoutLink, expectedCount = 1)).containsExactlyInAnyOrder(
             Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.MANUAL, NotificationResult.NOT_SENT),
         )
-        expectThat(notificationsOf(withoutEmail, expectedCount = 1)).containsExactlyInAnyOrder(
+        expectThat(fixtures.notificationsOf(withoutEmail, expectedCount = 1)).containsExactlyInAnyOrder(
             Triple(NotificationKind.REQUEST_STARTED, NotificationChannel.MANUAL, NotificationResult.NOT_SENT),
         )
         expectThat(TestMailServer.messagesTo(withoutLink.emailAddresses.single())).isEmpty()
@@ -111,17 +115,18 @@ class NotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldRemindOnlyOpenPersonsAndReportCountPerChannel() = testApp {
-        val setup = createSetup()
-        val open = createPerson(setup.role, email = uniqueEmail())
-        createLink(open)
-        val answered = createPerson(setup.role, email = uniqueEmail())
-        createLink(answered)
-        val openWithoutLink = createPerson(setup.role, email = uniqueEmail())
-        val request = createRequest(setup)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val open = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
+        fixtures.createLink(open)
+        val answered = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
+        fixtures.createLink(answered)
+        val openWithoutLink = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
+        val request = fixtures.createRequest(setup)
         answer(answered, setup.event)
-        notificationsOf(open, expectedCount = 1)
-        notificationsOf(answered, expectedCount = 1)
-        notificationsOf(openWithoutLink, expectedCount = 1)
+        fixtures.notificationsOf(open, expectedCount = 1)
+        fixtures.notificationsOf(answered, expectedCount = 1)
+        fixtures.notificationsOf(openWithoutLink, expectedCount = 1)
 
         val response = httpClient.post(AvailabilityRequestReminders(request.id))
 
@@ -129,10 +134,10 @@ class NotificationIntegrationTest : BaseTest() {
         expectThat(
             response.body<ReminderModel>(),
         ).isEqualTo(ReminderModel(pushCount = 0, emailCount = 1, manualCount = 1))
-        expectThat(notificationsOf(open, expectedCount = 2)).contains(
+        expectThat(fixtures.notificationsOf(open, expectedCount = 2)).contains(
             Triple(NotificationKind.REMINDER, NotificationChannel.EMAIL, NotificationResult.SENT),
         )
-        notificationsOf(openWithoutLink, expectedCount = 2)
+        fixtures.notificationsOf(openWithoutLink, expectedCount = 2)
         expectThat(TestMailServer.messagesTo(open.emailAddresses.single())).hasSize(2)
         expectThat(TestMailServer.messagesTo(answered.emailAddresses.single())).hasSize(1)
         expectThat(TestMailServer.messagesTo(openWithoutLink.emailAddresses.single())).isEmpty()
@@ -140,27 +145,29 @@ class NotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldNotifyPausedPersonNeitherWhenRequestStartsNorOnReminder() = testApp {
-        val setup = createSetup()
-        val notPaused = createPerson(setup.role, email = uniqueEmail())
-        val paused = createPerson(setup.role, email = uniqueEmail())
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val notPaused = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
+        val paused = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
         httpClient.put(pauseOf(paused)) { setBody(PersonPauseRequest()) }
-        val request = createRequest(setup)
-        notificationsOf(notPaused, expectedCount = 1)
+        val request = fixtures.createRequest(setup)
+        fixtures.notificationsOf(notPaused, expectedCount = 1)
 
         val response = httpClient.post(AvailabilityRequestReminders(request.id))
 
         expectThat(
             response.body<ReminderModel>(),
         ).isEqualTo(ReminderModel(pushCount = 0, emailCount = 0, manualCount = 1))
-        notificationsOf(notPaused, expectedCount = 2)
-        expectThat(notificationsOf(paused, expectedCount = 0)).isEmpty()
+        fixtures.notificationsOf(notPaused, expectedCount = 2)
+        expectThat(fixtures.notificationsOf(paused, expectedCount = 0)).isEmpty()
         expectThat(TestMailServer.messagesTo(paused.emailAddresses.single())).isEmpty()
     }
 
     @Test
     fun shouldRespondConflictWhenRemindingClosedRequest() = testApp {
-        val setup = createSetup()
-        val request = createRequest(setup)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val request = fixtures.createRequest(setup)
         httpClient.post(
             AvailabilityRequests.Request.Close(AvailabilityRequests.Request(request.id, AvailabilityRequests())),
         )
@@ -180,8 +187,9 @@ class NotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldRespondForbiddenWhenPlannerOfOtherMinistryReminds() = testApp {
-        val request = createRequest(createSetup())
-        val otherMinistryPlanner = createPlannerToken(createSetup().ministry)
+        val fixtures = fixtures()
+        val request = fixtures.createRequest(fixtures.createSetup())
+        val otherMinistryPlanner = createPlannerToken(fixtures.createSetup().ministry)
 
         val response = httpClientWithToken(otherMinistryPlanner).post(AvailabilityRequestReminders(request.id))
 
@@ -191,9 +199,10 @@ class NotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldSendValidPersonalLinkByMail() = testApp {
-        val setup = createSetup()
-        val person = createPerson(setup.role, email = uniqueEmail())
-        val link = createLink(person)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val person = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
+        val link = fixtures.createLink(person)
 
         val response = httpClient.post(PersonalLinkMails(person.id))
 
@@ -210,7 +219,8 @@ class NotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldReportManualChannelWhenSendingLinkOfPersonWithoutLink() = testApp {
-        val person = createPerson(createSetup().role, email = uniqueEmail())
+        val fixtures = fixtures()
+        val person = fixtures.createPerson(fixtures.createSetup().role, email = fixtures.uniqueEmail())
 
         val response = httpClient.post(PersonalLinkMails(person.id))
 
@@ -226,13 +236,14 @@ class NotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldLogDeliveryFailureAndStillCreateRequest() = testApp {
-        val setup = createSetup()
-        val person = createPerson(setup.role, email = "keine adresse")
-        createLink(person)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val person = fixtures.createPerson(setup.role, email = "keine adresse")
+        fixtures.createLink(person)
 
-        createRequest(setup)
+        fixtures.createRequest(setup)
 
-        awaitNotificationRows(person, expectedCount = 1)
+        fixtures.awaitNotificationRows(person, expectedCount = 1)
         val entry = transaction {
             NotificationTable.selectAll().where { NotificationTable.personId eq person.id }.single()
         }
@@ -242,13 +253,14 @@ class NotificationIntegrationTest : BaseTest() {
 
     @Test
     fun shouldShowChannelPerPersonInPlanning() = testApp {
-        val setup = createSetup()
-        val withEmailAndLink = createPerson(setup.role, email = uniqueEmail())
-        createLink(withEmailAndLink)
-        val withoutLink = createPerson(setup.role, email = uniqueEmail())
-        val withoutEmail = createPerson(setup.role, email = null)
-        createLink(withoutEmail)
-        val request = createRequest(setup)
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val withEmailAndLink = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
+        fixtures.createLink(withEmailAndLink)
+        val withoutLink = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
+        val withoutEmail = fixtures.createPerson(setup.role, email = null)
+        fixtures.createLink(withoutEmail)
+        val request = fixtures.createRequest(setup)
 
         val response = httpClient.get(
             AvailabilityRequests.Request.Planning(AvailabilityRequests.Request(request.id, AvailabilityRequests())),
@@ -269,95 +281,6 @@ class NotificationIntegrationTest : BaseTest() {
 
     private fun MimeMessage.plainText(): String = ((content as MimeMultipart).getBodyPart(0).content as String)
 
-    private fun uniqueEmail(): String = "${Uuid.random()}@mail.test"
-
-    private fun notificationsOf(
-        person: PersonModel,
-        expectedCount: Int,
-    ): List<Triple<NotificationKind, NotificationChannel, NotificationResult>> =
-        awaitNotificationRows(person, expectedCount).map {
-            Triple(it[NotificationTable.kind], it[NotificationTable.channel], it[NotificationTable.result])
-        }
-
-    private fun awaitNotificationRows(person: PersonModel, expectedCount: Int): List<ResultRow> {
-        val deadline = System.nanoTime() + BACKGROUND_SENDING_TIMEOUT.inWholeNanoseconds
-        while (true) {
-            val rows = transaction {
-                NotificationTable.selectAll().where { NotificationTable.personId eq person.id }.toList()
-            }
-            if (rows.size >= expectedCount || System.nanoTime() > deadline) return rows
-            Thread.sleep(POLL_INTERVAL_MILLIS)
-        }
-    }
-
-    private companion object {
-        val BACKGROUND_SENDING_TIMEOUT = 10.seconds
-        const val POLL_INTERVAL_MILLIS = 50L
-    }
-
-    private class Setup(val ministry: MinistryModel, val role: RoleModel, val event: EventModel)
-
-    private suspend fun ApplicationTestBuilder.createSetup(): Setup {
-        val ministry = httpClient.post(Ministries()) {
-            setBody(MinistryRequest("Bereich " + Uuid.random()))
-        }.body<MinistryModel>()
-        val role = httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
-            setBody(RoleRequest("Rolle " + Uuid.random(), false))
-        }.body<RoleModel>()
-        val start = Clock.System.now() + 1.days
-        val event = httpClient.post(Events()) {
-            setBody(
-                EventRequest(
-                    name = faker.app().name(),
-                    type = "SERVICE",
-                    startTime = start.toLocalDateTime(TimeZone.UTC),
-                    endTime = (start + 2.hours).toLocalDateTime(TimeZone.UTC),
-                ),
-            )
-        }.body<EventModel>()
-        return Setup(ministry, role, event)
-    }
-
-    private suspend fun ApplicationTestBuilder.createRequest(setup: Setup): AvailabilityRequestModel =
-        httpClient.post(AvailabilityRequests()) {
-            setBody(
-                AvailabilityRequestCreateRequest(
-                    setup.ministry.id,
-                    "Abfrage " + Uuid.random(),
-                    LocalDateTime(2030, 1, 15, 18, 0),
-                    listOf(setup.event.id),
-                ),
-            )
-        }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }.body()
-
-    private suspend fun ApplicationTestBuilder.createPerson(role: RoleModel, email: String?): PersonModel {
-        val person = httpClient.post(Persons()) {
-            setBody(
-                PersonRequest(
-                    isMember = true,
-                    gender = Gender.FEMALE,
-                    firstName = faker.name().firstName(),
-                    lastName = faker.name().lastName(),
-                    emailAddresses = listOfNotNull(email),
-                    address = AddressRequest(
-                        street = faker.address().streetName(),
-                        streetNo = faker.address().streetAddressNumber(),
-                        zipCode = faker.address().zipCode(),
-                        city = faker.address().city(),
-                        countryCode = faker.address().countryCode(),
-                    ),
-                ),
-            )
-        }.body<PersonModel>()
-        httpClient.put(Persons.Person.Roles(Persons.Person(person.id, Persons()))) {
-            setBody(PersonRolesRequest(listOf(role.id)))
-        }
-        return person
-    }
-
-    private suspend fun ApplicationTestBuilder.createLink(person: PersonModel): PersonalLinkModel =
-        httpClient.post(PersonalLinks(person.id)).body()
-
     private fun answer(person: PersonModel, event: EventModel) {
         transaction {
             AvailabilityTable.insert {
@@ -369,7 +292,8 @@ class NotificationIntegrationTest : BaseTest() {
     }
 
     private suspend fun ApplicationTestBuilder.createPlannerToken(ministry: MinistryModel): String {
-        val person = createPerson(createSetup().role, email = null)
+        val fixtures = fixtures()
+        val person = fixtures.createPerson(fixtures.createSetup().role, email = null)
         val accountId = Uuid.random()
         val email = faker.internet().emailAddress()
         transaction {

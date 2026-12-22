@@ -52,7 +52,7 @@ _Avoid_: Magic Link, Einladungslink
 
 **Gebundenes Gerät**:
 Ein Zugang für die App auf einem Gerät, entstanden durch Öffnen des persönlichen Links in der App. Erlaubt dasselbe wie der persönliche Link und gilt bis zum Widerruf, auch wenn der Link ersetzt wird. Widerrufen kann es der Planer oder der Nutzer selbst, indem er sich in der App abmeldet.
-_Im Code_: noch nicht umgesetzt
+_Im Code_: `BoundDevice…` (`bound_devices`), siehe `api/CLAUDE.md`
 _Avoid_: Token, Gerätetoken
 
 **Kontozugang**:

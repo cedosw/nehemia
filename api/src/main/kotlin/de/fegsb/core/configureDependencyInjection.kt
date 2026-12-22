@@ -113,7 +113,7 @@ val appModule = module {
         ExpoPushSender(
             ExpoPushSettings(
                 url = expo.property("url").getString(),
-                accessToken = expo.propertyOrNull("accessToken")?.getString(),
+                accessToken = expo.propertyOrNull("accessToken")?.getString()?.takeIf { token -> token.isNotBlank() },
             ),
         )
     }
