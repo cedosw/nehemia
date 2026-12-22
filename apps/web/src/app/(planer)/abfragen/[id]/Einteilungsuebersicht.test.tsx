@@ -320,12 +320,12 @@ describe('Einteilungsübersicht', () => {
     })
 
     it('zeigt das Ergebnis des Erinnerns je Kanal', async () => {
-        server.use(http.post(`${baseUrl}/availability-requests/req/remind`, () => HttpResponse.json({ emailCount: 1, manualCount: 1 })))
+        server.use(http.post(`${baseUrl}/availability-requests/req/remind`, () => HttpResponse.json({ pushCount: 2, emailCount: 1, manualCount: 1 })))
         renderView(planningOf())
 
         fireEvent.click(screen.getByRole('button', { name: /Jetzt erinnern \(2 offen\)/ }))
 
-        expect(await screen.findByText('Erinnerung an 1 gesendet (1 E-Mail), 1 ohne Kanal: selbst Bescheid geben')).toBeTruthy()
+        expect(await screen.findByText('Erinnerung an 3 gesendet (2 Push, 1 E-Mail), 1 ohne Kanal: selbst Bescheid geben')).toBeTruthy()
     })
 
     it('fragt beim Abschließen nach, danach fehlen Erinnern und Abschließen und Einteilen geht weiter', async () => {

@@ -19,11 +19,14 @@ import de.fegsb.ministry.MinistryController
 import de.fegsb.ministry.MinistryRepository
 import de.fegsb.ministry.RoleController
 import de.fegsb.ministry.RoleRepository
+import de.fegsb.notification.ExpoPushSender
+import de.fegsb.notification.ExpoPushSettings
 import de.fegsb.notification.MailSender
 import de.fegsb.notification.NotificationController
 import de.fegsb.notification.NotificationDispatcher
 import de.fegsb.notification.NotificationRepository
 import de.fegsb.notification.NotificationService
+import de.fegsb.notification.PushSender
 import de.fegsb.notification.ReminderScheduler
 import de.fegsb.notification.SmtpMailSender
 import de.fegsb.notification.SmtpSettings
@@ -35,6 +38,7 @@ import de.fegsb.person.PersonRoleController
 import de.fegsb.person.PersonRoleRepository
 import de.fegsb.song.SongController
 import de.fegsb.song.SongRepository
+import de.fegsb.user.BoundDevicePushRepository
 import de.fegsb.user.BoundDeviceRepository
 import de.fegsb.user.CurrentUserController
 import de.fegsb.user.MeController
@@ -104,6 +108,15 @@ val appModule = module {
             ),
         )
     }
+    single<PushSender> {
+        val expo = get<ApplicationConfig>().config("expo")
+        ExpoPushSender(
+            ExpoPushSettings(
+                url = expo.property("url").getString(),
+                accessToken = expo.propertyOrNull("accessToken")?.getString(),
+            ),
+        )
+    }
     single { createBackgroundScope() } onClose { it?.cancel() }
     singleOf(::NotificationRepository)
     singleOf(::NotificationDispatcher)
@@ -128,6 +141,7 @@ val appModule = module {
     singleOf(::CurrentUserController) { bind<Controller>() }
     singleOf(::MeController) { bind<Controller>() }
     singleOf(::BoundDeviceRepository)
+    singleOf(::BoundDevicePushRepository)
     singleOf(::MeDeviceController) { bind<Controller>() }
     singleOf(::PersonDeviceController) { bind<Controller>() }
     singleOf(::UserLinkResolver) { bind<LinkResolver>() }

@@ -26,6 +26,7 @@ class NotificationService(
 ) : AvailabilityRequestStartedListener {
     private val logger = LoggerFactory.getLogger(NotificationService::class.java)
     private val mailComposer = NotificationMailComposer()
+    private val pushComposer = NotificationPushComposer()
 
     override fun onStarted(request: AvailabilityRequestModel) {
         val plannerName = findPlannerName(request)
@@ -34,6 +35,7 @@ class NotificationService(
             findNotPausedPersons(personIds),
             request.id,
             NotificationKind.REQUEST_STARTED,
+            pushComposer.availabilityRequest(request),
         ) { recipient ->
             mailComposer.requestStarted(recipient, request, plannerName)
         }
@@ -47,11 +49,17 @@ class NotificationService(
         val openPersons = planning.persons.filter { it.responseStatus != AvailabilityResponseStatus.COMPLETE }
         val channelByPersonId = openPersons.associate { it.id to it.channel }
         val recipients = findNotPausedPersons(openPersons.map { it.id })
-        notificationDispatcher.sendInBackground(recipients, requestId, NotificationKind.REMINDER) { recipient ->
+        notificationDispatcher.sendInBackground(
+            recipients,
+            requestId,
+            NotificationKind.REMINDER,
+            pushComposer.availabilityRequest(planning.request),
+        ) { recipient ->
             mailComposer.reminder(recipient, planning.request)
         }
         val channels = recipients.map { channelByPersonId.getValue(it.id) }
         return ReminderModel(
+            pushCount = channels.count { it == NotificationChannel.PUSH },
             emailCount = channels.count { it == NotificationChannel.EMAIL },
             manualCount = channels.count { it == NotificationChannel.MANUAL },
         )
@@ -74,7 +82,12 @@ class NotificationService(
         findNotPausedPersons(openPersonIds)
             .forEach { person ->
                 try {
-                    notificationDispatcher.sendReminderOnce(person, request.id, dueTime) { recipient ->
+                    notificationDispatcher.sendReminderOnce(
+                        person,
+                        request.id,
+                        dueTime,
+                        pushComposer.availabilityRequest(request),
+                    ) { recipient ->
                         mailComposer.reminder(recipient, request)
                     }
                 } catch (@Suppress("TooGenericExceptionCaught") exception: Exception) {
@@ -89,6 +102,7 @@ class NotificationService(
             person,
             requestId = null,
             NotificationKind.PERSONAL_LINK,
+            pushContent = null,
             composeMail = mailComposer::personalLink,
         )
     }

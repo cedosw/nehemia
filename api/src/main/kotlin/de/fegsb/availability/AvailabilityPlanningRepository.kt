@@ -11,6 +11,7 @@ import de.fegsb.person.PersonRoleMinistryModel
 import de.fegsb.person.PersonRoleModel
 import de.fegsb.person.PersonRoleTable
 import de.fegsb.person.PersonTable
+import de.fegsb.user.BoundDevicePushRepository
 import de.fegsb.user.PersonalLinkRepository
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
@@ -27,6 +28,7 @@ class AvailabilityPlanningRepository(
     private val eventRepository: EventRepository,
     private val eventAssignmentRepository: EventAssignmentRepository,
     private val personalLinkRepository: PersonalLinkRepository,
+    private val boundDevicePushRepository: BoundDevicePushRepository,
 ) {
     private val warningCalculator = PlanningWarningCalculator()
 
@@ -75,6 +77,7 @@ class AvailabilityPlanningRepository(
                         channel = NotificationChannel.of(
                             emailAddress = person[PersonTable.emailAddresses].firstOrNull { it.isNotBlank() },
                             personalLinkUrl = personalLinkRepository.findValidForPerson(personId)?.url,
+                            hasPushDevice = boundDevicePushRepository.findPushTargets(personId).isNotEmpty(),
                         ),
                     )
                 },

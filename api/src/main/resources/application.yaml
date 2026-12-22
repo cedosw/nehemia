@@ -37,3 +37,7 @@ fegsb:
     user: "$?NEHEMIA_SMTP_USER"
     password: "$?NEHEMIA_SMTP_PASSWORD"
     from: "$NEHEMIA_SMTP_FROM:nehemia@localhost"
+
+  expo:
+    url: "$NEHEMIA_EXPO_PUSH_URL:https://exp.host/--/api/v2/push/send"
+    accessToken: "$?NEHEMIA_EXPO_ACCESS_TOKEN"
