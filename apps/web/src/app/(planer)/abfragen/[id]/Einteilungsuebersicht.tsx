@@ -132,7 +132,9 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
                                     <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                                    <AlertDialogAction disabled={isPending} onClick={() => apply(() => closeRequestAction(planning.request.id))}>Abfrage abschließen</AlertDialogAction>
+                                    <AlertDialogAction disabled={isPending} onClick={() => apply(() => closeRequestAction(planning.request.id))}>
+                                        Abfrage abschließen
+                                    </AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
                         </AlertDialog>
@@ -151,7 +153,9 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
             )}
             {isClosed && (
                 <Alert>
-                    <AlertDescription>Abgeschlossen. Verfügbarkeiten sind eingefroren, Diensteinteilungen bleiben änderbar. Spätere Absagen laufen über Worshiptools.</AlertDescription>
+                    <AlertDescription>
+                        Abgeschlossen. Verfügbarkeiten sind eingefroren, Diensteinteilungen bleiben änderbar. Spätere Absagen laufen über Worshiptools.
+                    </AlertDescription>
                 </Alert>
             )}
             {focusedEvent && (
@@ -173,12 +177,19 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                             {events.map((event) => {
                                 const missingRoleIds = unfilledMandatoryRoleIds(planning, event.id)
                                 return (
-                                    <th key={event.id} className="w-36 min-w-36 max-w-36 p-1 font-normal">
-                                        <Button type="button" variant="ghost" className="h-auto w-full flex-col items-start gap-0.5 whitespace-normal py-1 text-left" onClick={() => setFocusedEventId(event.id)}>
+                                    <th key={event.id} className="w-36 min-w-36 p-1 font-normal">
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            className="h-auto w-full flex-col items-start gap-0.5 whitespace-normal py-1 text-left"
+                                            onClick={() => setFocusedEventId(event.id)}
+                                        >
                                             <span className="font-medium">{formatDateWithWeekday(event.startTime)}</span>
                                             <span className="text-xs text-muted-foreground">{eventTitle(event)}</span>
                                             {missingRoleIds.length > 0 ? (
-                                                <span className="text-xs font-medium text-destructive">ohne {missingRoleIds.map((roleId) => roleNames.get(roleId)).join(', ')}</span>
+                                                <span className="text-xs font-medium text-destructive">
+                                                    ohne {missingRoleIds.map((roleId) => roleNames.get(roleId)).join(', ')}
+                                                </span>
                                             ) : (
                                                 <span className="flex items-center gap-1 text-xs font-medium text-verfuegbar-ja-foreground">
                                                     <Check className="size-3" aria-hidden="true" />
@@ -200,25 +211,28 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                 <tr key={person.id} className="border-b border-border last:border-b-0 align-top">
                                     <th scope="row" className="p-1 text-left font-normal">
                                         <div className="h-18 overflow-hidden">
-                                        <div className="flex items-center gap-2">
-                                            <span title={channel.explanation} aria-label={channel.explanation}>
-                                                <channel.Icon className="size-4" aria-hidden="true" />
-                                            </span>
-                                            <span className="font-medium">{personName(person)}</span>
-                                        </div>
-                                        <div className="max-w-56 truncate text-xs text-muted-foreground">
-                                            {[...ownRoleIdsOf(ownRoleIdsByPerson, person.id)].map((roleId) => roleNames.get(roleId)).filter(Boolean).join(', ')}
-                                        </div>
-                                        <div className="max-w-56 truncate text-xs text-muted-foreground">
-                                            {pause ?? responseStatusLabels[person.responseStatus]}
-                                            {pause && `, ${responseStatusLabels[person.responseStatus]}`}
-                                        </div>
-                                        {person.generalComment && (
-                                            <div className="flex max-w-56 items-center gap-1 text-xs text-muted-foreground" title={person.generalComment}>
-                                                <MessageSquare className="size-3 shrink-0" aria-hidden="true" />
-                                                <span className="truncate">{person.generalComment}</span>
+                                            <div className="flex items-center gap-2">
+                                                <span title={channel.explanation} aria-label={channel.explanation}>
+                                                    <channel.Icon className="size-4" aria-hidden="true" />
+                                                </span>
+                                                <span className="font-medium">{personName(person)}</span>
                                             </div>
-                                        )}
+                                            <div className="max-w-56 truncate text-xs text-muted-foreground">
+                                                {[...ownRoleIdsOf(ownRoleIdsByPerson, person.id)]
+                                                    .map((roleId) => roleNames.get(roleId))
+                                                    .filter(Boolean)
+                                                    .join(', ')}
+                                            </div>
+                                            <div className="max-w-56 truncate text-xs text-muted-foreground">
+                                                {pause ?? responseStatusLabels[person.responseStatus]}
+                                                {pause && `, ${responseStatusLabels[person.responseStatus]}`}
+                                            </div>
+                                            {person.generalComment && (
+                                                <div className="flex max-w-56 items-center gap-1 text-xs text-muted-foreground" title={person.generalComment}>
+                                                    <MessageSquare className="size-3 shrink-0" aria-hidden="true" />
+                                                    <span className="truncate">{person.generalComment}</span>
+                                                </div>
+                                            )}
                                         </div>
                                     </th>
                                     {events.map((event) => {
@@ -259,10 +273,12 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                     {formatDateWithWeekday(targetEvent.startTime)}, {eventTitle(targetEvent)}: {answerOption(answerOf(targetPerson, targetEvent.id)).label}
                                 </DialogDescription>
                             </DialogHeader>
-                            {commentOf(targetPerson, targetEvent.id) && <p className="flex items-center gap-1 text-sm">
+                            {commentOf(targetPerson, targetEvent.id) && (
+                                <p className="flex items-center gap-1 text-sm">
                                     <MessageSquare className="size-4 shrink-0" aria-hidden="true" />
                                     {commentOf(targetPerson, targetEvent.id)}
-                                </p>}
+                                </p>
+                            )}
                             {warningTextsForCell(planning, targetEvent.id, targetPerson.id, roleNames).map((warning) => (
                                 <p key={warning} className="flex items-center gap-1 text-sm text-warnung-foreground">
                                     <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
