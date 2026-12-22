@@ -1,0 +1,62 @@
+'use server'
+
+import {
+    createPerson,
+    createPersonalLink,
+    pausePerson,
+    replacePersonRoles,
+    resumePerson,
+    revokePersonalLink,
+    sendPersonalLink,
+    updatePerson,
+    updateUser,
+    type PersonalLinkModel,
+    type PersonModel,
+    type UserModel,
+} from '@repo/api-client'
+import { toActionResult, withoutData, type ActionResult } from '@/api/actionResult'
+import { apiOptions } from '@/api/apiOptions'
+import { toPersonBody, type PersonFormValues } from './personInput'
+
+async function saveRoles(person: PersonModel, roleIds: string[]): Promise<ActionResult<PersonModel>> {
+    const rolesResult = await toActionResult(replacePersonRoles({ ...(await apiOptions()), path: { id: person.id }, body: { roleIds } }))
+    return rolesResult.ok ? { ok: true, data: person } : rolesResult
+}
+
+export async function createPersonAction(values: PersonFormValues): Promise<ActionResult<PersonModel>> {
+    const created = await toActionResult(createPerson({ ...(await apiOptions()), body: toPersonBody(values) }))
+    return created.ok ? saveRoles(created.data, values.roleIds) : created
+}
+
+export async function updatePersonAction(person: PersonModel, values: PersonFormValues): Promise<ActionResult<PersonModel>> {
+    const updated = await toActionResult(updatePerson({ ...(await apiOptions()), path: { id: person.id }, body: toPersonBody(values, person) }))
+    return updated.ok ? saveRoles(updated.data, values.roleIds) : updated
+}
+
+export async function pausePersonAction(id: string, until: string): Promise<ActionResult<PersonModel>> {
+    return toActionResult(pausePerson({ ...(await apiOptions()), path: { id }, body: { until: until === '' ? null : until } }))
+}
+
+export async function resumePersonAction(id: string): Promise<ActionResult<PersonModel>> {
+    return toActionResult(resumePerson({ ...(await apiOptions()), path: { id } }))
+}
+
+export async function createPersonalLinkAction(personId: string): Promise<ActionResult<PersonalLinkModel>> {
+    return toActionResult(createPersonalLink({ ...(await apiOptions()), path: { personId } }))
+}
+
+export async function revokePersonalLinkAction(personId: string): Promise<ActionResult> {
+    return withoutData(await toActionResult(revokePersonalLink({ ...(await apiOptions()), path: { personId } })))
+}
+
+export async function sendPersonalLinkAction(personId: string): Promise<ActionResult> {
+    const sent = await toActionResult(sendPersonalLink({ ...(await apiOptions()), path: { personId } }))
+    if (sent.ok && sent.data.result !== 'SENT') {
+        return { ok: false, message: 'Die E-Mail ließ sich nicht verschicken.' }
+    }
+    return withoutData(sent)
+}
+
+export async function changeUserStatusAction(user: UserModel, status: UserModel['status']): Promise<ActionResult<UserModel>> {
+    return toActionResult(updateUser({ ...(await apiOptions()), path: { id: user.id }, body: { personId: user.personId, email: user.email, status } }))
+}

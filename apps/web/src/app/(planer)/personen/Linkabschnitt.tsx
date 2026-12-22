@@ -1,0 +1,113 @@
+'use client'
+
+import type { PersonalLinkModel } from '@repo/api-client'
+import { QRCodeSVG } from 'qrcode.react'
+import { useState } from 'react'
+import { Rueckfrage } from '@/components/Rueckfrage'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { createPersonalLinkAction, revokePersonalLinkAction, sendPersonalLinkAction } from './actions'
+import { useAction } from './useAction'
+
+export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { personId: string; hasEmailAddress: boolean; initialLink: PersonalLinkModel | undefined }) {
+    const [link, setLink] = useState(initialLink)
+    const [showsQrCode, setShowsQrCode] = useState(false)
+    const [notice, setNotice] = useState<string>()
+    const { errorMessage, setErrorMessage, isPending, run } = useAction()
+
+    const createLink = () =>
+        run(
+            () => createPersonalLinkAction(personId),
+            (created) => {
+                setLink(created)
+                setNotice(undefined)
+            }
+        )
+
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(link?.url ?? '')
+            setErrorMessage(undefined)
+            setNotice('Link kopiert.')
+        } catch {
+            setNotice(undefined)
+            setErrorMessage('Der Link ließ sich nicht kopieren. Bitte von Hand markieren.')
+        }
+    }
+
+    return (
+        <section className="max-w-xl space-y-3" aria-labelledby="link-titel" aria-busy={isPending}>
+            <h2 id="link-titel" className="font-heading text-xl">
+                Persönlicher Link
+            </h2>
+            {errorMessage && (
+                <Alert variant="destructive">
+                    <AlertDescription>{errorMessage}</AlertDescription>
+                </Alert>
+            )}
+            {notice && (
+                <Alert>
+                    <AlertDescription>{notice}</AlertDescription>
+                </Alert>
+            )}
+            {link === undefined ? (
+                <Button onClick={createLink}>Link erzeugen</Button>
+            ) : (
+                <div className="space-y-3">
+                    <Input aria-label="Persönlicher Link" readOnly value={link.url} />
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button variant="outline" onClick={copy}>
+                            Kopieren
+                        </Button>
+                        <Button variant="outline" aria-expanded={showsQrCode} onClick={() => setShowsQrCode((current) => !current)}>
+                            QR-Code
+                        </Button>
+                        <Button
+                            variant="outline"
+                            disabled={!hasEmailAddress}
+                            title={hasEmailAddress ? undefined : 'Die Person hat keine E-Mail-Adresse.'}
+                            onClick={() =>
+                                run(
+                                    () => sendPersonalLinkAction(personId),
+                                    () => setNotice('Link per E-Mail geschickt.')
+                                )
+                            }
+                        >
+                            Per E-Mail schicken
+                        </Button>
+                        <Rueckfrage
+                            triggerLabel="Neuer Link"
+                            title="Neuen Link erzeugen?"
+                            description="Der alte Link wird ungültig."
+                            confirmLabel="Neuer Link"
+                            onConfirm={createLink}
+                        />
+                        <Rueckfrage
+                            triggerLabel="Widerrufen"
+                            title="Link widerrufen?"
+                            description="Der Link wird ungültig. Die Person kann damit nichts mehr aufrufen."
+                            confirmLabel="Widerrufen"
+                            destructive
+                            onConfirm={() =>
+                                run(
+                                    () => revokePersonalLinkAction(personId),
+                                    () => {
+                                        setLink(undefined)
+                                        setShowsQrCode(false)
+                                        setNotice(undefined)
+                                    }
+                                )
+                            }
+                        />
+                    </div>
+                    {showsQrCode && (
+                        <div className="inline-block rounded-lg bg-background p-4 text-foreground">
+                            <QRCodeSVG value={link.url} size={320} fgColor="currentColor" bgColor="transparent" role="img" aria-label="QR-Code des persönlichen Links" />
+                        </div>
+                    )}
+                </div>
+            )}
+        </section>
+    )
+}
