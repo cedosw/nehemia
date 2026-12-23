@@ -1,16 +1,29 @@
 # Eigener Projektname, sonst träfe der Start den Entwicklungs-Stack aus dem Repo-Root (Projekt "nehemia").
 name: nehemia-produktion
 
+x-keycloak-client: &keycloak-client
+  KEYCLOAK_ISSUER: https://${NEHEMIA_HOST:?}/auth/realms/nehemia
+  KEYCLOAK_CLIENT_ID: nehemia-web
+
+x-smtp: &smtp
+  NEHEMIA_SMTP_HOST: ${NEHEMIA_SMTP_HOST:?}
+  NEHEMIA_SMTP_PORT: ${NEHEMIA_SMTP_PORT:?}
+  NEHEMIA_SMTP_USER: ${NEHEMIA_SMTP_USER:?}
+  NEHEMIA_SMTP_PASSWORD: ${NEHEMIA_SMTP_PASSWORD:?}
+  NEHEMIA_SMTP_FROM: ${NEHEMIA_SMTP_FROM:?}
+
 services:
   caddy:
     image: caddy:2.11.2-alpine
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"
     environment:
       NEHEMIA_HOST: ${NEHEMIA_HOST:?}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Das Verzeichnis statt der Datei, sonst sähe der Container nach einem Austausch durch Git weiter die alte Fassung.
+      - ./caddy:/etc/caddy:ro
       - caddy_data:/data
       - caddy_config:/config
     networks:
@@ -27,9 +40,8 @@ services:
       context: ..
       dockerfile: apps/web/Dockerfile
     environment:
+      <<: *keycloak-client
       API_URL: http://api:8000
-      KEYCLOAK_ISSUER: https://${NEHEMIA_HOST:?}/auth/realms/nehemia
-      KEYCLOAK_CLIENT_ID: nehemia-web
       AUTH_URL: https://${NEHEMIA_HOST:?}
       AUTH_SECRET: ${AUTH_SECRET:?}
       APP_STORE_URL: ${APP_STORE_URL:-}
@@ -54,6 +66,7 @@ services:
     deploy:
       replicas: 1
     environment:
+      <<: [*keycloak-client, *smtp]
       APPLICATION_VERSION: ${NEHEMIA_VERSION:?}
       JAVA_OPTS: -XX:MaxRAMPercentage=60
       DB_HOST: db
@@ -61,16 +74,9 @@ services:
       DB_DATABASE: nehemia
       DB_USERNAME: nehemia
       DB_PASSWORD: ${NEHEMIA_DB_PASSWORD:?}
-      KEYCLOAK_ISSUER: https://${NEHEMIA_HOST:?}/auth/realms/nehemia
-      KEYCLOAK_CLIENT_ID: nehemia-web
       NEHEMIA_ADMIN_EMAIL: ${NEHEMIA_ADMIN_EMAIL:?}
       NEHEMIA_LINK_KEY: ${NEHEMIA_LINK_KEY:?}
       NEHEMIA_WEB_URL: https://${NEHEMIA_HOST:?}
-      NEHEMIA_SMTP_HOST: ${NEHEMIA_SMTP_HOST:?}
-      NEHEMIA_SMTP_PORT: ${NEHEMIA_SMTP_PORT:?}
-      NEHEMIA_SMTP_USER: ${NEHEMIA_SMTP_USER:?}
-      NEHEMIA_SMTP_PASSWORD: ${NEHEMIA_SMTP_PASSWORD:?}
-      NEHEMIA_SMTP_FROM: ${NEHEMIA_SMTP_FROM:?}
       NEHEMIA_EXPO_ACCESS_TOKEN: ${NEHEMIA_EXPO_ACCESS_TOKEN:-}
     depends_on:
       db:
@@ -94,6 +100,7 @@ services:
     volumes:
       - ./keycloak/nehemia-realm.json:/opt/keycloak/data/import/nehemia-realm.json:ro
     environment:
+      <<: *smtp
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://db:5432/keycloak
       KC_DB_USERNAME: keycloak
@@ -109,13 +116,7 @@ services:
       KC_CACHE: local
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
-      # Platzhalter in der Realm-Datei
       NEHEMIA_HOST: ${NEHEMIA_HOST:?}
-      NEHEMIA_SMTP_HOST: ${NEHEMIA_SMTP_HOST:?}
-      NEHEMIA_SMTP_PORT: ${NEHEMIA_SMTP_PORT:?}
-      NEHEMIA_SMTP_USER: ${NEHEMIA_SMTP_USER:?}
-      NEHEMIA_SMTP_PASSWORD: ${NEHEMIA_SMTP_PASSWORD:?}
-      NEHEMIA_SMTP_FROM: ${NEHEMIA_SMTP_FROM:?}
     depends_on:
       db:
         condition: service_healthy
