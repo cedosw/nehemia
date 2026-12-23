@@ -102,7 +102,7 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.4-1
+    image: quay.io/keycloak/keycloak:26.8.4-2
     logging: *logging
     command: start --import-realm
     ports:
