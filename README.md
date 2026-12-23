@@ -33,7 +33,7 @@ Rückweg, Dumps einspielen und Upgrades stehen in `betrieb/ANLEITUNG.md`.
 
 `betrieb/compose.yml` startet Nehemia aus Images unter einem Host: Caddy (TLS), Web-App unter `/`, API unter `/api/v1`,
 Keycloak unter `/auth`, dazu ein Postgres mit den Datenbanken `nehemia` und `keycloak`. Alle Einstellungen stehen in
-`betrieb/.env`, die Vorlage mit Hinweisen ist `betrieb/.env.example`.
+`betrieb/.env`, auf dem Server in `/etc/nehemia/nehemia.env`. Die Vorlage mit Hinweisen ist `betrieb/.env.example`.
 
 ```bash
 cd betrieb

@@ -28,7 +28,7 @@ flock --nonblock 9 || abbrechen "Es läuft gerade ein Deployment."
 
 compose stop api
 compose exec -T db psql --username=postgres --dbname=postgres --set=ON_ERROR_STOP=1 <<'SQL'
-DROP DATABASE nehemia WITH (FORCE);
+DROP DATABASE IF EXISTS nehemia WITH (FORCE);
 CREATE DATABASE nehemia OWNER nehemia;
 REVOKE CONNECT ON DATABASE nehemia FROM PUBLIC;
 SQL
