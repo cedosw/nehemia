@@ -14,7 +14,7 @@ x-smtp: &smtp
 
 services:
   caddy:
-    image: caddy:2.11.2-alpine
+    image: caddy:2.11.9-alpine
     ports:
       - "80:80"
       - "443:443"
