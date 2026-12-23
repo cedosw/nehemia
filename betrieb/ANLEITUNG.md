@@ -185,6 +185,10 @@ entweder den Fehler mit einem neuen Merge beheben, oder auf die alte Version zur
 dem Deployment einspielen (siehe unten, **ohne** den letzten Befehl `nehemia up`, sonst stellt das neue Keycloak die
 Daten sofort wieder um) und dann die alte Version von Hand deployen.
 
+**Postgres startet nach einem Abbruch nicht mehr:** Dann scheitert jedes weitere Deployment schon beim Sichern, auch ein
+Revert, weil das Skript dafür die zuletzt gestartete Konfiguration nimmt. Die letzte gesunde zurückkopieren und danach
+erneut deployen: `cp -R /var/lib/nehemia/gesund/. /var/lib/nehemia/stack/`
+
 **Migration scheitert an Testdaten (nur bis zum Livegang):** Die alte Version läuft weiter. Auf dem Server
 `nehemia-datenbank-zuruecksetzen` als root ausführen und mit `nehemia` bestätigen. Das leert nur die Datenbank von
 Nehemia, Keycloak bleibt. Danach das Deployment neu starten. Das Skript entfällt vor dem Livegang.
