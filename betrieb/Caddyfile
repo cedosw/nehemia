@@ -1,7 +1,3 @@
-{
-	admin off
-}
-
 {$NEHEMIA_HOST} {
 	route {
 		# Nur /api/v1, denn /api/auth gehört der Web-App (Auth.js).
