@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Startet den echten Stack aus compose.yml und compose.lokal.yml mit erzeugten Werten und prüft ihn über Caddy.
 # Aufruf: stack-pruefen.sh <tag>, die Images von API und Web-App müssen unter diesem Tag vorhanden sein.
-# Die Ports 80, 443 und 8181 müssen frei sein.
+# Die Ports 18443 und 8181 müssen frei sein.
 set -euo pipefail
 
 version=${1:?Aufruf: stack-pruefen.sh <tag>}
 betrieb=$(cd "$(dirname "$0")/.." && pwd)
 host=nehemia.internal
+https_port=18443
 tmp=$(mktemp -d)
 
 zufall() { openssl rand -hex 32; }
@@ -30,7 +31,7 @@ ENV
 
 compose() {
     docker compose --project-name nehemia-stackpruefung --project-directory "$betrieb" --env-file "$tmp/nehemia.env" \
-        --file "$betrieb/compose.yml" --file "$betrieb/compose.lokal.yml" "$@"
+        --file "$betrieb/compose.yml" --file "$betrieb/compose.lokal.yml" --file "$betrieb/ci/compose.pruefung.yml" "$@"
 }
 
 aufraeumen() {
@@ -48,7 +49,7 @@ compose up --detach --no-build --wait --wait-timeout 600
 compose exec -T caddy cat /data/caddy/pki/authorities/local/root.crt >"$tmp/ca.crt"
 
 abrufen() {
-    curl --silent --show-error --max-time 10 --cacert "$tmp/ca.crt" --resolve "$host:443:127.0.0.1" \
+    curl --silent --show-error --max-time 10 --cacert "$tmp/ca.crt" --connect-to "$host:443:127.0.0.1:$https_port" \
         --dump-header "$tmp/kopf" --output "$tmp/inhalt" --write-out '%{http_code}' "https://$host$1"
 }
 
