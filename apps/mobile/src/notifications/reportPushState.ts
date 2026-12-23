@@ -1,7 +1,7 @@
 import Constants from 'expo-constants'
 import * as Notifications from 'expo-notifications'
 import { reportThisDevicePush } from '@/api/deviceApi'
-import { notificationPermission, prepareNotificationChannel } from '@/notifications/permission'
+import { notificationPermission, prepareNotificationChannel, requestNotificationPermission } from '@/notifications/permission'
 
 async function expoPushToken() {
     try {
@@ -16,12 +16,12 @@ async function expoPushToken() {
 
 async function report(deviceToken: string) {
     if ((await notificationPermission()) !== 'granted') {
-        await reportThisDevicePush(deviceToken, null, false)
+        await reportThisDevicePush(deviceToken, { expoPushToken: null, isPushAllowed: false })
         return
     }
     const token = await expoPushToken()
     // Ohne Token würde die Meldung den bereits bei Nehemia gespeicherten löschen.
-    if (token !== undefined) await reportThisDevicePush(deviceToken, token, true)
+    if (token !== undefined) await reportThisDevicePush(deviceToken, { expoPushToken: token, isPushAllowed: true })
 }
 
 let previousReport: Promise<void> = Promise.resolve()
@@ -30,4 +30,13 @@ let previousReport: Promise<void> = Promise.resolve()
 export function reportPushState(deviceToken: string) {
     previousReport = previousReport.then(() => report(deviceToken)).catch((error) => console.warn('Meldung zu Benachrichtigungen gescheitert', error))
     return previousReport
+}
+
+export async function askForNotifications(deviceToken: string) {
+    try {
+        await requestNotificationPermission()
+    } catch (error) {
+        console.warn('Systemabfrage für Benachrichtigungen gescheitert', error)
+    }
+    void reportPushState(deviceToken)
 }

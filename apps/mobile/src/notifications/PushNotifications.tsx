@@ -1,8 +1,8 @@
 import * as Notifications from 'expo-notifications'
-import { useRouter } from 'expo-router'
-import { useEffect } from 'react'
-import { AppState } from 'react-native'
+import { usePathname, useRouter } from 'expo-router'
+import { useCallback, useEffect } from 'react'
 import { useBinding } from '@/binding/BindingProvider'
+import { useOnAppActive } from '@/lib/useOnAppActive'
 import { reportPushState } from '@/notifications/reportPushState'
 
 Notifications.setNotificationHandler({
@@ -18,24 +18,22 @@ export function PushNotifications() {
     const { state } = useBinding()
     const deviceToken = state.status === 'bound' ? state.device.deviceToken : undefined
     const tapped = Notifications.useLastNotificationResponse()
+    const pathname = usePathname()
 
-    useEffect(() => {
-        if (deviceToken === undefined) return
-        void reportPushState(deviceToken)
-        const subscription = AppState.addEventListener('change', (appState) => {
-            if (appState === 'active') void reportPushState(deviceToken)
-        })
-        return () => subscription.remove()
+    const report = useCallback(() => {
+        if (deviceToken !== undefined) void reportPushState(deviceToken)
     }, [deviceToken])
+    useEffect(report, [report])
+    useOnAppActive(report)
 
     useEffect(() => {
         if (!tapped || state.status === 'loading') return
         Notifications.clearLastNotificationResponse()
         const requestId = availabilityRequestIdOf(tapped.notification.request.content.data)
-        if (requestId !== undefined && deviceToken !== undefined) {
+        if (requestId !== undefined && deviceToken !== undefined && pathname !== `/abfrage/${requestId}`) {
             router.push({ pathname: '/abfrage/[id]', params: { id: requestId } })
         }
-    }, [tapped, state.status, deviceToken, router])
+    }, [tapped, state.status, deviceToken, pathname, router])
 
     return null
 }

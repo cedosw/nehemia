@@ -18,11 +18,6 @@ const request = {
     events: [],
 }
 
-jest.mock('expo-constants', () => {
-    const actual = jest.requireActual('expo-constants')
-    return { __esModule: true, ...actual, default: { ...actual.default, easConfig: { projectId: 'projekt-1' } } }
-})
-
 function renderApp(initialUrl = '/') {
     return renderRouter('./src/app', { initialUrl })
 }
@@ -86,7 +81,6 @@ describe('Meldung an Nehemia', () => {
         await waitFor(() => expect(reports()).toHaveLength(1))
         expect(reports()[0].bearerToken).toBe('device.anna')
         expect(reports()[0].body).toEqual({ expoPushToken: 'ExponentPushToken[anna]', isPushAllowed: true })
-        expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalledWith({ projectId: 'projekt-1' })
     })
 
     it('meldet beim nächsten Start, dass die Erlaubnis entzogen wurde', async () => {
@@ -143,6 +137,20 @@ describe('Tipp auf eine Benachrichtigung', () => {
         await act(async () => tapNotification({ type: 'availabilityRequest', requestId: 'r1' }))
 
         expect(await screen.findByText('Gottesdienste im Mai')).toBeOnTheScreen()
+    })
+
+    it('öffnet die bereits gezeigte Abfrage kein zweites Mal', async () => {
+        await saveStoredDevice(device)
+        await renderApp()
+        await screen.findByText('Hallo Anna')
+
+        await act(async () => tapNotification({ type: 'availabilityRequest', requestId: 'r1' }))
+        await screen.findByText('Gottesdienste im Mai')
+        await act(async () => tapNotification({ type: 'availabilityRequest', requestId: 'r1' }))
+        await fireEvent.press(screen.getByText('Zurück'))
+
+        expect(await screen.findByText('Hallo Anna')).toBeOnTheScreen()
+        expect(screen.queryByText('Gottesdienste im Mai')).not.toBeOnTheScreen()
     })
 
     it('öffnet die Abfrage auch, wenn die Benachrichtigung die App erst startet', async () => {

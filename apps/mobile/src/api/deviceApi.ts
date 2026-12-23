@@ -1,4 +1,4 @@
-import { bindDevice, getMe, reportDevicePush, signOutDevice } from '@repo/api-client'
+import { bindDevice, getMe, reportDevicePush, signOutDevice, type BoundDevicePushRequest } from '@repo/api-client'
 import { apiBaseUrl } from '@/config'
 
 export type ApiFailure = { status: number; code: string | undefined }
@@ -35,8 +35,8 @@ export function bindThisDevice(linkToken: string, deviceName: string) {
     return callApi(bindDevice({ baseUrl: apiBaseUrl, auth: linkToken, body: { name: deviceName } }))
 }
 
-export function reportThisDevicePush(deviceToken: string, expoPushToken: string | null, isPushAllowed: boolean) {
-    return callApi(reportDevicePush({ baseUrl: apiBaseUrl, auth: deviceToken, body: { expoPushToken, isPushAllowed } }))
+export function reportThisDevicePush(deviceToken: string, push: BoundDevicePushRequest) {
+    return callApi(reportDevicePush({ baseUrl: apiBaseUrl, auth: deviceToken, body: push }))
 }
 
 export function signOutThisDevice(deviceToken: string) {

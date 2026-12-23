@@ -1,20 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AppState } from 'react-native'
-import { notificationPermission, requestNotificationPermission, type NotificationPermission } from '@/notifications/permission'
+import { useOnAppActive } from '@/lib/useOnAppActive'
+import { notificationPermission, type NotificationPermission } from '@/notifications/permission'
+import { askForNotifications } from '@/notifications/reportPushState'
 
-export function useNotificationPermission() {
+export function useNotificationPermission(deviceToken: string) {
     const [permission, setPermission] = useState<NotificationPermission>()
 
-    useEffect(() => {
-        const read = () => void notificationPermission().then(setPermission)
+    const read = useCallback(() => void notificationPermission().then(setPermission), [])
+    useEffect(read, [read])
+    useOnAppActive(read)
+
+    const ask = useCallback(async () => {
+        await askForNotifications(deviceToken)
         read()
-        const subscription = AppState.addEventListener('change', (appState) => {
-            if (appState === 'active') read()
-        })
-        return () => subscription.remove()
-    }, [])
+    }, [deviceToken, read])
 
-    const request = useCallback(async () => setPermission(await requestNotificationPermission()), [])
-
-    return { permission, request }
+    return { permission, ask }
 }
