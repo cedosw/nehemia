@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { useBinding } from '@/binding/BindingProvider'
+import { notificationPermission } from '@/notifications/permission'
 
 type Step = { name: 'checking' } | { name: 'confirmingSwitch'; person: MeModel } | { name: 'binding' } | { name: 'failed'; message: string }
 
@@ -26,7 +27,8 @@ export function LinkBinding({ linkToken }: { linkToken: string }) {
         setStep({ name: 'binding' })
         const outcome = await bindLink(linkToken, person)
         if (outcome.ok) {
-            router.replace('/')
+            const permission = await notificationPermission().catch(() => undefined)
+            router.replace(permission === 'askable' ? '/benachrichtigungen' : '/')
         } else {
             setStep({ name: 'failed', message: outcome.message })
         }

@@ -20,13 +20,19 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
   Gerät noch gilt. `GERAET_UNGUELTIG` löscht den Token und zeigt den Startbildschirm mit Hinweis.
 - `src/api/`: Aufrufe über `@repo/api-client` (`deviceApi.ts`). Den Bearer-Token der Endpunkte unter `/me`
   (Gerätetoken, bei der Bindung der persönliche Link) übergibt der Aufrufer als `auth`, den Header setzt der Client.
+- `src/notifications/`: Push. `PushNotifications` (im Root-Layout) meldet beim Start und beim Zurückkehren in die App
+  Expo-Push-Token und Erlaubnis per `PUT /me/devices/current` und öffnet beim Tippen auf eine Benachrichtigung die Abfrage
+  (`data.type = availabilityRequest`, `data.requestId`). Ist die Erlaubnis erteilt, aber kein Token zu bekommen, entfällt
+  die Meldung, weil sie den gespeicherten Token löschen würde. Nach dem Binden erklärt die Route `benachrichtigungen`,
+  wozu die App fragt, die Einstellungen zeigen ohne Erlaubnis einen Hinweis.
 - `src/availability/`: UI-freie Logik der Verfügbarkeitsabfrage (`useAutosave` mit Warteschlange je Termin und
   verzögertem Speichern von Anmerkungen). Datumsformat und Zählen offener Termine liegen im Paket `@repo/availability`,
   das auch die Web-Abfrageseite nutzt.
   Die Startansicht (`HomeScreen`) lädt die Abfragen bei jedem Fokus und per Ziehen, der Bildschirm `abfrage/[id]` speichert
   jede Antwort sofort.
 - `src/test/`: Test-Setup. `fakeApi.ts` ersetzt `fetch` (`respondTo('GET', '/api/v1/me', …)`), ein Aufruf ohne Antwort
-  schlägt fehl. SecureStore ist in `setup.ts` durch einen Speicher ersetzt. Tests der Abläufe nutzen
+  schlägt fehl. SecureStore ist in `setup.ts` durch einen Speicher ersetzt, `expo-notifications` durch
+  `fakeNotifications.ts` (Erlaubnis standardmäßig erteilt, `tapNotification` spielt den Tipp). Tests der Abläufe nutzen
   `renderRouter('./src/app', { initialUrl })` aus `expo-router/testing-library`, Tests liegen als `*.test.ts(x)` neben dem
   Code. MSW läuft unter Jest nicht (ESM), deshalb `fakeApi`.
 
@@ -34,6 +40,10 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
 
 - `EXPO_PUBLIC_API_URL`: Basis-URL der API (`src/config.ts`), `EXPO_PUBLIC_WEB_URL`: Adresse der Web-App für die Links
   (`app.config.ts`). Für Builds stehen beide in `eas.json`. Die Werte dort sind Platzhalter, bis die Adressen feststehen.
+- Push braucht Einrichtung außerhalb des Repos: ein EAS-Projekt (`eas init`), dessen ID als `EAS_PROJECT_ID` beim Build
+  gesetzt ist (ohne sie gibt es keinen Expo-Push-Token), für Android FCM (`google-services.json`, Pfad in
+  `GOOGLE_SERVICES_JSON`, dazu der FCM-Schlüssel in den EAS-Credentials), für iOS ein APNs-Schlüssel in den
+  EAS-Credentials.
 - Bundle-ID und Paketname `de.fegsb.nehemia`. Die Web-App liefert dazu `/.well-known/apple-app-site-association` und
   `/.well-known/assetlinks.json`, ihre Werte (Team-ID, Fingerabdruck) kommen aus Umgebungsvariablen der Web-App.
 - Icons unter `assets/` sind Platzhalter.
