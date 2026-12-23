@@ -12,7 +12,17 @@ updates:
     directories: [/api, /apps/web]
     schedule:
       interval: monthly
+    ignore:
+      # Java und Node hebt man zusammen mit den Versionen in den Workflows an.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      basis-images:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
