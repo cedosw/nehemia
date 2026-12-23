@@ -34,13 +34,13 @@ fun MapApplicationConfig.updateConfig(
 
 fun testApp(
     adminEmail: String = TestTokens.ADMIN_EMAIL,
-    database: PostgreSQLContainer<*>? = null,
+    database: PostgreSQLContainer<*> = SingletonTestContainers.POSTGRES_DB,
     block: suspend ApplicationTestBuilder.() -> Unit,
 ) {
     testApplication {
         application {
             (environment.config as MapApplicationConfig).apply {
-                updateConfig(database ?: SingletonTestContainers.POSTGRES_DB, adminEmail)
+                updateConfig(database, adminEmail)
             }
 
             module()
