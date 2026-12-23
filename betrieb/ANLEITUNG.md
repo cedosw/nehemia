@@ -191,7 +191,8 @@ Die Skripte kommen nicht mit dem Deployment. Ändert sich etwas unter `betrieb/s
 
 ### 6. Umgebungsdatei
 
-Die noch leere Vorlage auf den Server kopieren, nur für root lesbar ablegen und die Kopie im Home entfernen:
+Nur beim ersten Mal, sonst sind die eingetragenen Werte weg: die noch leere Vorlage auf den Server
+kopieren, nur für root lesbar ablegen und die Kopie im Home entfernen:
 
 ```bash
 scp betrieb/.env.example nehemia:nehemia.env
@@ -236,7 +237,8 @@ ssh -L 8181:localhost:8181 nehemia
 Dann http://localhost:8181/auth/admin/ öffnen und mit `KEYCLOAK_ADMIN_USERNAME` und `KEYCLOAK_ADMIN_PASSWORD` anmelden.
 
 1. Im Realm `master` einen dauerhaften Admin anlegen (Users, Add user, Passwort unter Credentials, Rolle `admin` unter
-   Role mapping), damit anmelden und den vorläufigen Admin aus der Umgebungsdatei löschen.
+   Role mapping), damit anmelden und dort das vorläufige Konto `KEYCLOAK_ADMIN_USERNAME` löschen. Die beiden Variablen
+   bleiben in der Umgebungsdatei, ohne sie startet der Stack nicht.
 2. Im Realm `nehemia` das Konto mit der E-Mail-Adresse aus `NEHEMIA_ADMIN_EMAIL` anlegen, „Email verified“ einschalten
    und unter Credentials ein Passwort setzen.
 3. Unter `https://<hostname>` anmelden.
@@ -257,6 +259,8 @@ Das Skript auf dem Server holt die Images, sichert beide Datenbanken, startet di
 Dienste gesund sind.
 
 ## Rückweg
+
+Befehle auf dem Server laufen in einer Root-Shell (`sudo -i`) mit der Funktion `nehemia` von oben.
 
 **Die neue Version wird nicht gesund:** Das Skript startet die vorige Version samt Konfiguration und der Workflow
 schlägt fehl. Die Ursache steht meist in `nehemia logs api`. Datenbankmigrationen der neuen Version bleiben bestehen.
@@ -308,7 +312,8 @@ Entwicklung, gehört sie ebenso in `keycloak/nehemia-realm.json`.
 ## Große Postgres-Version anheben
 
 Kleine Versionen schlägt Dependabot vor, sie laufen über das normale Deployment. Eine große Version (z. B. 18 auf 19)
-kann die vorhandenen Daten nicht lesen und startet damit nicht. Das geht deshalb mit angekündigtem Ausfall:
+kann die vorhandenen Daten nicht lesen und startet damit nicht. Das geht deshalb mit angekündigtem Ausfall,
+auf dem Server in einer Root-Shell mit der Funktion `nehemia`:
 
 1. Die Version per PR in `betrieb/compose.yml` und `docker-compose.yml` anheben und mergen. Das Deployment sichert beide
    Datenbanken noch mit der alten Version, scheitert dann am Start und bricht ohne Rückweg ab. Ab hier steht Nehemia.

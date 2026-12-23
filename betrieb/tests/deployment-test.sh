@@ -148,27 +148,27 @@ commit_anlegen() {
     git -C "$tmp/repo" rev-parse HEAD
 }
 vorfahr=$(commit_anlegen vorfahr)
-stand=$(commit_anlegen stand)
+zu_deployender_commit=$(commit_anlegen stand)
 nachfahr=$(commit_anlegen nachfahr)
 
 freigeben() {
-    local commit=${3:-$stand}
+    local commit=${3:-$zu_deployender_commit}
     (cd "$tmp/repo" && API_LAEUFE=$1 TS_LAEUFE=$2 PATH=$tmp/bin:$PATH GITHUB_REPOSITORY=test/test \
         PAUSE_SEKUNDEN=0 VERSUCHE=2 ausfuehren "$pruefungen" "$commit")
 }
-gruen="$stand completed success"
-rot="$stand completed failure"
+gruen="$zu_deployender_commit completed success"
+rot="$zu_deployender_commit completed failure"
 pruefe "gibt zwei grüne Prüfungen frei" freigeben "$gruen" "$gruen"
 pruefe "gibt ohne jeden Lauf frei (Pfadfilter)" freigeben "" ""
 pruefe "sperrt bei roter api" scheitert freigeben "$rot" "$gruen"
 pruefe "sperrt bei rotem ts" scheitert freigeben "" "$rot"
-pruefe "sperrt bei abgebrochener Prüfung" scheitert freigeben "$stand completed cancelled" ""
-pruefe "sperrt, wenn eine Prüfung nicht fertig wird" scheitert freigeben "$stand in_progress null" ""
+pruefe "sperrt bei abgebrochener Prüfung" scheitert freigeben "$zu_deployender_commit completed cancelled" ""
+pruefe "sperrt, wenn eine Prüfung nicht fertig wird" scheitert freigeben "$zu_deployender_commit in_progress null" ""
 pruefe "sperrt bei rotem Vorfahr ohne eigenen Lauf" scheitert freigeben "$vorfahr completed failure" ""
 pruefe "gibt bei grünem Vorfahr frei" freigeben "$vorfahr completed success" ""
 pruefe "der eigene Lauf geht dem roten Vorfahr vor" freigeben "$gruen"$'\n'"$vorfahr completed failure" ""
 pruefe "der laufende eigene Lauf wird nicht durch den grünen Vorfahr ersetzt" \
-    scheitert freigeben "$stand in_progress null"$'\n'"$vorfahr completed success" ""
+    scheitert freigeben "$zu_deployender_commit in_progress null"$'\n'"$vorfahr completed success" ""
 pruefe "ein roter jüngerer Nachfahr sperrt die ältere Version nicht" \
     freigeben "$nachfahr completed failure"$'\n'"$gruen" ""
 pruefe "sperrt, wenn die Läufe nicht abrufbar sind" scheitert freigeben fehler ""
