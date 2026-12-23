@@ -1,6 +1,13 @@
 # Eigener Projektname, sonst träfe der Start den Entwicklungs-Stack aus dem Repo-Root (Projekt "nehemia").
 name: nehemia-produktion
 
+# Hier statt in der daemon.json des Servers, damit die Obergrenze mit dem Deployment kommt.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 x-keycloak-client: &keycloak-client
   KEYCLOAK_ISSUER: https://${NEHEMIA_HOST:?}/auth/realms/nehemia
   KEYCLOAK_CLIENT_ID: nehemia-web
@@ -15,6 +22,7 @@ x-smtp: &smtp
 services:
   caddy:
     image: caddy:2.11.9-alpine
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"
@@ -36,6 +44,7 @@ services:
 
   web:
     image: ghcr.io/cedosw/nehemia-web:${NEHEMIA_VERSION:?}
+    logging: *logging
     build:
       context: ..
       dockerfile: apps/web/Dockerfile
@@ -60,6 +69,7 @@ services:
 
   api:
     image: ghcr.io/cedosw/nehemia-api:${NEHEMIA_VERSION:?}
+    logging: *logging
     build:
       context: ../api
     # Die Zeitsteuerung der Erinnerungen läuft in der API, deshalb genau eine Instanz.
@@ -93,6 +103,7 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.4-1
+    logging: *logging
     command: start --import-realm
     ports:
       # Nur für die Admin-Konsole per SSH-Tunnel.
@@ -136,6 +147,7 @@ services:
 
   db:
     image: postgres:18.7
+    logging: *logging
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       NEHEMIA_DB_PASSWORD: ${NEHEMIA_DB_PASSWORD:?}

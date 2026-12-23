@@ -6,6 +6,7 @@ on:
     paths:
       - "apps/**"
       - "packages/**"
+      - "api/openapi.json"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -15,11 +16,17 @@ on:
     paths:
       - "apps/**"
       - "packages/**"
+      - "api/openapi.json"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "turbo.json"
       - ".github/workflows/ts.yml"
+
+concurrency:
+  # Nur auf PRs bricht ein neuer Push den überholten Lauf ab. Ein abgebrochener Lauf auf main sperrt das Deployment.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   check:

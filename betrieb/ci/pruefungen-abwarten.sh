@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wartet auf die Prüfungen `api` und `ts` und scheitert, wenn eine nicht grün ist. Je Prüfung zählt der jüngste
+# Wartet auf die Prüfungen `api`, `ts` und `betrieb` und scheitert, wenn eine nicht grün ist. Je Prüfung zählt der jüngste
 # Push-Lauf auf main bis zum Commit: Hat ihr Pfadfilter den Commit ausgeschlossen, steckt der zuletzt geprüfte Code
 # trotzdem in seinen Images. Aufruf nach dem Bauen der Images, dann sind die Läufe zum Push sicher angelegt.
 # Läuft in einem Checkout mit vollständiger Historie.
@@ -28,7 +28,7 @@ juengster_gepruefter_commit() {
     awk 'NR == FNR { geprueft[$1]; next } $1 in geprueft { print; exit }' <(echo "$1") <(echo "$historie")
 }
 
-for pruefung in api ts; do
+for pruefung in api ts betrieb; do
     alle_laeufe=$(push_laeufe_auf_main "$pruefung")
     gepruefter_commit=$(juengster_gepruefter_commit "$alle_laeufe")
     if [[ -z $gepruefter_commit ]]; then
