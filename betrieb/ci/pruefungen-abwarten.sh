@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Wartet auf die Prüfungen `api`, `ts` und `betrieb` und scheitert, wenn eine nicht grün ist. Je Prüfung zählt der jüngste
 # Push-Lauf auf main bis zum Commit: Hat ihr Pfadfilter den Commit ausgeschlossen, steckt der zuletzt geprüfte Code
-# trotzdem in seinen Images. Aufruf nach dem Bauen der Images, dann sind die Läufe zum Push sicher angelegt.
+# trotzdem in seinen Images (bei `betrieb` nur Konfiguration und Images, der Stack läuft nicht bei jeder Codeänderung).
+# Aufruf nach dem Bauen der Images, dann sind die Läufe zum Push sicher angelegt.
 # Läuft in einem Checkout mit vollständiger Historie.
 set -euo pipefail
 

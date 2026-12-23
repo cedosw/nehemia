@@ -38,7 +38,7 @@ images_mit_daten() {
 }
 
 # Vom Image-Tag zählt nur die Versionsnummer am Anfang, eine Variante wie -alpine ist keine neuere Version.
-version_mit_daten() {
+versionsnummer_des_images() {
     local konfiguration=$1 dienst=$2 image_der_datenbank image
     image_der_datenbank=$(compose "$konfiguration" "$version" config --images db)
     image=$image_der_datenbank
@@ -54,8 +54,8 @@ aeltere_version_ablehnen() {
     [[ -f $zuletzt_gestartet/compose.yml ]] || return 0
     local dienst neu gestartet aelter=""
     for dienst in keycloak db; do
-        neu=$(version_mit_daten "$neue_konfiguration" "$dienst")
-        gestartet=$(version_mit_daten "$zuletzt_gestartet" "$dienst")
+        neu=$(versionsnummer_des_images "$neue_konfiguration" "$dienst")
+        gestartet=$(versionsnummer_des_images "$zuletzt_gestartet" "$dienst")
         [[ $neu == "$gestartet" || $(printf '%s\n' "$neu" "$gestartet" | sort -V | head -n 1) != "$neu" ]] \
             || aelter+=" $dienst $neu statt $gestartet."
     done
