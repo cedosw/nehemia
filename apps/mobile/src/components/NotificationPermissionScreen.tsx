@@ -4,8 +4,7 @@ import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { useBinding } from '@/binding/BindingProvider'
-import { requestNotificationPermission } from '@/notifications/permission'
-import { reportPushState } from '@/notifications/reportPushState'
+import { askForNotifications } from '@/notifications/reportPushState'
 
 export function NotificationPermissionScreen() {
     const router = useRouter()
@@ -17,12 +16,8 @@ export function NotificationPermissionScreen() {
 
     async function ask(deviceToken: string) {
         setIsAsking(true)
-        try {
-            await requestNotificationPermission()
-            void reportPushState(deviceToken)
-        } finally {
-            router.replace('/')
-        }
+        await askForNotifications(deviceToken)
+        router.replace('/')
     }
 
     const { deviceToken } = state.device

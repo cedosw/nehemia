@@ -38,7 +38,7 @@ const config: ExpoConfig = {
     plugins: [
         'expo-router',
         'expo-secure-store',
-        'expo-notifications',
+        ['expo-notifications', { defaultChannel: 'default' }],
         ['expo-camera', { cameraPermission: 'Nehemia braucht die Kamera, um den QR-Code mit deinem persönlichen Link zu scannen.' }],
         ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: splashBackground }],
     ],
