@@ -70,6 +70,10 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Ein neuer Fehlerfall ergänzt höchstens einen `ProblemCode`. Controller fangen keine Exceptions ab. Verletzte interne
   Invarianten sind `error(...)` und bleiben 500.
 
+- Zustand: `GET /health` (`core/configureHealth.kt`) liegt außerhalb von `/api/v1`, braucht keine Anmeldung, steht nicht in
+  der OpenAPI-Spec und antwortet mit `HealthModel` (`version` aus `APPLICATION_VERSION`): `200`, wenn die Migrationen
+  gelaufen sind und die Datenbank antwortet, sonst `503`.
+
 ## OpenAPI
 
 - Die Spec kommt aus den Ktor-Routen (`core/configureDocumentation.kt`, ausgeliefert unter `GET /openapi.json`) und ist

@@ -57,7 +57,7 @@ Jedes Ticket hat genau einen Worktree, solange daran gearbeitet wird. Am Ende je
 - Ist der Ticket-Branch laut `git worktree list` in `.claude/worktrees/ticket-<nr>` ausgecheckt: dorthin wechseln, dann `git rebase origin/main`.
 - Ist er an anderer Stelle ausgecheckt, etwa im Haupt-Checkout: aufhören und melden „Branch <branch> ist in <pfad> ausgecheckt, bitte dort einen anderen Branch auschecken“. Nie dort arbeiten.
 - Gibt es den Branch, aber keinen Worktree dafür: `git worktree add .claude/worktrees/ticket-<nr> <branch>` (nur remote: `git worktree add -b <branch> .claude/worktrees/ticket-<nr> origin/<branch>`) und dorthin wechseln. Liegt `origin/<branch>` vor dem lokalen Branch, weil dort jemand etwas gepusht hat: `git merge --ff-only origin/<branch>`. Dann `git rebase origin/main`. Abhängigkeiten sind im neuen Worktree nicht installiert, für `web` also zuerst `pnpm install --frozen-lockfile`.
-- Sonst neu: `git worktree add -b <bereich>/<nr>-<slug> .claude/worktrees/ticket-<nr> origin/main` und dorthin wechseln. `<bereich>` ist `api`, `web`, `app` (`apps/mobile`) oder `docs`. `<slug>` sind zwei bis drei Wörter aus dem Titel, kebab-case.
+- Sonst neu: `git worktree add -b <bereich>/<nr>-<slug> .claude/worktrees/ticket-<nr> origin/main` und dorthin wechseln. `<bereich>` ist `api`, `web`, `app` (`apps/mobile`), `betrieb` (Images, Server, Deployment) oder `docs`. `<slug>` sind zwei bis drei Wörter aus dem Titel, kebab-case.
 
 Scheitert `git worktree add`, ist kein Worktree entstanden: Mach nicht weiter, als stündest du darin. Häufigster Grund ist ein lokaler Branch, den es schon gibt. Dann gilt der Fall „Gibt es den Branch, aber keinen Worktree dafür“ (ohne `-b`). Lässt sich der Grund nicht beheben, aufhören und melden.
 
@@ -72,6 +72,7 @@ Immer: `CLAUDE.md`, `CONTEXT.md` und die im Ticket genannten ADRs. Danach je nac
 - **`api`:** `api/CLAUDE.md`, `docs/adr/0001-api-architektur-feature-pakete.md` und `docs/adr/0002-teststrategie.md`, außerdem den bestehenden Code des Features und der Features, die es laut Freigabeliste nutzt.
 - **`web`:** `apps/web/CLAUDE.md` und `apps/web/AGENTS.md` (Next.js-Doku unter `node_modules/next/dist/docs/` vor dem ersten Code), `docs/adr/0002-teststrategie.md` (Abschnitt Web-App), außerdem den bestehenden Code der berührten Features unter `apps/web/src/`. Fehlt in der API etwas, das das Ticket braucht, ist das eine blockierende Frage (Schritt 8), kein Grund, an der API vorbei zu arbeiten.
 - **`app`:** `apps/mobile/CLAUDE.md`, `apps/mobile/DESIGN.md` und `packages/design-tokens/DESIGN.md`, `docs/adr/0002-teststrategie.md` (Abschnitt App), außerdem den bestehenden Code unter `apps/mobile/src/`. Für die API gilt dasselbe wie bei `web`.
+- **`betrieb`:** die im Ticket genannten Entscheidungs-Issues, `README.md`, `docker-compose.yml`, die Workflows unter `.github/workflows/` und die Konfiguration der berührten Teile (`api/src/main/resources/application.yaml`).
 
 ## 5. Offene Review-Kommentare zuerst
 
@@ -108,7 +109,7 @@ Betrifft ein Wunsch auch Doku oder Begriffe, etwa eine Umbenennung, ziehst du ih
   In Arbeit."
   ```
 - Nach jedem grünen Zwischenschritt committen und mit dem Push-Skript pushen.
-- Commits auf Deutsch im Stil des Repos (`api: …`, `web: …`, `app: …`, `docs: …`). Jede Commit-Message endet mit einer `Co-Authored-By`-Zeile für das Modell, mit dem du läufst.
+- Commits auf Deutsch im Stil des Repos (`api: …`, `web: …`, `app: …`, `betrieb: …`, `docs: …`). Jede Commit-Message endet mit einer `Co-Authored-By`-Zeile für das Modell, mit dem du läufst.
 - In gemeinsam genutzten Dateien (`Codebase.kt`, `core/configureDependencyInjection.kt`, `api/CLAUDE.md`, `docker-compose.yml`, `apps/web/CLAUDE.md`, `apps/web/src/app/layout.tsx`, `pnpm-lock.yaml`) nur die Zeilen ändern, die das Ticket braucht.
 - Neue Begriffe gehören in `CONTEXT.md`, neue Tabellen und Klassen in die Tabelle „Fachbegriff → Code“ in `api/CLAUDE.md`.
 

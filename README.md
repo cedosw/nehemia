@@ -11,7 +11,7 @@ Gemeindeverwaltung der FeG Saarbrücken.
 ## Lokal starten
 
 ```bash
-docker compose up -d        # Postgres, MinIO, Keycloak und Mailpit
+docker compose up -d        # Postgres, Keycloak und Mailpit
 cd api && ./gradlew run     # API auf http://localhost:8000
 pnpm install && pnpm dev    # Web-App auf http://localhost:3000
 ```
@@ -36,6 +36,8 @@ Die API liest die Einstellungen aus Umgebungsvariablen:
 
 | Variable | Bedeutung | Standard (lokal) |
 |---|---|---|
+| `APPLICATION_VERSION` | Version, die `GET /health` nennt | `development` |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Verbindung zu Postgres | `localhost`, `5432`, `feg_sb`, `feg_sb`, `feg_sb` |
 | `KEYCLOAK_ISSUER` | Issuer des Realms, daraus ergibt sich die Adresse der Schlüssel | `http://localhost:8180/realms/nehemia` |
 | `KEYCLOAK_CLIENT_ID` | Client, dessen Access-Tokens die API annimmt (`azp`) | `nehemia-web` |
 | `NEHEMIA_ADMIN_EMAIL` | Kontozugang mit dieser (verifizierten) E-Mail hat alle Berechtigungen, Person und Nutzer werden beim ersten Aufruf angelegt | nicht gesetzt, lokal `NEHEMIA_ADMIN_EMAIL=planer@nehemia.local ./gradlew run` |

@@ -152,7 +152,7 @@ _Im Code_: `OmrJob`
 _Avoid_: OMR
 
 **Mediendatei**:
-Eine hochgeladene Datei im Objektspeicher (MinIO) mit Ordner und Schlagworten.
+Eine hochgeladene Datei im Objektspeicher mit Ordner und Schlagworten.
 _Im Code_: `MediaAsset`
 _Avoid_: Asset
 

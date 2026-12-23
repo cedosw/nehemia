@@ -50,6 +50,5 @@ danach nur über diesen Host, nicht zusätzlich über `localhost`.
 
 ## Grenzen
 
-- MinIO startet nicht mit. Die API nutzt es bisher nicht.
 - Die Expo-App startet nicht mit, sie braucht ein Gerät oder einen Emulator.
 - Docker-Container werden nie gestoppt oder entfernt, Docker bleibt beim Beenden unverändert.

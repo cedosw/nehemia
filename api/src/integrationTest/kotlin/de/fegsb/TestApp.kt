@@ -8,10 +8,13 @@ import io.ktor.server.config.*
 import io.ktor.server.testing.*
 import org.testcontainers.containers.PostgreSQLContainer
 
+const val TEST_APPLICATION_VERSION = "test-version"
+
 fun MapApplicationConfig.updateConfig(
     databaseContainer: PostgreSQLContainer<*>?,
     adminEmail: String = TestTokens.ADMIN_EMAIL,
 ) {
+    put("fegsb.version", TEST_APPLICATION_VERSION)
     put("fegsb.db.host", databaseContainer?.host ?: "localhost")
     put("fegsb.db.port", (databaseContainer?.getMappedPort(5432) ?: "1").toString())
     put("fegsb.db.database", databaseContainer?.databaseName ?: "")
@@ -29,11 +32,15 @@ fun MapApplicationConfig.updateConfig(
     put("fegsb.expo.baseUrl", TestExpoServer.baseUrl)
 }
 
-fun testApp(adminEmail: String = TestTokens.ADMIN_EMAIL, block: suspend ApplicationTestBuilder.() -> Unit) {
+fun testApp(
+    adminEmail: String = TestTokens.ADMIN_EMAIL,
+    database: PostgreSQLContainer<*>? = null,
+    block: suspend ApplicationTestBuilder.() -> Unit,
+) {
     testApplication {
         application {
             (environment.config as MapApplicationConfig).apply {
-                updateConfig(SingletonTestContainers.POSTGRES_DB, adminEmail)
+                updateConfig(database ?: SingletonTestContainers.POSTGRES_DB, adminEmail)
             }
 
             module()

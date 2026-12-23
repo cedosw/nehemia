@@ -6,11 +6,11 @@ import org.testcontainers.utility.DockerImageName
 import java.time.Duration
 
 object SingletonTestContainers {
-    val POSTGRES_DB: PostgreSQLContainer<*> by lazy {
-        PostgreSQLContainer(DockerImageName.parse("postgres:18.2"))
-            .withStartupTimeout(Duration.ofSeconds(20))
-            .waitingFor(Wait.forListeningPort())
-    }
+    val POSTGRES_DB: PostgreSQLContainer<*> by lazy { newPostgresContainer() }
+
+    fun newPostgresContainer(): PostgreSQLContainer<*> = PostgreSQLContainer(DockerImageName.parse("postgres:18.2"))
+        .withStartupTimeout(Duration.ofSeconds(20))
+        .waitingFor(Wait.forListeningPort())
 
     init {
         POSTGRES_DB.start()

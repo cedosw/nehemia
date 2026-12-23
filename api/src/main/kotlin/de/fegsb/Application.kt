@@ -24,5 +24,6 @@ fun Application.configureApiWithoutDatabase() {
     configureExceptionHandling()
     configureAuthentication()
     configureRouting()
+    configureHealth()
     configureDocumentation()
 }

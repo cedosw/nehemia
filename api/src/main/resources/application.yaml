@@ -8,15 +8,10 @@ ktor:
 fegsb:
   version: "$APPLICATION_VERSION:development"
 
-  minio:
-    url: "$MINIO_HOST:http://localhost:9002"
-    accessKey: "$MINIO_ACCESS_KEY:admin"
-    secretKey: "$MINIO_SECRET_KEY:admin0815"
-
   db:
     host: "$DB_HOST:localhost"
     port: "$DB_PORT:5432"
-    database: "$DB_DATBASE:feg_sb"
+    database: "$DB_DATABASE:feg_sb"
     username: "$DB_USERNAME:feg_sb"
     password: "$DB_PASSWORD:feg_sb"
 
