@@ -1,5 +1,5 @@
 # Build-Kontext ist die Wurzel des Monorepos: docker build -f apps/web/Dockerfile .
-FROM node:24.12.0-bookworm-slim AS build
+FROM node:24.24.0-bookworm-slim AS build
 ENV NEXT_TELEMETRY_DISABLED=1 TURBO_TELEMETRY_DISABLED=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /repo
 RUN corepack enable
@@ -16,7 +16,7 @@ COPY packages packages
 COPY apps/web apps/web
 RUN pnpm turbo run build --filter=web
 
-FROM node:24.12.0-bookworm-slim
+FROM node:24.24.0-bookworm-slim
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /app
 COPY --from=build /repo/apps/web/.next/standalone ./
