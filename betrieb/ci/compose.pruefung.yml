@@ -1,0 +1,5 @@
+# Auf dem Rechner, der prüft, können 80 und 443 belegt sein, auf den Runnern von GitHub ist es 443.
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:18443:443"
