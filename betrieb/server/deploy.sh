@@ -178,12 +178,13 @@ caddy_neu_laden() {
     return 1
 }
 
-antwortet_mit() {
+# Gibt nichts aus, wenn die Adresse mit einem der erwarteten Status antwortet, sonst die Beschreibung des Fehlschlags.
+fehlschlag_beim_abruf() {
     local url=$1 status
     shift
     status=$(curl --silent --output /dev/null --max-time 10 --write-out '%{http_code}' "$url") || true
     [[ " $* " == *" $status "* ]] && return 0
-    letzter_fehlschlag="$url antwortet mit $status (000 heißt: keine Verbindung oder kein gültiges Zertifikat)"
+    echo "$url antwortet mit $status (000 heißt: keine Verbindung oder kein gültiges Zertifikat)"
     return 1
 }
 
@@ -191,9 +192,10 @@ oeffentlich_erreichbar() {
     local host frist letzter_fehlschlag=""
     host=$(compose "$zuletzt_gestartet" "$1" exec -T caddy printenv NEHEMIA_HOST) || return 1
     frist=$((SECONDS + erreichbarkeit_sekunden))
-    until antwortet_mit "https://$host/favicon.ico" 200 \
-        && antwortet_mit "https://$host/api/v1/persons" 200 401 \
-        && antwortet_mit "https://$host/auth/realms/nehemia/.well-known/openid-configuration" 200; do
+    until letzter_fehlschlag=$(fehlschlag_beim_abruf "https://$host/favicon.ico" 200) \
+        && letzter_fehlschlag=$(fehlschlag_beim_abruf "https://$host/api/v1/persons" 200 401) \
+        && letzter_fehlschlag=$(fehlschlag_beim_abruf \
+            "https://$host/auth/realms/nehemia/.well-known/openid-configuration" 200); do
         if ((SECONDS >= frist)); then
             melden "Nicht öffentlich erreichbar: $letzter_fehlschlag"
             return 1

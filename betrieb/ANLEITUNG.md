@@ -18,13 +18,14 @@ Für Befehle am laufenden Stack in einer Root-Shell (`sudo -i`) zuerst diese Fun
 
 ```bash
 nehemia() {
-    NEHEMIA_VERSION=$(cat /var/lib/nehemia/gesund/version) docker compose --project-name nehemia-produktion \
+    NEHEMIA_VERSION=$(cat /var/lib/nehemia/gesund/version 2>/dev/null || echo unbekannt) docker compose --project-name nehemia-produktion \
         --project-directory /var/lib/nehemia/stack --env-file /etc/nehemia/nehemia.env \
         --file /var/lib/nehemia/stack/compose.yml "$@"
 }
 ```
 
-Dann z. B. `nehemia ps` oder `nehemia logs --tail 100 api`.
+Dann z. B. `nehemia ps` oder `nehemia logs --tail 100 api`. Solange noch keine Version gesund war, steht
+`unbekannt` an Stelle der Version. `ps` und `logs` gehen damit, `up` nicht.
 
 ## Server einrichten
 
@@ -287,12 +288,32 @@ schlägt fehl. Die Ursache steht meist in `nehemia logs api`. Datenbankmigration
 oder Postgres, lehnt das Skript sie ab, dann gilt „Zurück auf ein älteres Keycloak oder Postgres“.
 
 **Abbruch wegen geänderter Version von Keycloak oder Postgres:** Deren Daten können schon umgestellt sein, deshalb
-bleibt die neue Version stehen. Logs ansehen (`docker compose ls`, `docker logs nehemia-produktion-keycloak-1`). Dann
-entweder den Fehler mit einem neuen Merge beheben, oder auf die alte Version zurückgehen.
+bleibt die neue Version stehen. Zuerst den Dump von vor dem Upgrade wegsichern (siehe unten). Dann die Logs ansehen
+(`docker compose ls`, `docker logs nehemia-produktion-keycloak-1`) und entweder den Fehler mit einem neuen Merge
+beheben, oder auf die alte Version zurückgehen.
 
-**Zurück auf ein älteres Keycloak oder Postgres:** Zuerst den Dump von unmittelbar vor dem Deployment der neuen Version
-einspielen (siehe unten, **ohne** den letzten Befehl `nehemia up`, sonst stellt das neue Keycloak die Daten sofort wieder
-um). Dann in der Root-Shell die alte Version mit der Übersteuerung deployen:
+**Dump von vor dem Upgrade wegsichern:** Jedes Deployment sichert vor dem Start, auch ein scheiterndes, und nur fünf
+Dumps bleiben. Nach fünf weiteren Versuchen ist der letzte Stand vor dem Upgrade weg. Gebraucht wird der Dump von
+unmittelbar vor dem ersten Deployment der neuen Version, nicht der neueste. Seinen Ordner nennt das Log des Workflows
+„deployment“ dieses ersten Laufs („Datenbanken gesichert in …“). In einer Root-Shell:
+
+```bash
+mkdir -p /root/vor-upgrade
+cp -a /var/backups/nehemia/deployment/<Zeitpunkt> /root/vor-upgrade/
+```
+
+Ist alles überstanden, `/root/vor-upgrade` löschen.
+
+**Zurück auf ein älteres Keycloak oder Postgres:** Bis zum Ende des Rückwegs wird nichts auf main gemergt, und kein
+Deployment läuft oder wartet. Sonst bringt das nächste Deployment die neue Version zurück, auch zwischen Einspielen
+und Übersteuerung, denn eine neuere Version nimmt das Skript an. Danach ist der erste Merge auf main der, der das
+Anheben der Version zurücknimmt.
+
+1. Den Dump von vor dem Upgrade wegsichern (oben).
+2. Ihn von dort einspielen: wie unter „Dump einspielen“, mit `dump=/root/vor-upgrade/<Zeitpunkt>` und **ohne** den
+   letzten Befehl `nehemia up`, sonst stellt das neue Keycloak die Daten sofort wieder um. Alles seit diesem Dump ist
+   verloren.
+3. In der Root-Shell die alte Version mit der Übersteuerung deployen:
 
 ```bash
 /usr/local/sbin/nehemia-deploy --aeltere-version-erlauben <commit>
@@ -301,10 +322,26 @@ um). Dann in der Root-Shell die alte Version mit der Übersteuerung deployen:
 Über den Schlüssel von GitHub geht die Übersteuerung nicht. Liegen die Images der alten Version nicht mehr auf dem Server
 (aufbewahrt werden die der laufenden und der vorigen gesunden Version), erwartet das Skript auf der Standardeingabe ein
 Token mit dem Recht `read:packages`:
-`/usr/local/sbin/nehemia-deploy --aeltere-version-erlauben <commit> < token-datei`, die Datei danach löschen. Eine ältere
-große Postgres-Version kann die vorhandenen Daten gar nicht lesen, dann gelten die Schritte aus „Große Postgres-Version
-anheben“ in umgekehrter Richtung. Dabei ersetzt der Aufruf mit Übersteuerung das Deployment über den Workflow, denn den
-lehnt das Skript ab.
+`/usr/local/sbin/nehemia-deploy --aeltere-version-erlauben <commit> < token-datei`, die Datei danach löschen.
+
+**Zurück auf eine ältere große Postgres-Version** (z. B. von 19 auf 18): Die alte Version kann die vorhandenen Daten
+nicht lesen, und dass sie einen Dump der neuen einspielen kann, garantiert Postgres nicht. Statt der drei Schritte oben
+gilt deshalb Folgendes, ebenfalls ohne Merges auf main. **Alles seit dem Dump von vor dem Upgrade ist verloren.**
+
+1. Diesen Dump wegsichern (oben). Wurde nach „Große Postgres-Version anheben“ vorgegangen, liegt er schon unter
+   `/root/postgres-upgrade`. Die neueren Dumps unter `/var/backups` nicht verwenden.
+2. Prüfen, dass die alte Version beide Dateien lesen kann. Erst weitermachen, wenn beide als lesbar gemeldet werden:
+
+```bash
+dump=/root/vor-upgrade/<Zeitpunkt>
+for db in nehemia keycloak; do
+    docker run --rm -i postgres:<alte Version> pg_restore --list < "$dump/$db.dump" >/dev/null && echo "$db lesbar"
+done
+```
+
+3. Die Daten der neuen Version entfernen: `nehemia down` und `docker volume rm nehemia-produktion_postgres_data`
+4. Die alte Version wie oben mit der Übersteuerung deployen. Postgres beginnt leer.
+5. Den geprüften Dump wie unter „Dump einspielen“ einspielen, mit allen Befehlen, und die Anmeldung prüfen.
 
 **Postgres startet nach einem Abbruch nicht mehr:** Dann scheitert jedes weitere Deployment schon beim Sichern, auch ein
 Revert, weil das Skript dafür die zuletzt gestartete Konfiguration nimmt. Die letzte gesunde zurückkopieren und danach
@@ -363,7 +400,7 @@ auf dem Server in einer Root-Shell mit der Funktion `nehemia`:
 
 1. Die Version per PR in `betrieb/compose.yml` und `docker-compose.yml` anheben und mergen. Das Deployment sichert beide
    Datenbanken noch mit der alten Version, scheitert dann am Start und bricht ohne Rückweg ab. Ab hier steht Nehemia.
-2. Auf dem Server den neuesten Dump aus den fünf wegkopieren, damit ihn spätere Deployments nicht löschen:
+2. Auf dem Server den Dump dieses Deployments wegkopieren, damit ihn spätere Deployments nicht löschen:
    `cp -a /var/backups/nehemia/deployment/<Zeitpunkt> /root/postgres-upgrade`
 3. Prüfen, dass beide Dateien nicht leer sind, dann die alten Daten entfernen:
    `nehemia down` und `docker volume rm nehemia-produktion_postgres_data`

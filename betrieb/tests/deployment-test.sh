@@ -303,7 +303,8 @@ for ausfall in web api realm; do
     nummer=$((nummer + 1))
     version_bauen "$(version $nummer)" gesund 1 2 "$ausfall"
     pruefe "ohne Antwort von $ausfall: Fehler" scheitert deployen "$(version $nummer)"
-    pruefe "mit Meldung" ausgabe_enthaelt "Nicht öffentlich erreichbar"
+    pruefe "mit Meldung" ausgabe_enthaelt "Nicht öffentlich erreichbar: https://localhost"
+    pruefe "und dem Status der Adresse" ausgabe_enthaelt " antwortet mit "
     pruefe "die vorige Version läuft" test "$(laufende_version)" = "$(version 20)"
 done
 ohne_gueltiges_zertifikat() { CURL_CA_BUNDLE=/dev/null deployen "$1"; }
