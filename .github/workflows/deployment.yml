@@ -102,6 +102,10 @@ jobs:
           DEPLOY_HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
           REGISTRY_TOKEN: ${{ github.token }}
         run: |
+          if [[ -z $DEPLOY_SSH_KEY && -z $DEPLOY_HOST && -z $DEPLOY_HOST_KEY ]]; then
+            echo "::warning::Kein Deployment, der Server ist noch nicht eingerichtet (betrieb/ANLEITUNG.md)."
+            exit 0
+          fi
           install -m 700 -d ~/.ssh
           (umask 077 && printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deployment)
           printf '%s %s\n' "$DEPLOY_HOST" "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
