@@ -8,7 +8,7 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      NEHEMIA_HOST: &host ${NEHEMIA_HOST:?}
+      NEHEMIA_HOST: ${NEHEMIA_HOST:?}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -110,7 +110,7 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
       # Platzhalter in der Realm-Datei
-      NEHEMIA_HOST: *host
+      NEHEMIA_HOST: ${NEHEMIA_HOST:?}
       NEHEMIA_SMTP_HOST: ${NEHEMIA_SMTP_HOST:?}
       NEHEMIA_SMTP_PORT: ${NEHEMIA_SMTP_PORT:?}
       NEHEMIA_SMTP_USER: ${NEHEMIA_SMTP_USER:?}

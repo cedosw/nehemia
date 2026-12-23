@@ -7,7 +7,7 @@ Gemeindeverwaltung der FeG Saarbrücken.
 | API (Kotlin, Ktor) | `api/` | `cd api && ./gradlew check` |
 | Web-App (Next.js) | `apps/web/` | `pnpm turbo run check-types lint test --filter=web` |
 | Geteilte TS-Konfiguration | `packages/` | |
-| Betrieb (Images, Compose, Caddy) | `betrieb/`, `api/Dockerfile`, `apps/web/Dockerfile` | `docker compose -f betrieb/compose.yml config` |
+| Betrieb (Images, Compose, Caddy) | `betrieb/`, `api/Dockerfile`, `apps/web/Dockerfile` | `cd betrieb && docker compose config` (mit `.env`) |
 
 ## Lokal starten
 
