@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Deployment auf dem Server, installiert als /usr/local/sbin/nehemia-deploy (ANLEITUNG.md).
-# Aufruf: nehemia-deploy <commit>, auf der Standardeingabe optional ein Token für die GitHub Container Registry.
+# Aufruf: nehemia-deploy [--aeltere-version-erlauben] <commit>, auf der Standardeingabe optional ein Token für die
+# GitHub Container Registry.
 set -euo pipefail
 export LC_ALL=C
 # Bricht die SSH-Verbindung ab, soll das Deployment trotzdem zu Ende laufen.
@@ -13,6 +14,7 @@ umgebungsdatei=${NEHEMIA_UMGEBUNGSDATEI:-/etc/nehemia/nehemia.env}
 sicherungsverzeichnis=${NEHEMIA_SICHERUNGSVERZEICHNIS:-/var/backups/nehemia/deployment}
 projekt=${NEHEMIA_PROJEKT:-nehemia-produktion}
 wartezeit=${NEHEMIA_WARTEZEIT_SEKUNDEN:-420}
+erreichbarkeit_sekunden=${NEHEMIA_ERREICHBARKEIT_SEKUNDEN:-180}
 
 readonly IMAGE_PRAEFIX=ghcr.io/cedosw/nehemia
 readonly AUFBEWAHRTE_SICHERUNGEN=5
@@ -35,6 +37,44 @@ images_mit_daten() {
     compose "$1" "$2" config --images keycloak | sort
 }
 
+# Vom Image-Tag zählt nur die Versionsnummer am Anfang, eine Variante wie -alpine ist keine neuere Version.
+version_mit_daten() {
+    local konfiguration=$1 dienst=$2 image_der_datenbank image
+    image_der_datenbank=$(compose "$konfiguration" "$version" config --images db)
+    image=$image_der_datenbank
+    if [[ $dienst == keycloak ]]; then
+        image=$(images_mit_daten "$konfiguration" "$version" | grep -vxF -- "$image_der_datenbank")
+    fi
+    image=${image%@*}
+    [[ ${image##*:} =~ ^[0-9]+(\.[0-9]+)*(-[0-9]+)? ]] || abbrechen "Keine Versionsnummer im Image $image von $dienst."
+    echo "${BASH_REMATCH[0]}"
+}
+
+aeltere_version_ablehnen() {
+    [[ -f $zuletzt_gestartet/compose.yml ]] || return 0
+    local dienst neu gestartet aelter=""
+    for dienst in keycloak db; do
+        neu=$(version_mit_daten "$neue_konfiguration" "$dienst")
+        gestartet=$(version_mit_daten "$zuletzt_gestartet" "$dienst")
+        [[ $neu == "$gestartet" || $(printf '%s\n' "$neu" "$gestartet" | sort -V | head -n 1) != "$neu" ]] \
+            || aelter+=" $dienst $neu statt $gestartet."
+    done
+    [[ -n $aelter ]] || return 0
+    if $aeltere_version_erlaubt; then
+        melden "Übersteuerung: Starte eine ältere Version auf neueren Daten:$aelter"
+        return 0
+    fi
+    abbrechen "Version $version ist älter als die zuletzt gestartete:$aelter Ein älteres Keycloak oder Postgres kann \
+neuere Daten beschädigen, nichts geändert. Weiter nach ANLEITUNG.md, Abschnitt \"Rückweg\"."
+}
+
+# Über den Schlüssel von GitHub kommt alles als ein einziges Argument an, die Übersteuerung also nie.
+aeltere_version_erlaubt=false
+if [[ ${1:-} == --aeltere-version-erlauben ]]; then
+    [[ ${SUDO_USER:-} != deploy ]] || abbrechen "Die Übersteuerung geht nur in einer Root-Shell auf dem Server."
+    aeltere_version_erlaubt=true
+    shift
+fi
 [[ $# -eq 1 && $1 =~ ^[0-9a-f]{40}$ ]] \
     || abbrechen "Aufruf: nehemia-deploy <commit>. Erwartet wird die vollständige Commit-Kennung (40 Zeichen, 0-9 und a-f)."
 version=$1
@@ -74,7 +114,17 @@ konfiguration_entpacken() {
     mkdir "$neue_konfiguration"
     container=$(docker create "$IMAGE_PRAEFIX-betrieb:$version" nicht-ausgefuehrt)
     docker cp "$container:/konfiguration/." "$neue_konfiguration"
+    # Ältere Versionen enthalten die Skripte noch nicht.
+    docker cp "$container:/server/deploy.sh" "$skript_der_version" >/dev/null 2>&1 || true
     docker rm "$container" >/dev/null
+}
+
+vor_veraltetem_skript_warnen() {
+    [[ -f $skript_der_version ]] || return 0
+    cmp -s "$0" "$skript_der_version" && return 0
+    # Muss am Zeilenanfang stehen, damit GitHub Actions daraus eine Warnung macht.
+    echo "::warning title=nehemia-deploy veraltet::Das installierte Skript weicht von betrieb/server/deploy.sh der \
+Version $version ab. Neu installieren nach betrieb/ANLEITUNG.md, Abschnitt \"Skripte installieren\"." || true
 }
 
 datenbanken_sichern() {
@@ -128,13 +178,38 @@ caddy_neu_laden() {
     return 1
 }
 
+antwortet_mit() {
+    local url=$1 status
+    shift
+    status=$(curl --silent --output /dev/null --max-time 10 --write-out '%{http_code}' "$url") || true
+    [[ " $* " == *" $status "* ]] && return 0
+    letzter_fehlschlag="$url antwortet mit $status (000 heißt: keine Verbindung oder kein gültiges Zertifikat)"
+    return 1
+}
+
+oeffentlich_erreichbar() {
+    local host frist letzter_fehlschlag=""
+    host=$(compose "$zuletzt_gestartet" "$1" exec -T caddy printenv NEHEMIA_HOST) || return 1
+    frist=$((SECONDS + erreichbarkeit_sekunden))
+    until antwortet_mit "https://$host/favicon.ico" 200 \
+        && antwortet_mit "https://$host/api/v1/persons" 200 401 \
+        && antwortet_mit "https://$host/auth/realms/nehemia/.well-known/openid-configuration" 200; do
+        if ((SECONDS >= frist)); then
+            melden "Nicht öffentlich erreichbar: $letzter_fehlschlag"
+            return 1
+        fi
+        sleep 2
+    done
+}
+
 # Wird als Bedingung aufgerufen, darin wirkt `set -e` nicht, deshalb die Kette mit &&.
 starten() {
     local konfiguration=$1 zu_startende_version=$2
     konfiguration_uebernehmen "$konfiguration" \
         && compose "$zuletzt_gestartet" "$zu_startende_version" \
             up --detach --no-build --remove-orphans --wait --wait-timeout "$wartezeit" \
-        && caddy_neu_laden "$zu_startende_version"
+        && caddy_neu_laden "$zu_startende_version" \
+        && oeffentlich_erreichbar "$zu_startende_version"
 }
 
 als_gesund_merken() {
@@ -156,10 +231,13 @@ alte_images_entfernen() {
 }
 
 neue_konfiguration=$arbeitsverzeichnis/konfiguration
+skript_der_version=$arbeitsverzeichnis/deploy.sh
 
 melden "Hole Version $version"
 images_holen
 konfiguration_entpacken
+vor_veraltetem_skript_warnen
+aeltere_version_ablehnen
 compose "$neue_konfiguration" "$version" pull --quiet --policy missing caddy keycloak db
 
 vorige_version=""

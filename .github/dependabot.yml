@@ -1,13 +1,19 @@
 version: 2
 updates:
+  # Entwicklung und Produktion nutzen dieselben Versionen, die Gruppen heben beide Dateien in einem PR an.
   - package-ecosystem: docker-compose
-    directory: /betrieb
+    directories: [/, /betrieb]
     schedule:
       interval: monthly
     ignore:
       # Eine große Postgres-Version braucht Handarbeit (betrieb/ANLEITUNG.md).
       - dependency-name: postgres
         update-types: ["version-update:semver-major"]
+    groups:
+      postgres:
+        patterns: ["postgres"]
+      keycloak:
+        patterns: ["keycloak/keycloak"]
   - package-ecosystem: docker
     directories: [/api, /apps/web]
     schedule:

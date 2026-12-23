@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Prüfungen api und ts abwarten
+      - name: Prüfungen api, ts und betrieb abwarten
         env:
           GH_TOKEN: ${{ github.token }}
         run: betrieb/ci/pruefungen-abwarten.sh "$VERSION"

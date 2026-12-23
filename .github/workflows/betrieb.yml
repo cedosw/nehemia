@@ -3,9 +3,28 @@ name: betrieb
 on:
   push:
     branches: [main]
-    paths: ["betrieb/**", ".github/workflows/betrieb.yml", ".github/workflows/deployment.yml"]
+    paths:
+      - "betrieb/**"
+      - "docker-compose.yml"
+      - "**/Dockerfile"
+      - "**/.dockerignore"
+      - "apps/web/next.config.ts"
+      - ".github/workflows/betrieb.yml"
+      - ".github/workflows/deployment.yml"
   pull_request:
-    paths: ["betrieb/**", ".github/workflows/betrieb.yml", ".github/workflows/deployment.yml"]
+    paths:
+      - "betrieb/**"
+      - "docker-compose.yml"
+      - "**/Dockerfile"
+      - "**/.dockerignore"
+      - "apps/web/next.config.ts"
+      - ".github/workflows/betrieb.yml"
+      - ".github/workflows/deployment.yml"
+
+concurrency:
+  # Nur auf PRs bricht ein neuer Push den überholten Lauf ab. Ein abgebrochener Lauf auf main sperrt das Deployment.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -14,3 +33,31 @@ jobs:
       - uses: actions/checkout@v7
       - run: shellcheck betrieb/server/*.sh betrieb/ci/*.sh betrieb/tests/*.sh
       - run: betrieb/tests/deployment-test.sh
+
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: api
+          file: api/Dockerfile
+          load: true
+          tags: ghcr.io/cedosw/nehemia-api:pruefung
+          cache-from: type=gha,scope=api
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          load: true
+          tags: ghcr.io/cedosw/nehemia-web:pruefung
+          cache-from: type=gha,scope=web
+      - uses: docker/build-push-action@v7
+        with:
+          context: betrieb
+          file: betrieb/Dockerfile
+          load: true
+          tags: ghcr.io/cedosw/nehemia-betrieb:pruefung
+          cache-from: type=gha,scope=betrieb
+      - run: betrieb/ci/stack-pruefen.sh pruefung

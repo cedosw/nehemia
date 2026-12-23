@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18.2
+    image: postgres:18.7
     ports:
       - "5432:5432"
     volumes:
@@ -18,7 +18,7 @@ services:
       - "8025:8025"
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.4
+    image: quay.io/keycloak/keycloak:26.8.4-1
     command: start-dev --import-realm
     ports:
       - "8180:8080"

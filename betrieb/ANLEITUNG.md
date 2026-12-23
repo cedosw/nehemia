@@ -2,7 +2,8 @@
 
 Nehemia läuft auf einem Server mit Docker. GitHub Actions baut bei jedem Merge auf main drei private Images
 (`ghcr.io/cedosw/nehemia-api`, `-web` und `-betrieb`), jeweils mit dem Commit als Version. `-betrieb` enthält
-`compose.yml`, Caddy-Konfiguration, Realm-Datei und das Skript, das die Datenbanken anlegt.
+`compose.yml`, Caddy-Konfiguration, Realm-Datei, das Skript, das die Datenbanken anlegt, und zum Vergleich die Skripte aus
+`server/`.
 
 | Auf dem Server | Inhalt |
 |---|---|
@@ -187,7 +188,10 @@ ssh -t nehemia 'sudo install -m 755 deploy.sh /usr/local/sbin/nehemia-deploy &&
     rm deploy.sh datenbank-zuruecksetzen.sh'
 ```
 
-Die Skripte kommen nicht mit dem Deployment. Ändert sich etwas unter `betrieb/server/`, installiert man sie neu.
+Die Skripte ersetzen sich nicht mit dem Deployment. Ändert sich etwas unter `betrieb/server/`, installiert man sie neu.
+Weicht das installierte `nehemia-deploy` von der Fassung der deployten Version ab, warnt der Workflow „deployment“ und
+deployt trotzdem. Beim Deployment einer älteren Version kann die Warnung auch heißen, dass das installierte Skript neuer
+ist, dann ist nichts zu tun.
 
 ### 6. Umgebungsdatei
 
@@ -224,6 +228,11 @@ unter „Packages“ in GitHub.
 
 ### 8. Erster Start
 
+Vorher sollte das Postfach für Nehemia eingerichtet sein
+([#47](https://github.com/cedosw/nehemia/issues/47)) und in der Umgebungsdatei stehen. Keycloak übernimmt die
+SMTP-Werte nur beim ersten Import des Realms. Spätere Änderungen muss man zusätzlich in Keycloak nachziehen
+([E-Mail-Versand ändern](#e-mail-versand-ändern)).
+
 In GitHub unter Actions den Workflow „deployment“ öffnen, „Run workflow“ wählen und die vollständige Kennung eines
 Commits auf main angeben, dessen Images gebaut sind (`git rev-parse origin/main`). Der erste Start dauert einige Minuten,
 weil Keycloak seine Datenbank anlegt und den Realm importiert.
@@ -245,7 +254,7 @@ Dann http://localhost:8181/auth/admin/ öffnen und mit `KEYCLOAK_ADMIN_USERNAME`
 
 ## Deployment
 
-Bis zum Livegang deployt jeder Merge auf main von selbst, sobald die Prüfungen `api` und `ts` grün sind. Je Prüfung
+Bis zum Livegang deployt jeder Merge auf main von selbst, sobald die Prüfungen `api`, `ts` und `betrieb` grün sind. Je Prüfung
 zählt der jüngste Lauf auf main bis zu diesem Commit, denn ein Merge, den der Pfadfilter ausschließt, enthält den zuletzt
 geprüften Code. Lief eine Prüfung bis dahin nie, steht sie nicht im Weg. Von Hand geht es jederzeit über Actions,
 „deployment“, „Run workflow“ mit der Kennung eines Commits, auch für eine ältere Version. Es läuft immer nur ein
@@ -255,8 +264,16 @@ wiederholen.
 Zum Livegang entfernt man in `.github/workflows/deployment.yml` beim Job `freigabe` die Zeile mit `'push'`. Die Images
 werden dann weiter bei jedem Merge gebaut.
 
-Das Skript auf dem Server holt die Images, sichert beide Datenbanken, startet die neue Version und wartet, bis alle
-Dienste gesund sind.
+Das Skript auf dem Server holt die Images, sichert beide Datenbanken und startet die neue Version. Gesund ist sie, wenn
+alle Dienste gesund sind und über `https://<hostname>` mit gültigem Zertifikat die Web-App, die API unter `/api/v1` und
+der Realm `nehemia` antworten. Dafür hat sie drei Minuten Zeit, beim ersten Start holt Caddy in dieser Zeit das
+Zertifikat. Das Skript prüft vom Server aus. Ob der Server von außen erreichbar ist, etwa an einer Firewall des
+Anbieters vorbei, zeigt das nicht.
+
+Eine Version mit älterem Keycloak oder Postgres als die zuletzt gestartete lehnt das Skript ab, bevor es etwas ändert,
+auch beim Start von Hand über GitHub.
+
+Jeder Dienst behält höchstens fünf Logdateien zu 10 MB (`compose.yml`), ältere Zeilen sind dann weg.
 
 ## Rückweg
 
@@ -265,19 +282,32 @@ Befehle auf dem Server laufen in einer Root-Shell (`sudo -i`) mit der Funktion `
 **Die neue Version wird nicht gesund:** Das Skript startet die vorige Version samt Konfiguration und der Workflow
 schlägt fehl. Die Ursache steht meist in `nehemia logs api`. Datenbankmigrationen der neuen Version bleiben bestehen.
 
-**Fehler erst später bemerkt:** Die vorige Version von Hand über den Workflow deployen. Vorher prüfen, dass sich
-zwischen beiden Versionen die Images von Keycloak und Postgres in `compose.yml` nicht geändert haben, denn beim Start
-von Hand prüft das niemand.
+**Fehler erst später bemerkt:** Die vorige Version von Hand über den Workflow deployen. Enthält sie ein älteres Keycloak
+oder Postgres, lehnt das Skript sie ab, dann gilt „Zurück auf ein älteres Keycloak oder Postgres“.
 
 **Abbruch wegen geänderter Version von Keycloak oder Postgres:** Deren Daten können schon umgestellt sein, deshalb
 bleibt die neue Version stehen. Logs ansehen (`docker compose ls`, `docker logs nehemia-produktion-keycloak-1`). Dann
-entweder den Fehler mit einem neuen Merge beheben, oder auf die alte Version zurückgehen: den Dump von unmittelbar vor
-dem Deployment einspielen (siehe unten, **ohne** den letzten Befehl `nehemia up`, sonst stellt das neue Keycloak die
-Daten sofort wieder um) und dann die alte Version von Hand deployen.
+entweder den Fehler mit einem neuen Merge beheben, oder auf die alte Version zurückgehen.
+
+**Zurück auf ein älteres Keycloak oder Postgres:** Zuerst den Dump von unmittelbar vor dem Deployment der neuen Version
+einspielen (siehe unten, **ohne** den letzten Befehl `nehemia up`, sonst stellt das neue Keycloak die Daten sofort wieder
+um). Dann in der Root-Shell die alte Version mit der Übersteuerung deployen:
+
+```bash
+/usr/local/sbin/nehemia-deploy --aeltere-version-erlauben <commit>
+```
+
+Über den Schlüssel von GitHub geht die Übersteuerung nicht. Liegen die Images der alten Version nicht mehr auf dem Server
+(aufbewahrt werden die der laufenden und der vorigen gesunden Version), erwartet das Skript auf der Standardeingabe ein
+Token mit dem Recht `read:packages`:
+`/usr/local/sbin/nehemia-deploy --aeltere-version-erlauben <commit> < token-datei`, die Datei danach löschen. Eine ältere
+große Postgres-Version kann die vorhandenen Daten gar nicht lesen, dann gelten die Schritte aus „Große Postgres-Version
+anheben“ in umgekehrter Richtung.
 
 **Postgres startet nach einem Abbruch nicht mehr:** Dann scheitert jedes weitere Deployment schon beim Sichern, auch ein
 Revert, weil das Skript dafür die zuletzt gestartete Konfiguration nimmt. Die letzte gesunde zurückkopieren und danach
-erneut deployen: `cp -R /var/lib/nehemia/gesund/. /var/lib/nehemia/stack/`
+erneut deployen: `cp -R /var/lib/nehemia/gesund/. /var/lib/nehemia/stack/`. Damit vergisst das Skript, dass eine neuere
+Version gestartet wurde. Deshalb nur, wenn Keycloak nicht mit einer neueren Version gelaufen ist.
 
 **Migration scheitert an Testdaten (nur bis zum Livegang):** Die alte Version läuft weiter. Auf dem Server
 `sudo nehemia-datenbank-zuruecksetzen` ausführen und mit `nehemia` bestätigen. Das leert nur die Datenbank von
@@ -308,6 +338,19 @@ Soll nur eine Datenbank zurück, die Schleife nur über diese laufen lassen.
 Admin-Konsole machen (SSH-Tunnel wie oben), danach in `betrieb/keycloak/nehemia-realm.json` per PR nachtragen, ohne
 Konten und mit Platzhaltern wie `${NEHEMIA_HOST}` statt fester Werte und Secrets. Betrifft die Änderung auch die
 Entwicklung, gehört sie ebenso in `keycloak/nehemia-realm.json`.
+
+## E-Mail-Versand ändern
+
+Die API liest die SMTP-Werte bei jedem Start aus der Umgebungsdatei, Keycloak (Passwort-Reset) nur beim ersten Import
+des Realms. Ändern sich Server, Port, Benutzer, Passwort oder Absender:
+
+1. Werte in `/etc/nehemia/nehemia.env` ändern und in die KeePass-Datei eintragen.
+2. In einer Root-Shell mit der Funktion `nehemia`: `nehemia up --detach --no-build --wait`
+3. SSH-Tunnel wie unter „Erstes Konto in Keycloak“, in der Admin-Konsole den Realm `nehemia` wählen, unter „Realm
+   settings“ den Reiter „Email“ öffnen und dieselben Werte eintragen (Host, Port, From, StartTLS, Authentication mit
+   Benutzer und Passwort), speichern.
+4. „Test connection“ verschickt eine Testmail an die Adresse des angemeldeten Admins. Hat er keine, zuerst unter Users
+   im Realm `master` eine eintragen. Die Mail muss ankommen.
 
 ## Große Postgres-Version anheben
 

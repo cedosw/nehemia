@@ -3,12 +3,18 @@ package de.fegsb.testclasses
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
+import java.io.File
 import java.time.Duration
 
 object SingletonTestContainers {
+    private val postgresImage: String by lazy {
+        val produktionsStack = File("../betrieb/compose.yml").readText()
+        checkNotNull(Regex("""image: (postgres:\S+)""").find(produktionsStack)).groupValues[1]
+    }
+
     val POSTGRES_DB: PostgreSQLContainer<*> by lazy { newPostgresContainer() }
 
-    fun newPostgresContainer(): PostgreSQLContainer<*> = PostgreSQLContainer(DockerImageName.parse("postgres:18.2"))
+    fun newPostgresContainer(): PostgreSQLContainer<*> = PostgreSQLContainer(DockerImageName.parse(postgresImage))
         .withStartupTimeout(Duration.ofSeconds(20))
         .waitingFor(Wait.forListeningPort())
 
