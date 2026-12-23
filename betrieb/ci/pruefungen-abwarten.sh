@@ -5,13 +5,13 @@
 # Läuft in einem Checkout mit vollständiger Historie.
 set -euo pipefail
 
+abbrechen() { echo "$*" >&2; exit 1; }
+
 commit=${1:?Aufruf: pruefungen-abwarten.sh <commit>}
-[[ $commit =~ ^[0-9a-f]{40}$ ]] || { echo "'$commit' ist keine vollständige Commit-Kennung." >&2; exit 1; }
+[[ $commit =~ ^[0-9a-f]{40}$ ]] || abbrechen "'$commit' ist keine vollständige Commit-Kennung."
 repository=${GITHUB_REPOSITORY:?}
 pause=${PAUSE_SEKUNDEN:-20}
 versuche=${VERSUCHE:-180}
-
-abbrechen() { echo "$*" >&2; exit 1; }
 
 unvollstaendig=$(git rev-parse --is-shallow-repository)
 [[ $unvollstaendig == false ]] || abbrechen "Der Checkout hat nicht die vollständige Historie."
