@@ -1,0 +1,159 @@
+# Eigener Projektname, sonst träfe der Start den Entwicklungs-Stack aus dem Repo-Root (Projekt "nehemia").
+name: nehemia-produktion
+
+services:
+  caddy:
+    image: caddy:2.11.2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      NEHEMIA_HOST: &host ${NEHEMIA_HOST:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        # API und Web-App erreichen den Issuer unter der öffentlichen Adresse, ohne das Docker-Netz zu verlassen.
+        aliases:
+          - ${NEHEMIA_HOST:?}
+    mem_limit: 128m
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/cedosw/nehemia-web:${NEHEMIA_VERSION:?}
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    environment:
+      API_URL: http://api:8000
+      KEYCLOAK_ISSUER: https://${NEHEMIA_HOST:?}/auth/realms/nehemia
+      KEYCLOAK_CLIENT_ID: nehemia-web
+      AUTH_URL: https://${NEHEMIA_HOST:?}
+      AUTH_SECRET: ${AUTH_SECRET:?}
+      APP_STORE_URL: ${APP_STORE_URL:-}
+      PLAY_STORE_URL: ${PLAY_STORE_URL:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      ANDROID_CERT_SHA256_FINGERPRINTS: ${ANDROID_CERT_SHA256_FINGERPRINTS:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/favicon.ico').then((response) => process.exit(response.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    mem_limit: 384m
+    restart: unless-stopped
+
+  api:
+    image: ghcr.io/cedosw/nehemia-api:${NEHEMIA_VERSION:?}
+    build:
+      context: ../api
+    # Die Zeitsteuerung der Erinnerungen läuft in der API, deshalb genau eine Instanz.
+    deploy:
+      replicas: 1
+    environment:
+      APPLICATION_VERSION: ${NEHEMIA_VERSION:?}
+      JAVA_OPTS: -XX:MaxRAMPercentage=60
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_DATABASE: nehemia
+      DB_USERNAME: nehemia
+      DB_PASSWORD: ${NEHEMIA_DB_PASSWORD:?}
+      KEYCLOAK_ISSUER: https://${NEHEMIA_HOST:?}/auth/realms/nehemia
+      KEYCLOAK_CLIENT_ID: nehemia-web
+      NEHEMIA_ADMIN_EMAIL: ${NEHEMIA_ADMIN_EMAIL:?}
+      NEHEMIA_LINK_KEY: ${NEHEMIA_LINK_KEY:?}
+      NEHEMIA_WEB_URL: https://${NEHEMIA_HOST:?}
+      NEHEMIA_SMTP_HOST: ${NEHEMIA_SMTP_HOST:?}
+      NEHEMIA_SMTP_PORT: ${NEHEMIA_SMTP_PORT:?}
+      NEHEMIA_SMTP_USER: ${NEHEMIA_SMTP_USER:?}
+      NEHEMIA_SMTP_PASSWORD: ${NEHEMIA_SMTP_PASSWORD:?}
+      NEHEMIA_SMTP_FROM: ${NEHEMIA_SMTP_FROM:?}
+      NEHEMIA_EXPO_ACCESS_TOKEN: ${NEHEMIA_EXPO_ACCESS_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+    mem_limit: 768m
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    command: start --import-realm
+    ports:
+      # Nur für die Admin-Konsole per SSH-Tunnel.
+      - "127.0.0.1:8181:8080"
+    volumes:
+      - ./keycloak/nehemia-realm.json:/opt/keycloak/data/import/nehemia-realm.json:ro
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HTTP_MANAGEMENT_RELATIVE_PATH: /
+      # Kein fester KC_HOSTNAME: Sonst meldet sich auch die Admin-Konsole über die öffentliche Adresse an, die den Realm
+      # master sperrt. Keycloak folgt der Anfrage, der Realm nehemia legt seine öffentliche Adresse selbst fest.
+      KC_HOSTNAME_STRICT: "false"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_CACHE: local
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      # Platzhalter in der Realm-Datei
+      NEHEMIA_HOST: *host
+      NEHEMIA_SMTP_HOST: ${NEHEMIA_SMTP_HOST:?}
+      NEHEMIA_SMTP_PORT: ${NEHEMIA_SMTP_PORT:?}
+      NEHEMIA_SMTP_USER: ${NEHEMIA_SMTP_USER:?}
+      NEHEMIA_SMTP_PASSWORD: ${NEHEMIA_SMTP_PASSWORD:?}
+      NEHEMIA_SMTP_FROM: ${NEHEMIA_SMTP_FROM:?}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\r\nHost:localhost\r\nConnection:close\r\n\r\n' >&3 && grep -q '"UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 300s
+      start_interval: 5s
+    mem_limit: 1280m
+    restart: unless-stopped
+
+  db:
+    image: postgres:18.2
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      NEHEMIA_DB_PASSWORD: ${NEHEMIA_DB_PASSWORD:?}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./postgres/datenbanken-anlegen.sh:/docker-entrypoint-initdb.d/datenbanken-anlegen.sh:ro
+    healthcheck:
+      # Über TCP, weil der Server während der Initialisierung nur auf dem Socket lauscht.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=nehemia", "--dbname=nehemia"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    mem_limit: 512m
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

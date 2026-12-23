@@ -1,0 +1,39 @@
+{
+  "realm": "nehemia",
+  "enabled": true,
+  "registrationAllowed": false,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "bruteForceProtected": true,
+  "sslRequired": "external",
+  "attributes": {
+    "frontendUrl": "https://${NEHEMIA_HOST}/auth"
+  },
+  "clients": [
+    {
+      "clientId": "nehemia-web",
+      "name": "Nehemia Web-App",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["https://${NEHEMIA_HOST}/api/auth/callback/keycloak"],
+      "webOrigins": ["https://${NEHEMIA_HOST}"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "smtpServer": {
+    "host": "${NEHEMIA_SMTP_HOST}",
+    "port": "${NEHEMIA_SMTP_PORT}",
+    "from": "${NEHEMIA_SMTP_FROM}",
+    "fromDisplayName": "Nehemia",
+    "auth": "true",
+    "user": "${NEHEMIA_SMTP_USER}",
+    "password": "${NEHEMIA_SMTP_PASSWORD}",
+    "starttls": "true"
+  }
+}

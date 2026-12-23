@@ -1,0 +1,14 @@
+# Gilt nur für das Web-Image, die API baut mit api/ als Kontext.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!turbo.json
+!api/openapi.json
+!apps/web
+!packages
+**/node_modules
+**/.next
+**/.turbo
+**/.env*
+**/src/generated
