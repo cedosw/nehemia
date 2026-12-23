@@ -135,7 +135,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: postgres:18.2
+    image: postgres:18.7
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       NEHEMIA_DB_PASSWORD: ${NEHEMIA_DB_PASSWORD:?}
