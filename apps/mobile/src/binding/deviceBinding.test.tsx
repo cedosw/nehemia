@@ -134,7 +134,7 @@ describe('Umstellen, wenn das neue Binden scheitert', () => {
         await fireEvent.press(await screen.findByText('Umstellen'))
 
         expect(await screen.findByText('Das Gerät ist nicht verbunden')).toBeOnTheScreen()
-        expect(requests.map((request) => request.method)).toEqual(['GET', 'GET', 'DELETE', 'POST'])
+        expect(requests.filter((request) => request.method !== 'PUT').map((request) => request.method)).toEqual(['GET', 'GET', 'DELETE', 'POST'])
         expect(await loadStoredDevice()).toBeUndefined()
     })
 })

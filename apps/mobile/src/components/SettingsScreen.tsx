@@ -1,6 +1,7 @@
 import { Redirect, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { NotificationHint } from '@/components/NotificationHint'
 import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -45,6 +46,7 @@ export function SettingsScreen() {
                     {state.device.firstName} {state.device.lastName}
                 </Text>
             </Card>
+            <NotificationHint deviceToken={state.device.deviceToken} />
             {problem !== undefined && <Text variant="destructive">{problem}</Text>}
             <Button variant="outline" onPress={() => setIsConfirmingSignOut(true)}>
                 <Text>Abmelden</Text>
