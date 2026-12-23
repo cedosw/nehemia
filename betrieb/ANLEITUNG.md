@@ -302,7 +302,7 @@ mkdir -p /root/vor-upgrade
 cp -a /var/backups/nehemia/deployment/<Zeitpunkt> /root/vor-upgrade/
 ```
 
-Ist alles überstanden, `/root/vor-upgrade` löschen.
+`/root/vor-upgrade` erst löschen, wenn sicher nicht mehr auf die alte Version zurückgegangen wird.
 
 **Zurück auf ein älteres Keycloak oder Postgres:** Bis zum Ende des Rückwegs wird nichts auf main gemergt, und kein
 Deployment läuft oder wartet. Sonst bringt das nächste Deployment die neue Version zurück, auch zwischen Einspielen
@@ -328,14 +328,14 @@ Token mit dem Recht `read:packages`:
 nicht lesen, und dass sie einen Dump der neuen einspielen kann, garantiert Postgres nicht. Statt der drei Schritte oben
 gilt deshalb Folgendes, ebenfalls ohne Merges auf main. **Alles seit dem Dump von vor dem Upgrade ist verloren.**
 
-1. Diesen Dump wegsichern (oben). Wurde nach „Große Postgres-Version anheben“ vorgegangen, liegt er schon unter
-   `/root/postgres-upgrade`. Die neueren Dumps unter `/var/backups` nicht verwenden.
+1. Diesen Dump wegsichern (oben), falls er noch nicht unter `/root/vor-upgrade` liegt. Die neueren Dumps unter
+   `/var/backups` nicht verwenden. Gibt es den Dump von vor dem Upgrade nicht mehr, gibt es diesen Rückweg nicht.
 2. Prüfen, dass die alte Version beide Dateien lesen kann. Erst weitermachen, wenn beide als lesbar gemeldet werden:
 
 ```bash
 dump=/root/vor-upgrade/<Zeitpunkt>
 for db in nehemia keycloak; do
-    docker run --rm -i postgres:<alte Version> pg_restore --list < "$dump/$db.dump" >/dev/null && echo "$db lesbar"
+    docker run --rm -i postgres:<alte Version> pg_restore --file=/dev/null < "$dump/$db.dump" && echo "$db lesbar"
 done
 ```
 
@@ -400,10 +400,9 @@ auf dem Server in einer Root-Shell mit der Funktion `nehemia`:
 
 1. Die Version per PR in `betrieb/compose.yml` und `docker-compose.yml` anheben und mergen. Das Deployment sichert beide
    Datenbanken noch mit der alten Version, scheitert dann am Start und bricht ohne Rückweg ab. Ab hier steht Nehemia.
-2. Auf dem Server den Dump dieses Deployments wegkopieren, damit ihn spätere Deployments nicht löschen:
-   `cp -a /var/backups/nehemia/deployment/<Zeitpunkt> /root/postgres-upgrade`
+2. Auf dem Server den Dump dieses Deployments wegsichern wie unter „Dump von vor dem Upgrade wegsichern“.
 3. Prüfen, dass beide Dateien nicht leer sind, dann die alten Daten entfernen:
    `nehemia down` und `docker volume rm nehemia-produktion_postgres_data`
 4. Denselben Commit über den Workflow erneut deployen. Postgres beginnt leer.
-5. Den Dump aus `/root/postgres-upgrade` wie oben einspielen und die Anmeldung prüfen.
-6. Ist alles da, `/root/postgres-upgrade` löschen.
+5. Den Dump aus `/root/vor-upgrade/<Zeitpunkt>` wie oben einspielen und die Anmeldung prüfen.
+6. Ist alles da und soll nicht mehr auf die alte große Version zurückgegangen werden, `/root/vor-upgrade` löschen.
