@@ -132,11 +132,12 @@ services:
       db:
         condition: service_healthy
     healthcheck:
+      # Nur der Status zählt: Auch eine 503 nennt einzelne Teilprüfungen als UP.
       test:
         - CMD
         - bash
         - -c
-        - exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\r\nHost:localhost\r\nConnection:close\r\n\r\n' >&3 && grep -q '"UP"' <&3
+        - exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\r\nHost:localhost\r\nConnection:close\r\n\r\n' >&3 && read -r _ status _ <&3 && [[ $$status == 200 ]]
       interval: 10s
       timeout: 5s
       retries: 3
