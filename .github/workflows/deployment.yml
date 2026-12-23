@@ -66,6 +66,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Prüfungen api und ts abwarten
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,7 +93,7 @@ jobs:
         run: |
           neuester=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           if [[ $GITHUB_EVENT_NAME == push && $neuester != "$VERSION" ]]; then
-            echo "::notice::main steht inzwischen auf $neuester, dessen Lauf deployt."
+            echo "::notice::main steht inzwischen auf $neuester, diese Version wird nicht deployt. Den neueren Stand deployt sein Lauf nur, wenn seine Prüfungen grün sind."
             echo "ueberholt=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Auf dem Server deployen
@@ -103,8 +105,13 @@ jobs:
           REGISTRY_TOKEN: ${{ github.token }}
         run: |
           if [[ -z $DEPLOY_SSH_KEY && -z $DEPLOY_HOST && -z $DEPLOY_HOST_KEY ]]; then
-            echo "::warning::Kein Deployment, der Server ist noch nicht eingerichtet (betrieb/ANLEITUNG.md)."
-            exit 0
+            meldung="Kein Deployment, der Server ist noch nicht eingerichtet (betrieb/ANLEITUNG.md)."
+            if [[ $GITHUB_EVENT_NAME == push ]]; then
+              echo "::warning::$meldung"
+              exit 0
+            fi
+            echo "::error::$meldung"
+            exit 1
           fi
           install -m 700 -d ~/.ssh
           (umask 077 && printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deployment)

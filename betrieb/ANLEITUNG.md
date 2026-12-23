@@ -13,7 +13,7 @@ Nehemia läuft auf einem Server mit Docker. GitHub Actions baut bei jedem Merge 
 | `/var/lib/nehemia/gesund/` | Konfiguration und Version (`version`) des letzten gesunden Deployments |
 | `/var/backups/nehemia/deployment/` | die letzten fünf Dumps vor einem Deployment |
 
-Für Befehle am laufenden Stack in einer root-Shell zuerst diese Funktion anlegen (z. B. in `/root/.bashrc`):
+Für Befehle am laufenden Stack in einer Root-Shell (`sudo -i`) zuerst diese Funktion anlegen (z. B. in `/root/.bashrc`):
 
 ```bash
 nehemia() {
@@ -27,43 +27,124 @@ Dann z. B. `nehemia ps` oder `nehemia logs --tail 100 api`.
 
 ## Server einrichten
 
-Vorausgesetzt ist ein frisches Debian oder Ubuntu, auf das man als root per SSH kommt, und ein DNS-Eintrag für den
-Hostnamen (`nehemia.feg-sb.de`), der auf den Server zeigt.
+Vorausgesetzt sind ein Server, auf dem die Installation alles löschen darf, und ein DNS-Eintrag für den Hostnamen
+(`nehemia.feg-sb.de`), der auf den Server zeigt. Passwörter und Schlüssel kommen in eine eigene KeePass-Datei für
+Nehemia. `<nutzer>` steht für den eigenen persönlichen Nutzer auf dem Server, `<ip>` für dessen Adresse.
 
-### 1. SSH absichern
-
-Den eigenen öffentlichen Schlüssel für root hinterlegen (`ssh-copy-id root@<server>`), prüfen, dass die Anmeldung damit
-klappt, und Passwörter abschalten:
+Auf dem eigenen Rechner einen SSH-Schlüssel mit Passphrase erzeugen. Der Schlüssel für das Deployment ist ein anderer
+(Schritt 4).
 
 ```bash
-cat > /etc/ssh/sshd_config.d/00-nehemia.conf <<'CONF'
+ssh-keygen -t ed25519 -f ~/.ssh/nehemia -C nehemia-server
+```
+
+Debian 13 minimal installieren und dabei `~/.ssh/nehemia.pub` für root hinterlegen, z. B. in der Verwaltungsoberfläche
+des Anbieters.
+
+### 1. Persönlicher Nutzer und SSH
+
+Als root anmelden (`ssh -i ~/.ssh/nehemia root@<ip>`):
+
+```bash
+apt update && apt full-upgrade -y
+apt install -y sudo curl ca-certificates ufw unattended-upgrades
+timedatectl set-timezone Europe/Berlin
+hostnamectl set-hostname nehemia
+grep -qw nehemia /etc/hosts || echo '127.0.1.1 nehemia' >> /etc/hosts
+
+adduser <nutzer>
+usermod -aG sudo <nutzer>
+install -d -m 700 -o <nutzer> -g <nutzer> /home/<nutzer>/.ssh
+install -m 600 -o <nutzer> -g <nutzer> /root/.ssh/authorized_keys /home/<nutzer>/.ssh/authorized_keys
+```
+
+Auf dem eigenen Rechner in `~/.ssh/config` eintragen. Ab hier heißt der Server dort `nehemia`:
+
+```
+Host nehemia
+  HostName <ip>
+  User <nutzer>
+  IdentityFile ~/.ssh/nehemia
+  IdentitiesOnly yes
+```
+
+Die Root-Sitzung offen lassen und in einem zweiten Terminal prüfen. Erst weitermachen, wenn `root` erscheint:
+
+```bash
+ssh -t nehemia sudo whoami
+```
+
+Dann mit `ssh nehemia` anmelden und die Anmeldung als root und mit Passwort abschalten:
+
+```bash
+sudo tee /etc/ssh/sshd_config.d/00-nehemia.conf >/dev/null <<'CONF'
+PermitRootLogin no
 PasswordAuthentication no
 KbdInteractiveAuthentication no
-PermitRootLogin prohibit-password
 CONF
-systemctl reload ssh
+sudo /usr/sbin/sshd -t && sudo systemctl reload ssh
+sudo /usr/sbin/sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|kbdinteractiveauthentication) '
 ```
+
+Alle drei Zeilen müssen `no` zeigen. Erst nach einer neuen erfolgreichen Anmeldung mit `ssh nehemia` die Root-Sitzung
+schließen. Wer sich aussperrt, kommt über die Konsole des Anbieters wieder hinein. Eine Root-Shell gibt es ab jetzt mit
+`sudo -i`.
 
 ### 2. Firewall und automatische Sicherheitsupdates
 
 ```bash
-apt update && apt upgrade -y
-apt install -y ufw unattended-upgrades
-ufw allow 22/tcp
-ufw allow 80/tcp
-ufw allow 443/tcp
-ufw allow 443/udp
-ufw enable
-dpkg-reconfigure -plow unattended-upgrades    # mit "Ja" bestätigen
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 443/udp
+sudo ufw enable
+sudo ufw status verbose
 ```
 
 Von Docker veröffentlichte Ports gehen an ufw vorbei. Die Compose-Datei veröffentlicht nur 80 und 443 nach außen, die
-Admin-Konsole von Keycloak (8181) nur auf dem Server selbst.
+Admin-Konsole von Keycloak (8181) nur auf dem Server selbst. Hat der Anbieter eine eigene Firewall, müssen dort dieselben
+Ports eingehend offen sein.
+
+```bash
+sudo tee /etc/apt/apt.conf.d/20auto-upgrades >/dev/null <<'CONF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+CONF
+sudo tee /etc/apt/apt.conf.d/52nehemia >/dev/null <<'CONF'
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+CONF
+sudo unattended-upgrade --dry-run --debug | tail -5
+```
+
+Verlangt ein Update einen Neustart, passiert er um 4 Uhr. Docker wird so nicht aktualisiert, dafür ab und zu
+`sudo apt update && sudo apt upgrade`.
 
 ### 3. Docker
 
-Docker Engine und Compose-Plugin aus der Paketquelle von Docker installieren, nach der Anleitung unter
-https://docs.docker.com/engine/install/ (mindestens Engine 25). Danach `docker compose version` prüfen.
+Aus der Paketquelle von Docker, wie unter https://docs.docker.com/engine/install/debian/ (mindestens Engine 25):
+
+```bash
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+sudo tee /etc/apt/sources.list.d/docker.sources >/dev/null <<CONF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+CONF
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo docker run --rm hello-world
+sudo docker compose version
+```
+
+Den persönlichen Nutzer nicht in die Gruppe `docker` aufnehmen, das wäre root ohne Passwort.
 
 ### 4. Nutzer für das Deployment
 
@@ -71,10 +152,10 @@ GitHub meldet sich als `deploy` an. Der Nutzer hat kein Passwort, ist nicht in d
 nur das Deployment-Skript starten.
 
 ```bash
-useradd --create-home --shell /bin/bash deploy
-echo 'deploy ALL=(root) NOPASSWD: /usr/local/sbin/nehemia-deploy' > /etc/sudoers.d/nehemia
-chmod 440 /etc/sudoers.d/nehemia
-visudo --check
+sudo useradd --create-home --shell /bin/bash deploy
+echo 'deploy ALL=(root) NOPASSWD: /usr/local/sbin/nehemia-deploy' | sudo tee /etc/sudoers.d/nehemia >/dev/null
+sudo chmod 440 /etc/sudoers.d/nehemia
+sudo visudo --check
 ```
 
 Auf dem eigenen Rechner ein Schlüsselpaar nur für das Deployment erzeugen, ohne Passphrase:
@@ -87,12 +168,12 @@ Den öffentlichen Schlüssel auf dem Server mit erzwungenem Befehl hinterlegen. 
 folgt der Inhalt von `nehemia-deployment.pub`:
 
 ```bash
-install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
-cat > /home/deploy/.ssh/authorized_keys <<'KEY'
+sudo install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+sudo tee /home/deploy/.ssh/authorized_keys >/dev/null <<'KEY'
 restrict,command="sudo /usr/local/sbin/nehemia-deploy \"$SSH_ORIGINAL_COMMAND\"" ssh-ed25519 AAAA... nehemia-deployment
 KEY
-chown deploy:deploy /home/deploy/.ssh/authorized_keys
-chmod 600 /home/deploy/.ssh/authorized_keys
+sudo chown deploy:deploy /home/deploy/.ssh/authorized_keys
+sudo chmod 600 /home/deploy/.ssh/authorized_keys
 ```
 
 ### 5. Skripte installieren
@@ -100,23 +181,25 @@ chmod 600 /home/deploy/.ssh/authorized_keys
 Aus einem Checkout des Repos auf dem eigenen Rechner:
 
 ```bash
-scp betrieb/server/deploy.sh root@<server>:/usr/local/sbin/nehemia-deploy
-scp betrieb/server/datenbank-zuruecksetzen.sh root@<server>:/usr/local/sbin/nehemia-datenbank-zuruecksetzen
-ssh root@<server> chmod 755 /usr/local/sbin/nehemia-deploy /usr/local/sbin/nehemia-datenbank-zuruecksetzen
+scp betrieb/server/deploy.sh betrieb/server/datenbank-zuruecksetzen.sh nehemia:
+ssh -t nehemia 'sudo install -m 755 deploy.sh /usr/local/sbin/nehemia-deploy &&
+    sudo install -m 755 datenbank-zuruecksetzen.sh /usr/local/sbin/nehemia-datenbank-zuruecksetzen &&
+    rm deploy.sh datenbank-zuruecksetzen.sh'
 ```
 
 Die Skripte kommen nicht mit dem Deployment. Ändert sich etwas unter `betrieb/server/`, installiert man sie neu.
 
 ### 6. Umgebungsdatei
 
-`betrieb/.env.example` als `/etc/nehemia/nehemia.env` auf den Server kopieren und ausfüllen. `NEHEMIA_VERSION` bleibt
-leer (setzt das Skript), `COMPOSE_FILE` bleibt auskommentiert.
+Die noch leere Vorlage auf den Server kopieren, nur für root lesbar ablegen und die Kopie im Home entfernen:
 
 ```bash
-ssh root@<server> mkdir -p /etc/nehemia
-scp betrieb/.env.example root@<server>:/etc/nehemia/nehemia.env
-ssh root@<server> chmod 600 /etc/nehemia/nehemia.env
+scp betrieb/.env.example nehemia:nehemia.env
+ssh -t nehemia 'sudo install -D -m 600 -o root -g root nehemia.env /etc/nehemia/nehemia.env && rm nehemia.env'
 ```
+
+Ausgefüllt wird sie erst dort, mit `sudoedit /etc/nehemia/nehemia.env`. So liegen die Secrets nie in einer Datei, die
+andere lesen können. `NEHEMIA_VERSION` bleibt leer (setzt das Skript), `COMPOSE_FILE` bleibt auskommentiert.
 
 Die Werte auch in die KeePass-Datei für Nehemia eintragen. Braucht eine neue Version eine neue Variable, trägt man sie
 **vor** dem Merge ein. Fehlt sie, bricht das Deployment ab, bevor sich etwas ändert.
@@ -147,7 +230,7 @@ weil Keycloak seine Datenbank anlegt und den Realm importiert.
 ### 9. Erstes Konto in Keycloak
 
 ```bash
-ssh -L 8181:localhost:8181 root@<server>
+ssh -L 8181:localhost:8181 nehemia
 ```
 
 Dann http://localhost:8181/auth/admin/ öffnen und mit `KEYCLOAK_ADMIN_USERNAME` und `KEYCLOAK_ADMIN_PASSWORD` anmelden.
@@ -160,9 +243,12 @@ Dann http://localhost:8181/auth/admin/ öffnen und mit `KEYCLOAK_ADMIN_USERNAME`
 
 ## Deployment
 
-Bis zum Livegang deployt jeder Merge auf main von selbst, sobald die Prüfungen `api` und `ts` zum Commit grün sind. Eine
-Prüfung, die wegen ihres Pfadfilters nicht lief, zählt nicht. Von Hand geht es jederzeit über Actions, „deployment“, „Run
-workflow“ mit der Kennung eines Commits, auch für eine ältere Version. Es läuft immer nur ein Deployment.
+Bis zum Livegang deployt jeder Merge auf main von selbst, sobald die Prüfungen `api` und `ts` grün sind. Je Prüfung
+zählt der jüngste Lauf auf main bis zu diesem Commit, denn ein Merge, den der Pfadfilter ausschließt, enthält den zuletzt
+geprüften Code. Lief eine Prüfung bis dahin nie, steht sie nicht im Weg. Von Hand geht es jederzeit über Actions,
+„deployment“, „Run workflow“ mit der Kennung eines Commits, auch für eine ältere Version. Es läuft immer nur ein
+Deployment. Ein Start von Hand, der noch wartet, wird durch einen neuen Merge abgebrochen und lässt sich danach
+wiederholen.
 
 Zum Livegang entfernt man in `.github/workflows/deployment.yml` beim Job `freigabe` die Zeile mit `'push'`. Die Images
 werden dann weiter bei jedem Merge gebaut.
@@ -190,20 +276,20 @@ Revert, weil das Skript dafür die zuletzt gestartete Konfiguration nimmt. Die l
 erneut deployen: `cp -R /var/lib/nehemia/gesund/. /var/lib/nehemia/stack/`
 
 **Migration scheitert an Testdaten (nur bis zum Livegang):** Die alte Version läuft weiter. Auf dem Server
-`nehemia-datenbank-zuruecksetzen` als root ausführen und mit `nehemia` bestätigen. Das leert nur die Datenbank von
+`sudo nehemia-datenbank-zuruecksetzen` ausführen und mit `nehemia` bestätigen. Das leert nur die Datenbank von
 Nehemia, Keycloak bleibt. Danach das Deployment neu starten. Das Skript entfällt vor dem Livegang.
 
 ## Dump einspielen
 
 Die Dumps liegen unter `/var/backups/nehemia/deployment/<Zeitpunkt in UTC>/`. Es wird alles ersetzt, was seit dem Dump
-dazukam. In einer root-Shell mit der Funktion `nehemia`:
+dazukam. In einer Root-Shell mit der Funktion `nehemia`:
 
 ```bash
 dump=/var/backups/nehemia/deployment/<Zeitpunkt>
 nehemia stop web api keycloak
 for db in nehemia keycloak; do
     nehemia exec -T db psql --username=postgres --dbname=postgres --set=ON_ERROR_STOP=1 \
-        -c "DROP DATABASE $db WITH (FORCE)" -c "CREATE DATABASE $db OWNER $db" \
+        -c "DROP DATABASE IF EXISTS $db WITH (FORCE)" -c "CREATE DATABASE $db OWNER $db" \
         -c "REVOKE CONNECT ON DATABASE $db FROM PUBLIC" </dev/null
     nehemia exec -T db pg_restore --username=postgres --dbname="$db" --exit-on-error < "$dump/$db.dump"
 done
@@ -216,7 +302,7 @@ Soll nur eine Datenbank zurück, die Schleife nur über diese laufen lassen.
 
 `keycloak/nehemia-realm.json` wird nur importiert, solange es den Realm noch nicht gibt. Änderungen deshalb zuerst in der
 Admin-Konsole machen (SSH-Tunnel wie oben), danach in `betrieb/keycloak/nehemia-realm.json` per PR nachtragen, ohne
-Nutzer und mit Platzhaltern wie `${NEHEMIA_HOST}` statt fester Werte und Secrets. Betrifft die Änderung auch die
+Konten und mit Platzhaltern wie `${NEHEMIA_HOST}` statt fester Werte und Secrets. Betrifft die Änderung auch die
 Entwicklung, gehört sie ebenso in `keycloak/nehemia-realm.json`.
 
 ## Große Postgres-Version anheben

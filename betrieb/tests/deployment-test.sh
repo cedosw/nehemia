@@ -51,7 +51,11 @@ ausgabe_enthaelt() { grep -qF -- "$1" "$tmp/ausgabe"; }
 ausfuehren() { "$@" >"$tmp/ausgabe" 2>&1; }
 deployen() { ausfuehren "$deploy" "$1" </dev/null; }
 
-# Baut die drei Images einer Version. $2: gesund|krank, $3: Stand von Keycloak, $4: Stand von Postgres
+image_aus_compose() { sed -n "s/^ *image: \($1:[^ ]*\)$/\1/p" "$betrieb/compose.yml"; }
+caddy_image=$(image_aus_compose caddy)
+postgres_image=$(image_aus_compose postgres)
+
+# $2: gesund|krank, $3: Stand von Keycloak, $4: Stand von Postgres
 version_bauen() {
     local version=$1 zustand=$2 keycloak=${3:-1} postgres=${4:-1} kontext=$tmp/bau teil
     versionen+=("$version")
@@ -65,7 +69,7 @@ x-gesundheit: &gesundheit
   retries: 3
 services:
   caddy:
-    image: caddy:2.11.2-alpine
+    image: $caddy_image
     volumes: ["./caddy:/etc/caddy:ro"]
   api:
     image: ghcr.io/cedosw/nehemia-api:\${NEHEMIA_VERSION:?}
@@ -125,28 +129,57 @@ mkdir "$tmp/bin"
 cat >"$tmp/bin/gh" <<'GH'
 #!/usr/bin/env bash
 case $2 in
-    */api.yml/*) printf '%s' "$API_LAEUFE" ;;
-    */ts.yml/*) printf '%s' "$TS_LAEUFE" ;;
+    */api.yml/*) laeufe=$API_LAEUFE ;;
+    */ts.yml/*) laeufe=$TS_LAEUFE ;;
 esac
+[[ $laeufe != fehler ]] || exit 1
+if [[ $2 == *head_sha=* ]]; then
+    grep "^${2##*head_sha=} " <<<"$laeufe"
+else
+    printf '%s' "$laeufe"
+fi
 GH
 chmod +x "$tmp/bin/gh"
-freigeben() {
-    API_LAEUFE=$1 TS_LAEUFE=$2 PATH=$tmp/bin:$PATH GITHUB_REPOSITORY=test/test PAUSE_SEKUNDEN=0 VERSUCHE=2 \
-        ausfuehren "$pruefungen" "$gueltig"
+
+git init --quiet --initial-branch=main "$tmp/repo"
+commit_anlegen() {
+    git -C "$tmp/repo" -c user.name=test -c user.email=test@example.org -c commit.gpgsign=false \
+        commit --quiet --allow-empty --no-verify --message="$1"
+    git -C "$tmp/repo" rev-parse HEAD
 }
-pruefe "gibt zwei grüne Prüfungen frei" freigeben "completed success" "completed success"
-pruefe "gibt ohne Läufe frei (Pfadfilter)" freigeben "" ""
-pruefe "sperrt bei roter api" scheitert freigeben "completed failure" "completed success"
-pruefe "sperrt bei rotem ts" scheitert freigeben "" "completed failure"
-pruefe "sperrt bei abgebrochener Prüfung" scheitert freigeben "completed cancelled" ""
-pruefe "sperrt, wenn eine Prüfung nicht fertig wird" scheitert freigeben "in_progress null" ""
+vorfahr=$(commit_anlegen vorfahr)
+stand=$(commit_anlegen stand)
+nachfahr=$(commit_anlegen nachfahr)
+
+freigeben() {
+    local commit=${3:-$stand}
+    (cd "$tmp/repo" && API_LAEUFE=$1 TS_LAEUFE=$2 PATH=$tmp/bin:$PATH GITHUB_REPOSITORY=test/test \
+        PAUSE_SEKUNDEN=0 VERSUCHE=2 ausfuehren "$pruefungen" "$commit")
+}
+gruen="$stand completed success"
+rot="$stand completed failure"
+pruefe "gibt zwei grüne Prüfungen frei" freigeben "$gruen" "$gruen"
+pruefe "gibt ohne jeden Lauf frei (Pfadfilter)" freigeben "" ""
+pruefe "sperrt bei roter api" scheitert freigeben "$rot" "$gruen"
+pruefe "sperrt bei rotem ts" scheitert freigeben "" "$rot"
+pruefe "sperrt bei abgebrochener Prüfung" scheitert freigeben "$stand completed cancelled" ""
+pruefe "sperrt, wenn eine Prüfung nicht fertig wird" scheitert freigeben "$stand in_progress null" ""
+pruefe "sperrt bei rotem Vorfahr ohne eigenen Lauf" scheitert freigeben "$vorfahr completed failure" ""
+pruefe "gibt bei grünem Vorfahr frei" freigeben "$vorfahr completed success" ""
+pruefe "der eigene Lauf geht dem roten Vorfahr vor" freigeben "$gruen"$'\n'"$vorfahr completed failure" ""
+pruefe "der laufende eigene Lauf wird nicht durch den grünen Vorfahr ersetzt" \
+    scheitert freigeben "$stand in_progress null"$'\n'"$vorfahr completed success" ""
+pruefe "ein roter jüngerer Nachfahr sperrt die ältere Version nicht" \
+    freigeben "$nachfahr completed failure"$'\n'"$gruen" ""
+pruefe "sperrt, wenn die Läufe nicht abrufbar sind" scheitert freigeben fehler ""
+pruefe "sperrt bei unbekanntem Commit" scheitert freigeben "" "" "$(printf '%040d' 1)"
 
 echo "== Lokaler Stack"
 docker pull --quiet busybox:1.37 >/dev/null
-docker pull --quiet postgres:18.2 >/dev/null
+docker pull --quiet "$postgres_image" >/dev/null
 for stand in 1 2; do
     docker tag busybox:1.37 "nehemia-deploytest/keycloak:$stand"
-    docker tag postgres:18.2 "nehemia-deploytest/postgres:$stand"
+    docker tag "$postgres_image" "nehemia-deploytest/postgres:$stand"
 done
 touch "$NEHEMIA_UMGEBUNGSDATEI"
 
@@ -168,10 +201,13 @@ pruefe "die Caddy geladen hat" \
 
 echo "== Fünf Dumps nach sechs Deployments"
 rm -rf "${NEHEMIA_SICHERUNGSVERZEICHNIS:?}"
+mkdir -p "$NEHEMIA_SICHERUNGSVERZEICHNIS/20000101T000000.000000000Z.unvollstaendig"
 for nummer in 4 5 6 7 8 9; do
     version_bauen "$(version $nummer)" gesund
     pruefe "Deployment von Version $nummer" deployen "$(version $nummer)"
 done
+pruefe "die abgebrochene Sicherung ist weg" \
+    test -z "$(find "$NEHEMIA_SICHERUNGSVERZEICHNIS" -name '*.unvollstaendig')"
 pruefe "es liegen fünf Sicherungen da" test "$(anzahl_sicherungen)" -eq 5
 pruefe "jede mit beiden Datenbanken" \
     test "$(find "$NEHEMIA_SICHERUNGSVERZEICHNIS" -name nehemia.dump -size +0 | wc -l) $(find "$NEHEMIA_SICHERUNGSVERZEICHNIS" -name keycloak.dump -size +0 | wc -l)" = "5 5"
@@ -185,6 +221,11 @@ pruefe "die Tabelle ist noch da" test "$(sql nehemia "select to_regclass('probe'
 pruefe "mit Bestätigung läuft das Zurücksetzen" zuruecksetzen_mit nehemia
 pruefe "die Datenbank von Nehemia ist leer" test -z "$(sql nehemia "select to_regclass('probe')")"
 pruefe "die von Keycloak bleibt" test "$(sql keycloak "select to_regclass('probe')")" = probe
+
+sql postgres "drop database nehemia with (force)" >/dev/null
+pruefe "läuft auch nach einem Abbruch zwischen Löschen und Anlegen" zuruecksetzen_mit nehemia
+pruefe "und legt die Datenbank wieder an" \
+    test "$(sql postgres "select datname from pg_database where datname = 'nehemia'")" = nehemia
 
 echo "== Kein Rückweg bei neuer Version von Keycloak oder Postgres"
 version_bauen "$(version 10)" krank 2 1

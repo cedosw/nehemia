@@ -86,6 +86,9 @@ datenbanken_sichern() {
     [[ -f $konfiguration/compose.yml ]] || konfiguration=$neue_konfiguration
     compose "$konfiguration" "$version" up --detach --no-build --wait --wait-timeout "$wartezeit" db
 
+    # Reste abgebrochener Sicherungen. Die Sperre schließt aus, dass gerade eine entsteht.
+    rm -rf "${sicherungsverzeichnis:?}"/*.unvollstaendig
+
     local sicherung datenbank
     sicherung=$sicherungsverzeichnis/$(date -u +%Y%m%dT%H%M%S.%NZ)
     mkdir "$sicherung.unvollstaendig"
