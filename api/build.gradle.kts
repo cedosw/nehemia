@@ -60,7 +60,6 @@ dependencies {
     implementation(libs.flyway.core)
     implementation(libs.flyway.postgres)
 
-    implementation(libs.minio)
     implementation(libs.angus.mail)
     implementation(libs.logback)
     implementation(libs.kotlinx.datetime)

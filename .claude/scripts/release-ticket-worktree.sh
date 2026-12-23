@@ -14,7 +14,7 @@ if [[ ! -d "$worktree" ]]; then
 fi
 
 branch=$(git -C "$worktree" symbolic-ref --quiet --short HEAD) || fail "im Worktree ist kein Branch ausgecheckt"
-[[ "$branch" =~ ^(api|web|docs)/$nr-[a-z0-9-]+$ ]] || fail "Branch '$branch' ist kein Ticket-Branch für #$nr"
+[[ "$branch" =~ ^(api|web|app|docs|betrieb)/$nr-[a-z0-9-]+$ ]] || fail "Branch '$branch' ist kein Ticket-Branch für #$nr"
 
 [[ -z "$(git -C "$worktree" status --porcelain)" ]] || fail "Worktree hat nicht committete Änderungen, erst committen und pushen"
 
