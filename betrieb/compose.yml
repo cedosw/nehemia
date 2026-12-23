@@ -22,7 +22,7 @@ services:
     environment:
       NEHEMIA_HOST: ${NEHEMIA_HOST:?}
     volumes:
-      # Das Verzeichnis statt der Datei, sonst sähe der Container nach einem Austausch durch Git weiter die alte Fassung.
+      # Das Verzeichnis statt der Datei, sonst sähe der Container nach einem Austausch der Datei weiter die alte Fassung.
       - ./caddy:/etc/caddy:ro
       - caddy_data:/data
       - caddy_config:/config
