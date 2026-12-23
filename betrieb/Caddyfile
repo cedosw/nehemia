@@ -1,0 +1,37 @@
+{
+	admin off
+}
+
+{$NEHEMIA_HOST} {
+	route {
+		# Nur /api/v1, denn /api/auth gehört der Web-App (Auth.js).
+		@api path /api/v1 /api/v1/*
+		handle @api {
+			reverse_proxy api:8000
+		}
+
+		# Keycloak und Caddy lesen solche Pfade unterschiedlich, damit ließe sich die Freigabe unten umgehen.
+		@keycloakVerschleiert {
+			path /auth /auth/*
+			expression {http.request.orig_uri}.matches("^[^?]*([;%]|//|/[.][.]?(/|[?]|$))")
+		}
+		handle @keycloakVerschleiert {
+			respond 404
+		}
+
+		# Freigabeliste: Admin-Konsole, Realm master und alles Weitere bleiben gesperrt.
+		@keycloakOeffentlich path /auth/realms/nehemia/* /auth/resources/*
+		handle @keycloakOeffentlich {
+			reverse_proxy keycloak:8080
+		}
+
+		@keycloakGesperrt path /auth /auth/*
+		handle @keycloakGesperrt {
+			respond 404
+		}
+
+		handle {
+			reverse_proxy web:3000
+		}
+	}
+}

@@ -1,0 +1,41 @@
+# Nur für den Test auf dem eigenen Rechner: Für lokale Hostnamen stellt Caddy Zertifikate einer eigenen CA aus,
+# der API und Web-App erst vertrauen müssen. Auf dem Server nicht verwenden.
+services:
+  lokale-ca:
+    image: ghcr.io/cedosw/nehemia-api:${NEHEMIA_VERSION:?}
+    user: root
+    entrypoint:
+      - bash
+      - -ec
+      - |
+        until [ -f /data/caddy/pki/authorities/local/root.crt ]; do sleep 1; done
+        cp /data/caddy/pki/authorities/local/root.crt /lokale-ca/root.crt
+        cp "$$JAVA_HOME/lib/security/cacerts" /lokale-ca/cacerts
+        keytool -importcert -noprompt -alias caddy-lokal -file /lokale-ca/root.crt -keystore /lokale-ca/cacerts -storepass changeit
+        chmod 644 /lokale-ca/root.crt /lokale-ca/cacerts
+    volumes:
+      - caddy_data:/data:ro
+      - lokale_ca:/lokale-ca
+    depends_on:
+      - caddy
+
+  web:
+    environment:
+      NODE_EXTRA_CA_CERTS: /lokale-ca/root.crt
+    volumes:
+      - lokale_ca:/lokale-ca:ro
+    depends_on:
+      lokale-ca:
+        condition: service_completed_successfully
+
+  api:
+    environment:
+      JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/lokale-ca/cacerts
+    volumes:
+      - lokale_ca:/lokale-ca:ro
+    depends_on:
+      lokale-ca:
+        condition: service_completed_successfully
+
+volumes:
+  lokale_ca:

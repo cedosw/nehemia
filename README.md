@@ -7,6 +7,7 @@ Gemeindeverwaltung der FeG Saarbrücken.
 | API (Kotlin, Ktor) | `api/` | `cd api && ./gradlew check` |
 | Web-App (Next.js) | `apps/web/` | `pnpm turbo run check-types lint test --filter=web` |
 | Geteilte TS-Konfiguration | `packages/` | |
+| Betrieb (Images, Compose, Caddy) | `betrieb/`, `api/Dockerfile`, `apps/web/Dockerfile` | `docker compose -f betrieb/compose.yml config` |
 
 ## Lokal starten
 
@@ -24,6 +25,29 @@ gebunden ist. Der Realm-Import (`--import-realm`) überschreibt einen vorhandene
 am laufenden Keycloak einträgt, bleiben bestehen. In `keycloak/nehemia-realm.json` steht nur `http://localhost:3000`.
 
 Begriffe: `CONTEXT.md`. Entscheidungen: `docs/adr/`. Arbeitsablauf mit Claude Code: `docs/agents/issue-tracker.md`.
+
+## Produktion
+
+`betrieb/compose.yml` startet Nehemia aus Images unter einem Host: Caddy (TLS), Web-App unter `/`, API unter `/api/v1`,
+Keycloak unter `/auth`, dazu ein Postgres mit den Datenbanken `nehemia` und `keycloak`. Alle Einstellungen stehen in
+`betrieb/.env`, die Vorlage mit Hinweisen ist `betrieb/.env.example`.
+
+```bash
+cd betrieb
+cp .env.example .env        # ausfüllen
+docker compose build        # API und Web-App
+docker compose up -d --wait
+```
+
+Der Realm aus `betrieb/keycloak/nehemia-realm.json` wird nur importiert, solange es ihn noch nicht gibt. Spätere
+Änderungen macht man in der Admin-Konsole und trägt sie in der Datei nach. Die Admin-Konsole ist nur über Port 8181 auf
+dem Server selbst erreichbar: `ssh -L 8181:localhost:8181 <server>`, dann http://localhost:8181/auth/admin/. Konten legt
+man dort im Realm `nehemia` an, mit bestätigter E-Mail-Adresse („Email verified“).
+
+Test auf dem eigenen Rechner: in `.env` `NEHEMIA_HOST=nehemia.internal` und
+`COMPOSE_FILE=compose.yml:compose.lokal.yml` setzen und `127.0.0.1 nehemia.internal` in `/etc/hosts` eintragen. Caddy
+stellt dann ein Zertifikat seiner eigenen CA aus, dem der Browser erst nach Bestätigung vertraut. Die Ports 80, 443 und
+8181 müssen frei sein.
 
 ## Anmeldung (Keycloak)
 
