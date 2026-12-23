@@ -1,0 +1,109 @@
+name: deployment
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Vollständige Kennung eines Commits auf main, dessen Images deployed werden"
+        required: true
+        type: string
+
+permissions: {}
+
+env:
+  VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.sha }}
+
+jobs:
+  bauen:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - teil: api
+            kontext: api
+            dockerfile: api/Dockerfile
+          - teil: web
+            kontext: .
+            dockerfile: apps/web/Dockerfile
+          - teil: betrieb
+            kontext: betrieb
+            dockerfile: betrieb/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.kontext }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ghcr.io/cedosw/nehemia-${{ matrix.teil }}:${{ env.VERSION }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.teil }}
+          cache-to: type=gha,scope=${{ matrix.teil }},mode=max
+
+  freigabe:
+    needs: bauen
+    # Zum Livegang (#123) die Zeile mit 'push' entfernen, dann wird nur noch von Hand deployed.
+    if: |
+      !cancelled() && (
+        (github.event_name == 'push' && needs.bauen.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && needs.bauen.result == 'skipped')
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prüfungen api und ts abwarten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: betrieb/ci/pruefungen-abwarten.sh "$VERSION"
+
+  deployment:
+    needs: freigabe
+    # Ohne !cancelled() überspringt GitHub den Job, sobald weiter vorne einer übersprungen wurde (bauen beim Start von Hand).
+    if: ${{ !cancelled() && needs.freigabe.result == 'success' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deployment
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      # Sonst könnte ein langsamer Lauf eines älteren Merges eine neuere Version wieder ablösen.
+      - name: Überholten Stand erkennen
+        id: stand
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          neuester=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ $GITHUB_EVENT_NAME == push && $neuester != "$VERSION" ]]; then
+            echo "::notice::main steht inzwischen auf $neuester, dessen Lauf deployt."
+            echo "ueberholt=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Auf dem Server deployen
+        if: steps.stand.outputs.ueberholt != 'true'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deployment)
+          printf '%s %s\n' "$DEPLOY_HOST" "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
+          printf '%s\n' "$REGISTRY_TOKEN" | ssh -i ~/.ssh/deployment -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 "deploy@$DEPLOY_HOST" "$VERSION"

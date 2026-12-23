@@ -1,0 +1,16 @@
+name: betrieb
+
+on:
+  push:
+    branches: [main]
+    paths: ["betrieb/**", ".github/workflows/betrieb.yml", ".github/workflows/deployment.yml"]
+  pull_request:
+    paths: ["betrieb/**", ".github/workflows/betrieb.yml", ".github/workflows/deployment.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck betrieb/server/*.sh betrieb/ci/*.sh betrieb/tests/*.sh
+      - run: betrieb/tests/deployment-test.sh

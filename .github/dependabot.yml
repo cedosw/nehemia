@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    directory: /betrieb
+    schedule:
+      interval: monthly
+    ignore:
+      # Eine große Postgres-Version braucht Handarbeit (betrieb/ANLEITUNG.md).
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker
+    directories: [/api, /apps/web]
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
