@@ -58,7 +58,7 @@ class PostgresDatabaseFactory :
                 it.isValid(PING_TIMEOUT_SECONDS)
             }
         } catch (exception: SQLException) {
-            logger.warn("Die Datenbank antwortet nicht.", exception)
+            logger.warn("Database does not answer.", exception)
             false
         }
     }

@@ -101,6 +101,7 @@ Betrifft ein Wunsch auch Doku oder Begriffe, etwa eine Umbenennung, ziehst du ih
   - **`api`:** Jedes Akzeptanzkriterium ist ein Integrationstest über HTTP (`…IntegrationTest`, erbt von `BaseTest`). Reine Logik bekommt Unit-Tests. Assertions nur mit Strikt.
   - **`web`:** Jedes Akzeptanzkriterium, das ohne Browser prüfbar ist, ist ein Vitest-Test mit React Testing Library, die API kommt über MSW. `vi.mock` nur für Module, die in jsdom nicht laufen. Was nur im Browser prüfbar ist (Login, Layout bei verschiedenen Breiten), wird ein Punkt der Browser-Checkliste im PR.
   - **`app`:** Jedes Akzeptanzkriterium, das ohne Gerät prüfbar ist, ist ein Jest-Test mit React Native Testing Library, die API kommt über `fakeApi`. Was nur auf dem Gerät prüfbar ist (Development Build, Kamera, Universal Links, Push), wird ein Punkt der Checkliste im PR.
+  - **`betrieb`:** Jedes Akzeptanzkriterium wird durch Ausführen geprüft, z. B. Image bauen und starten, Skript in einem Wegwerf-Repo laufen lassen. Befehl und Ergebnis stehen als Nachweis im PR. Was nur auf dem Server prüfbar ist, wird ein Punkt der Checkliste im PR.
 - Nach dem **ersten Commit** pushen und einen Draft-PR öffnen, damit die Arbeit sichtbar und übergebbar ist (zwei getrennte Aufrufe):
   ```bash
   .claude/scripts/push-ticket-branch.sh <nr>
@@ -120,6 +121,7 @@ Betrifft ein Wunsch auch Doku oder Begriffe, etwa eine Umbenennung, ziehst du ih
 3. Lokal nur schnell und gezielt prüfen, wenn alle Änderungen gemacht sind. Den vollen Lauf mit allen Integrationstests macht die CI (Punkt 6), nicht du.
    - **`api`:** Hast du Routen, Request- oder Model-Typen geändert, zuerst `cd api && ./gradlew exportOpenApi` und `api/openapi.json` mit committen. Dann `cd api && ./gradlew spotlessApply && ./gradlew verify` (Format, detekt, Architektur, Unit-Tests, ohne Docker), dazu nur die Integrationstests, die du angelegt hast oder deren Code du berührt hast (bei Routenänderungen auch `*OpenApiSpecIntegrationTest`): `./gradlew integrationTest --tests '*PersonControllerIntegrationTest'`. Kein `./gradlew check` und nicht alle Integrationstests.
    - **`web`** und **`app`**: `pnpm install --frozen-lockfile && pnpm turbo run check-types lint test --filter=<paket>` für die berührten Pakete.
+   - **`betrieb`**: `docker compose config` für geänderte Compose-Dateien, `bash -n` für geänderte Skripte, geänderte Images bauen. Ist auch Code unter `api/`, `apps/` oder `packages/` berührt, gilt zusätzlich die Prüfung des jeweiligen Bereichs.
    - Prüfbefehle nie in eine Pipe (`| tail`, `| grep`) oder mit `-q` verkürzen: Der Exit-Code wäre dann der des letzten Befehls in der Pipe. Grün ist nur, was mit Exit 0 und `BUILD SUCCESSFUL` endet. Für lange Läufe die Ausgabe per `> datei 2>&1` umleiten und danach Exit-Code und Ende der Datei lesen.
    - Wiederhole die Prüfung nur, wenn sich danach Code geändert hat, nicht für Doku, PR-Texte oder Kommentare.
 4. Pushen: `.claude/scripts/push-ticket-branch.sh <nr>`.
