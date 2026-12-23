@@ -92,7 +92,7 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.4.7
+    image: quay.io/keycloak/keycloak:26.8.4-1
     command: start --import-realm
     ports:
       # Nur für die Admin-Konsole per SSH-Tunnel.
