@@ -7,7 +7,7 @@ Gemeindeverwaltung der FeG Saarbrücken.
 | API (Kotlin, Ktor) | `api/` | `cd api && ./gradlew check` |
 | Web-App (Next.js) | `apps/web/` | `pnpm turbo run check-types lint test --filter=web` |
 | Geteilte TS-Konfiguration | `packages/` | |
-| Betrieb (Images, Compose, Caddy) | `betrieb/`, `api/Dockerfile`, `apps/web/Dockerfile` | `cd betrieb && docker compose config` (mit `.env`) |
+| Betrieb (Images, Compose, Caddy) | `betrieb/`, `api/Dockerfile`, `apps/web/Dockerfile` | `cd betrieb && docker compose config` (mit `.env`), `betrieb/tests/deployment-test.sh` (mit Docker) |
 
 ## Lokal starten
 
@@ -27,6 +27,9 @@ am laufenden Keycloak einträgt, bleiben bestehen. In `keycloak/nehemia-realm.js
 Begriffe: `CONTEXT.md`. Entscheidungen: `docs/adr/`. Arbeitsablauf mit Claude Code: `docs/agents/issue-tracker.md`.
 
 ## Produktion
+
+Jeder Merge auf main baut die Images und deployt sie über GitHub Actions auf den Server. Einrichtung, Deployment,
+Rückweg, Dumps einspielen und Upgrades stehen in `betrieb/ANLEITUNG.md`.
 
 `betrieb/compose.yml` startet Nehemia aus Images unter einem Host: Caddy (TLS), Web-App unter `/`, API unter `/api/v1`,
 Keycloak unter `/auth`, dazu ein Postgres mit den Datenbanken `nehemia` und `keycloak`. Alle Einstellungen stehen in

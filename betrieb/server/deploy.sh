@@ -142,11 +142,11 @@ als_gesund_merken() {
     mv "$zuletzt_gesund.neu" "$zuletzt_gesund"
 }
 
-# Behält die Images der neuen und der vorigen Version, sonst läuft die Platte voll.
+# Behält die Images der neuen und der vorigen Version, sonst läuft die Platte voll. Von Hand vergebene Tags bleiben.
 alte_images_entfernen() {
     local image
     while IFS= read -r image; do
-        [[ $image == "$IMAGE_PRAEFIX"-* ]] || continue
+        [[ $image == "$IMAGE_PRAEFIX"-* && ${image##*:} =~ ^[0-9a-f]{40}$ ]] || continue
         [[ ${image##*:} == "$version" || ${image##*:} == "$vorige_version" ]] && continue
         docker image rm "$image" >/dev/null 2>&1 || true
     done < <(docker image ls --format '{{.Repository}}:{{.Tag}}')
