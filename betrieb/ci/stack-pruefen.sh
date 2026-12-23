@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Startet den echten Stack aus compose.yml und compose.lokal.yml mit erzeugten Werten und prüft ihn über Caddy.
+# Startet den echten Stack aus compose.yml, compose.lokal.yml und ci/compose.pruefung.yml mit erzeugten Werten und
+# prüft ihn über Caddy.
 # Aufruf: stack-pruefen.sh <tag>, die Images von API und Web-App müssen unter diesem Tag vorhanden sein.
 # Die Ports 18443 und 8181 müssen frei sein.
 set -euo pipefail
@@ -14,6 +15,7 @@ zufall() { openssl rand -hex 32; }
 cat >"$tmp/nehemia.env" <<ENV
 NEHEMIA_HOST=$host
 NEHEMIA_VERSION=$version
+PRUEFUNG_HTTPS_PORT=$https_port
 POSTGRES_PASSWORD=$(zufall)
 NEHEMIA_DB_PASSWORD=$(zufall)
 KEYCLOAK_DB_PASSWORD=$(zufall)
