@@ -2,8 +2,8 @@
 
 Nehemia läuft auf einem Server mit Docker. GitHub Actions baut bei jedem Merge auf main drei private Images
 (`ghcr.io/cedosw/nehemia-api`, `-web` und `-betrieb`), jeweils mit dem Commit als Version. `-betrieb` enthält
-`compose.yml`, Caddy-Konfiguration, Realm-Datei, das Skript, das die Datenbanken anlegt, und zum Vergleich die Skripte aus
-`server/`.
+`compose.yml`, Caddy-Konfiguration, Realm-Datei, das Skript, das die Datenbanken anlegt, und zum Vergleich mit den installierten die
+Skripte aus `server/`.
 
 | Auf dem Server | Inhalt |
 |---|---|
@@ -256,7 +256,8 @@ Dann http://localhost:8181/auth/admin/ öffnen und mit `KEYCLOAK_ADMIN_USERNAME`
 
 Bis zum Livegang deployt jeder Merge auf main von selbst, sobald die Prüfungen `api`, `ts` und `betrieb` grün sind. Je Prüfung
 zählt der jüngste Lauf auf main bis zu diesem Commit, denn ein Merge, den der Pfadfilter ausschließt, enthält den zuletzt
-geprüften Code. Lief eine Prüfung bis dahin nie, steht sie nicht im Weg. Von Hand geht es jederzeit über Actions,
+geprüften Code. Für `betrieb` gilt das nur für die Konfiguration und den Bau der Images: Den Stack startet die Prüfung
+nicht bei jeder Änderung am Code von API und Web-App. Lief eine Prüfung bis dahin nie, steht sie nicht im Weg. Von Hand geht es jederzeit über Actions,
 „deployment“, „Run workflow“ mit der Kennung eines Commits, auch für eine ältere Version. Es läuft immer nur ein
 Deployment. Ein Start von Hand, der noch wartet, wird durch einen neuen Merge abgebrochen und lässt sich danach
 wiederholen.
@@ -302,12 +303,14 @@ um). Dann in der Root-Shell die alte Version mit der Übersteuerung deployen:
 Token mit dem Recht `read:packages`:
 `/usr/local/sbin/nehemia-deploy --aeltere-version-erlauben <commit> < token-datei`, die Datei danach löschen. Eine ältere
 große Postgres-Version kann die vorhandenen Daten gar nicht lesen, dann gelten die Schritte aus „Große Postgres-Version
-anheben“ in umgekehrter Richtung.
+anheben“ in umgekehrter Richtung. Dabei ersetzt der Aufruf mit Übersteuerung das Deployment über den Workflow, denn den
+lehnt das Skript ab.
 
 **Postgres startet nach einem Abbruch nicht mehr:** Dann scheitert jedes weitere Deployment schon beim Sichern, auch ein
 Revert, weil das Skript dafür die zuletzt gestartete Konfiguration nimmt. Die letzte gesunde zurückkopieren und danach
 erneut deployen: `cp -R /var/lib/nehemia/gesund/. /var/lib/nehemia/stack/`. Damit vergisst das Skript, dass eine neuere
-Version gestartet wurde. Deshalb nur, wenn Keycloak nicht mit einer neueren Version gelaufen ist.
+Version gestartet wurde. Deshalb nur, wenn weder Keycloak noch Postgres
+in einer neueren Version mit den Daten gelaufen sind.
 
 **Migration scheitert an Testdaten (nur bis zum Livegang):** Die alte Version läuft weiter. Auf dem Server
 `sudo nehemia-datenbank-zuruecksetzen` ausführen und mit `nehemia` bestätigen. Das leert nur die Datenbank von
