@@ -96,6 +96,7 @@ testing {
                 testTask.configure {
                     shouldRunAfter(test)
                     inputs.file("openapi.json").withPropertyName("checkedInOpenApiSpec")
+                    inputs.file("../betrieb/compose.yml").withPropertyName("productionStack")
                 }
             }
         }

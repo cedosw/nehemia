@@ -8,8 +8,8 @@ import java.time.Duration
 
 object SingletonTestContainers {
     private val postgresImage: String by lazy {
-        val produktionsStack = File("../betrieb/compose.yml").readText()
-        checkNotNull(Regex("""image: (postgres:\S+)""").find(produktionsStack)).groupValues[1]
+        val productionStack = File("../betrieb/compose.yml").readText()
+        checkNotNull(Regex("""image: (postgres:\S+)""").find(productionStack)).groupValues[1]
     }
 
     val POSTGRES_DB: PostgreSQLContainer<*> by lazy { newPostgresContainer() }
