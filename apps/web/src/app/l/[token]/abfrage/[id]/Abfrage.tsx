@@ -172,7 +172,7 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
     return (
         <div className="space-y-4">
             <header className="space-y-1">
-                <h1 className="font-heading text-2xl">{request.title}</h1>
+                <h1 className="text-2xl">{request.title}</h1>
                 <p>
                     Wann kannst du im Bereich {request.ministryName} dabei sein? Frage von {plannerAsDativeObject}, bitte bis {formatDateWithWeekday(request.deadline)}.
                 </p>

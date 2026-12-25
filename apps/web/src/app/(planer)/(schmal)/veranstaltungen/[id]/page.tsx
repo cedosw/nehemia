@@ -12,7 +12,7 @@ export default async function VeranstaltungBearbeitenPage({ params }: PageProps<
     }
     return (
         <div className="space-y-4">
-            <h1 className="font-heading text-2xl">Veranstaltung bearbeiten</h1>
+            <h1 className="text-2xl">Veranstaltung bearbeiten</h1>
             <Veranstaltungsformular event={outcome.data} />
         </div>
     )

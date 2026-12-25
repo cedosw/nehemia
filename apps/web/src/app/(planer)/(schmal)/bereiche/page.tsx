@@ -9,7 +9,7 @@ export default async function BereichePage() {
     }
     return (
         <div className="space-y-4">
-            <h1 className="font-heading text-2xl">Bereiche und Rollen</h1>
+            <h1 className="text-2xl">Bereiche und Rollen</h1>
             <Bereichsverwaltung initialMinistries={outcome.data} />
         </div>
     )

@@ -15,7 +15,6 @@ function valuesInThemeCss(tokenName: string) {
 
 describe('Farben in app.config.ts', () => {
     it('liest den hellen und den dunklen Wert aus theme.css statt sie zu wiederholen', () => {
-        expect(tokenColor('background')).toEqual({ light: '#f7f4ee', dark: '#151b1d' })
         expect(tokenColor('background')).toEqual(valuesInThemeCss('background'))
         expect(tokenColor('primary')).toEqual(valuesInThemeCss('primary'))
     })

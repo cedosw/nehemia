@@ -18,14 +18,14 @@ export default async function AbfrageBearbeitenPage({ params }: PageProps<'/abfr
     if (request.data.closedAt) {
         return (
             <div className="space-y-4">
-                <h1 className="font-heading text-2xl">{request.data.title}</h1>
+                <h1 className="text-2xl">{request.data.title}</h1>
                 <p className="text-muted-foreground">Diese Abfrage ist abgeschlossen und lässt sich nicht mehr bearbeiten.</p>
             </div>
         )
     }
     return (
         <div className="space-y-4">
-            <h1 className="font-heading text-2xl">Abfrage bearbeiten</h1>
+            <h1 className="text-2xl">Abfrage bearbeiten</h1>
             <Abfrageformular request={request.data} events={events.data} today={todayInBerlin()} />
         </div>
     )

@@ -56,7 +56,7 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
     return (
         <div className="space-y-4" aria-busy={isPending}>
             <div className="flex flex-wrap items-center gap-3">
-                <h1 className="font-heading text-2xl">{showPast ? 'Vergangene Veranstaltungen' : 'Kommende Veranstaltungen'}</h1>
+                <h1 className="text-2xl">{showPast ? 'Vergangene Veranstaltungen' : 'Kommende Veranstaltungen'}</h1>
                 <Button className="ml-auto" nativeButton={false} render={<Link href="/veranstaltungen/neu" />}>
                     Veranstaltung anlegen
                 </Button>

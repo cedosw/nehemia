@@ -9,7 +9,7 @@ export default async function PersonAnlegenPage() {
     }
     return (
         <div className="space-y-4">
-            <h1 className="font-heading text-2xl">Person anlegen</h1>
+            <h1 className="text-2xl">Person anlegen</h1>
             <Personenformular ministries={outcome.data} />
         </div>
     )
