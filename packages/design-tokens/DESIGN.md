@@ -66,7 +66,7 @@ Fläche und Text gehören zusammen: `bg-verfuegbar-ja text-verfuegbar-ja-foregro
 ## Logo und Stadtmauer
 
 Die Geometrie steht einmal als Daten in `drawings.json` (`@repo/design-tokens/drawings`): `gate` (das Logo), `gateSmall`
-(16 bis 32 px, z. B. Favicon) und `cityWall`. Farben sind dort Token-Namen, keine Werte. Die Steine der Mauer werden
+(alleinstehende Icons von 16 bis 32 px, z. B. Favicon) und `cityWall`. Im Schriftzug steht auch klein das neunteilige `gate`. Farben sind dort Token-Namen, keine Werte. Die Steine der Mauer werden
 nach links unten durchsichtig, rechts oben sind sie deckend. In der Aussparung (`gateOpening`) steht das Tor, seine
 Steine in `tor` statt `primary`, der Schlussstein bleibt `schlussstein`. Die Mauer ist Schmuck und für Screenreader
 verborgen.

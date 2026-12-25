@@ -1,6 +1,7 @@
 import drawings from '@repo/design-tokens/drawings'
 import { View } from 'react-native'
 import Svg, { Defs, G, Mask } from 'react-native-svg'
+import { drawingFillClass } from '@/components/ui/drawingFill'
 import { GateStones } from '@/components/ui/gateStones'
 import { OpeningMask } from '@/components/ui/openingMask'
 import { FillRect } from '@/components/ui/tokenSvg'
@@ -21,11 +22,11 @@ export function CityWall({ width, height }: { width: number; height: number }) {
                 </Defs>
                 <G mask={`url(#${maskId})`}>
                     {stones.map(({ x, y, opacity }) => (
-                        <FillRect key={`${x} ${y}`} x={x} y={y} width={stone.width} height={stone.height} rx={stone.radius} fillOpacity={opacity} className="fill-mauer" />
+                        <FillRect key={`${x} ${y}`} x={x} y={y} width={stone.width} height={stone.height} rx={stone.radius} fillOpacity={opacity} className={drawingFillClass(stone.color)} />
                     ))}
                 </G>
                 <G transform={gate.transform} opacity={gate.opacity}>
-                    <GateStones stoneColor={gate.color as 'tor'} />
+                    <GateStones stoneColor={gate.color} />
                 </G>
             </Svg>
         </View>
