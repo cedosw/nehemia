@@ -246,7 +246,9 @@ class PersonPermissionIntegrationTest : BaseTest() {
         val person = createPerson(email)
         val ministry = createMinistry()
         httpClient.put(permissionsOf(person)) { setBody(administration(ministry)) }
-        httpClient.post(PersonalLinks(createPerson(email).id))
+        httpClient.post(PersonalLinks(createPerson(email).id)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
 
         httpClient.put(permissionsOf(person)) { setBody(planning(ministry)) }.apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
@@ -288,6 +290,82 @@ class PersonPermissionIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldKeepEmailAddressOfUserFromPersonalLinkWhenGrantIsRejected() = testApp {
+        val formerEmail = randomEmail()
+        val takenEmail = randomEmail()
+        httpClient.put(permissionsOf(createPerson(takenEmail))) { setBody(administration()) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+        val person = createPerson(formerEmail)
+        httpClient.post(PersonalLinks(person.id)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+        updateEmail(person, takenEmail)
+
+        httpClient.put(permissionsOf(person)) { setBody(administration()) }.apply {
+            expectProblem(HttpStatusCode.Conflict, ProblemCode.EMAIL_ADRESSE_VERGEBEN)
+        }
+
+        expectThat(permissions(person)) {
+            get { user }.isNotNull().get { email }.isEqualTo(formerEmail)
+            get { managesNehemia }.isFalse()
+        }
+    }
+
+    @Test
+    fun shouldNotReportPersonSharingTheSetupEmailAddressAsAdminBySetup() = testApp {
+        httpClient.get(Persons()).apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
+        val relative = createPerson(TestTokens.ADMIN_EMAIL)
+
+        expectThat(permissions(relative).isAdminBySetup).isFalse()
+    }
+
+    @Test
+    fun shouldDropPermissionsWhenUserIsArchived() = testApp {
+        val email = randomEmail()
+        val person = createPerson(email)
+        val ministry = createMinistry()
+        httpClient.put(permissionsOf(person)) { setBody(administration(ministry)) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+        val token = TestTokens.tokenFor(Uuid.random(), email)
+        httpClientWithToken(token).get(permissionsOf(person)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+        val user = checkNotNull(permissions(person).user)
+
+        changeStatus(user, UserStatus.ARCHIVED)
+        changeStatus(user, UserStatus.ACTIVE)
+
+        httpClientWithToken(token).get(Persons()).apply {
+            expectProblem(HttpStatusCode.Forbidden, ProblemCode.KEINE_BERECHTIGUNG)
+        }
+        expectThat(permissions(person)) {
+            get { managesNehemia }.isFalse()
+            get { plannableMinistryIds }.isEmpty()
+            get { this.user }.isNotNull().get { keycloakId }.isNull()
+        }
+    }
+
+    @Test
+    fun shouldKeepPermissionsWhenUserIsLocked() = testApp {
+        val email = randomEmail()
+        val person = createPerson(email)
+        val ministry = createMinistry()
+        httpClient.put(permissionsOf(person)) { setBody(administration(ministry)) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+        val user = checkNotNull(permissions(person).user)
+
+        changeStatus(user, UserStatus.LOCKED)
+
+        expectThat(permissions(person)) {
+            get { managesNehemia }.isTrue()
+            get { plannableMinistryIds }.containsExactly(ministry.id)
+        }
+    }
+
+    @Test
     fun shouldRejectUnknownMinistryAndUnknownPerson() = testApp {
         val person = createPerson(randomEmail())
 
@@ -321,8 +399,17 @@ class PersonPermissionIntegrationTest : BaseTest() {
     private fun ApplicationTestBuilder.accountClient(email: String): HttpClient =
         httpClientWithToken(TestTokens.tokenFor(Uuid.random(), email))
 
-    private suspend fun ApplicationTestBuilder.permissions(person: PersonModel): PersonPermissionsModel =
-        httpClient.get(permissionsOf(person)).body()
+    private suspend fun ApplicationTestBuilder.permissions(person: PersonModel): PersonPermissionsModel {
+        val response = httpClient.get(permissionsOf(person))
+        expectThat(response.status).isEqualTo(HttpStatusCode.OK)
+        return response.body()
+    }
+
+    private suspend fun ApplicationTestBuilder.changeStatus(user: UserModel, status: UserStatus) {
+        httpClient.put(Users.User(user.id, Users())) {
+            setBody(UserRequest(personId = user.personId, email = user.email, status = status))
+        }.apply { expectThat(this.status).isEqualTo(HttpStatusCode.OK) }
+    }
 
     private suspend fun ApplicationTestBuilder.createPerson(email: String?): PersonModel =
         httpClient.post(Persons()) { setBody(personRequest(email)) }.body()

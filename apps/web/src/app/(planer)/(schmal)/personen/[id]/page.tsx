@@ -47,13 +47,16 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
         return <ApiFehler failure={permissionsOutcome.failure} />
     }
     const person = personOutcome.data
+    // Die Abschnitte halten ihre Daten im State: Erst ein neuer key zeigt, was Archivieren widerrufen oder ein neuer Link angelegt hat.
+    const linkStateKey = linkOutcome.ok ? 'link' : 'ohne-link'
+    const devicesStateKey = devicesOutcome.data.map((device) => device.id).join()
     return (
         <div className="space-y-8">
             <h1 className="font-heading text-2xl">{fullName(person)}</h1>
             <Personenformular person={person} ministries={ministriesOutcome.data} />
             <Pausenabschnitt person={person} />
-            <Linkabschnitt key={linkOutcome.ok ? 'link' : 'ohne-link'} personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />
-            <Geraeteabschnitt key={devicesOutcome.data.map((device) => device.id).join()} personId={person.id} initialDevices={devicesOutcome.data} />
+            <Linkabschnitt key={linkStateKey} personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />
+            <Geraeteabschnitt key={devicesStateKey} personId={person.id} initialDevices={devicesOutcome.data} />
             {permissionsOutcome.data && (
                 <Zugangsabschnitt key={permissionsOutcome.data.user?.id ?? 'ohne-nutzer'} person={person} ministries={ministriesOutcome.data.map(({ ministry }) => ministry)} initialPermissions={permissionsOutcome.data} />
             )}

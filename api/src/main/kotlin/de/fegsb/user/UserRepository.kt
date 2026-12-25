@@ -79,7 +79,7 @@ class UserRepository(private val personRepository: PersonRepository) {
         val existingUser = findById(id) ?: throw EntityNotFoundException("User", id)
         requirePersonExists(userRequest.personId)
         val isBeingArchived = userRequest.status == UserStatus.ARCHIVED && existingUser.status != UserStatus.ARCHIVED
-        if (isBeingArchived) revokeAccessesAndDetachAccount(id)
+        if (isBeingArchived) revokeAccessesAndPermissions(id)
         val updatedRows = UserTable.update(
             where = { UserTable.id eq id },
         ) { mapRequestToStatement(it, userRequest) }
@@ -154,7 +154,7 @@ class UserRepository(private val personRepository: PersonRepository) {
     )
 }
 
-private fun revokeAccessesAndDetachAccount(userId: Uuid) {
+private fun revokeAccessesAndPermissions(userId: Uuid) {
     PersonalLinkTable.update(
         where = { (PersonalLinkTable.userId eq userId) and PersonalLinkTable.revokedAt.isNull() },
     ) { it[revokedAt] = CurrentDateTime }
@@ -162,6 +162,8 @@ private fun revokeAccessesAndDetachAccount(userId: Uuid) {
         where = { (BoundDeviceTable.userId eq userId) and BoundDeviceTable.revokedAt.isNull() },
     ) { it[revokedAt] = CurrentDateTime }
     UserTable.update(where = { UserTable.id eq userId }) { it[keycloakId] = null }
+    PlanningPermissionTable.deleteWhere { PlanningPermissionTable.userId eq userId }
+    AdministrationPermissionTable.deleteWhere { AdministrationPermissionTable.userId eq userId }
 }
 
 private fun requirePersonExists(personId: Uuid) {
