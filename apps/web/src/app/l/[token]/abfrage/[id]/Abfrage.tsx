@@ -47,7 +47,7 @@ function SaveNotice({ status }: { status: SaveStatus | undefined }) {
     return (
         <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
             <span>Nicht gespeichert: {status.message}</span>
-            <Button type="button" variant="outline" className="h-11" onClick={status.retry}>
+            <Button type="button" variant="outline" onClick={status.retry}>
                 Erneut versuchen
             </Button>
         </div>
@@ -190,10 +190,10 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
                 <div className="space-y-2">
                     <p className="text-sm text-muted-foreground">Kannst du fast immer oder fast nie? Dann nur die Ausnahmen ändern.</p>
                     <div className="flex gap-2">
-                        <Button type="button" variant="secondary" className="h-11 flex-1" onClick={() => answerAll('YES')}>
+                        <Button type="button" variant="secondary" className="flex-1" onClick={() => answerAll('YES')}>
                             Alle auf Ja
                         </Button>
-                        <Button type="button" variant="secondary" className="h-11 flex-1" onClick={() => answerAll('NO')}>
+                        <Button type="button" variant="secondary" className="flex-1" onClick={() => answerAll('NO')}>
                             Alle auf Nein
                         </Button>
                     </div>
@@ -222,7 +222,7 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
                                         onChange={(changeEvent) => changeComment(event.eventId, changeEvent.target.value)}
                                     />
                                 ) : (
-                                    <Button type="button" variant="ghost" className="h-11 justify-start" onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
+                                    <Button type="button" variant="ghost" className="-mx-3 justify-start px-3" onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
                                         ＋ Anmerkung
                                     </Button>
                                 )}
