@@ -253,6 +253,18 @@ Dann http://localhost:8181/auth/admin/ öffnen und mit `KEYCLOAK_ADMIN_USERNAME`
    und unter Credentials ein Passwort setzen.
 3. Unter `https://<hostname>` anmelden.
 
+## Weiteren Kontozugang anlegen
+
+Für weitere Admins und Planer. Die Reihenfolge ist egal, gebunden wird das Konto bei der ersten Anmeldung.
+
+1. In der Web-App die Person mit ihrer E-Mail-Adresse anlegen, falls es sie noch nicht gibt.
+2. Auf der Seite der Person unter „Zugang“ „Nehemia verwalten“ oder „{Bereich} planen“ einschalten und speichern. Das
+   kann nur ein Admin.
+3. SSH-Tunnel und Admin-Konsole wie unter „Erstes Konto in Keycloak“, im Realm `nehemia` ein Konto mit derselben
+   E-Mail-Adresse anlegen und „Email verified“ einschalten.
+4. Unter Credentials ein vorläufiges Passwort setzen („Temporary“ eingeschaltet) und der Person mitteilen.
+5. Die Person meldet sich unter `https://<hostname>` an und vergibt dabei ihr eigenes Passwort.
+
 ## Deployment
 
 Bis zum Livegang deployt jeder Merge auf main von selbst, sobald die Prüfungen `api`, `ts` und `betrieb` grün sind. Je Prüfung

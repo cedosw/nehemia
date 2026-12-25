@@ -15,6 +15,9 @@ const messagesByCode: Record<string, string> = {
     DIENSTEINTEILUNG_EXISTIERT_BEREITS: 'Die Person ist für diese Rolle bei der Veranstaltung schon eingeteilt.',
     LINK_UNGUELTIG: 'Dieser Link ist nicht mehr gültig. Frag bei deinem Planer nach einem neuen.',
     ABFRAGE_ABGESCHLOSSEN: 'Diese Abfrage ist abgeschlossen.',
+    EMAIL_ADRESSE_FEHLT: 'Die Person hat keine E-Mail-Adresse. Trage zuerst eine ein.',
+    EMAIL_ADRESSE_VERGEBEN: 'Ein anderer Nutzer hat dieselbe E-Mail-Adresse. Trage bei der Person eine eigene ein.',
+    EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR: 'Dir selbst kannst du „Nehemia verwalten“ nicht entziehen.',
     ZEITRAUM_ZU_LANG: 'Der Zeitraum darf höchstens ein Jahr lang sein.',
 }
 

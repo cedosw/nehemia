@@ -5,6 +5,7 @@ import {
     createPerson,
     createPersonalLink,
     pausePerson,
+    replacePersonPermissions,
     replacePersonRoles,
     resumePerson,
     revokePersonDevice,
@@ -14,6 +15,8 @@ import {
     updateUser,
     type PersonalLinkModel,
     type PersonModel,
+    type PersonPermissionsModel,
+    type PersonPermissionsRequest,
     type UserModel,
 } from '@repo/api-client'
 import { toActionResult, withoutData, type ActionResult } from '@/api/actionResult'
@@ -69,4 +72,8 @@ export async function sendPersonalLinkAction(personId: string): Promise<ActionRe
 
 export async function changeUserStatusAction(user: UserModel, status: UserModel['status']): Promise<ActionResult<UserModel>> {
     return toActionResult(updateUser({ ...(await apiOptions()), path: { id: user.id }, body: { personId: user.personId, email: user.email, status } }))
+}
+
+export async function replacePersonPermissionsAction(personId: string, permissions: PersonPermissionsRequest): Promise<ActionResult<PersonPermissionsModel>> {
+    return toActionResult(replacePersonPermissions({ ...(await apiOptions()), path: { personId }, body: permissions }))
 }

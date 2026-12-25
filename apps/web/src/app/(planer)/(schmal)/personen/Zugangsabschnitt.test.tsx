@@ -1,8 +1,8 @@
-import type { PersonModel, UserModel } from '@repo/api-client'
-import { fireEvent, render, screen } from '@testing-library/react'
+import type { PersonModel, PersonPermissionsModel, UserModel } from '@repo/api-client'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
-import { baseUrl, person } from '@/test/apiFixtures'
+import { baseUrl, person, problem } from '@/test/apiFixtures'
 import { server } from '@/test/server'
 import { Zugangsabschnitt } from './Zugangsabschnitt'
 
@@ -12,14 +12,43 @@ vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.stubEnv('API_URL', 'http://api.test')
 
 const user = { id: 'u1', personId: 'p1', email: 'anna@example.org', status: 'ACTIVE', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' } as UserModel
+const boundUser = { ...user, keycloakId: 'k1' }
+const withEmail = person('p1', 'Anna', 'Muster', { emailAddresses: ['anna@example.org'] }) as unknown as PersonModel
 const withRoles = person('p1', 'Anna', 'Muster', {
+    emailAddresses: ['anna@example.org'],
     roles: [
         { id: 'r1', name: 'Piano', ministry: { id: 'm1', name: 'Musik' } },
         { id: 'r2', name: 'Gesang', ministry: { id: 'm1', name: 'Musik' } },
         { id: 'r3', name: 'Ton', ministry: { id: 'm2', name: 'Technik' } },
     ],
 }) as unknown as PersonModel
-const withoutRoles = person('p1', 'Anna', 'Muster') as unknown as PersonModel
+const withoutEmail = person('p1', 'Anna', 'Muster') as unknown as PersonModel
+const ministries = [
+    { id: 'm1', name: 'Musik' },
+    { id: 'm2', name: 'Technik' },
+]
+const accountHint = 'Für die Anmeldung braucht Anna Muster ein Konto mit derselben E-Mail-Adresse in Keycloak.'
+const emailHint = 'Trage zuerst eine E-Mail-Adresse ein, um Berechtigungen zu vergeben.'
+
+function permissions(overrides: Partial<PersonPermissionsModel> = {}): PersonPermissionsModel {
+    return { managesNehemia: false, plannableMinistryIds: [], isAdminBySetup: false, isOwnUser: false, user: null, ...overrides }
+}
+
+function renderSection(overrides: Partial<PersonPermissionsModel> = {}, shownPerson = withEmail) {
+    render(<Zugangsabschnitt person={shownPerson} ministries={ministries} initialPermissions={permissions(overrides)} />)
+}
+
+function answerPermissionChanges() {
+    const requests: unknown[] = []
+    server.use(
+        http.put(`${baseUrl}/persons/p1/permissions`, async ({ request }) => {
+            const body = (await request.json()) as { managesNehemia: boolean; plannableMinistryIds: string[] }
+            requests.push(body)
+            return HttpResponse.json(permissions({ ...body, user: { ...user, status: 'INVITED' } }))
+        })
+    )
+    return requests
+}
 
 function answerStatusChanges() {
     const requests: unknown[] = []
@@ -33,10 +62,131 @@ function answerStatusChanges() {
     return requests
 }
 
+function checkbox(name: string) {
+    return screen.getByRole('checkbox', { name })
+}
+
+function isChecked(name: string) {
+    return checkbox(name).getAttribute('aria-checked') === 'true'
+}
+
+function isDisabled(name: string) {
+    return checkbox(name).getAttribute('aria-disabled') === 'true'
+}
+
+const save = () => fireEvent.click(screen.getByRole('button', { name: 'Speichern' }))
+
 describe('Zugangsabschnitt', () => {
+    it('vergibt Berechtigungen an eine Person ohne Nutzer und weist auf das Konto hin', async () => {
+        const requests = answerPermissionChanges()
+        renderSection()
+        expect(screen.queryByText(/^Status:/)).toBeNull()
+        expect(screen.queryByText(accountHint)).toBeNull()
+
+        fireEvent.click(checkbox('Musik planen'))
+        save()
+
+        expect(await screen.findByText('Berechtigungen gespeichert.')).toBeTruthy()
+        expect(screen.getByText('Status: Eingeladen')).toBeTruthy()
+        expect(screen.getByText(accountHint)).toBeTruthy()
+        expect(requests).toEqual([{ managesNehemia: false, plannableMinistryIds: ['m1'] }])
+    })
+
+    it('entzieht Berechtigungen', async () => {
+        const requests = answerPermissionChanges()
+        renderSection({ managesNehemia: true, plannableMinistryIds: ['m1', 'm2'], user: boundUser })
+        expect(screen.queryByText(accountHint)).toBeNull()
+
+        fireEvent.click(checkbox('Nehemia verwalten'))
+        fireEvent.click(checkbox('Musik planen'))
+        save()
+
+        expect(await screen.findByText('Berechtigungen gespeichert.')).toBeTruthy()
+        expect(requests).toEqual([{ managesNehemia: false, plannableMinistryIds: ['m2'] }])
+    })
+
+    it('fragt vor dem Einschalten von „Nehemia verwalten“ nach', async () => {
+        const requests = answerPermissionChanges()
+        renderSection()
+
+        fireEvent.click(checkbox('Nehemia verwalten'))
+        expect(screen.getByRole('alertdialog').textContent).toContain('Die Person darf dann alles, auch Berechtigungen vergeben.')
+        fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }))
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+        expect(isChecked('Nehemia verwalten')).toBe(false)
+
+        fireEvent.click(checkbox('Nehemia verwalten'))
+        fireEvent.click(screen.getByRole('button', { name: 'Einschalten' }))
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+        expect(isChecked('Nehemia verwalten')).toBe(true)
+        save()
+
+        expect(await screen.findByText('Berechtigungen gespeichert.')).toBeTruthy()
+        expect(requests).toEqual([{ managesNehemia: true, plannableMinistryIds: [] }])
+    })
+
+    it('sperrt „Nehemia verwalten“ beim Admin aus der Einrichtung eingeschaltet', async () => {
+        const requests = answerPermissionChanges()
+        renderSection({ isAdminBySetup: true, user: boundUser })
+
+        expect(isChecked('Nehemia verwalten')).toBe(true)
+        expect(isDisabled('Nehemia verwalten')).toBe(true)
+        expect(screen.getByText('Bei der Einrichtung von Nehemia als Admin festgelegt, hier nicht änderbar.')).toBeTruthy()
+        save()
+
+        expect(await screen.findByText('Berechtigungen gespeichert.')).toBeTruthy()
+        expect(requests).toEqual([{ managesNehemia: false, plannableMinistryIds: [] }])
+    })
+
+    it('lässt den eigenen Nutzer „Nehemia verwalten“ nicht ausschalten und sich nicht sperren', () => {
+        renderSection({ managesNehemia: true, isOwnUser: true, user: boundUser })
+
+        expect(isDisabled('Nehemia verwalten')).toBe(true)
+        expect(screen.getByText('Dir selbst kannst du „Nehemia verwalten“ nicht entziehen.')).toBeTruthy()
+        expect(screen.queryByRole('button', { name: 'Sperren' })).toBeNull()
+        expect(screen.queryByRole('button', { name: 'Archivieren' })).toBeNull()
+    })
+
+    it('lässt ohne E-Mail-Adresse nichts wählen', () => {
+        renderSection({}, withoutEmail)
+
+        expect(isDisabled('Nehemia verwalten')).toBe(true)
+        expect(isDisabled('Musik planen')).toBe(true)
+        expect(screen.getByText(emailHint)).toBeTruthy()
+        expect((screen.getByRole('button', { name: 'Speichern' }) as HTMLButtonElement).disabled).toBe(true)
+    })
+
+    it('lässt ohne E-Mail-Adresse Vorhandenes entziehen', () => {
+        renderSection({ plannableMinistryIds: ['m1'], user }, withoutEmail)
+
+        expect(isDisabled('Musik planen')).toBe(false)
+        expect(isDisabled('Technik planen')).toBe(true)
+    })
+
+    it('lässt ohne E-Mail-Adresse mit gebundenem Konto wählen', () => {
+        renderSection({ user: boundUser }, withoutEmail)
+
+        expect(isDisabled('Musik planen')).toBe(false)
+        expect(screen.queryByText(emailHint)).toBeNull()
+    })
+
+    it.each([
+        ['EMAIL_ADRESSE_VERGEBEN', 'Ein anderer Nutzer hat dieselbe E-Mail-Adresse. Trage bei der Person eine eigene ein.'],
+        ['EMAIL_ADRESSE_FEHLT', 'Die Person hat keine E-Mail-Adresse. Trage zuerst eine ein.'],
+        ['EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR', 'Dir selbst kannst du „Nehemia verwalten“ nicht entziehen.'],
+    ])('zeigt die Meldung zu %s', async (code, message) => {
+        server.use(http.put(`${baseUrl}/persons/p1/permissions`, () => problem(409, code)))
+        renderSection()
+
+        fireEvent.click(checkbox('Musik planen'))
+        save()
+
+        expect(await screen.findByText(message)).toBeTruthy()
+    })
+
     it('sperrt und entsperrt', async () => {
         const requests = answerStatusChanges()
-        render(<Zugangsabschnitt person={withoutRoles} initialUser={user} />)
+        renderSection({ user })
 
         fireEvent.click(screen.getByRole('button', { name: 'Sperren' }))
         expect(await screen.findByText('Status: Gesperrt')).toBeTruthy()
@@ -51,7 +201,7 @@ describe('Zugangsabschnitt', () => {
 
     it('nennt beim Archivieren die Rollen und den Widerruf der Zugänge', async () => {
         const requests = answerStatusChanges()
-        render(<Zugangsabschnitt person={withRoles} initialUser={user} />)
+        renderSection({ user }, withRoles)
 
         fireEvent.click(screen.getByRole('button', { name: 'Archivieren' }))
 
@@ -66,7 +216,7 @@ describe('Zugangsabschnitt', () => {
 
     it('nennt ohne Rollen nur den Widerruf der Zugänge und holt zurück', async () => {
         answerStatusChanges()
-        render(<Zugangsabschnitt person={withoutRoles} initialUser={{ ...user, status: 'ARCHIVED' }} />)
+        renderSection({ user: { ...user, status: 'ARCHIVED' } })
 
         expect(screen.queryByRole('button', { name: 'Archivieren' })).toBeNull()
         fireEvent.click(screen.getByRole('button', { name: 'Zurückholen' }))

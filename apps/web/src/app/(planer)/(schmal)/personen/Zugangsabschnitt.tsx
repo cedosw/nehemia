@@ -1,11 +1,12 @@
 'use client'
 
-import type { PersonModel, UserModel } from '@repo/api-client'
+import type { MinistryModel, PersonModel, PersonPermissionsModel, UserModel } from '@repo/api-client'
 import { useState } from 'react'
 import { Rueckfrage } from '@/components/Rueckfrage'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { changeUserStatusAction } from './actions'
+import { Checkbox } from '@/components/ui/checkbox'
+import { changeUserStatusAction, replacePersonPermissionsAction } from './actions'
 import { fullName } from './personInput'
 import { useAction } from './useAction'
 
@@ -15,10 +16,67 @@ function ministryNamesOf(person: PersonModel) {
     return [...new Set(person.roles.map((role) => role.ministry.name))].join(', ')
 }
 
-export function Zugangsabschnitt({ person, initialUser }: { person: PersonModel; initialUser: UserModel }) {
-    const [user, setUser] = useState(initialUser)
+function selectionOf({ managesNehemia, plannableMinistryIds }: PersonPermissionsModel) {
+    return { managesNehemia, plannableMinistryIds }
+}
+
+export function Zugangsabschnitt({
+    person,
+    ministries,
+    initialPermissions,
+}: {
+    person: PersonModel
+    ministries: Pick<MinistryModel, 'id' | 'name'>[]
+    initialPermissions: PersonPermissionsModel
+}) {
+    const [permissions, setPermissions] = useState(initialPermissions)
+    const [selection, setSelection] = useState(() => selectionOf(initialPermissions))
+    const [asksToGrantAdministration, setAsksToGrantAdministration] = useState(false)
+    const [notice, setNotice] = useState<string>()
     const { errorMessage, isPending, run } = useAction()
-    const changeStatus = (status: UserModel['status']) => run(() => changeUserStatusAction(user, status), setUser)
+
+    const { user, isAdminBySetup, isOwnUser } = permissions
+    const hasBoundAccount = Boolean(user?.keycloakId)
+    const lacksEmailAddress = !hasBoundAccount && person.emailAddresses.length === 0
+    const hasPermission = isAdminBySetup || permissions.managesNehemia || permissions.plannableMinistryIds.length > 0
+    const keepsOwnAdministration = isOwnUser && permissions.managesNehemia
+    const cannotBeGranted = (isGranted: boolean) => lacksEmailAddress && !isGranted
+
+    const changeStatus = (current: UserModel, status: UserModel['status']) =>
+        run(
+            () => changeUserStatusAction(current, status),
+            (changed) => {
+                setNotice(undefined)
+                setPermissions((previous) => ({ ...previous, user: changed }))
+            }
+        )
+
+    const save = () =>
+        run(
+            () => replacePersonPermissionsAction(person.id, selection),
+            (saved) => {
+                setPermissions(saved)
+                setSelection(selectionOf(saved))
+                setNotice('Berechtigungen gespeichert.')
+            }
+        )
+
+    const changeAdministration = (isChecked: boolean) => {
+        setNotice(undefined)
+        if (isChecked && !permissions.managesNehemia) {
+            setAsksToGrantAdministration(true)
+        } else {
+            setSelection((current) => ({ ...current, managesNehemia: isChecked }))
+        }
+    }
+
+    const changePlanning = (ministryId: string, isChecked: boolean) => {
+        setNotice(undefined)
+        setSelection((current) => ({
+            ...current,
+            plannableMinistryIds: isChecked ? [...current.plannableMinistryIds, ministryId] : current.plannableMinistryIds.filter((id) => id !== ministryId),
+        }))
+    }
 
     const archiveDescription = (
         <>
@@ -45,33 +103,89 @@ export function Zugangsabschnitt({ person, initialUser }: { person: PersonModel;
                     <AlertDescription>{errorMessage}</AlertDescription>
                 </Alert>
             )}
-            <p>Status: {statusLabels[user.status]}</p>
-            <div className="flex flex-wrap items-center gap-2">
-                {user.status === 'LOCKED' && (
-                    <Button variant="outline" onClick={() => changeStatus('ACTIVE')}>
-                        Entsperren
-                    </Button>
-                )}
-                {(user.status === 'ACTIVE' || user.status === 'INVITED') && (
-                    <Button variant="outline" onClick={() => changeStatus('LOCKED')}>
-                        Sperren
-                    </Button>
-                )}
-                {user.status === 'ARCHIVED' ? (
-                    <Button variant="outline" onClick={() => changeStatus('ACTIVE')}>
-                        Zurückholen
-                    </Button>
-                ) : (
-                    <Rueckfrage
-                        triggerLabel="Archivieren"
-                        title={`${fullName(person)} archivieren?`}
-                        description={archiveDescription}
-                        confirmLabel="Archivieren"
-                        destructive
-                        onConfirm={() => changeStatus('ARCHIVED')}
+            {notice && (
+                <Alert>
+                    <AlertDescription>{notice}</AlertDescription>
+                </Alert>
+            )}
+            {user && (
+                <>
+                    <p>Status: {statusLabels[user.status]}</p>
+                    {isOwnUser ? (
+                        <p className="text-sm text-muted-foreground">Den eigenen Zugang kannst du nicht sperren oder archivieren.</p>
+                    ) : (
+                        <div className="flex flex-wrap items-center gap-2">
+                            {user.status === 'LOCKED' && (
+                                <Button variant="outline" onClick={() => changeStatus(user, 'ACTIVE')}>
+                                    Entsperren
+                                </Button>
+                            )}
+                            {(user.status === 'ACTIVE' || user.status === 'INVITED') && (
+                                <Button variant="outline" onClick={() => changeStatus(user, 'LOCKED')}>
+                                    Sperren
+                                </Button>
+                            )}
+                            {user.status === 'ARCHIVED' ? (
+                                <Button variant="outline" onClick={() => changeStatus(user, 'ACTIVE')}>
+                                    Zurückholen
+                                </Button>
+                            ) : (
+                                <Rueckfrage
+                                    triggerLabel="Archivieren"
+                                    title={`${fullName(person)} archivieren?`}
+                                    description={archiveDescription}
+                                    confirmLabel="Archivieren"
+                                    destructive
+                                    onConfirm={() => changeStatus(user, 'ARCHIVED')}
+                                />
+                            )}
+                        </div>
+                    )}
+                </>
+            )}
+            <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">Berechtigungen</legend>
+                <label className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                        aria-label="Nehemia verwalten"
+                        checked={isAdminBySetup || selection.managesNehemia}
+                        disabled={isAdminBySetup || keepsOwnAdministration || cannotBeGranted(permissions.managesNehemia)}
+                        onCheckedChange={changeAdministration}
                     />
-                )}
-            </div>
+                    Nehemia verwalten
+                </label>
+                {isAdminBySetup && <p className="text-sm text-muted-foreground">Bei der Einrichtung von Nehemia als Admin festgelegt, hier nicht änderbar.</p>}
+                {!isAdminBySetup && keepsOwnAdministration && <p className="text-sm text-muted-foreground">Dir selbst kannst du „Nehemia verwalten“ nicht entziehen.</p>}
+                {ministries.map((ministry) => (
+                    <label key={ministry.id} className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                            aria-label={`${ministry.name} planen`}
+                            checked={selection.plannableMinistryIds.includes(ministry.id)}
+                            disabled={cannotBeGranted(permissions.plannableMinistryIds.includes(ministry.id))}
+                            onCheckedChange={(isChecked) => changePlanning(ministry.id, isChecked)}
+                        />
+                        {ministry.name} planen
+                    </label>
+                ))}
+            </fieldset>
+            {lacksEmailAddress && <p className="text-sm text-muted-foreground">Trage zuerst eine E-Mail-Adresse ein, um Berechtigungen zu vergeben.</p>}
+            {hasPermission && !hasBoundAccount && (
+                <p className="text-sm text-muted-foreground">Für die Anmeldung braucht {fullName(person)} ein Konto mit derselben E-Mail-Adresse in Keycloak.</p>
+            )}
+            <Button onClick={save} disabled={isPending || (lacksEmailAddress && !hasPermission)}>
+                Speichern
+            </Button>
+            <Rueckfrage
+                open={asksToGrantAdministration}
+                onOpenChange={setAsksToGrantAdministration}
+                title={`${fullName(person)} Nehemia verwalten lassen?`}
+                description="Die Person darf dann alles, auch Berechtigungen vergeben."
+                confirmLabel="Einschalten"
+                onConfirm={() => {
+                    setSelection((current) => ({ ...current, managesNehemia: true }))
+                    setAsksToGrantAdministration(false)
+                }}
+            />
         </section>
     )
 }

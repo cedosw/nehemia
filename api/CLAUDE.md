@@ -30,12 +30,13 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Nur Access-Tokens (`typ` `Bearer`) des Clients aus `fegsb.auth.clientId` (`KEYCLOAK_CLIENT_ID`, lokal
   `nehemia-web`) werden angenommen, ID-Tokens und fremde Clients bekommen 401. Für Endpunkte eines Bereichs ruft der
   Controller zusätzlich `call.requirePlanningPermission(ministryId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle, Personenrollen die Bereiche der hinzukommenden und wegfallenden Rollen.
-  Schreibwege auf `/users` und das Anlegen von Bereichen (`POST /ministries`) verlangen alle Berechtigungen
-  (`call.requireAllPermissions()`, nur der Admin), Lesen reicht mit einer Berechtigung. `/openapi.json` ist bewusst ohne Anmeldung erreichbar.
+  Schreibwege auf `/users`, Lesen und Setzen der Berechtigungen (`/persons/{personId}/permissions`) und das Anlegen von Bereichen (`POST /ministries`) verlangen alle Berechtigungen
+  (`call.requireAllPermissions()`, nur Admins), Lesen reicht mit einer Berechtigung. `/openapi.json` ist bewusst ohne Anmeldung erreichbar.
   Archivieren (`status` `ARCHIVED` über `PUT /users/{id}`) widerruft in derselben Transaktion persönlichen Link und gebundene Geräte und löst `keycloakId`, Zurückholen stellt nichts davon wieder her. `LOCKED` und `ARCHIVED` sind `isBlocked`. Der angemeldete Nutzer darf sich nicht selbst sperren oder archivieren (`409` `KONFLIKT`), sonst wäre der Admin ohne Rückweg ausgesperrt.
   `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für
-  `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Ein unbekannter Kontozugang wird nur bei bestätigter E-Mail an genau einen
-  ungebundenen Nutzer mit gleicher E-Mail gebunden, und nur wenn dieser eine Berechtigung hat oder der Admin ist (gesperrt:
+  `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Admin ist, wer „Nehemia verwalten“ gespeichert hat (`administration_permissions`) oder wessen bestätigte E-Mail `NEHEMIA_ADMIN_EMAIL` ist (erster Admin, `SetupAdmin`). Berechtigungen werden bei jedem Aufruf gelesen.
+  `PUT /persons/{personId}/permissions` setzt sie vollständig, legt bei der ersten den Nutzer an (`INVITED`) und setzt ohne gebundenes Konto `users.email` auf die erste E-Mail der Person (409 `EMAIL_ADRESSE_FEHLT`, `EMAIL_ADRESSE_VERGEBEN`, `EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR`). Ein unbekannter Kontozugang wird nur bei bestätigter E-Mail an genau einen
+  ungebundenen Nutzer mit gleicher E-Mail gebunden, und nur wenn dieser eine Berechtigung hat oder der Admin aus der Einrichtung ist (gesperrt:
   nie, 403 `NUTZER_GESPERRT`). Tests nutzen `TestTokens` (eigener Schlüssel, `fegsb.auth.publicKey`),
   `httpClient` meldet sich als Admin an, `httpClientWithToken(token)` als anderes Konto oder ohne Token.
 - Persönlicher Link: Ein Controller mit `override val authentication = LINK_AUTHENTICATION` (`MeController`, Pfad
@@ -63,7 +64,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   (`ProblemCode`: `NICHT_GEFUNDEN`, `UNGUELTIGE_ANFRAGE`, `METHODE_NICHT_ERLAUBT`, `MEDIENTYP_NICHT_UNTERSTUETZT`,
   `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `NICHT_ANGEMELDET` und `LINK_UNGUELTIG` und `GERAET_UNGUELTIG` (401), `KEINE_BERECHTIGUNG` und `NUTZER_GESPERRT` (403),
   `INTERNER_FEHLER` und die Fachcodes `BEREICH_HAT_ROLLEN`,
-  `BEREICH_EXISTIERT_BEREITS`, `ROLLE_IN_VERWENDUNG`, `ROLLE_EXISTIERT_BEREITS`, `DIENSTEINTEILUNG_EXISTIERT_BEREITS`, `ABFRAGE_ABGESCHLOSSEN`, alle 409). Fachliche Fehler werfen
+  `BEREICH_EXISTIERT_BEREITS`, `ROLLE_IN_VERWENDUNG`, `ROLLE_EXISTIERT_BEREITS`, `DIENSTEINTEILUNG_EXISTIERT_BEREITS`, `ABFRAGE_ABGESCHLOSSEN`, `EMAIL_ADRESSE_FEHLT`, `EMAIL_ADRESSE_VERGEBEN`,
+  `EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR`, alle 409). Fachliche Fehler werfen
   Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,
   `InvalidRequestException` 400, `ConflictException` 409), `core/configureExceptionHandling.kt` bildet sie zentral auf
   HTTP ab, ebenso unlesbare Anfragen (400), unbekannte Routen (404), falsche Methode (405), falschen Content-Type (415) und alle anderen Exceptions (500 ohne Exception-Text).
@@ -123,7 +125,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Person, Mitglied, Adresse | `person` | `Person…`, `Address…` (`AddressRepository`) |
 | Pausiert | `person` | `PersonPause…` (`persons.is_paused`, `persons.paused_until`, `/persons/{id}/pause`) |
 | Rollen einer Person | `person` | `PersonRole…` (`person_roles`) |
-| Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“) |
+| Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“), `AdministrationPermission…` (`administration_permissions`, „Nehemia verwalten“), `PersonPermission…` (`/persons/{personId}/permissions`), `SetupAdmin` |
 | Angemeldeter Nutzer für die Oberfläche (darf Nutzer verwalten) | `user` | `CurrentUser…` (`GET /users/current`, auch ohne Berechtigung 200, `Controller.requireAnyPermission = false`) |
 | Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model, Cipher, Token), `Me…` (Endpunkte unter `/me`) |
 | Gebundenes Gerät | `user` | `BoundDevice…` (`bound_devices`), `DeviceToken`, `MeDevice…` (unter `/me/devices`), `PersonDevice…` (Planer) |

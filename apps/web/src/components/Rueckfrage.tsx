@@ -22,20 +22,22 @@ export function Rueckfrage({
     destructive = false,
     onConfirm,
     onOpenChange,
+    open,
 }: {
-    triggerLabel: string
+    triggerLabel?: string
     title: string
     description: ReactNode
     confirmLabel: string
     destructive?: boolean
     onConfirm: () => void
     onOpenChange?: (isOpen: boolean) => void
+    open?: boolean
 }) {
     return (
-        <AlertDialog onOpenChange={onOpenChange}>
-            <AlertDialogTrigger render={<Button variant={destructive ? 'ghost' : 'outline'} className={destructive ? 'text-destructive' : undefined} />}>
-                {triggerLabel}
-            </AlertDialogTrigger>
+        <AlertDialog open={open} onOpenChange={onOpenChange}>
+            {triggerLabel && (
+                <AlertDialogTrigger render={<Button variant={destructive ? 'ghost' : 'outline'} className={destructive ? 'text-destructive' : undefined} />}>{triggerLabel}</AlertDialogTrigger>
+            )}
             <AlertDialogContent>
                 <AlertDialogHeader>
                     <AlertDialogTitle>{title}</AlertDialogTitle>
