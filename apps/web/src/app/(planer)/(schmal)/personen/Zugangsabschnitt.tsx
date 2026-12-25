@@ -41,7 +41,7 @@ export function Zugangsabschnitt({
     const hasPermission = isAdminBySetup || permissions.managesNehemia || permissions.plannableMinistryIds.length > 0
     const keepsOwnAdministration = isOwnUser && permissions.managesNehemia
     const cannotBeGranted = (isGranted: boolean) => lacksEmailAddress && !isGranted
-    const currentEmailAddress = person.emailAddresses[0]
+    const currentEmailAddress = person.emailAddresses.find((emailAddress) => emailAddress.trim() !== '')
     const hasOutdatedSignInEmail = currentEmailAddress !== undefined && currentEmailAddress.toLowerCase() !== user?.email.toLowerCase()
 
     const changeStatus = (current: UserModel, status: UserModel['status']) =>
@@ -50,9 +50,9 @@ export function Zugangsabschnitt({
             (changed) => {
                 setNotice(undefined)
                 if (changed.status === 'ARCHIVED') {
-                    const archived = { ...permissions, managesNehemia: false, plannableMinistryIds: [], isAdminBySetup: false, user: changed }
-                    setPermissions(archived)
-                    setSelection(selectionOf(archived))
+                    const withoutPermissions = { managesNehemia: false, plannableMinistryIds: [] }
+                    setPermissions((previous) => ({ ...previous, ...withoutPermissions, isAdminBySetup: false, user: changed }))
+                    setSelection(withoutPermissions)
                 } else {
                     setPermissions((previous) => ({ ...previous, user: changed }))
                 }

@@ -47,7 +47,7 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
         return <ApiFehler failure={permissionsOutcome.failure} />
     }
     const person = personOutcome.data
-    // Die Abschnitte halten ihre Daten im State: Erst ein neuer key zeigt, was Archivieren widerrufen oder ein neuer Link angelegt hat.
+    // Die Abschnitte halten ihre Daten im State: Erst ein neuer key zeigt, was sich durch Archivieren oder einen neuen Link geändert hat.
     const linkStateKey = linkOutcome.ok ? 'link' : 'ohne-link'
     const devicesStateKey = devicesOutcome.data.map((device) => device.id).join()
     return (
