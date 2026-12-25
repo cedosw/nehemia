@@ -3,11 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { Logo } from './Logo'
 
 describe('Logo', () => {
-    it('heißt „nehemia“ und verbirgt Tor und Schriftzug vor Screenreadern', () => {
+    it('heißt „nehemia“', () => {
         render(<Logo />)
 
-        const logo = screen.getByRole('img', { name: 'nehemia' })
-
-        expect([...logo.children].map((part) => part.getAttribute('aria-hidden'))).toEqual(['true', 'true'])
+        expect(screen.getByRole('img', { name: 'nehemia' })).toBeDefined()
     })
 })

@@ -4,6 +4,7 @@ import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
 import { todayInBerlin } from '@/lib/todayInBerlin'
 import { Abfrageformular } from '../Abfrageformular'
+import { overviewPages } from '@/components/overviewPages'
 import { Seiteninhalt } from '@/components/Seiteninhalt'
 import { Seitenkopf } from '@/components/Seitenkopf'
 
@@ -21,7 +22,7 @@ export default async function NeueAbfragePage() {
     }
     return (
         <>
-            <Seitenkopf title="Neue Verfügbarkeitsabfrage" backLink={{ href: '/abfragen', label: 'Abfragen' }} />
+            <Seitenkopf title="Neue Verfügbarkeitsabfrage" backLink={overviewPages.abfragen} />
             <Seiteninhalt>
                 <Abfrageformular ministries={ministries.data} events={events.data} persons={persons.data} today={todayInBerlin()} />
             </Seiteninhalt>

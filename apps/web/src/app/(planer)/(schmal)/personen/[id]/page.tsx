@@ -9,6 +9,7 @@ import { fullName, rolesByMinistry } from '../personInput'
 import { Pausenabschnitt } from '../Pausenabschnitt'
 import { Personenformular } from '../Personenformular'
 import { Zugangsabschnitt } from '../Zugangsabschnitt'
+import { overviewPages } from '@/components/overviewPages'
 import { Seiteninhalt } from '@/components/Seiteninhalt'
 import { Seitenkopf } from '@/components/Seitenkopf'
 
@@ -54,7 +55,7 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
     const devicesStateKey = devicesOutcome.data.map((device) => device.id).join()
     return (
         <>
-            <Seitenkopf title={fullName(person)} backLink={{ href: '/personen', label: 'Personen' }} subtitle={person.roles.length > 0 && <p>{rolesByMinistry(person)}</p>} />
+            <Seitenkopf title={fullName(person)} backLink={overviewPages.personen} subtitle={person.roles.length > 0 && <p>{rolesByMinistry(person)}</p>} />
             <Seiteninhalt className="space-y-8">
                 <Personenformular person={person} ministries={ministriesOutcome.data} />
                 <Pausenabschnitt person={person} />

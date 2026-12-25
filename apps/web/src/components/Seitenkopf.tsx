@@ -22,7 +22,7 @@ export function Seitenkopf({ title, backLink, subtitle, actions }: Props) {
                         {backLink.label}
                     </Link>
                 )}
-                <div className="max-w-2xl space-y-1.5">
+                <div className="max-w-2xl space-y-1.5 min-[820px]:max-w-[min(42rem,calc(100%-19rem))]">
                     <h1 className="text-[clamp(1.5rem,7.2vw,2.25rem)] leading-tight tracking-[-0.02em] hyphens-auto">{title}</h1>
                     {subtitle}
                 </div>
@@ -39,7 +39,7 @@ export function LinkSeitenkopf({ title, homeHref, subtitle }: { title: ReactNode
             <Stadtmauer className="top-0 right-0 h-[118px] w-[218px] opacity-75" />
             <div className="relative mx-auto flex w-full max-w-(--page-width) flex-col items-start gap-3.5 px-4 pt-6 pb-7">
                 {homeHref ? (
-                    <Link href={homeHref} aria-label="Zurück zur Übersicht" className="inline-flex min-h-11 items-center -my-2">
+                    <Link href={homeHref} aria-label="nehemia, zurück zur Übersicht" className="inline-flex min-h-11 items-center -my-2">
                         {logo}
                     </Link>
                 ) : (
