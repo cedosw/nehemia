@@ -92,7 +92,7 @@ class PersonPermissionIntegrationTest : BaseTest() {
     fun shouldNotBindAccountWithUnverifiedEmail() = testApp {
         val email = randomEmail()
         val person = createPerson(email)
-        httpClient.put(permissionsOf(person)) { setBody(administration()) }
+        grant(person, administration())
 
         val token = TestTokens.tokenFor(Uuid.random(), email, emailVerified = false)
         httpClientWithToken(token).get(Persons()).apply {
@@ -107,7 +107,7 @@ class PersonPermissionIntegrationTest : BaseTest() {
         val ministry = createMinistry()
         val email = randomEmail()
         val person = createPerson(email)
-        httpClient.put(permissionsOf(person)) { setBody(administration(ministry)) }
+        grant(person, administration(ministry))
         val account = accountClient(email)
         account.get(permissionsOf(person)).apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
 
@@ -155,7 +155,7 @@ class PersonPermissionIntegrationTest : BaseTest() {
     fun shouldRejectPlannerAndAnonymous() = testApp {
         val email = randomEmail()
         val person = createPerson(email)
-        httpClient.put(permissionsOf(person)) { setBody(planning(createMinistry())) }
+        grant(person, planning(createMinistry()))
         val planner = accountClient(email)
 
         planner.get(permissionsOf(person)).apply {
@@ -214,7 +214,7 @@ class PersonPermissionIntegrationTest : BaseTest() {
         val email = randomEmail()
         val person = createPerson(email)
         val ministry = createMinistry()
-        httpClient.put(permissionsOf(person)) { setBody(planning(ministry)) }
+        grant(person, planning(ministry))
         accountClient(email).get(Persons())
         updateEmail(person, email = null)
 
@@ -227,7 +227,7 @@ class PersonPermissionIntegrationTest : BaseTest() {
     @Test
     fun shouldRejectDuplicateEmailAddressAndChangeNothing() = testApp {
         val email = randomEmail()
-        httpClient.put(permissionsOf(createPerson(email))) { setBody(administration()) }
+        grant(createPerson(email), administration())
         val person = createPerson(email.uppercase())
 
         httpClient.put(permissionsOf(person)) { setBody(administration()) }.apply {
@@ -245,7 +245,7 @@ class PersonPermissionIntegrationTest : BaseTest() {
         val email = randomEmail()
         val person = createPerson(email)
         val ministry = createMinistry()
-        httpClient.put(permissionsOf(person)) { setBody(administration(ministry)) }
+        grant(person, administration(ministry))
         httpClient.post(PersonalLinks(createPerson(email).id)).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
         }
@@ -260,7 +260,7 @@ class PersonPermissionIntegrationTest : BaseTest() {
     fun shouldBindAccountToPermittedUserAlthoughAPersonalLinkUserSharesTheEmailAddress() = testApp {
         val email = randomEmail()
         val person = createPerson(email)
-        httpClient.put(permissionsOf(person)) { setBody(administration()) }
+        grant(person, administration())
         httpClient.post(PersonalLinks(createPerson(email).id)).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
         }
@@ -276,7 +276,7 @@ class PersonPermissionIntegrationTest : BaseTest() {
         val email = randomEmail()
         val person = createPerson(email)
         val ministry = createMinistry()
-        httpClient.put(permissionsOf(person)) { setBody(administration()) }
+        grant(person, administration())
         val admin = accountClient(email)
 
         admin.put(permissionsOf(person)) { setBody(planning(ministry)) }.apply {
@@ -403,6 +403,12 @@ class PersonPermissionIntegrationTest : BaseTest() {
         val response = httpClient.get(permissionsOf(person))
         expectThat(response.status).isEqualTo(HttpStatusCode.OK)
         return response.body()
+    }
+
+    private suspend fun ApplicationTestBuilder.grant(person: PersonModel, request: PersonPermissionsRequest) {
+        httpClient.put(permissionsOf(person)) { setBody(request) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
     }
 
     private suspend fun ApplicationTestBuilder.changeStatus(user: UserModel, status: UserStatus) {
