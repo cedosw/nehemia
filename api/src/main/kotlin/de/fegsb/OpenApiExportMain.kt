@@ -30,6 +30,10 @@ fun main(args: Array<String>) {
             "fegsb.smtp.from" to "openapi-export@localhost",
             "fegsb.expo.baseUrl" to "http://localhost",
             "fegsb.link.key" to Base64.getEncoder().encodeToString(ByteArray(32)),
+            "fegsb.keycloakAdmin.url" to "http://localhost",
+            "fegsb.keycloakAdmin.clientId" to "openapi-export",
+            "fegsb.keycloakAdmin.clientSecret" to "openapi-export",
+            "fegsb.keycloakAdmin.timeoutMillis" to "5000",
         )
     }
     val server = embeddedServer(Netty, environment, configure = { connector { port = 0 } }) {

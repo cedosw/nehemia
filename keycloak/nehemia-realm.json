@@ -20,9 +20,38 @@
       "attributes": {
         "pkce.code.challenge.method": "S256"
       }
+    },
+    {
+      "clientId": "nehemia-api",
+      "name": "Nehemia API (Konten einrichten)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "nehemia-api-lokal",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["service_account", "basic", "roles", "kc-admin-api"]
     }
   ],
+  "clientScopeMappings": {
+    "realm-management": [
+      {
+        "client": "nehemia-api",
+        "roles": ["manage-users"]
+      }
+    ]
+  },
   "users": [
+    {
+      "username": "service-account-nehemia-api",
+      "enabled": true,
+      "serviceAccountClientId": "nehemia-api",
+      "clientRoles": {
+        "realm-management": ["manage-users"]
+      }
+    },
     {
       "username": "planer@nehemia.local",
       "email": "planer@nehemia.local",

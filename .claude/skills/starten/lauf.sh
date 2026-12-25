@@ -64,15 +64,44 @@ start_containers() {
     wait_for http://localhost:8180/realms/nehemia 120
 }
 
+keycloak_request() {
+    local method=$1 path=$2
+    shift 2
+    curl -sf -X "$method" -H "Authorization: Bearer $keycloak_token" -H 'Content-Type: application/json' "$@" \
+        "http://localhost:8180/admin/realms/nehemia/$path"
+}
+
+sign_in_to_keycloak() {
+    keycloak_token=$(curl -sf http://localhost:8180/realms/master/protocol/openid-connect/token "${keycloak_admin[@]}" | jq -r .access_token)
+}
+
+keycloak_client_id() { keycloak_request GET "clients?clientId=$1" | jq -r '.[0].id // empty'; }
+
 allow_host_in_keycloak() {
-    local host=$1 token client_id client
-    token=$(curl -sf http://localhost:8180/realms/master/protocol/openid-connect/token "${keycloak_admin[@]}" | jq -r .access_token)
-    client_id=$(curl -sf -H "Authorization: Bearer $token" "http://localhost:8180/admin/realms/nehemia/clients?clientId=nehemia-web" | jq -r '.[0].id')
-    client=$(curl -sf -H "Authorization: Bearer $token" "http://localhost:8180/admin/realms/nehemia/clients/$client_id" |
+    local host=$1 client_id client
+    client_id=$(keycloak_client_id nehemia-web)
+    client=$(keycloak_request GET "clients/$client_id" |
         jq --arg web "http://$host:3000" '.redirectUris = (.redirectUris + [$web + "/*"] | unique) | .webOrigins = (.webOrigins + [$web] | unique)')
-    curl -sf -X PUT -H "Authorization: Bearer $token" -H 'Content-Type: application/json' --data "$client" \
-        "http://localhost:8180/admin/realms/nehemia/clients/$client_id"
+    keycloak_request PUT "clients/$client_id" --data "$client"
     echo "Keycloak erlaubt http://$host:3000"
+}
+
+# Der Realm-Import überschreibt einen vorhandenen Realm nicht, ein älterer kennt den Client der API deshalb noch nicht.
+add_api_client_to_keycloak() {
+    local definition client_id account_id management_id role
+    definition=$(jq -c '.clients[] | select(.clientId == "nehemia-api")' "$worktree/keycloak/nehemia-realm.json")
+    [ -n "$definition" ] || return 0
+    client_id=$(keycloak_client_id nehemia-api)
+    if [ -z "$client_id" ]; then
+        keycloak_request POST clients --data "$definition"
+        client_id=$(keycloak_client_id nehemia-api)
+        echo "Keycloak hat den Client nehemia-api bekommen"
+    fi
+    account_id=$(keycloak_request GET "clients/$client_id/service-account-user" | jq -r .id)
+    management_id=$(keycloak_client_id realm-management)
+    role=$(keycloak_request GET "clients/$management_id/roles/manage-users")
+    keycloak_request POST "users/$account_id/role-mappings/clients/$management_id" --data "[$role]"
+    keycloak_request POST "clients/$client_id/scope-mappings/clients/$management_id" --data "[$role]"
 }
 
 prepare() {
@@ -85,7 +114,9 @@ prepare() {
     write_web_env "$host"
     start_containers
     curl -sf -o /dev/null "$(issuer "$host")" || fail "Keycloak ist unter $(issuer "$host") nicht erreichbar"
+    sign_in_to_keycloak
     allow_host_in_keycloak "$host"
+    add_api_client_to_keycloak
     (cd "$worktree" && pnpm install --frozen-lockfile > /dev/null && pnpm --filter @repo/api-client generate > /dev/null)
     echo "Vorbereitet. Jetzt 'api $host' und 'web' im Hintergrund starten."
 }

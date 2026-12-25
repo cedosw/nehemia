@@ -30,6 +30,7 @@ danach nur über diesen Host, nicht zusätzlich über `localhost`.
      Sitzungen und persönliche Links einen Neustart überstehen,
    - startet Postgres, Mailpit und Keycloak mit `docker compose`, wenn sie nicht schon laufen,
    - trägt `http://<host>:3000` in Keycloak beim Client `nehemia-web` als erlaubte Weiterleitung ein,
+   - legt in einem schon vorhandenen Realm den Client `nehemia-api` samt Rechten an, mit dem die API Konten einrichtet,
    - installiert die Abhängigkeiten und generiert `@repo/api-client`.
    Bricht es mit `FEHLER:` ab, die Meldung dem Nutzer weitergeben, besonders den Hinweis zu `/etc/hosts`, der `sudo`
    braucht.

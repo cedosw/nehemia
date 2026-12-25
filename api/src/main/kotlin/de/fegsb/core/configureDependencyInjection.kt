@@ -43,10 +43,15 @@ import de.fegsb.person.PersonRoleController
 import de.fegsb.person.PersonRoleRepository
 import de.fegsb.song.SongController
 import de.fegsb.song.SongRepository
+import de.fegsb.user.AccountAccessController
+import de.fegsb.user.AccountAccessRepository
+import de.fegsb.user.AccountAccessService
 import de.fegsb.user.AdministrationPermissionRepository
 import de.fegsb.user.BoundDevicePushRepository
 import de.fegsb.user.BoundDeviceRepository
 import de.fegsb.user.CurrentUserController
+import de.fegsb.user.KeycloakClient
+import de.fegsb.user.KeycloakSettings
 import de.fegsb.user.MeController
 import de.fegsb.user.MeDeviceController
 import de.fegsb.user.PersonDeviceController
@@ -66,10 +71,12 @@ import io.ktor.server.config.*
 import kotlinx.coroutines.cancel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import org.koin.ktor.plugin.Koin
 import org.koin.logger.slf4jLogger
+import java.time.Duration
 import kotlin.uuid.ExperimentalUuidApi
 
 val appModule = module {
@@ -143,6 +150,23 @@ val appModule = module {
     singleOf(::AdministrationPermissionRepository)
     singleOf(::PersonPermissionRepository)
     singleOf(::PersonPermissionController) { bind<Controller>() }
+    single {
+        val keycloak = get<ApplicationConfig>().config("keycloakAdmin")
+        KeycloakClient(
+            KeycloakSettings(
+                url = keycloak.property("url").getString(),
+                realm = get<ApplicationConfig>().property(
+                    "auth.issuer",
+                ).getString().trimEnd('/').substringAfterLast('/'),
+                clientId = keycloak.property("clientId").getString(),
+                clientSecret = keycloak.property("clientSecret").getString(),
+                timeout = Duration.ofMillis(keycloak.property("timeoutMillis").getString().toLong()),
+            ),
+        )
+    }
+    singleOf(::AccountAccessRepository)
+    singleOf(::AccountAccessService)
+    single { AccountAccessController(accountAccessService = get()) } bind Controller::class
     single { SetupAdmin(get<ApplicationConfig>().propertyOrNull("auth.adminEmail")?.getString()) }
     single { PersonalLinkCipher(get<ApplicationConfig>().propertyOrNull("link.key")?.getString()) }
     single {

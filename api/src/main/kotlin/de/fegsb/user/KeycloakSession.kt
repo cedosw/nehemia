@@ -1,0 +1,125 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
+package de.fegsb.user
+
+import de.fegsb.core.ProblemCode
+import de.fegsb.core.ProblemException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.net.URLEncoder
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+private const val OK = 200
+private const val CREATED = 201
+private const val NO_CONTENT = 204
+private const val BAD_REQUEST = 400
+private const val NOT_FOUND = 404
+private const val CONFLICT = 409
+
+class KeycloakSession(
+    private val client: KeycloakClient,
+    private val realmUrl: String,
+    private val accessToken: String,
+) {
+    fun findByEmail(email: String): KeycloakAccount? {
+        val query = "email=${URLEncoder.encode(email, Charsets.UTF_8)}&exact=true"
+        val response = send(authorized("$realmUrl/users?$query").GET())
+        requireStatus(response, OK)
+        return client.readAnswer {
+            Json.parseToJsonElement(response.body()).jsonArray.firstOrNull()?.jsonObject?.toAccount()
+        }
+    }
+
+    fun findById(accountId: Uuid): KeycloakAccount? {
+        val response = send(authorized("$realmUrl/users/$accountId").GET())
+        if (response.statusCode() == NOT_FOUND) return null
+        requireStatus(response, OK)
+        return client.readAnswer { Json.parseToJsonElement(response.body()).jsonObject.toAccount() }
+    }
+
+    /** Liefert `null`, wenn es schon ein Konto mit diesem Benutzernamen oder dieser Adresse gibt. */
+    fun create(email: String, firstName: String, lastName: String): Uuid? {
+        val account = JsonObject(
+            mapOf(
+                "username" to JsonPrimitive(email.lowercase()),
+                "email" to JsonPrimitive(email),
+                "firstName" to JsonPrimitive(firstName),
+                "lastName" to JsonPrimitive(lastName),
+                "emailVerified" to JsonPrimitive(true),
+                "enabled" to JsonPrimitive(true),
+            ),
+        )
+        val response = send(json("$realmUrl/users", "POST", account))
+        return when (response.statusCode()) {
+            CONFLICT -> null
+
+            BAD_REQUEST -> throw ProblemException(
+                ProblemCode.KONTOZUGANG_ABGELEHNT,
+                "The sign-in service rejected the name or the email address.",
+            )
+
+            else -> {
+                requireStatus(response, CREATED)
+                client.readAnswer {
+                    Uuid.parse(response.headers().firstValue("Location").orElseThrow().substringAfterLast('/'))
+                }
+            }
+        }
+    }
+
+    fun confirmEmail(account: KeycloakAccount) {
+        val confirmed = JsonObject(
+            account.representation + mapOf("emailVerified" to JsonPrimitive(true), "enabled" to JsonPrimitive(true)),
+        )
+        requireStatus(send(json("$realmUrl/users/${account.id}", "PUT", confirmed)), NO_CONTENT)
+    }
+
+    fun setTemporaryPassword(accountId: Uuid, password: String) {
+        val credential = JsonObject(
+            mapOf(
+                "type" to JsonPrimitive("password"),
+                "value" to JsonPrimitive(password),
+                "temporary" to JsonPrimitive(true),
+            ),
+        )
+        requireStatus(send(json("$realmUrl/users/$accountId/reset-password", "PUT", credential)), NO_CONTENT)
+    }
+
+    fun endSessions(accountId: Uuid) {
+        val request = authorized("$realmUrl/users/$accountId/logout").POST(HttpRequest.BodyPublishers.noBody())
+        requireStatus(send(request), NO_CONTENT)
+    }
+
+    private fun authorized(url: String): HttpRequest.Builder =
+        client.request(url).header("Authorization", "Bearer $accessToken")
+
+    private fun json(url: String, method: String, body: JsonElement): HttpRequest.Builder = authorized(url)
+        .header("Content-Type", "application/json")
+        .method(method, HttpRequest.BodyPublishers.ofString(body.toString()))
+
+    private fun send(request: HttpRequest.Builder): HttpResponse<String> = client.send(request)
+
+    private fun requireStatus(response: HttpResponse<String>, expected: Int) {
+        if (response.statusCode() != expected) {
+            val request = response.request()
+            throw client.unavailable(
+                "Keycloak answered ${request.method()} ${request.uri().path} with status ${response.statusCode()}.",
+            )
+        }
+    }
+
+    private fun JsonObject.toAccount() = KeycloakAccount(
+        id = Uuid.parse(getValue("id").jsonPrimitive.content),
+        email = get("email")?.jsonPrimitive?.contentOrNull.orEmpty(),
+        representation = this,
+    )
+}
