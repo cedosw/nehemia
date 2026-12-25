@@ -98,6 +98,30 @@ class AccountAccessIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldTakeOverAccountWithAnotherUserNameByItsEmailAddress() = testApp {
+        val email = randomEmail()
+        val person = createPerson(email)
+        grantAdministration(person)
+        val existing = TestKeycloakServer.addAccount(email, username = "frueher-${Uuid.random()}")
+
+        setUp(person)
+
+        expectThat(TestKeycloakServer.accountsWithEmail(email).single().id).isEqualTo(existing.id)
+        expectThat(user(person).keycloakId).isEqualTo(existing.id)
+    }
+
+    @Test
+    fun shouldCreateAccountWithTheEmailAddressAsUserName() = testApp {
+        val email = randomEmail()
+        val person = createPerson(email)
+        grantAdministration(person)
+
+        setUp(person)
+
+        expectThat(TestKeycloakServer.accountsWithEmail(email).single().username).isEqualTo(email.lowercase())
+    }
+
+    @Test
     fun shouldRejectAccountBoundToAnotherUserAndChangeNothing() = testApp {
         val email = randomEmail()
         val owner = createPerson(email)

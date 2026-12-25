@@ -12,6 +12,10 @@ x-keycloak-client: &keycloak-client
   KEYCLOAK_ISSUER: https://${NEHEMIA_HOST:?}/auth/realms/nehemia
   KEYCLOAK_CLIENT_ID: nehemia-web
 
+# Secret des Clients nehemia-api, mit dem die API Konten einrichtet. Keycloak braucht es für den Import des Realms.
+x-keycloak-api: &keycloak-api
+  NEHEMIA_KEYCLOAK_CLIENT_SECRET: ${NEHEMIA_KEYCLOAK_CLIENT_SECRET:?}
+
 x-smtp: &smtp
   NEHEMIA_SMTP_HOST: ${NEHEMIA_SMTP_HOST:?}
   NEHEMIA_SMTP_PORT: ${NEHEMIA_SMTP_PORT:?}
@@ -76,7 +80,9 @@ services:
     deploy:
       replicas: 1
     environment:
-      <<: [*keycloak-client, *smtp]
+      <<: [*keycloak-client, *keycloak-api, *smtp]
+      # Intern, weil Caddy die Admin-API sperrt.
+      NEHEMIA_KEYCLOAK_URL: http://keycloak:8080/auth
       APPLICATION_VERSION: ${NEHEMIA_VERSION:?}
       JAVA_OPTS: -XX:MaxRAMPercentage=60
       DB_HOST: db
@@ -111,7 +117,7 @@ services:
     volumes:
       - ./keycloak/nehemia-realm.json:/opt/keycloak/data/import/nehemia-realm.json:ro
     environment:
-      <<: *smtp
+      <<: [*keycloak-api, *smtp]
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://db:5432/keycloak
       KC_DB_USERNAME: keycloak

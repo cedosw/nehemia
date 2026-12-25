@@ -18,6 +18,13 @@ const messagesByCode: Record<string, string> = {
     EMAIL_ADRESSE_FEHLT: 'Die Person hat keine E-Mail-Adresse. Trage zuerst eine ein.',
     EMAIL_ADRESSE_VERGEBEN: 'Ein anderer Nutzer hat dieselbe E-Mail-Adresse. Trage bei der Person eine eigene ein.',
     EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR: 'Dir selbst kannst du „Nehemia verwalten“ nicht entziehen.',
+    KONTOZUGANG_NICHT_MOEGLICH: 'Dafür braucht die Person eine gespeicherte Berechtigung und darf weder gesperrt noch archiviert sein.',
+    KONTOZUGANG_VORHANDEN: 'Die Anmeldung ist schon eingerichtet. Lade die Seite neu.',
+    KONTOZUGANG_FEHLT: 'Die Person hat keine Anmeldung mehr. Lade die Seite neu.',
+    KONTOZUGANG_ANDERWEITIG_VERGEBEN: 'Das Konto mit dieser E-Mail-Adresse gehört schon einem anderen Nutzer.',
+    KONTOZUGANG_ABGELEHNT: 'Keycloak lehnt das Konto ab. Prüfe Name und E-Mail-Adresse der Person, auch auf Sonderzeichen.',
+    EIGENES_PASSWORT_NICHT_ERSETZBAR: 'Dein eigenes Passwort kannst du hier nicht ersetzen.',
+    ANMELDEDIENST_NICHT_ERREICHBAR: 'Der Anmeldedienst ist nicht erreichbar. Bitte später erneut versuchen.',
     ZEITRAUM_ZU_LANG: 'Der Zeitraum darf höchstens ein Jahr lang sein.',
 }
 

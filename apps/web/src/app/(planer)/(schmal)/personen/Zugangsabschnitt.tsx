@@ -1,16 +1,25 @@
 'use client'
 
-import type { MinistryModel, PersonModel, PersonPermissionsModel, UserModel } from '@repo/api-client'
+import type { AccountAccessPasswordModel, MinistryModel, PersonModel, PersonPermissionsModel, UserModel } from '@repo/api-client'
 import { useState } from 'react'
 import { Rueckfrage } from '@/components/Rueckfrage'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { changeUserStatusAction, replacePersonPermissionsAction } from './actions'
+import { Anmeldung } from './Anmeldung'
 import { fullName } from './personInput'
 import { useAction } from './useAction'
 
 const statusLabels: Record<UserModel['status'], string> = { INVITED: 'Eingeladen', ACTIVE: 'Aktiv', LOCKED: 'Gesperrt', ARCHIVED: 'Archiviert' }
+
+function isSameSelection(first: ReturnType<typeof selectionOf>, second: ReturnType<typeof selectionOf>) {
+    return (
+        first.managesNehemia === second.managesNehemia &&
+        first.plannableMinistryIds.length === second.plannableMinistryIds.length &&
+        first.plannableMinistryIds.every((id) => second.plannableMinistryIds.includes(id))
+    )
+}
 
 function ministryNamesOf(person: PersonModel) {
     return [...new Set(person.roles.map((role) => role.ministry.name))].join(', ')
@@ -33,13 +42,16 @@ export function Zugangsabschnitt({
     const [selection, setSelection] = useState(() => selectionOf(initialPermissions))
     const [asksToGrantAdministration, setAsksToGrantAdministration] = useState(false)
     const [notice, setNotice] = useState<string>()
+    const [credentials, setCredentials] = useState<AccountAccessPasswordModel>()
     const { errorMessage, isPending, run } = useAction()
 
     const { user, isAdminBySetup, isOwnUser } = permissions
-    const hasBoundAccount = Boolean(user?.keycloakId)
+    const hasBoundAccount = Boolean(user?.keycloakId) || credentials !== undefined
     const lacksEmailAddress = !hasBoundAccount && person.emailAddresses.length === 0
     const hasPermission = isAdminBySetup || permissions.managesNehemia || permissions.plannableMinistryIds.length > 0
     const keepsOwnAdministration = isOwnUser && permissions.managesNehemia
+    const isBlocked = user?.status === 'LOCKED' || user?.status === 'ARCHIVED'
+    const maySignIn = user !== null && !isBlocked && hasPermission
     const cannotBeGranted = (isGranted: boolean) => lacksEmailAddress && !isGranted
     const currentEmailAddress = person.emailAddresses.find((emailAddress) => emailAddress.trim() !== '')
     const hasOutdatedSignInEmail = currentEmailAddress !== undefined && currentEmailAddress.toLowerCase() !== user?.email.toLowerCase()
@@ -49,6 +61,7 @@ export function Zugangsabschnitt({
             () => changeUserStatusAction(current, status),
             (changed) => {
                 setNotice(undefined)
+                setCredentials(undefined)
                 if (changed.status === 'ARCHIVED') {
                     const withoutPermissions = { managesNehemia: false, plannableMinistryIds: [] }
                     setPermissions((previous) => ({ ...previous, ...withoutPermissions, isAdminBySetup: false, user: changed }))
@@ -179,13 +192,24 @@ export function Zugangsabschnitt({
             {lacksEmailAddress && <p className="text-sm text-muted-foreground">Trage zuerst eine E-Mail-Adresse ein, um Berechtigungen zu vergeben.</p>}
             {hasPermission && !hasBoundAccount && user && (
                 <p className="text-sm text-muted-foreground">
-                    Für die Anmeldung braucht {fullName(person)} ein Konto mit der E-Mail-Adresse {user.email} in Keycloak.
+                    {fullName(person)} hat noch keine Anmeldung. Anmelde-Adresse wird {user.email}.
                     {hasOutdatedSignInEmail && ` Die Person hat inzwischen die Adresse ${currentEmailAddress}. Erneutes Speichern übernimmt sie, sofern sie frei ist.`}
                 </p>
             )}
             <Button variant="outline" onClick={save} disabled={isPending || (lacksEmailAddress && !hasPermission)}>
                 Berechtigungen speichern
             </Button>
+            {user && (
+                <Anmeldung
+                    personId={person.id}
+                    name={fullName(person)}
+                    credentials={credentials}
+                    onCredentials={setCredentials}
+                    offersSetup={maySignIn && !hasBoundAccount}
+                    offersNewPassword={maySignIn && hasBoundAccount && !isOwnUser}
+                    hasUnsavedPermissions={!isSameSelection(selection, selectionOf(permissions))}
+                />
+            )}
             <Rueckfrage
                 open={asksToGrantAdministration}
                 onOpenChange={setAsksToGrantAdministration}
