@@ -219,18 +219,18 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                                 </span>
                                                 <span className="font-medium">{personName(person)}</span>
                                             </div>
-                                            <div className="max-w-36 truncate md:max-w-56 text-xs text-muted-foreground">
+                                            <div className="max-w-56 truncate text-xs text-muted-foreground">
                                                 {[...ownRoleIdsOf(ownRoleIdsByPerson, person.id)]
                                                     .map((roleId) => roleNames.get(roleId))
                                                     .filter(Boolean)
                                                     .join(', ')}
                                             </div>
-                                            <div className="max-w-36 truncate md:max-w-56 text-xs text-muted-foreground">
+                                            <div className="max-w-56 truncate text-xs text-muted-foreground">
                                                 {pause ?? responseStatusLabels[person.responseStatus]}
                                                 {pause && `, ${responseStatusLabels[person.responseStatus]}`}
                                             </div>
                                             {person.generalComment && (
-                                                <div className="flex max-w-36 items-center md:max-w-56 gap-1 text-xs text-muted-foreground" title={person.generalComment}>
+                                                <div className="flex max-w-56 items-center gap-1 text-xs text-muted-foreground" title={person.generalComment}>
                                                     <MessageSquare className="size-3 shrink-0" aria-hidden="true" />
                                                     <span className="truncate">{person.generalComment}</span>
                                                 </div>
