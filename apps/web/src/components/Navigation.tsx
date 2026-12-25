@@ -1,7 +1,9 @@
 'use client'
 
+import { Menu, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
     NavigationMenu,
@@ -10,6 +12,7 @@ import {
     NavigationMenuList,
     navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 const links = [
     { href: '/abfragen', label: 'Abfragen' },
@@ -18,16 +21,68 @@ const links = [
     { href: '/bereiche', label: 'Bereiche' },
 ]
 
-export function Navigation({ userName, signOutAction }: { userName: string; signOutAction: () => Promise<void> }) {
+type Props = { userName: string; signOutAction: () => Promise<void> }
+
+function useIsCurrentPage() {
     const pathname = usePathname()
+    return (href: string) => pathname === href || Boolean(pathname?.startsWith(`${href}/`))
+}
+
+function SignOutButton({ signOutAction, className }: { signOutAction: () => Promise<void>; className?: string }) {
+    return (
+        <form action={signOutAction}>
+            <Button type="submit" variant="outline" className={className}>
+                Abmelden
+            </Button>
+        </form>
+    )
+}
+
+function MobileMenu({ userName, signOutAction }: Props) {
+    const [isOpen, setIsOpen] = useState(false)
+    const isCurrentPage = useIsCurrentPage()
+    return (
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
+            <PopoverTrigger render={<Button variant="ghost" className="ml-auto size-11 md:hidden" aria-label="Menü" />}>
+                {isOpen ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
+            </PopoverTrigger>
+            <PopoverContent align="end" aria-label="Menü" className="max-h-(--available-height) w-64 overflow-y-auto md:hidden">
+                <nav aria-label="Hauptnavigation">
+                    <ul>
+                        {links.map(({ href, label }) => (
+                            <li key={href}>
+                                <Link
+                                    href={href}
+                                    aria-current={isCurrentPage(href) ? 'page' : undefined}
+                                    className="flex h-11 items-center rounded-lg px-3 font-medium hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    {label}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+                <div className="space-y-2 border-t border-border pt-2">
+                    <p className="px-3 text-muted-foreground">{userName}</p>
+                    <SignOutButton signOutAction={signOutAction} className="h-11 w-full" />
+                </div>
+            </PopoverContent>
+        </Popover>
+    )
+}
+
+export function Navigation({ userName, signOutAction }: Props) {
+    const isCurrentPage = useIsCurrentPage()
     return (
         <header className="border-b border-border bg-card">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
                 <span className="text-lg font-semibold">Nehemia</span>
-                <NavigationMenu aria-label="Hauptnavigation" className="flex-none">
+                <MobileMenu userName={userName} signOutAction={signOutAction} />
+                <NavigationMenu aria-label="Hauptnavigation" className="hidden flex-none md:flex">
                     <NavigationMenuList className="flex-wrap gap-1">
                         {links.map(({ href, label }) => {
-                            const isActive = pathname === href || pathname?.startsWith(`${href}/`)
+                            const isActive = isCurrentPage(href)
                             return (
                                 <NavigationMenuItem key={href}>
                                     <NavigationMenuLink
@@ -43,13 +98,9 @@ export function Navigation({ userName, signOutAction }: { userName: string; sign
                         })}
                     </NavigationMenuList>
                 </NavigationMenu>
-                <div className="ml-auto flex items-center gap-3">
+                <div className="ml-auto hidden items-center gap-3 md:flex">
                     <span className="text-sm text-muted-foreground">{userName}</span>
-                    <form action={signOutAction}>
-                        <Button type="submit" variant="outline">
-                            Abmelden
-                        </Button>
-                    </form>
+                    <SignOutButton signOutAction={signOutAction} />
                 </div>
             </div>
         </header>
