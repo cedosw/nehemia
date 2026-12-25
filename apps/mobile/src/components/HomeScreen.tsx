@@ -78,7 +78,7 @@ export function HomeScreen({ device }: { device: StoredDevice }) {
             // Die Füllung über dem Seitenkopf würde unter iOS die Anzeige beim Ziehen zum Aktualisieren verdecken
             header={
                 <PageHeader fillsOverscroll={false}>
-                    <PageTitle className="mt-10 text-[34px] leading-10">Hallo {device.firstName}</PageTitle>
+                    <PageTitle className="mt-13 text-[34px] leading-10">Hallo {device.firstName}</PageTitle>
                     {waitingText !== undefined && <Text>{waitingText}</Text>}
                 </PageHeader>
             }
