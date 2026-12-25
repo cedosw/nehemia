@@ -128,7 +128,7 @@ run_web() {
 }
 
 check() {
-    local host=$1 cookies keycloak_cookies sign_in login_page theme form callback
+    local host=$1 cookies keycloak_cookies sign_in login_page theme compose_directory form callback
     wait_for "http://$host:8000/api/v1/persons" 180
     wait_for "http://$host:3000/anmelden" 120
     cookies=$(mktemp) keycloak_cookies=$(mktemp)
@@ -137,8 +137,10 @@ check() {
     case $sign_in in "$(issuer "$host")"/*) ;; *) fail "Anmeldung leitet nicht auf $(issuer "$host") weiter, sondern auf '$sign_in'" ;; esac
     login_page=$(curl -s -c "$keycloak_cookies" -b "$keycloak_cookies" "$sign_in")
     theme=$(curl -sf -H "Authorization: Bearer $(admin_token)" http://localhost:8180/admin/realms/nehemia | jq -r '.loginTheme // empty')
-    [[ -z $theme || $login_page == *"/login/$theme/"* ]] ||
-        fail "Keycloak kennt das Theme $theme nicht. Der Container ist älter als das Theme und muss neu angelegt werden: docker compose up -d keycloak"
+    if [[ -n $theme && $login_page != *"/login/$theme/"* ]]; then
+        compose_directory=$(docker ps --filter publish=8180 --format '{{.Label "com.docker.compose.project.working_dir"}}') || true
+        fail "Keycloak kennt das Theme $theme nicht. Der Container muss neu angelegt werden: in ${compose_directory:-$worktree} 'docker compose up -d --force-recreate keycloak' ausführen"
+    fi
     form=$(echo "$login_page" | grep -o 'action="[^"]*"' | head -1 | sed 's/^action="//; s/"$//; s/&amp;/\&/g')
     callback=$(curl -s -c "$keycloak_cookies" -b "$keycloak_cookies" -o /dev/null -w '%{redirect_url}' \
         --data-urlencode username=planer@nehemia.local --data-urlencode password=planer "$form")

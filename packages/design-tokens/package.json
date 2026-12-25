@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "keycloak-theme": "node keycloakTheme.mjs",
+    "keycloak-theme": "node favicon.mjs && node keycloakTheme.mjs",
     "test": "node --test"
   },
   "exports": {

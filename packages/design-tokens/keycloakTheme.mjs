@@ -4,11 +4,12 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { tokenColor } from './tokenColor.cjs'
 
 const repository = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const theme = join(repository, 'betrieb/keycloak/themes/nehemia')
 export const generatedDirectory = join(theme, 'login/resources/erzeugt')
-const faviconPath = join(theme, 'login/resources/img/favicon.ico')
+const themeFaviconPath = join(theme, 'login/resources/img/favicon.ico')
 const composePath = join(repository, 'betrieb/compose.yml')
 const stampLine = /(de\.fegsb\.theme-stand: ")[^"]*(")/
 
@@ -17,18 +18,9 @@ const drawings = JSON.parse(readFileSync(join(repository, 'packages/design-token
 const declarations = [.../:root \{([^}]*)\}/.exec(themeCss)[1].matchAll(/--([\w-]+):\s*([^;]+);/g)].map(
     ([, name, value]) => ({ name, value }),
 )
-const tokens = new Map(declarations.map(({ name, value }) => [name, value]))
 const lightDark = /^light-dark\((#[0-9a-f]+), (#[0-9a-f]+)\)$/
 const modes = { hell: 1, dunkel: 2 }
-
-function colorOf(token, mode) {
-    const value = tokens.get(token)
-    const reference = /^var\(--([\w-]+)\)$/.exec(value ?? '')?.[1]
-    if (reference) return colorOf(reference, mode)
-    const color = lightDark.exec(value ?? '')?.[modes[mode]]
-    if (!color) throw new Error(`Kein Farbwert für --${token}`)
-    return color
-}
+const colorSchemes = { hell: 'light', dunkel: 'dark' }
 
 const rounded = (number) => Number(number.toFixed(2))
 const svg = (viewBox, width, height, content) =>
@@ -74,6 +66,8 @@ function measuresCss() {
         [`tor-${name}-pfeiler`, Number(((outerRadius - innerRadius) / (2 * cardRadius)).toFixed(4))],
     ]
     const measures = [
+        ['karte-breit', `${2 * drawings.gateArch.wide.cardRadius}px`],
+        ['karte-schmal', `${2 * drawings.gateArch.narrow.cardRadius}px`],
         ['mauer-kachel-breite', `${width + gap}px`],
         ['mauer-kachel-hoehe', `${2 * (height + gap)}px`],
         ...ratios('breit', drawings.gateArch.wide),
@@ -102,7 +96,7 @@ function archSvg({ innerRadius, outerRadius, voussoirs }, mode) {
         const outline =
             `M${point(outerRadius, start)}A${outerRadius} ${outerRadius} 0 0 0 ${point(outerRadius, end)}` +
             `L${point(innerRadius, end)}A${innerRadius} ${innerRadius} 0 0 1 ${point(innerRadius, start)}Z`
-        return `<path fill="${colorOf(color, mode)}" d="${outline}"/>`
+        return `<path fill="${tokenColor(color)[colorSchemes[mode]]}" d="${outline}"/>`
     })
 
     return svg(`${-outerRadius} ${-outerRadius} ${2 * outerRadius} ${outerRadius}`, 2 * outerRadius, outerRadius, paths.join(''))
@@ -114,7 +108,7 @@ function pillarSvg({ innerRadius, outerRadius, pillarStone }, mode) {
     const pitch = rounded(pillarStone.height + pillarStone.gap)
     const stones = [colors.stone, colors.alternate].map(
         (color, row) =>
-            `<rect y="${rounded(row * pitch)}" width="${width}" height="${pillarStone.height}" fill="${colorOf(color, mode)}"/>`,
+            `<rect y="${rounded(row * pitch)}" width="${width}" height="${pillarStone.height}" fill="${tokenColor(color)[colorSchemes[mode]]}"/>`,
     )
 
     return svg(`0 0 ${width} ${rounded(2 * pitch)}`, width, rounded(2 * pitch), stones.join(''))
@@ -123,10 +117,10 @@ function pillarSvg({ innerRadius, outerRadius, pillarStone }, mode) {
 function gateLogoSvg(mode) {
     const { viewBox, arches, rects } = drawings.gate
     const shapes = [
-        ...arches.map(({ d, color }) => `<path fill="${colorOf(color, mode)}" d="${d}"/>`),
+        ...arches.map(({ d, color }) => `<path fill="${tokenColor(color)[colorSchemes[mode]]}" d="${d}"/>`),
         ...rects.map(
             ({ x, y, width, height, color }) =>
-                `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${colorOf(color, mode)}"/>`,
+                `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${tokenColor(color)[colorSchemes[mode]]}"/>`,
         ),
     ]
 
@@ -138,7 +132,7 @@ export function generatedFiles() {
         [join(generatedDirectory, 'tokens.css'), Buffer.from(tokensCss())],
         [join(generatedDirectory, 'masse.css'), Buffer.from(measuresCss())],
         [join(generatedDirectory, 'mauer.svg'), Buffer.from(wallSvg())],
-        [faviconPath, readFileSync(join(repository, 'apps/web/src/app/favicon.ico'))],
+        [themeFaviconPath, readFileSync(join(repository, 'apps/web/src/app/favicon.ico'))],
     ])
     const add = (name, content) => files.set(join(generatedDirectory, name), Buffer.from(content))
 

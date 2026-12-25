@@ -5,8 +5,10 @@ ein Tor aus Steinen als Logo und eine Stadtmauer als Schmuck, hell und dunkel. E
 `docs/adr/0006-designsystem-shadcn.md`.
 
 Die Werte stehen in `theme.css` in diesem Paket, **einzige Quelle** für beide Apps (Tailwind 4, in der App über
-NativeWind). Werte werden nie kopiert, nur hier geändert. Einzige Ausnahme ist das Favicon der Web-App (`apps/web/src/app/icon.svg`), eine
-statische Datei, die ein Test mit den Tokens vergleicht. Was nur eine Plattform betrifft (Komponenten, Abstände,
+NativeWind). Werte werden nie von Hand kopiert, nur hier geändert. Ausnahmen sind Stellen, die `theme.css` nicht
+einbinden können, jede davon vergleicht ein Test mit den Tokens: die Favicons der Web-App (`apps/web/src/app/icon.svg`,
+von Hand gepflegt, und `favicon.ico`, erzeugt) und die erzeugte Kopie im Login-Theme von Keycloak (Abschnitt
+„Anmeldeseite“). Was nur eine Plattform betrifft (Komponenten, Abstände,
 Bedienung), steht in `apps/web/DESIGN.md` bzw. `apps/mobile/DESIGN.md`.
 
 ## Regeln
@@ -68,7 +70,8 @@ Fläche und Text gehören zusammen: `bg-verfuegbar-ja text-verfuegbar-ja-foregro
 ## Logo und Stadtmauer
 
 Die Geometrie steht einmal als Daten in `drawings.json` (`@repo/design-tokens/drawings`): `gate` (das Logo), `gateSmall`
-(16 bis 32 px, z. B. Favicon) und `cityWall`. Farben sind dort Token-Namen, keine Werte. Die Steine der Mauer werden
+(16 bis 32 px, z. B. Favicon), `cityWall` sowie für die Anmeldeseite `wallStone` (Stein der Mauer über die ganze
+Seite) und `gateArch` (Torbogen und Pfeiler um die Karte, breit und schmal). Farben sind dort Token-Namen, keine Werte. Die Steine der Mauer werden
 nach links unten durchsichtig, rechts oben sind sie deckend. In der Aussparung (`gateOpening`) steht das Tor, seine
 Steine in `tor` statt `primary`, der Schlussstein bleibt `schlussstein`. Die Mauer ist Schmuck und für Screenreader
 verborgen.
@@ -87,7 +90,8 @@ und `drawings.json` nicht einbinden, deshalb erzeugt `keycloakTheme.mjs` in dies
 pnpm --filter @repo/design-tokens keycloak-theme
 ```
 
-Das Skript schreibt auch den Stand des Themes in `betrieb/compose.yml`, damit Keycloak im Betrieb neu startet. Ein Test
+Das Skript schreibt außerdem `apps/web/src/app/favicon.ico` (`favicon.mjs`), das auch das Theme nutzt, und den Stand des
+Themes in `betrieb/compose.yml`, damit Keycloak im Betrieb neu startet. Ein Test
 im Paket (`pnpm turbo run test`, in der CI außerdem in `betrieb/ci/stack-pruefen.sh`) schlägt fehl, wenn etwas abweicht.
 
 Das Theme löst möglichst viel über CSS und Texte (`messages/messages_de.properties`, alle Texte mit „du“). Die einzige

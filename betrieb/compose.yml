@@ -107,7 +107,7 @@ services:
     command: start --import-realm
     # Keycloak behält das Theme im Speicher. Ändert es sich, ändert sich diese Zeile und Compose ersetzt den Container.
     labels:
-      de.fegsb.theme-stand: "beddd895fae2"
+      de.fegsb.theme-stand: "4521e06e53e0"
     ports:
       # Nur für die Admin-Konsole per SSH-Tunnel.
       - "127.0.0.1:8181:8080"

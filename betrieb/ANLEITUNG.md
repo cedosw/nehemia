@@ -402,6 +402,10 @@ Theme selbst kommt mit dem Deployment.
    Standardsprache „Deutsch“ wählen, speichern.
 4. Unter `https://<hostname>` anmelden: Die Seite ist auf Deutsch und zeigt das Tor.
 
+Nach dem Rückweg auf eine Version ohne Theme bleibt die Einstellung im Realm stehen: Keycloak zeigt dann seine
+mitgelieferte Anmeldeseite und vermerkt das fehlende Theme im Log. Die Anmeldung funktioniert weiter, mit dem nächsten
+Deployment mit Theme erscheint wieder das Tor.
+
 ## E-Mail-Versand ändern
 
 Die API liest die SMTP-Werte bei jedem Start aus der Umgebungsdatei, Keycloak (Passwort-Reset) nur beim ersten Import

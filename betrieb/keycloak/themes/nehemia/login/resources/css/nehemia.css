@@ -70,7 +70,7 @@ html.login-pf,
 }
 
 .login-pf .pf-v5-c-login {
-    --innen: min(452px, calc((100vw - 32px) / var(--tor-breit-aussen)));
+    --innen: min(var(--karte-breit), calc((100vw - 32px) / var(--tor-breit-aussen)));
     --aussen: calc(var(--innen) * var(--tor-breit-aussen));
     --pfeiler: calc(var(--innen) * var(--tor-breit-pfeiler));
     position: relative;
@@ -410,7 +410,7 @@ html.login-pf,
 
 @media (max-width: 640px) {
     .login-pf .pf-v5-c-login {
-        --innen: min(340px, calc((100vw - 16px) / var(--tor-schmal-aussen)));
+        --innen: min(var(--karte-schmal), calc((100vw - 16px) / var(--tor-schmal-aussen)));
         --aussen: calc(var(--innen) * var(--tor-schmal-aussen));
         --pfeiler: calc(var(--innen) * var(--tor-schmal-pfeiler));
     }

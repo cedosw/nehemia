@@ -1,5 +1,7 @@
 /* Erzeugt aus packages/design-tokens/drawings.json, nicht von Hand ändern. */
 :root {
+    --karte-breit: 452px;
+    --karte-schmal: 340px;
     --mauer-kachel-breite: 99px;
     --mauer-kachel-hoehe: 94px;
     --tor-breit-aussen: 1.2743;

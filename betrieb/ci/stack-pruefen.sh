@@ -84,7 +84,6 @@ for muster in '/login/nehemia/css/nehemia.css' 'E-Mail-Adresse' 'Passwort verges
     grep -qF -- "$muster" "$tmp/anmeldeseite" || { echo "FEHLER: Auf der Anmeldeseite fehlt: $muster"; exit 1; }
 done
 
-# Alle Stylesheets der Seite und die Schriften und Zeichnungen, die das Theme darin nennt.
 mapfile -t stylesheets < <(grep -oE 'href="/auth/resources/[^"]+\.css"' "$tmp/anmeldeseite" | cut -d'"' -f2)
 for stylesheet in "${stylesheets[@]}"; do
     erwarte "$stylesheet" 200
