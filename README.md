@@ -44,8 +44,8 @@ docker compose up -d --wait
 
 Der Realm aus `betrieb/keycloak/nehemia-realm.json` wird nur importiert, solange es ihn noch nicht gibt. Spätere
 Änderungen macht man in der Admin-Konsole und trägt sie in der Datei nach. Die Admin-Konsole ist nur über Port 8181 auf
-dem Server selbst erreichbar: `ssh -L 8181:localhost:8181 <server>`, dann http://localhost:8181/auth/admin/. Konten legt
-man dort im Realm `nehemia` an, mit bestätigter E-Mail-Adresse („Email verified“).
+dem Server selbst erreichbar: `ssh -L 8181:localhost:8181 <server>`, dann http://localhost:8181/auth/admin/. Dort legt man
+nur das erste Konto an, weitere richtet ein Admin in der Web-App ein (`betrieb/ANLEITUNG.md`).
 
 Test auf dem eigenen Rechner: in `.env` `NEHEMIA_HOST=nehemia.internal` und
 `COMPOSE_FILE=compose.yml:compose.lokal.yml` setzen und `127.0.0.1 nehemia.internal` in `/etc/hosts` eintragen. Caddy
@@ -56,7 +56,8 @@ stellt dann ein Zertifikat seiner eigenen CA aus, dem der Browser erst nach Best
 
 Die API verlangt für `/api/v1/*` ein Bearer-Token eines Kontozugangs aus Keycloak (`docs/adr/0004-*`). `docker compose up`
 startet Keycloak auf http://localhost:8180 (Admin-Konsole: `admin` / `admin0815`) und importiert den Entwicklungs-Realm
-`nehemia` aus `keycloak/nehemia-realm.json`: Client `nehemia-web`, Selbstregistrierung aus, Testkonto
+`nehemia` aus `keycloak/nehemia-realm.json`: Client `nehemia-web`, Client `nehemia-api` (die API richtet damit Konten
+ein), Selbstregistrierung aus, Testkonto
 `planer@nehemia.local` mit Passwort `planer`.
 
 Die API liest die Einstellungen aus Umgebungsvariablen:
@@ -67,6 +68,8 @@ Die API liest die Einstellungen aus Umgebungsvariablen:
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Verbindung zu Postgres | `localhost`, `5432`, `feg_sb`, `feg_sb`, `feg_sb` |
 | `KEYCLOAK_ISSUER` | Issuer des Realms, daraus ergibt sich die Adresse der Schlüssel | `http://localhost:8180/realms/nehemia` |
 | `KEYCLOAK_CLIENT_ID` | Client, dessen Access-Tokens die API annimmt (`azp`) | `nehemia-web` |
+| `NEHEMIA_KEYCLOAK_URL` | Adresse, unter der die API Keycloak zum Einrichten von Konten erreicht, ohne `/realms/…`. Der Realm kommt aus `KEYCLOAK_ISSUER` | `http://localhost:8180`, in `betrieb/compose.yml` `http://keycloak:8080/auth` |
+| `NEHEMIA_KEYCLOAK_CLIENT_SECRET` | Secret des Clients `nehemia-api`. Ist es falsch, scheitert nur das Einrichten von Konten | `nehemia-api-lokal` (aus `keycloak/nehemia-realm.json`), in Produktion Pflicht |
 | `NEHEMIA_ADMIN_EMAIL` | Erster Admin: Kontozugang mit dieser (verifizierten) E-Mail hat alle Berechtigungen, Person und Nutzer werden beim ersten Aufruf angelegt. Weitere Admins vergibt man in der Web-App | nicht gesetzt, lokal `NEHEMIA_ADMIN_EMAIL=planer@nehemia.local ./gradlew run` |
 | `NEHEMIA_LINK_KEY` | Schlüssel für die gespeicherten persönlichen Links, 32 Zufallsbytes als Base64, Pflicht | einmal mit `openssl rand -base64 32` erzeugen und dauerhaft setzen, z. B. in `.env`. Ein neuer Schlüssel pro Start macht gespeicherte Links unlesbar (`GET` antwortet dann `404`, der Fehler steht im Log) |
 | `NEHEMIA_SMTP_HOST`, `NEHEMIA_SMTP_PORT` | SMTP-Server für Benachrichtigungen | `localhost`, `1025` (Mailpit aus `docker compose`, Oberfläche http://localhost:8025) |

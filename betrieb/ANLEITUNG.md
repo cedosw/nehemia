@@ -255,15 +255,46 @@ Dann http://localhost:8181/auth/admin/ öffnen und mit `KEYCLOAK_ADMIN_USERNAME`
 
 ## Weiteren Kontozugang anlegen
 
-Für weitere Admins und Planer. Die Reihenfolge ist egal, gebunden wird das Konto bei der ersten Anmeldung.
+Für weitere Admins und Planer, nur als Admin in der Web-App:
 
-1. In der Web-App die Person mit ihrer E-Mail-Adresse anlegen, falls es sie noch nicht gibt.
-2. Auf der Seite der Person unter „Zugang“ „Nehemia verwalten“ oder „{Bereich} planen“ einschalten und speichern. Das
-   kann nur ein Admin.
-3. SSH-Tunnel und Admin-Konsole wie unter „Erstes Konto in Keycloak“, im Realm `nehemia` ein Konto mit derselben
-   E-Mail-Adresse anlegen und „Email verified“ einschalten.
-4. Unter Credentials ein vorläufiges Passwort setzen („Temporary“ eingeschaltet) und der Person mitteilen.
-5. Die Person meldet sich unter `https://<hostname>` an und vergibt dabei ihr eigenes Passwort.
+1. Die Person mit ihrer E-Mail-Adresse anlegen, falls es sie noch nicht gibt.
+2. Auf der Seite der Person unter „Zugang“ „Nehemia verwalten“ oder „{Bereich} planen“ einschalten und speichern.
+3. „Anmeldung einrichten“ wählen und der Person die Anmelde-Adresse und das vorläufige Passwort mitteilen. Das Passwort
+   ist nur jetzt zu sehen.
+4. Die Person meldet sich unter `https://<hostname>` an und vergibt dabei ihr eigenes Passwort.
+
+Ging das Passwort verloren oder ist es vergessen, vergibt „Neues vorläufiges Passwort“ an derselben Stelle ein neues und
+beendet die Sitzungen der Person. Ein zweiter Faktor bleibt bestehen.
+
+**Ausweg über die Admin-Konsole**, z. B. wenn die API Keycloak nicht erreicht oder der einzige Admin sein Passwort
+vergessen hat: SSH-Tunnel wie unter „Erstes Konto in Keycloak“, im Realm `nehemia` ein Konto mit der Anmelde-Adresse
+anlegen (oder das vorhandene öffnen), „Email verified“ einschalten und unter Credentials ein vorläufiges Passwort setzen
+(„Temporary“ eingeschaltet). Gebunden wird ein neues Konto bei der ersten Anmeldung.
+
+## Client nehemia-api in einem bestehenden Realm einrichten
+
+Die API richtet Konten über den Client `nehemia-api` ein. Ein neuer Server bekommt ihn mit dem Import des Realms. Gibt es
+den Realm `nehemia` schon, richtet man ihn einmalig von Hand ein, und zwar **vor** dem Merge der Version, die ihn braucht.
+Ohne `NEHEMIA_KEYCLOAK_CLIENT_SECRET` in der Umgebungsdatei bricht deren Deployment ab.
+
+SSH-Tunnel und Admin-Konsole wie unter „Erstes Konto in Keycloak“, Realm `nehemia` wählen. Unter „Realm settings“,
+Reiter „Login“ soll „Email as username“ eingeschaltet sein, wie beim Import eines neuen Realms. Dann:
+
+1. „Clients“, „Create client“: Client ID `nehemia-api`, „Next“, „Client authentication“ einschalten, unter
+   „Authentication flow“ nur „Service accounts roles“ angehakt lassen („Standard flow“ und „Direct access grants“ aus),
+   speichern.
+2. Reiter „Service accounts roles“, „Assign role“, bei den Client-Rollen `manage-users` von `realm-management` zuweisen.
+   Keine weiteren Rollen.
+3. Reiter „Client scopes“, „Add client scope“: `kc-admin-api` als **Default** hinzufügen. Ohne diesen Scope lehnt
+   Keycloak jeden Aufruf der API ab.
+4. Reiter „Client scopes“, `nehemia-api-dedicated`, Reiter „Scope“: „Full scope allowed“ ausschalten, dann mit „Assign
+   role“ `manage-users` von `realm-management` zuweisen.
+5. Reiter „Credentials“: „Client Secret“ kopieren, mit `sudoedit /etc/nehemia/nehemia.env` als
+   `NEHEMIA_KEYCLOAK_CLIENT_SECRET` eintragen und in die KeePass-Datei für Nehemia übernehmen.
+
+Nach dem Deployment mit „Anmeldung einrichten“ prüfen. Meldet die Web-App, der Anmeldedienst sei nicht erreichbar, nennt
+`nehemia logs --tail 100 api` den abgelehnten Aufruf. Wird das Secret in der Admin-Konsole neu erzeugt, die Umgebungsdatei
+nachziehen und `nehemia up --detach --no-build --wait` ausführen.
 
 ## Deployment
 

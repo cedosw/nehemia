@@ -9,4 +9,6 @@ Nehemia hat zwei Arten der Anmeldung. **Kontozugänge** (E-Mail und Passwort, op
 
 ## Consequences
 
-`users.keycloak_id` wird optional: Musiker ohne Berechtigung haben kein Keycloak-Konto. Konten legt ein Administrator an, die Selbstregistrierung in Keycloak ist aus. Ob ein zweiter Faktor Pflicht ist, ist Keycloak-Konfiguration und keine Codeänderung.
+`users.keycloak_id` wird optional: Musiker ohne Berechtigung haben kein Keycloak-Konto. Konten legt ein Admin in Nehemia an, die Selbstregistrierung in Keycloak ist aus, Benutzername ist die E-Mail-Adresse (zugeordnet wird trotzdem über Adresse und Kennung des Kontos, weil ältere Konten abweichen können). Ob ein zweiter Faktor Pflicht ist, ist Keycloak-Konfiguration und keine Codeänderung.
+
+Die API hat dafür einen eigenen Zugang zu Keycloak: den vertraulichen Client `nehemia-api` mit Service-Account, beschränkt auf die Konten im Realm `nehemia` (`manage-users`). Abwägung: Wer die API übernimmt, kann Konten in diesem Realm anlegen, ändern und ihre Passwörter zurücksetzen und sich damit auch als Admin von Nehemia anmelden, Keycloak selbst (Realm, Clients, Realm `master`) aber nicht verwalten. Das nehmen wir in Kauf, weil wer die API übernimmt ohnehin alle Daten von Nehemia hat und der Weg über SSH-Tunnel und Admin-Konsole fehleranfällig ist. Im Realm `nehemia` gibt es deshalb keine Konten mit Verwaltungsrechten für Keycloak.

@@ -39,6 +39,13 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   ungebundenen Nutzer mit gleicher E-Mail gebunden (haben mehrere dieselbe, zählt der einzige mit Berechtigung), und nur wenn dieser eine Berechtigung hat oder der Admin aus der Einrichtung ist (gesperrt:
   nie, 403 `NUTZER_GESPERRT`). Tests nutzen `TestTokens` (eigener Schlüssel, `fegsb.auth.publicKey`),
   `httpClient` meldet sich als Admin an, `httpClientWithToken(token)` als anderes Konto oder ohne Token.
+- Kontozugang einrichten: `POST /persons/{personId}/account-access` und `…/temporary-password` (nur Admins,
+  `AccountAccessService`). Die API meldet sich mit dem Client `nehemia-api` bei Keycloak an (`KeycloakClient`,
+  `fegsb.keycloakAdmin`, Realm aus dem Issuer, intern unter `NEHEMIA_KEYCLOAK_URL`). Aufrufe an Keycloak laufen außerhalb
+  von Transaktionen, `users.keycloak_id` wird erst als letzter Schritt gesetzt, damit ein erneuter Aufruf abgebrochene
+  Versuche heilt. Passwörter werden nie gespeichert und weder Anfragen noch Antworten von Keycloak geloggt. Keycloak nicht
+  erreichbar, zu langsam oder Zugang abgelehnt: 503 `ANMELDEDIENST_NICHT_ERREICHBAR`. Integrationstests nutzen
+  `TestKeycloakServer`, die echten Rechte prüft `betrieb/ci/stack-pruefen.sh`.
 - Persönlicher Link: Ein Controller mit `override val authentication = LINK_AUTHENTICATION` (`MeController`, Pfad
   `/me`) läuft hinter dem Bearer-Token des Links statt hinter dem JWT, `RequireLink` löst ihn über `LinkResolver`
   (`UserLinkResolver`) auf (`call.linkIdentity()`, 401 `LINK_UNGUELTIG`, 403 `NUTZER_GESPERRT`, erste Nutzung setzt
@@ -65,7 +72,9 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `KONFLIKT`, `ZEITRAUM_ZU_LANG`, `NICHT_ANGEMELDET` und `LINK_UNGUELTIG` und `GERAET_UNGUELTIG` (401), `KEINE_BERECHTIGUNG` und `NUTZER_GESPERRT` (403),
   `INTERNER_FEHLER` und die Fachcodes `BEREICH_HAT_ROLLEN`,
   `BEREICH_EXISTIERT_BEREITS`, `ROLLE_IN_VERWENDUNG`, `ROLLE_EXISTIERT_BEREITS`, `DIENSTEINTEILUNG_EXISTIERT_BEREITS`, `ABFRAGE_ABGESCHLOSSEN`, `EMAIL_ADRESSE_FEHLT`, `EMAIL_ADRESSE_VERGEBEN`,
-  `EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR`, alle 409). Fachliche Fehler werfen
+  `EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR`, `KONTOZUGANG_NICHT_MOEGLICH`, `KONTOZUGANG_VORHANDEN`, `KONTOZUGANG_FEHLT`,
+  `KONTOZUGANG_ANDERWEITIG_VERGEBEN`, `KONTOZUGANG_ABGELEHNT`, `EIGENES_PASSWORT_NICHT_ERSETZBAR`, alle 409, dazu
+  `ANMELDEDIENST_NICHT_ERREICHBAR`, 503). Fachliche Fehler werfen
   Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,
   `InvalidRequestException` 400, `ConflictException` 409), `core/configureExceptionHandling.kt` bildet sie zentral auf
   HTTP ab, ebenso unlesbare Anfragen (400), unbekannte Routen (404), falsche Methode (405), falschen Content-Type (415) und alle anderen Exceptions (500 ohne Exception-Text).
@@ -126,6 +135,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Pausiert | `person` | `PersonPause…` (`persons.is_paused`, `persons.paused_until`, `/persons/{id}/pause`) |
 | Rollen einer Person | `person` | `PersonRole…` (`person_roles`) |
 | Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“), `AdministrationPermission…` (`administration_permissions`, „Nehemia verwalten“), `PersonPermission…` (`/persons/{personId}/permissions`), `SetupAdmin` |
+| Kontozugang (Konto in Keycloak) | `user` | `AccountAccess…` (Controller, Service, Repository, `AccountAccessPasswordModel`, `PersonAccountAccess`), `Keycloak…`, `TemporaryPasswordGenerator` |
 | Angemeldeter Nutzer für die Oberfläche (darf Nutzer verwalten) | `user` | `CurrentUser…` (`GET /users/current`, auch ohne Berechtigung 200, `Controller.requireAnyPermission = false`) |
 | Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model, Cipher, Token), `Me…` (Endpunkte unter `/me`) |
 | Gebundenes Gerät | `user` | `BoundDevice…` (`bound_devices`), `DeviceToken`, `MeDevice…` (unter `/me/devices`), `PersonDevice…` (Planer) |

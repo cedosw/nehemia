@@ -29,7 +29,7 @@ const ministries = [
     { id: 'm1', name: 'Musik' },
     { id: 'm2', name: 'Technik' },
 ]
-const accountHint = 'Für die Anmeldung braucht Anna Muster ein Konto mit der E-Mail-Adresse anna@example.org in Keycloak.'
+const accountHint = 'Anna Muster hat noch keine Anmeldung. Anmelde-Adresse wird anna@example.org.'
 const outdatedEmailHint = /Erneutes Speichern übernimmt sie/
 const emailHint = 'Trage zuerst eine E-Mail-Adresse ein, um Berechtigungen zu vergeben.'
 
@@ -176,7 +176,7 @@ describe('Zugangsabschnitt', () => {
     it('nennt die Anmelde-Adresse und wie eine geänderte übernommen wird', () => {
         renderSection({ plannableMinistryIds: ['m1'], user: { ...user, email: 'alt@example.org' } })
 
-        expect(screen.getByText(/ein Konto mit der E-Mail-Adresse alt@example\.org in Keycloak\./).textContent).toContain(
+        expect(screen.getByText(/Anmelde-Adresse wird alt@example\.org\./).textContent).toContain(
             'Die Person hat inzwischen die Adresse anna@example.org. Erneutes Speichern übernimmt sie, sofern sie frei ist.'
         )
     })
@@ -197,7 +197,7 @@ describe('Zugangsabschnitt', () => {
         expect(await screen.findByText('Status: Archiviert')).toBeTruthy()
         expect(isChecked('Nehemia verwalten')).toBe(false)
         expect(isChecked('Musik planen')).toBe(false)
-        expect(screen.queryByText(/Für die Anmeldung/)).toBeNull()
+        expect(screen.queryByText(/noch keine Anmeldung/)).toBeNull()
     })
 
     it.each([
@@ -253,5 +253,133 @@ describe('Zugangsabschnitt', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Zurückholen' }))
 
         expect(await screen.findByText('Status: Aktiv')).toBeTruthy()
+    })
+})
+
+const credentials = { signInEmail: 'anna@example.org', temporaryPassword: 'abcdefgh23456789jkmn' }
+const setupButton = () => screen.queryByRole('button', { name: 'Anmeldung einrichten' })
+const newPasswordButton = () => screen.queryByRole('button', { name: 'Neues vorläufiges Passwort' })
+const shownPassword = () => screen.queryByDisplayValue(credentials.temporaryPassword)
+
+function answerAccountAccess(path: '' | '/temporary-password', answer = () => HttpResponse.json(credentials)) {
+    server.use(http.post(`${baseUrl}/persons/p1/account-access${path}`, answer))
+}
+
+describe('Anmeldung im Zugangsabschnitt', () => {
+    it.each([
+        ['ohne Nutzer', {}],
+        ['ohne Berechtigung', { user }],
+        ['gesperrt', { managesNehemia: true, user: { ...user, status: 'LOCKED' as const } }],
+        ['archiviert', { managesNehemia: true, user: { ...user, status: 'ARCHIVED' as const } }],
+    ])('bietet %s keinen der beiden Knöpfe', (_, overrides) => {
+        renderSection(overrides)
+
+        expect(setupButton()).toBeNull()
+        expect(newPasswordButton()).toBeNull()
+    })
+
+    it('bietet für den eigenen Nutzer kein neues Passwort', () => {
+        renderSection({ managesNehemia: true, isOwnUser: true, user: boundUser })
+
+        expect(setupButton()).toBeNull()
+        expect(newPasswordButton()).toBeNull()
+    })
+
+    it('sperrt das Einrichten, solange Berechtigungen nicht gespeichert sind', () => {
+        renderSection({ plannableMinistryIds: ['m1'], user })
+        expect((setupButton() as HTMLButtonElement).disabled).toBe(false)
+
+        fireEvent.click(checkbox('Technik planen'))
+
+        expect((setupButton() as HTMLButtonElement).disabled).toBe(true)
+        expect(screen.getByText('Speichere zuerst die Berechtigungen.')).toBeTruthy()
+    })
+
+    it('richtet die Anmeldung ein und zeigt Adresse und Passwort zum Kopieren', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined)
+        vi.stubGlobal('navigator', { clipboard: { writeText } })
+        answerAccountAccess('')
+        renderSection({ plannableMinistryIds: ['m1'], user })
+        expect(shownPassword()).toBeNull()
+
+        fireEvent.click(setupButton() as HTMLElement)
+
+        expect(await screen.findByDisplayValue(credentials.temporaryPassword)).toBeTruthy()
+        expect(screen.getByDisplayValue('anna@example.org')).toBeTruthy()
+        expect(screen.getByText(/Das Passwort ist nur jetzt sichtbar\./)).toBeTruthy()
+        expect(setupButton()).toBeNull()
+        expect(newPasswordButton()).toBeTruthy()
+        expect(screen.queryByText(accountHint)).toBeNull()
+        fireEvent.click(screen.getByRole('button', { name: 'Kopieren' }))
+        expect(await screen.findByText('Zugangsdaten kopiert.')).toBeTruthy()
+        expect(writeText).toHaveBeenCalledWith('Anmelde-Adresse: anna@example.org\nVorläufiges Passwort: abcdefgh23456789jkmn')
+        expect(window.location.href).not.toContain(credentials.temporaryPassword)
+        expect(JSON.stringify([localStorage, sessionStorage])).not.toContain(credentials.temporaryPassword)
+        vi.unstubAllGlobals()
+        vi.stubEnv('API_URL', 'http://api.test')
+    })
+
+    it('fragt vor einem neuen Passwort nach', async () => {
+        let requests = 0
+        answerAccountAccess('/temporary-password', () => {
+            requests += 1
+            return HttpResponse.json(credentials)
+        })
+        renderSection({ managesNehemia: true, user: boundUser })
+
+        fireEvent.click(newPasswordButton() as HTMLElement)
+        expect(screen.getByRole('alertdialog').textContent).toContain('Das alte Passwort wird ungültig')
+        fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }))
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+        expect(requests).toBe(0)
+
+        fireEvent.click(newPasswordButton() as HTMLElement)
+        fireEvent.click(screen.getByRole('button', { name: 'Neues Passwort erzeugen' }))
+
+        expect(await screen.findByDisplayValue(credentials.temporaryPassword)).toBeTruthy()
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+        expect(requests).toBe(1)
+    })
+
+    it('verwirft das Passwort beim Sperren', async () => {
+        answerAccountAccess('')
+        server.use(http.put(`${baseUrl}/users/u1`, () => HttpResponse.json({ ...boundUser, status: 'LOCKED' })))
+        renderSection({ plannableMinistryIds: ['m1'], user })
+        fireEvent.click(setupButton() as HTMLElement)
+        await screen.findByDisplayValue(credentials.temporaryPassword)
+
+        fireEvent.click(screen.getByRole('button', { name: 'Sperren' }))
+
+        expect(await screen.findByText('Status: Gesperrt')).toBeTruthy()
+        expect(shownPassword()).toBeNull()
+    })
+
+    it.each([
+        [409, 'KONTOZUGANG_NICHT_MOEGLICH', /gespeicherte Berechtigung/],
+        [409, 'KONTOZUGANG_VORHANDEN', /schon eingerichtet/],
+        [409, 'KONTOZUGANG_ANDERWEITIG_VERGEBEN', /gehört schon einem anderen Nutzer/],
+        [409, 'KONTOZUGANG_ABGELEHNT', /Keycloak lehnt das Konto ab/],
+        [503, 'ANMELDEDIENST_NICHT_ERREICHBAR', /Anmeldedienst ist nicht erreichbar/],
+    ])('zeigt beim Einrichten die Meldung zu %i %s', async (status, code, message) => {
+        server.use(http.post(`${baseUrl}/persons/p1/account-access`, () => problem(status, code)))
+        renderSection({ plannableMinistryIds: ['m1'], user })
+
+        fireEvent.click(setupButton() as HTMLElement)
+
+        expect(await screen.findByText(message)).toBeTruthy()
+        expect(setupButton()).toBeTruthy()
+    })
+
+    it.each([
+        ['KONTOZUGANG_FEHLT', /keine Anmeldung mehr/],
+        ['EIGENES_PASSWORT_NICHT_ERSETZBAR', /Dein eigenes Passwort/],
+    ])('zeigt beim neuen Passwort die Meldung zu %s', async (code, message) => {
+        server.use(http.post(`${baseUrl}/persons/p1/account-access/temporary-password`, () => problem(409, code)))
+        renderSection({ managesNehemia: true, user: boundUser })
+
+        fireEvent.click(newPasswordButton() as HTMLElement)
+        fireEvent.click(screen.getByRole('button', { name: 'Neues Passwort erzeugen' }))
+
+        expect(await screen.findByText(message)).toBeTruthy()
     })
 })

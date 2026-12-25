@@ -2,17 +2,20 @@
 
 import { revalidatePath } from 'next/cache'
 import {
+    createAccountAccess,
     createPerson,
     createPersonalLink,
     pausePerson,
     replacePersonPermissions,
     replacePersonRoles,
+    replaceTemporaryPassword,
     resumePerson,
     revokePersonDevice,
     revokePersonalLink,
     sendPersonalLink,
     updatePerson,
     updateUser,
+    type AccountAccessPasswordModel,
     type PersonalLinkModel,
     type PersonModel,
     type PersonPermissionsModel,
@@ -84,4 +87,13 @@ export async function changeUserStatusAction(user: UserModel, status: UserModel[
 
 export async function replacePersonPermissionsAction(personId: string, permissions: PersonPermissionsRequest): Promise<ActionResult<PersonPermissionsModel>> {
     return toActionResult(replacePersonPermissions({ ...(await apiOptions()), path: { personId }, body: permissions }))
+}
+
+// Ohne revalidatePath: Ein neu gerenderter Abschnitt könnte das nur einmal sichtbare Passwort verwerfen.
+export async function createAccountAccessAction(personId: string): Promise<ActionResult<AccountAccessPasswordModel>> {
+    return toActionResult(createAccountAccess({ ...(await apiOptions()), path: { personId } }))
+}
+
+export async function replaceTemporaryPasswordAction(personId: string): Promise<ActionResult<AccountAccessPasswordModel>> {
+    return toActionResult(replaceTemporaryPassword({ ...(await apiOptions()), path: { personId } }))
 }

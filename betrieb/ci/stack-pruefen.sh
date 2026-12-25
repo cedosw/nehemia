@@ -12,6 +12,7 @@ https_port=18443
 tmp=$(mktemp -d)
 
 zufall() { openssl rand -hex 32; }
+api_secret=$(zufall)
 cat >"$tmp/nehemia.env" <<ENV
 NEHEMIA_HOST=$host
 NEHEMIA_VERSION=$version
@@ -19,6 +20,7 @@ PRUEFUNG_HTTPS_PORT=$https_port
 POSTGRES_PASSWORD=$(zufall)
 NEHEMIA_DB_PASSWORD=$(zufall)
 KEYCLOAK_DB_PASSWORD=$(zufall)
+NEHEMIA_KEYCLOAK_CLIENT_SECRET=$api_secret
 KEYCLOAK_ADMIN_USERNAME=admin
 KEYCLOAK_ADMIN_PASSWORD=$(zufall)
 NEHEMIA_ADMIN_EMAIL=admin@$host
@@ -72,3 +74,35 @@ erwarte /api/auth/providers 200 inhalt '"keycloak"'
 erwarte /auth/realms/nehemia/.well-known/openid-configuration 200 inhalt "https://$host/auth/realms/nehemia"
 erwarte /auth/admin/ 404
 erwarte /auth/realms/master/.well-known/openid-configuration 404
+
+# Die Admin-API erreicht nur, wer wie die API im Docker-Netz ist.
+keycloak=http://keycloak:8080/auth
+intern() {
+    compose exec -T api curl --silent --show-error --max-time 10 "$@"
+}
+
+token=$(intern --data grant_type=client_credentials --data client_id=nehemia-api --data "client_secret=$api_secret" \
+    "$keycloak/realms/nehemia/protocol/openid-connect/token" | jq -er .access_token)
+
+erwarte_keycloak() {
+    local erwarteter_status=$1 methode=$2 pfad=$3 daten=${4:-} status
+    status=$(intern --output /dev/null --write-out '%{http_code}' --request "$methode" \
+        --header "Authorization: Bearer $token" --header 'Content-Type: application/json' \
+        ${daten:+--data "$daten"} "$keycloak$pfad")
+    if [[ $status != "$erwarteter_status" ]]; then
+        echo "FEHLER: nehemia-api, $methode $pfad antwortet mit $status, erwartet $erwarteter_status"
+        return 1
+    fi
+    echo "ok: nehemia-api, $methode $pfad antwortet mit $status"
+}
+
+konto=pruefung@$host
+erwarte_keycloak 201 POST /admin/realms/nehemia/users \
+    "{\"username\":\"$konto\",\"email\":\"$konto\",\"firstName\":\"Stack\",\"lastName\":\"Pruefung\",\"enabled\":true}"
+konto_id=$(intern --header "Authorization: Bearer $token" "$keycloak/admin/realms/nehemia/users?email=$konto&exact=true" |
+    jq -er '.[0].id')
+erwarte_keycloak 204 PUT "/admin/realms/nehemia/users/$konto_id/reset-password" \
+    "{\"type\":\"password\",\"value\":\"$(zufall)\",\"temporary\":true}"
+erwarte_keycloak 204 POST "/admin/realms/nehemia/users/$konto_id/logout"
+erwarte_keycloak 403 PUT /admin/realms/nehemia '{"registrationAllowed":true}'
+erwarte_keycloak 403 GET /admin/realms/master

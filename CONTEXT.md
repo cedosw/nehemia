@@ -57,7 +57,7 @@ _Avoid_: Token, Gerätetoken
 
 **Kontozugang**:
 Ein Zugang mit E-Mail und Passwort, optional mit zweitem Faktor oder Passkey. Nur über ihn wirken Berechtigungen. Ein Nutzer hat höchstens einen Kontozugang.
-_Im Code_: kein eigener Typ, Konto in Keycloak, verknüpft über `User.keycloakId`
+_Im Code_: Konto in Keycloak, verknüpft über `User.keycloakId`, eingerichtet über `AccountAccess…`
 _Avoid_: Konto, Account, Login
 
 **Berechtigung**:
