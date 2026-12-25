@@ -6,7 +6,7 @@ export function KeineBerechtigung({ backLink }: { backLink?: BackLink }) {
         <>
             <Seitenkopf title="Keine Berechtigung" backLink={backLink} />
             <Seiteninhalt>
-                <p className="text-muted-foreground">Für diese Seite fehlt die Berechtigung. Bitte an einen Administrator wenden.</p>
+                <p className="text-muted-foreground">Für diese Seite fehlt die Berechtigung. Bitte an einen Admin wenden.</p>
             </Seiteninhalt>
         </>
     )
