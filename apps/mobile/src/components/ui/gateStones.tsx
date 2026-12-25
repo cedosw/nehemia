@@ -1,14 +1,16 @@
 import drawings from '@repo/design-tokens/drawings'
 import { FillPath, FillRect } from '@/components/ui/tokenSvg'
 
-const fillClassByToken: Record<string, string> = {
+const fillClassByToken = {
     primary: 'fill-primary',
     schlussstein: 'fill-schlussstein',
     tor: 'fill-tor',
 }
 
-function GateStones({ stoneColor = 'primary' }: { stoneColor?: string }) {
-    const fillClass = (color: string) => fillClassByToken[color === 'primary' ? stoneColor : color]
+type StoneColor = keyof typeof fillClassByToken
+
+function GateStones({ stoneColor = 'primary' }: { stoneColor?: StoneColor }) {
+    const fillClass = (color: string) => fillClassByToken[color === 'primary' ? stoneColor : (color as StoneColor)]
     return (
         <>
             {drawings.gate.arches.map((arch) => (

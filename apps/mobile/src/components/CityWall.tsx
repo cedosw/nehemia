@@ -7,13 +7,15 @@ import { FillRect } from '@/components/ui/tokenSvg'
 
 const { viewBox, stone, stones, gateOpening, gate } = drawings.cityWall
 const maskId = 'mauer-mit-tor'
+// Zahlen statt „100%“: iOS rechnet Prozentwerte einer Maske gegen die Größe der Ansicht statt gegen die viewBox
+const [, , viewBoxWidth, viewBoxHeight] = viewBox.split(' ').map(Number)
 
 export function CityWall({ width, height }: { width: number; height: number }) {
     return (
         <View testID="stadtmauer" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
             <Svg width={width} height={height} viewBox={viewBox}>
                 <Defs>
-                    <Mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width="100%" height="100%">
+                    <Mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={viewBoxWidth} height={viewBoxHeight}>
                         <OpeningMask viewBox={viewBox} opening={gateOpening} />
                     </Mask>
                 </Defs>
@@ -23,7 +25,7 @@ export function CityWall({ width, height }: { width: number; height: number }) {
                     ))}
                 </G>
                 <G transform={gate.transform} opacity={gate.opacity}>
-                    <GateStones stoneColor={gate.color} />
+                    <GateStones stoneColor={gate.color as 'tor'} />
                 </G>
             </Svg>
         </View>

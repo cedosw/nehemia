@@ -1,3 +1,4 @@
+/* global __dirname, Buffer */
 const { join } = require('node:path')
 const sharp = require('sharp')
 const drawings = require('@repo/design-tokens/drawings')
@@ -20,10 +21,12 @@ function themedGate(scale, colorOf) {
     return gate({ scale, colorOfArch: (arch) => colorOf(arch.color), colorOfRect: colorOf })
 }
 
+// In der Reihenfolge der Steine in drawings.gate: Bogen von rechts nach links, dann linker und rechter Pfeiler
+const pastelArchTokens = ['saarwasser', 'linde', 'sandstein', 'linde', 'saarwasser']
+const pastelRectTokens = ['saarwasser', 'ocker', 'ocker', 'saarwasser']
+
 function pastelGate(scale) {
-    const arches = ['saarwasser', 'linde', 'sandstein', 'linde', 'saarwasser']
-    const rects = ['saarwasser', 'ocker', 'ocker', 'saarwasser']
-    return gate({ scale, colorOfArch: (_, index) => light(arches[index]), colorOfRect: (_, index) => light(rects[index]) })
+    return gate({ scale, colorOfArch: (_, index) => light(pastelArchTokens[index]), colorOfRect: (_, index) => light(pastelRectTokens[index]) })
 }
 
 function render(fileName, content, background) {

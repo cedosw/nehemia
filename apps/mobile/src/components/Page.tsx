@@ -19,10 +19,10 @@ export function PageFrame({ children }: { children: ReactNode }) {
     )
 }
 
-export function PageHeader({ children }: { children?: ReactNode }) {
+export function PageHeader({ children, fillsOverscroll = true }: { children?: ReactNode; fillsOverscroll?: boolean }) {
     return (
         <View>
-            <View className="absolute -top-[500px] right-0 left-0 h-[500px] bg-saarwasser" />
+            {fillsOverscroll && <View className="absolute -top-[500px] right-0 left-0 h-[500px] bg-saarwasser" />}
             <View className="overflow-hidden rounded-b-[28px] bg-saarwasser">
                 <View className="absolute top-0 right-0 opacity-75">
                     <CityWall width={218} height={118} />

@@ -25,8 +25,8 @@ Native), der Portierung von shadcn. Entscheidung in `docs/adr/0006-designsystem-
   `font-heading-extrabold` (800, `h1`). Sie
   stammen aus `global.css` und werden in `src/app/_layout.tsx` geladen.
 - **Tippflächen** sind mindestens 44 px hoch (`h-11`), das gilt für die ganze App.
-- **Navigation** ohne native Kopfzeile (`headerShown: false`), damit Farben nur aus Tokens kommen. Jede Ansicht nutzt
-  `components/Page`: Seitenkopf auf `saarwasser` mit Logo, Stadtmauer, Titel und bei Bedarf „Zurück“-Button. Die Fläche
+- **Navigation** ohne native Kopfzeile (`headerShown: false`), damit Farben nur aus Tokens kommen. Die Ansichten bauen auf
+  `components/Page` auf: Seitenkopf auf `saarwasser` mit Logo, Stadtmauer, Titel und bei Bedarf „Zurück“-Button. Die Fläche
   reicht bis unter die Statusleiste, deren Streifen beim Scrollen stehen bleibt.
 - **Zeichnungen** (Logo, Mauer, Symbole) entstehen mit `react-native-svg`. Ihre Farben kommen über Klassen wie
   `fill-primary` und `stroke-primary` aus `components/ui/tokenSvg.tsx`.
