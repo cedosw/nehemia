@@ -45,6 +45,8 @@ bedeutet.
 
 Die Tokens liegen in `packages/design-tokens/theme.css` (Tailwind 4, `:root` mit den Werten und `@theme inline` mit den
 Zuordnungen zu Farbnamen). Web-App (`globals.css`) und App (`global.css`) binden die Datei ein, Werte werden nie kopiert.
+Einzige Ausnahme ist das Favicon `apps/web/src/app/icon.svg`: Eine statische Datei kann keine Tokens lesen, sie enthält
+die Werte als Kopie, und `icon.test.ts` prüft, dass sie übereinstimmen.
 Das setzt NativeWind 5 mit Tailwind 4 voraus, weil NativeWind 4 an Tailwind 3 gebunden ist und die Datei dort nicht lesen
 könnte. NativeWind 5 ist zum Zeitpunkt der Entscheidung ein Release Candidate (`5.0.0-rc.2`), die Version ist fest
 eingetragen und wird beim Update geprüft. `apps/mobile/DESIGN.md` nennt die Besonderheiten der App.

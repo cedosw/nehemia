@@ -5,7 +5,7 @@ import { ApiFehler } from '@/components/ApiFehler'
 import { loadMinistriesWithRoles } from '../../bereiche/loadMinistriesWithRoles'
 import { Geraeteabschnitt } from '../Geraeteabschnitt'
 import { Linkabschnitt } from '../Linkabschnitt'
-import { fullName, rolesByMinistry } from '../personInput'
+import { fullName, rolesByMinistryText } from '../personInput'
 import { Pausenabschnitt } from '../Pausenabschnitt'
 import { Personenformular } from '../Personenformular'
 import { Zugangsabschnitt } from '../Zugangsabschnitt'
@@ -35,19 +35,19 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
         loadPermissionsForAdmin(options, id),
     ])
     if (!personOutcome.ok) {
-        return <ApiFehler failure={personOutcome.failure} />
+        return <ApiFehler failure={personOutcome.failure} backLink={overviewPages.personen} />
     }
     if (!ministriesOutcome.ok) {
-        return <ApiFehler failure={ministriesOutcome.failure} />
+        return <ApiFehler failure={ministriesOutcome.failure} backLink={overviewPages.personen} />
     }
     if (!linkOutcome.ok && linkOutcome.failure.status !== 404) {
-        return <ApiFehler failure={linkOutcome.failure} />
+        return <ApiFehler failure={linkOutcome.failure} backLink={overviewPages.personen} />
     }
     if (!devicesOutcome.ok) {
-        return <ApiFehler failure={devicesOutcome.failure} />
+        return <ApiFehler failure={devicesOutcome.failure} backLink={overviewPages.personen} />
     }
     if (!permissionsOutcome.ok) {
-        return <ApiFehler failure={permissionsOutcome.failure} />
+        return <ApiFehler failure={permissionsOutcome.failure} backLink={overviewPages.personen} />
     }
     const person = personOutcome.data
     // Die Abschnitte halten ihre Daten im State: Erst ein neuer key zeigt, was sich durch Archivieren oder einen neuen Link geändert hat.
@@ -55,7 +55,7 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
     const devicesStateKey = devicesOutcome.data.map((device) => device.id).join()
     return (
         <>
-            <Seitenkopf title={fullName(person)} backLink={overviewPages.personen} subtitle={person.roles.length > 0 && <p>{rolesByMinistry(person)}</p>} />
+            <Seitenkopf title={fullName(person)} backLink={overviewPages.personen} subtitle={person.roles.length > 0 && <p>{rolesByMinistryText(person)}</p>} />
             <Seiteninhalt className="space-y-8">
                 <Personenformular person={person} ministries={ministriesOutcome.data} />
                 <Pausenabschnitt person={person} />

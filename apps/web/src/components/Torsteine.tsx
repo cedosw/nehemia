@@ -1,8 +1,8 @@
 import type drawings from '@repo/design-tokens/drawings'
-import { drawingFillClass } from './drawingFillClass'
+import { type DrawingToken, drawingFillClass } from './drawingFillClass'
 
-export function Torsteine({ drawing, primaryStoneToken = 'primary' }: { drawing: typeof drawings.gate; primaryStoneToken?: string }) {
-    const stoneFill = (token: string) => drawingFillClass(token === 'primary' ? primaryStoneToken : token)
+export function Torsteine({ drawing, primaryStoneToken = 'primary' }: { drawing: typeof drawings.gate; primaryStoneToken?: DrawingToken }) {
+    const stoneFill = (token: string) => drawingFillClass(token === 'primary' ? primaryStoneToken : (token as DrawingToken))
     return (
         <>
             {drawing.arches.map((arch) => (

@@ -14,7 +14,8 @@ Die Web-App baut auf [shadcn/ui](https://ui.shadcn.com) (Stil `base-nova`, Base 
   `src/components/` und setzen sich aus diesen zusammen.
 - **Jede Seite beginnt mit ihrem Seitenkopf** (`Seitenkopf`, unter `/l/` `LinkSeitenkopf`). Er enthält die einzige `h1`
   der Seite, auf Unterseiten den Rücklink (unter `/l/` führt das Logo zur Übersicht zurück), dazu Unterzeile und Aktionen der Seite. Der Inhalt darunter liegt in
-  `Seiteninhalt`. Beide richten ihre Breite nach `--page-width`, das Layouts setzen. Das gilt auch für Fehlerseiten.
+  `Seiteninhalt`. Beide richten ihre Breite wie die Kopfleiste nach `--page-width`, das Layouts setzen. Das gilt auch für Fehlerseiten, mit
+  Rückweg auf Unterseiten (außer der persönliche Link selbst wird abgewiesen).
 - **Logo und Stadtmauer** kommen als `Logo` und `Stadtmauer` aus `src/components/`. `src/app/icon.svg` enthält die
   Werte aus `drawings.json` und `theme.css` als Kopie, `icon.test.ts` prüft, dass sie übereinstimmen.
 - **Farben nur über Tokens**, geprüft von `pnpm turbo run lint` (Regel `design/nur-farb-tokens`, Ausnahme

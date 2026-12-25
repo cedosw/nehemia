@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { formatGermanDate } from './formatGermanDate'
-import { fullName, rolesByMinistry } from './personInput'
+import { fullName, rolesByMinistryText } from './personInput'
 import { personenkanalAnzeige, type LinkStatus, type Personenkanal } from './personenkanal'
 import { Seiteninhalt } from '@/components/Seiteninhalt'
 import { Seitenkopf } from '@/components/Seitenkopf'
@@ -60,7 +60,7 @@ export function Personenliste({ persons, linkStatuses, channels }: { persons: Pe
                                     {fullName(person)}
                                 </Link>
                                 <span className="min-w-48 text-sm text-muted-foreground">{person.emailAddresses[0]}</span>
-                                <span className="text-sm">{rolesByMinistry(person)}</span>
+                                <span className="text-sm">{rolesByMinistryText(person)}</span>
                                 {pauseLabel(person) && <span className="text-sm font-medium text-muted-foreground">{pauseLabel(person)}</span>}
                                 <ChannelMark channel={channels[person.id]} />
                                 <span className="ml-auto text-sm text-muted-foreground">{linkStatusLabels[linkStatuses[person.id] ?? 'unbekannt']}</span>

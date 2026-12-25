@@ -61,6 +61,8 @@ type Expectation = [route: string, page: Page, title: string, backLink?: [label:
 
 const overviewLink = (label: string): [string, string] => [label, `/${label.toLowerCase()}`]
 
+const linkToUebersicht: [string, string] = ['nehemia, zurück zur Übersicht', '/l/geheim']
+
 const pages: Expectation[] = [
     ['/abfragen', () => AbfragenPage(), 'Verfügbarkeitsabfragen'],
     ['/abfragen/neu', () => NeueAbfragePage(), 'Neue Verfügbarkeitsabfrage', overviewLink('Abfragen')],
@@ -74,16 +76,32 @@ const pages: Expectation[] = [
     ['/veranstaltungen/neu', () => NeueVeranstaltungPage(), 'Neue Veranstaltung', overviewLink('Veranstaltungen')],
     ['/veranstaltungen/[id]', () => VeranstaltungBearbeitenPage(pageParams as Parameters<typeof VeranstaltungBearbeitenPage>[0]), 'Veranstaltung bearbeiten', overviewLink('Veranstaltungen')],
     ['/l/[token]', () => UebersichtPage(pageParams as Parameters<typeof UebersichtPage>[0]), 'Hallo Maria'],
-    ['/l/[token]/abfrage/[id]', () => BeantwortenPage(pageParams as Parameters<typeof BeantwortenPage>[0]), 'Musik Januar', ['nehemia, zurück zur Übersicht', '/l/geheim']],
+    ['/l/[token]/abfrage/[id]', () => BeantwortenPage(pageParams as Parameters<typeof BeantwortenPage>[0]), 'Musik Januar', linkToUebersicht],
 ]
 
-const headingTexts = () => screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent)
+const headings = () => screen.getAllByRole('heading', { level: 1 })
+const headingTexts = () => headings().map((heading) => heading.textContent)
+
+type SubpageFailure = [route: string, page: Page, failingPath: string, backLink: [label: string, href: string]]
+
+const linkToAbfragen = overviewLink('Abfragen')
+
+const subpageFailures: SubpageFailure[] = [
+    ['/abfragen/neu', () => NeueAbfragePage(), '/ministries', linkToAbfragen],
+    ['/abfragen/[id]', () => EinteilungPage(pageParams as Parameters<typeof EinteilungPage>[0]), '/availability-requests/a1/planning', linkToAbfragen],
+    ['/abfragen/[id]/bearbeiten', () => BearbeiteteAbfragePage(pageParams as Parameters<typeof BearbeiteteAbfragePage>[0]), '/availability-requests/a1', linkToAbfragen],
+    ['/personen/neu', () => PersonAnlegenPage(), '/ministries', overviewLink('Personen')],
+    ['/personen/[id]', () => PersonBearbeitenPage(personParams as Parameters<typeof PersonBearbeitenPage>[0]), '/persons/p1', overviewLink('Personen')],
+    ['/veranstaltungen/[id]', () => VeranstaltungBearbeitenPage(pageParams as Parameters<typeof VeranstaltungBearbeitenPage>[0]), '/events/a1', overviewLink('Veranstaltungen')],
+    ['/l/[token]/abfrage/[id]', () => BeantwortenPage(pageParams as Parameters<typeof BeantwortenPage>[0]), '/me/availability-requests/a1', linkToUebersicht],
+]
 
 describe('Seitenköpfe', () => {
     it.each(pages)('%s hat genau eine h1 und den passenden Rücklink', async (_route, page, title, backLink) => {
         render(await page())
 
         expect(headingTexts()).toEqual([title])
+        expect(headings()[0].closest('[data-slot="seitenkopf"]')).not.toBeNull()
         if (backLink) {
             const [name, href] = backLink
             expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href)
@@ -107,6 +125,27 @@ describe('Seitenköpfe', () => {
         render(await PersonenPage())
 
         expect(headingTexts()).toEqual([title])
+    })
+
+    describe.each([
+        ['KEINE_BERECHTIGUNG', 403],
+        ['UNBEKANNT', 500],
+    ])('Fehlerseite bei %s', (code, status) => {
+        it.each(subpageFailures)('führt von %s zurück', async (_route, page, failingPath, [name, href]) => {
+            server.use(http.get(`${baseUrl}${failingPath}`, () => problem(status, code)))
+
+            render(await page())
+
+            expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href)
+        })
+    })
+
+    it.each(['LINK_UNGUELTIG', 'NUTZER_GESPERRT'])('verweist bei %s nicht auf die Übersicht, weil sie ebenso scheitert', async (code) => {
+        server.use(http.get(`${baseUrl}/me/availability-requests/a1`, () => problem(401, code)))
+
+        render(await BeantwortenPage(pageParams as Parameters<typeof BeantwortenPage>[0]))
+
+        expect(screen.queryByRole('link')).toBeNull()
     })
 
     it('zeigt bei ungültigem persönlichem Link genau eine h1', async () => {
