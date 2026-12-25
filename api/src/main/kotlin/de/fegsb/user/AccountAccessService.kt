@@ -7,17 +7,12 @@ import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
 import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRepository
-import java.util.concurrent.locks.ReentrantLock
-import kotlin.concurrent.withLock
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
  * Richtet den Kontozugang in Keycloak ein. Die Aufrufe an Keycloak laufen außerhalb von Transaktionen. Gebunden wird
  * erst als letzter Schritt: Scheitert etwas davor, führt ein erneuter Aufruf zum richtigen Ergebnis.
- *
- * Eingerichtet wird nacheinander, sonst überschriebe ein gleichzeitiger Aufruf das Passwort eines anderen. Die Sperre
- * reicht, weil genau eine Instanz der API läuft.
  */
 class AccountAccessService(
     private val personRepository: PersonRepository,
@@ -25,35 +20,40 @@ class AccountAccessService(
     private val accountAccessRepository: AccountAccessRepository,
     private val setupAdmin: SetupAdmin,
     private val keycloakClient: KeycloakClient,
+    private val accountAccessLock: AccountAccessLock,
 ) {
-    private val setUpLock = ReentrantLock()
+    suspend fun setUp(personId: Uuid): AccountAccessPasswordModel =
+        accountAccessLock.exclusively { setUpExclusively(personId) }
 
-    fun setUp(personId: Uuid): AccountAccessPasswordModel = setUpLock.withLock { setUpExclusively(personId) }
+    suspend fun replacePassword(personId: Uuid, requestingUserId: Uuid): AccountAccessPasswordModel =
+        accountAccessLock.exclusively { replacePasswordExclusively(personId, requestingUserId) }
 
     private fun setUpExclusively(personId: Uuid): AccountAccessPasswordModel {
         val person = findPerson(personId)
         val user = findEligibleUser(person)
-        if (user.keycloakId != null) {
+        val keycloak = keycloakClient.signIn()
+        val replacedAccountId = user.keycloakId
+        if (replacedAccountId != null && keycloak.findById(replacedAccountId) != null) {
             throw ProblemException(ProblemCode.KONTOZUGANG_VORHANDEN, "The user already has an account access.")
         }
 
-        val keycloak = keycloakClient.signIn()
         val createdAccountId = createUnlessExisting(keycloak, person, user.email)
         val accountId = createdAccountId ?: takeOverExisting(keycloak, user.email)
         val password = TemporaryPasswordGenerator.generate()
         keycloak.setTemporaryPassword(accountId, password)
         if (createdAccountId == null) keycloak.endSessions(accountId)
-        accountAccessRepository.bind(user.id, accountId)
+        accountAccessRepository.bind(user.id, accountId, replacedAccountId)
         return AccountAccessPasswordModel(user.email, password)
     }
 
-    fun replacePassword(personId: Uuid, requestingUserId: Uuid): AccountAccessPasswordModel {
+    private fun replacePasswordExclusively(personId: Uuid, requestingUserId: Uuid): AccountAccessPasswordModel {
         val user = findEligibleUser(findPerson(personId))
         requireOtherUser(user, requestingUserId)
         val accountId = user.keycloakId ?: throw missingAccountAccess()
 
         val keycloak = keycloakClient.signIn()
         val account = keycloak.findById(accountId) ?: throw missingAccountAccess()
+        account.requireEnabled()
         val password = TemporaryPasswordGenerator.generate()
         keycloak.setTemporaryPassword(accountId, password)
         keycloak.endSessions(accountId)
@@ -88,6 +88,7 @@ class AccountAccessService(
                 "The account with this email address belongs to another user.",
             )
         }
+        account.requireEnabled()
         keycloak.confirmEmail(account)
         return account.id
     }

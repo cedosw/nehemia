@@ -1,5 +1,5 @@
 import type { PersonModel, PersonPermissionsModel, UserModel } from '@repo/api-client'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { baseUrl, person, problem } from '@/test/apiFixtures'
@@ -341,6 +341,52 @@ describe('Anmeldung im Zugangsabschnitt', () => {
         expect(requests).toBe(1)
     })
 
+    it('zeigt das Passwort nach erneutem Laden nicht mehr', async () => {
+        answerAccountAccess('')
+        renderSection({ plannableMinistryIds: ['m1'], user })
+        fireEvent.click(setupButton() as HTMLElement)
+        await screen.findByDisplayValue(credentials.temporaryPassword)
+
+        cleanup()
+        renderSection({ plannableMinistryIds: ['m1'], user: { ...boundUser } })
+
+        expect(shownPassword()).toBeNull()
+        expect(newPasswordButton()).toBeTruthy()
+    })
+
+    it('blendet das angezeigte Passwort aus, sobald ein neues angefordert wird, auch wenn das scheitert', async () => {
+        answerAccountAccess('')
+        server.use(http.post(`${baseUrl}/persons/p1/account-access/temporary-password`, () => problem(503, 'ANMELDEDIENST_NICHT_ERREICHBAR')))
+        renderSection({ plannableMinistryIds: ['m1'], user })
+        fireEvent.click(setupButton() as HTMLElement)
+        await screen.findByDisplayValue(credentials.temporaryPassword)
+
+        fireEvent.click(newPasswordButton() as HTMLElement)
+        fireEvent.click(screen.getByRole('button', { name: 'Neues Passwort erzeugen' }))
+
+        expect(await screen.findByText(/Anmeldedienst ist nicht erreichbar/)).toBeTruthy()
+        expect(shownPassword()).toBeNull()
+        expect(newPasswordButton()).toBeTruthy()
+        expect(setupButton()).toBeNull()
+    })
+
+    it('bietet das Einrichten an, wenn es die Anmeldung in Keycloak nicht mehr gibt', async () => {
+        server.use(http.post(`${baseUrl}/persons/p1/account-access/temporary-password`, () => problem(409, 'KONTOZUGANG_FEHLT')))
+        answerAccountAccess('')
+        renderSection({ managesNehemia: true, user: boundUser })
+        expect(setupButton()).toBeNull()
+
+        fireEvent.click(newPasswordButton() as HTMLElement)
+        fireEvent.click(screen.getByRole('button', { name: 'Neues Passwort erzeugen' }))
+        expect(await screen.findByText(/keine Anmeldung mehr/)).toBeTruthy()
+        expect(newPasswordButton()).toBeNull()
+        fireEvent.click(setupButton() as HTMLElement)
+
+        expect(await screen.findByDisplayValue(credentials.temporaryPassword)).toBeTruthy()
+        expect(setupButton()).toBeNull()
+        expect(newPasswordButton()).toBeTruthy()
+    })
+
     it('verwirft das Passwort beim Sperren', async () => {
         answerAccountAccess('')
         server.use(http.put(`${baseUrl}/users/u1`, () => HttpResponse.json({ ...boundUser, status: 'LOCKED' })))
@@ -358,7 +404,8 @@ describe('Anmeldung im Zugangsabschnitt', () => {
         [409, 'KONTOZUGANG_NICHT_MOEGLICH', /gespeicherte Berechtigung/],
         [409, 'KONTOZUGANG_VORHANDEN', /schon eingerichtet/],
         [409, 'KONTOZUGANG_ANDERWEITIG_VERGEBEN', /gehört schon einem anderen Nutzer/],
-        [409, 'KONTOZUGANG_ABGELEHNT', /Keycloak lehnt den Kontozugang ab/],
+        [409, 'KONTOZUGANG_ABGELEHNT', /Keycloak lehnt die Anmeldung ab/],
+        [409, 'KONTOZUGANG_DEAKTIVIERT', /in Keycloak deaktiviert/],
         [503, 'ANMELDEDIENST_NICHT_ERREICHBAR', /Anmeldedienst ist nicht erreichbar/],
     ])('zeigt beim Einrichten die Meldung zu %i %s', async (status, code, message) => {
         server.use(http.post(`${baseUrl}/persons/p1/account-access`, () => problem(status, code)))
@@ -372,6 +419,7 @@ describe('Anmeldung im Zugangsabschnitt', () => {
 
     it.each([
         ['KONTOZUGANG_FEHLT', /keine Anmeldung mehr/],
+        ['KONTOZUGANG_DEAKTIVIERT', /in Keycloak deaktiviert/],
         ['EIGENES_PASSWORT_NICHT_ERSETZBAR', /Dein eigenes Passwort/],
     ])('zeigt beim neuen Passwort die Meldung zu %s', async (code, message) => {
         server.use(http.post(`${baseUrl}/persons/p1/account-access/temporary-password`, () => problem(409, code)))

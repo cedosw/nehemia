@@ -14,6 +14,7 @@ export function Anmeldung({
     name,
     credentials,
     onCredentials,
+    onAccountMissing,
     offersSetup,
     offersNewPassword,
     hasUnsavedPermissions,
@@ -22,6 +23,7 @@ export function Anmeldung({
     name: string
     credentials: AccountAccessPasswordModel | undefined
     onCredentials: (credentials: AccountAccessPasswordModel | undefined) => void
+    onAccountMissing: () => void
     offersSetup: boolean
     offersNewPassword: boolean
     hasUnsavedPermissions: boolean
@@ -30,9 +32,15 @@ export function Anmeldung({
     const [asksForNewPassword, setAsksForNewPassword] = useState(false)
     const { errorMessage, setErrorMessage, isPending, run } = useAction()
 
-    const show = (request: () => ReturnType<typeof createAccountAccessAction>) => {
+    // Ein schon angezeigtes Passwort kann durch den neuen Aufruf ungültig werden, auch wenn dieser scheitert.
+    const requestCredentials = (request: () => ReturnType<typeof createAccountAccessAction>) => {
         setNotice(undefined)
-        run(request, onCredentials)
+        onCredentials(undefined)
+        run(request, onCredentials, (code) => {
+            if (code === 'KONTOZUGANG_FEHLT') {
+                onAccountMissing()
+            }
+        })
     }
 
     const copy = async ({ signInEmail, temporaryPassword }: AccountAccessPasswordModel) => {
@@ -60,7 +68,7 @@ export function Anmeldung({
             )}
             {offersSetup && (
                 <>
-                    <Button variant="outline" onClick={() => show(() => createAccountAccessAction(personId))} disabled={isPending || hasUnsavedPermissions}>
+                    <Button variant="outline" onClick={() => requestCredentials(() => createAccountAccessAction(personId))} disabled={isPending || hasUnsavedPermissions}>
                         Anmeldung einrichten
                     </Button>
                     {hasUnsavedPermissions && <p className="text-sm text-muted-foreground">Speichere zuerst die Berechtigungen.</p>}
@@ -79,7 +87,7 @@ export function Anmeldung({
                         confirmLabel="Neues Passwort erzeugen"
                         onConfirm={() => {
                             setAsksForNewPassword(false)
-                            show(() => replaceTemporaryPasswordAction(personId))
+                            requestCredentials(() => replaceTemporaryPasswordAction(personId))
                         }}
                     />
                 </>

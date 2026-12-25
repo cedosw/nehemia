@@ -8,12 +8,15 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.slf4j.LoggerFactory
-import java.io.IOException
 import java.net.URI
 import java.net.URLEncoder
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.time.Duration
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import kotlin.uuid.ExperimentalUuidApi
 
 private const val SUCCESS_STATUS_CODE = 200
@@ -26,6 +29,7 @@ class KeycloakClient(private val settings: KeycloakSettings) {
     private val logger = LoggerFactory.getLogger(KeycloakClient::class.java)
     private val client = HttpClient.newBuilder().connectTimeout(settings.timeout).build()
     private val baseUrl = settings.url.trimEnd('/')
+    val timeout: Duration = settings.timeout
 
     fun signIn(): KeycloakSession {
         val form = mapOf(
@@ -47,15 +51,23 @@ class KeycloakClient(private val settings: KeycloakSettings) {
         return KeycloakSession(this, "$baseUrl/admin/realms/${settings.realm}", accessToken)
     }
 
-    fun request(url: String): HttpRequest.Builder = HttpRequest.newBuilder(URI.create(url)).timeout(settings.timeout)
+    fun request(url: String): HttpRequest.Builder = HttpRequest.newBuilder(URI.create(url))
 
-    fun send(request: HttpRequest.Builder): HttpResponse<String> = try {
-        client.send(request.build(), HttpResponse.BodyHandlers.ofString())
-    } catch (exception: IOException) {
-        throw unavailable("Keycloak is not reachable.", exception)
-    } catch (exception: InterruptedException) {
-        Thread.currentThread().interrupt()
-        throw unavailable("The request to Keycloak was interrupted.", exception)
+    // Nicht HttpRequest.timeout: Das endet mit den Headern, ein danach hängender Antworttext bliebe unbegrenzt offen.
+    fun send(request: HttpRequest.Builder): HttpResponse<String> {
+        val answer = client.sendAsync(request.build(), HttpResponse.BodyHandlers.ofString())
+        val failure = try {
+            return answer.get(timeout.toMillis(), TimeUnit.MILLISECONDS)
+        } catch (exception: TimeoutException) {
+            answer.cancel(true)
+            unavailable("Keycloak did not answer in time.", exception)
+        } catch (exception: ExecutionException) {
+            unavailable("Keycloak is not reachable.", exception)
+        } catch (exception: InterruptedException) {
+            Thread.currentThread().interrupt()
+            unavailable("The request to Keycloak was interrupted.", exception)
+        }
+        throw failure
     }
 
     fun <T> readAnswer(read: () -> T): T = try {

@@ -8,6 +8,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -38,7 +39,9 @@ class KeycloakSession(
         val response = client.send(authorized("$realmUrl/users?$query").GET())
         requireStatus(response, OK)
         return client.readAnswer {
-            Json.parseToJsonElement(response.body()).jsonArray.firstOrNull()?.jsonObject?.toAccount()
+            Json.parseToJsonElement(response.body()).jsonArray
+                .map { it.jsonObject.toAccount() }
+                .firstOrNull { it.email.equals(email, ignoreCase = true) }
         }
     }
 
@@ -77,9 +80,7 @@ class KeycloakSession(
     }
 
     fun confirmEmail(account: KeycloakAccount) {
-        val confirmed = JsonObject(
-            account.representation + mapOf("emailVerified" to JsonPrimitive(true), "enabled" to JsonPrimitive(true)),
-        )
+        val confirmed = JsonObject(account.representation + ("emailVerified" to JsonPrimitive(true)))
         requireAccepted(client.send(json("$realmUrl/users/${account.id}", "PUT", confirmed)))
     }
 
@@ -123,6 +124,7 @@ class KeycloakSession(
     private fun JsonObject.toAccount() = KeycloakAccount(
         id = Uuid.parse(getValue("id").jsonPrimitive.content),
         email = get("email")?.jsonPrimitive?.contentOrNull.orEmpty(),
+        isEnabled = get("enabled")?.jsonPrimitive?.booleanOrNull != false,
         representation = this,
     )
 }

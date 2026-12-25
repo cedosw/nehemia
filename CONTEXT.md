@@ -56,7 +56,7 @@ _Im Code_: `BoundDevice…` (`bound_devices`), siehe `api/CLAUDE.md`
 _Avoid_: Token, Gerätetoken
 
 **Kontozugang**:
-Ein Zugang mit E-Mail und Passwort, optional mit zweitem Faktor oder Passkey. Nur über ihn wirken Berechtigungen. Ein Nutzer hat höchstens einen Kontozugang.
+Ein Zugang mit E-Mail und Passwort, optional mit zweitem Faktor oder Passkey. Nur über ihn wirken Berechtigungen. Ein Nutzer hat höchstens einen Kontozugang. In der Oberfläche heißt er **Anmeldung**.
 _Im Code_: Konto in Keycloak, verknüpft über `User.keycloakId`, eingerichtet über `AccountAccess…`
 _Avoid_: Konto, Account, Login
 

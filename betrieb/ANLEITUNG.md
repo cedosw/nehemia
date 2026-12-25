@@ -266,6 +266,10 @@ Für weitere Admins und Planer, nur als Admin in der Web-App:
 Ging das Passwort verloren oder ist es vergessen, vergibt „Neues vorläufiges Passwort“ an derselben Stelle ein neues und
 beendet die Sitzungen der Person. Ein zweiter Faktor bleibt bestehen.
 
+Wurde das Konto in Keycloak gelöscht, meldet „Neues vorläufiges Passwort“, dass es die Anmeldung nicht mehr gibt.
+Danach richtet „Anmeldung einrichten“ an derselben Stelle eine neue ein. Ein in Keycloak deaktiviertes Konto aktiviert
+Nehemia nicht: Zuerst in der Admin-Konsole bei dem Konto „Enabled“ einschalten.
+
 **Ausweg über die Admin-Konsole**, z. B. wenn die API Keycloak nicht erreicht oder der einzige Admin sein Passwort
 vergessen hat: SSH-Tunnel wie unter „Erstes Konto in Keycloak“, im Realm `nehemia` ein Konto mit der Anmelde-Adresse
 anlegen (oder das vorhandene öffnen), „Email verified“ einschalten und unter Credentials ein vorläufiges Passwort setzen
@@ -274,8 +278,9 @@ anlegen (oder das vorhandene öffnen), „Email verified“ einschalten und unte
 ## Client nehemia-api in einem bestehenden Realm einrichten
 
 Die API richtet Konten über den Client `nehemia-api` ein und darf dafür Passwörter im Realm `nehemia` zurücksetzen. Dort
-deshalb keinem Konto Verwaltungsrechte für Keycloak geben, die gehören in den Realm `master`. Ein neuer Server bekommt ihn mit dem Import des Realms. Gibt es
-den Realm `nehemia` schon, richtet man ihn einmalig von Hand ein, und zwar **vor** dem Merge der Version, die ihn braucht.
+deshalb keinem Konto Verwaltungsrechte für Keycloak geben, die gehören in den Realm `master`. Ein neuer Server bekommt
+den Client mit dem Import des Realms. Gibt es den Realm `nehemia` schon, richtet man ihn einmalig von Hand ein, und zwar
+**vor** dem Merge der Version, die ihn braucht.
 Ohne `NEHEMIA_KEYCLOAK_CLIENT_SECRET` in der Umgebungsdatei bricht deren Deployment ab.
 
 SSH-Tunnel und Admin-Konsole wie unter „Erstes Konto in Keycloak“, Realm `nehemia` wählen. Unter „Realm settings“,

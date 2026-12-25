@@ -28,6 +28,7 @@ enum class ProblemCode(val status: HttpStatusCode) {
     KONTOZUGANG_FEHLT(HttpStatusCode.Conflict),
     KONTOZUGANG_ANDERWEITIG_VERGEBEN(HttpStatusCode.Conflict),
     KONTOZUGANG_ABGELEHNT(HttpStatusCode.Conflict),
+    KONTOZUGANG_DEAKTIVIERT(HttpStatusCode.Conflict),
     EIGENES_PASSWORT_NICHT_ERSETZBAR(HttpStatusCode.Conflict),
     ANMELDEDIENST_NICHT_ERREICHBAR(HttpStatusCode.ServiceUnavailable),
     INTERNER_FEHLER(HttpStatusCode.InternalServerError),

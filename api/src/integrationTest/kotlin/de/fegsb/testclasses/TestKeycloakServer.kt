@@ -41,6 +41,13 @@ object TestKeycloakServer {
     private val accounts = ConcurrentHashMap<Uuid, Account>()
     private val endedSessions = CopyOnWriteArrayList<Uuid>()
     private val receivedRequests = CopyOnWriteArrayList<String>()
+    private val receivedSearches = CopyOnWriteArrayList<String>()
+
+    @Volatile
+    var ignoreExactSearch = false
+
+    @Volatile
+    var stallAfterHeadersMillis = 0L
 
     @Volatile
     var responseDelayMillis = 0L
@@ -73,11 +80,23 @@ object TestKeycloakServer {
         failPasswordRequests = false
         rejectUpdates = false
         beforePasswordIsSet = {}
+        ignoreExactSearch = false
+        stallAfterHeadersMillis = 0
     }
 
     fun accountsWithEmail(email: String): List<Account> = accounts.values.filter { it.email.equals(email, true) }
 
     fun requestCount(): Int = receivedRequests.size
+
+    fun searches(): List<String> = receivedSearches.toList()
+
+    fun delete(accountId: Uuid) {
+        accounts.remove(accountId)
+    }
+
+    fun disable(accountId: Uuid) {
+        accounts.computeIfPresent(accountId) { _, account -> account.copy(enabled = false) }
+    }
 
     fun hasEndedSessions(accountId: Uuid): Boolean = accountId in endedSessions
 
@@ -135,7 +154,17 @@ object TestKeycloakServer {
             exchange.requestURI.rawQuery.substringAfter("email=").substringBefore('&'),
             Charsets.UTF_8,
         )
-        exchange.sendJson(JsonArray(accountsWithEmail(email).map { it.toJson() }))
+        val query = exchange.requestURI.rawQuery
+        receivedSearches += query
+        val isExact = "exact=true" in query.split('&') && !ignoreExactSearch
+        val found = if (isExact) {
+            accountsWithEmail(email)
+        } else {
+            accounts.values.filter {
+                it.email.contains(email, ignoreCase = true)
+            }.sortedByDescending { it.email.length }
+        }
+        exchange.sendJson(JsonArray(found.map { it.toJson() }))
     }
 
     private fun create(exchange: HttpExchange, body: String) {
@@ -211,6 +240,8 @@ object TestKeycloakServer {
         val answer = body.toString().encodeToByteArray()
         responseHeaders.add("Content-Type", "application/json")
         sendResponseHeaders(status, answer.size.toLong())
+        responseBody.flush()
+        Thread.sleep(stallAfterHeadersMillis)
         responseBody.write(answer)
     }
 }
