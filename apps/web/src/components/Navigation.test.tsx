@@ -94,6 +94,19 @@ describe('Navigation', () => {
         await expectMenuClosed()
     })
 
+    it('schließt das Menü beim Tippen daneben', async () => {
+        renderNavigation()
+        await openMenu()
+
+        fireEvent.pointerDown(document.body, { pointerType: 'touch' })
+        fireEvent.mouseDown(document.body)
+        fireEvent.pointerUp(document.body, { pointerType: 'touch' })
+        fireEvent.mouseUp(document.body)
+        fireEvent.click(document.body)
+
+        await expectMenuClosed()
+    })
+
     it('schließt das Menü beim Wählen eines Links', async () => {
         renderNavigation()
         const menu = within(await openMenu())
