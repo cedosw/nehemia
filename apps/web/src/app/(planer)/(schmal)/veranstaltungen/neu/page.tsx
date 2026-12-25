@@ -1,10 +1,14 @@
 import { Veranstaltungsformular } from '../Veranstaltungsformular'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { Seitenkopf } from '@/components/Seitenkopf'
 
 export default function NeueVeranstaltungPage() {
     return (
-        <div className="space-y-4">
-            <h1 className="text-2xl">Neue Veranstaltung</h1>
-            <Veranstaltungsformular />
-        </div>
+        <>
+            <Seitenkopf title="Neue Veranstaltung" backLink={{ href: '/veranstaltungen', label: 'Veranstaltungen' }} />
+            <Seiteninhalt>
+                <Veranstaltungsformular />
+            </Seiteninhalt>
+        </>
     )
 }

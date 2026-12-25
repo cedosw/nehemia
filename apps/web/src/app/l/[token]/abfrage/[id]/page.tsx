@@ -12,9 +12,8 @@ export default async function AbfragePage({ params }: PageProps<'/l/[token]/abfr
         return <LinkFehler failure={outcome.failure} />
     }
     return (
-        <>
-            <Abfrage token={token} request={outcome.data} />
+        <Abfrage token={token} request={outcome.data}>
             <AppHinweis />
-        </>
+        </Abfrage>
     )
 }

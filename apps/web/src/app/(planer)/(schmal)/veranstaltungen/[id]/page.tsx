@@ -3,6 +3,8 @@ import { apiOptions } from '@/api/apiOptions'
 import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
 import { Veranstaltungsformular } from '../Veranstaltungsformular'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { Seitenkopf } from '@/components/Seitenkopf'
 
 export default async function VeranstaltungBearbeitenPage({ params }: PageProps<'/veranstaltungen/[id]'>) {
     const { id } = await params
@@ -11,9 +13,11 @@ export default async function VeranstaltungBearbeitenPage({ params }: PageProps<
         return <ApiFehler failure={outcome.failure} />
     }
     return (
-        <div className="space-y-4">
-            <h1 className="text-2xl">Veranstaltung bearbeiten</h1>
-            <Veranstaltungsformular event={outcome.data} />
-        </div>
+        <>
+            <Seitenkopf title="Veranstaltung bearbeiten" backLink={{ href: '/veranstaltungen', label: 'Veranstaltungen' }} />
+            <Seiteninhalt>
+                <Veranstaltungsformular event={outcome.data} />
+            </Seiteninhalt>
+        </>
     )
 }

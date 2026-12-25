@@ -72,7 +72,7 @@ describe('Abfrage beantworten', () => {
 
         await renderPage()
 
-        expect(screen.getByRole('heading', { name: 'Musik Januar' })).toBeTruthy()
+        expect(screen.getByRole('heading', { level: 1, name: 'Musik Januar' })).toBeTruthy()
         expect(screen.getByText('Wann kannst du im Bereich Musik dabei sein? Frage von Anna, bitte bis So., 20. Dezember 2026.')).toBeTruthy()
         expect(screen.getByText('So., 20. Dezember 2026, 10:00 Uhr')).toBeTruthy()
         expect(screen.getByText('Feiertag')).toBeTruthy()

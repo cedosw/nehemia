@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-104 -104 208 208">
+    <style>
+        .primary { fill: #2f5f68 }
+        .schlussstein { fill: #9c4a32 }
+        @media (prefers-color-scheme: dark) {
+            .primary { fill: #8fc1c9 }
+            .schlussstein { fill: #d07a5c }
+        }
+    </style>
+    <path class="primary" d="M95.92 -4.00A96 96 0 0 0 51.42 -81.07L24.36 -34.21A42 42 0 0 1 41.81 -3.99Z"/>
+    <path class="schlussstein" d="M44.50 -85.07A96 96 0 0 0 -44.50 -85.07L-17.45 -38.21A42 42 0 0 1 17.45 -38.21Z"/>
+    <path class="primary" d="M-51.42 -81.07A96 96 0 0 0 -95.92 -4.00L-41.81 -3.99A42 42 0 0 1 -24.36 -34.21Z"/>
+    <rect class="primary" x="-96" y="4" width="54" height="92"/>
+    <rect class="primary" x="42" y="4" width="54" height="92"/>
+</svg>

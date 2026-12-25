@@ -1,6 +1,8 @@
 import { ApiFehler } from '@/components/ApiFehler'
 import { Bereichsverwaltung } from './Bereichsverwaltung'
 import { loadMinistriesWithRoles } from './loadMinistriesWithRoles'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { Seitenkopf } from '@/components/Seitenkopf'
 
 export default async function BereichePage() {
     const outcome = await loadMinistriesWithRoles()
@@ -8,9 +10,11 @@ export default async function BereichePage() {
         return <ApiFehler failure={outcome.failure} />
     }
     return (
-        <div className="space-y-4">
-            <h1 className="text-2xl">Bereiche und Rollen</h1>
-            <Bereichsverwaltung initialMinistries={outcome.data} />
-        </div>
+        <>
+            <Seitenkopf title="Bereiche und Rollen" />
+            <Seiteninhalt>
+                <Bereichsverwaltung initialMinistries={outcome.data} />
+            </Seiteninhalt>
+        </>
     )
 }

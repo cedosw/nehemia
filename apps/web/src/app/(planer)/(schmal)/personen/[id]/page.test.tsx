@@ -47,7 +47,7 @@ describe('Personenseite', () => {
     it('zeigt Planern keinen Abschnitt „Zugang“ und lädt seine Daten nicht', async () => {
         const { permissionRequests } = await renderPageAs({ mayManageUsers: false })
 
-        expect(screen.getByRole('heading', { name: 'Anna Muster' })).toBeTruthy()
+        expect(screen.getByRole('heading', { level: 1, name: 'Anna Muster' })).toBeTruthy()
         expect(screen.queryByRole('heading', { name: 'Zugang' })).toBeNull()
         expect(permissionRequests()).toBe(0)
     })

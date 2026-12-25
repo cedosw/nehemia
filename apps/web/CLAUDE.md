@@ -35,7 +35,8 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
 
 - Anmeldung über Auth.js mit Keycloak (`src/auth.ts`, öffentlicher Client mit PKCE, Sitzung als verschlüsseltes Cookie).
   `src/proxy.ts` verlangt sie für alle Routen außer `/anmelden`, `/api/auth/`, `/l/`, `/.well-known/` und statische Dateien (`/_next/static`, `/_next/image`, `favicon.ico`, ausgenommen über Präfix, nicht über die
-  Endung). Das Layout von `(planer)` leitet ohne Sitzung selbst zur Anmeldung.
+  Endung) und das Favicon `/icon.svg`. `favicon.ico` gibt es nicht als Datei, die Ausnahme verhindert nur, dass eine
+  Anfrage danach eine Anmeldung beginnt. Das Layout von `(planer)` leitet ohne Sitzung selbst zur Anmeldung.
   `/api/auth/session` ist gesperrt, weil die Sitzung das Access-Token enthält. Abmelden beendet auch die Keycloak-Sitzung.
 - Umleitungen des Proxys und der Auth-Callback nutzen den `Host` der Anfrage (`src/auth/requestOrigin.ts`), nicht den Host, an den Next gebunden ist. So läuft die App auch unter `devbox` statt `localhost`. `proxy.ts` exportiert eine benannte Funktion `proxy`, die das Promise von `auth(…)` (Lazy-Konfiguration) abwartet.
 - Umgebungsvariablen: `API_URL`, `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `AUTH_SECRET` (siehe `.env.example`). Optional `APPLE_TEAM_ID` und `ANDROID_CERT_SHA256_FINGERPRINTS` für die App Links (siehe unten).
@@ -47,7 +48,7 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
   eigenen Text eine allgemeine Meldung). Neue Fehlercodes mit eigenem Text kommen in `errorMessages.ts`. Server Actions zeigen den Text aus `errorMessages.ts` auch bei `KEINE_BERECHTIGUNG` („Dafür fehlt dir die Berechtigung.“), weil die Seite selbst geladen ist.
 - Das Access-Token wird im Proxy und in Server Components erneuert. Das setzt nicht rotierende Refresh-Tokens voraus:
   Im Keycloak-Realm ist `revokeRefreshToken` aus.
-- Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation. Die meisten liegen in der Untergruppe `(schmal)` und sind auf `max-w-6xl` begrenzt. Seiten mit breiten Tabellen (`abfragen/[id]`) liegen direkt in `(planer)` und nutzen die volle Fensterbreite. Sonst liegen direkt unter `(planer)/` nur `layout.tsx` und `abmelden.ts`, neue Seiten gehören nach `(schmal)`.
+- Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation. Die meisten liegen in der Untergruppe `(schmal)`, deren Layout die Seitenbreite `--page-width` setzt. Seiten mit breiten Tabellen (`abfragen/[id]`) liegen direkt in `(planer)`, ohne `--page-width`, und nutzen die volle Fensterbreite. Sonst liegen direkt unter `(planer)/` nur `layout.tsx` und `abmelden.ts`, neue Seiten gehören nach `(schmal)`.
 - Die Abfrageseite für Mitarbeiter liegt unter `src/app/l/[token]/` (persönlicher Link, ohne Anmeldung). Sie reicht den Token als `auth` an
   den Client (`linkOptions`, `callApiWithoutSignIn`, kein Redirect bei 401) und speichert über Server Actions. Optional `APP_STORE_URL`
   und `PLAY_STORE_URL` für den App-Hinweis.

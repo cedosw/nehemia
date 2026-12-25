@@ -2,13 +2,15 @@
 
 import type { MyAvailabilityEventModel, MyAvailabilityRequestModel } from '@repo/api-client'
 import { Check } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { countOpenEvents, formatDateWithWeekday, formatTime, openEventsText } from '@repo/availability'
 import { saveAvailabilityAction, saveGeneralCommentAction, type AvailabilityAnswer, type SaveResult } from '../../actions'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { LinkSeitenkopf } from '@/components/Seitenkopf'
 
 const commentSaveDelayMs = 600
 
@@ -77,7 +79,7 @@ function AnswerButtons({ event, answer, onAnswer }: { event: MyAvailabilityEvent
     )
 }
 
-export function Abfrage({ token, request }: { token: string; request: MyAvailabilityRequestModel }) {
+export function Abfrage({ token, request, children }: { token: string; request: MyAvailabilityRequestModel; children?: ReactNode }) {
     const [entries, setEntries] = useState(() => Object.fromEntries(request.events.map((event) => [event.eventId, toEntry(event)])))
     const [openCommentIds, setOpenCommentIds] = useState(() => new Set(request.events.filter((event) => event.comment).map((event) => event.eventId)))
     const [generalComment, setGeneralComment] = useState(request.generalComment ?? '')
@@ -170,77 +172,82 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
     }
 
     return (
-        <div className="space-y-4">
-            <header className="space-y-1">
-                <h1 className="text-2xl">{request.title}</h1>
-                <p>
-                    Wann kannst du im Bereich {request.ministryName} dabei sein? Frage von {plannerAsDativeObject}, bitte bis {formatDateWithWeekday(request.deadline)}.
-                </p>
-            </header>
-
-            <div
-                className={cn('sticky top-0 z-10 -mx-4 space-y-1 px-4 py-3', openCount === 0 ? 'bg-verfuegbar-ja text-verfuegbar-ja-foreground' : 'bg-primary text-primary-foreground')}
-                role="status"
-            >
-                <p className="font-medium">{openEventsText(openCount)}</p>
-                <p className="text-sm">Jede Antwort wird sofort gespeichert. Ändern geht auch nach der Frist, bis {plannerAsSubject} die Planung abschließt.</p>
-            </div>
-
-            {nothingAnswered && (
-                <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">Kannst du fast immer oder fast nie? Dann nur die Ausnahmen ändern.</p>
-                    <div className="flex gap-2">
-                        <Button type="button" variant="secondary" className="flex-1" onClick={() => answerAll('YES')}>
-                            Alle auf Ja
-                        </Button>
-                        <Button type="button" variant="secondary" className="flex-1" onClick={() => answerAll('NO')}>
-                            Alle auf Nein
-                        </Button>
-                    </div>
+        <>
+            <LinkSeitenkopf
+                title={request.title}
+                homeHref={`/l/${token}`}
+                subtitle={
+                    <p>
+                        Wann kannst du im Bereich {request.ministryName} dabei sein? Frage von {plannerAsDativeObject}, bitte bis {formatDateWithWeekday(request.deadline)}.
+                    </p>
+                }
+            />
+            <Seiteninhalt className="space-y-4">
+                <div
+                    className={cn('sticky top-0 z-10 -mx-4 space-y-1 px-4 py-3', openCount === 0 ? 'bg-verfuegbar-ja text-verfuegbar-ja-foreground' : 'bg-primary text-primary-foreground')}
+                    role="status"
+                >
+                    <p className="font-medium">{openEventsText(openCount)}</p>
+                    <p className="text-sm">Jede Antwort wird sofort gespeichert. Ändern geht auch nach der Frist, bis {plannerAsSubject} die Planung abschließt.</p>
                 </div>
-            )}
 
-            <ul className="space-y-3">
-                {request.events.map((event) => {
-                    const entry = entries[event.eventId]
-                    const isCommentOpen = openCommentIds.has(event.eventId)
-                    return (
-                        <li key={event.eventId}>
-                            <Card className={cn('gap-3 p-4', entry.answer === null && 'border-2 border-primary')}>
-                                <div>
-                                    <p className="text-sm text-muted-foreground">
-                                        {formatDateWithWeekday(event.startTime)}, {formatTime(event.startTime)}
-                                    </p>
-                                    <h2 className="text-lg">{eventTitle(event)}</h2>
-                                    {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
-                                </div>
-                                <AnswerButtons event={event} answer={entry.answer} onAnswer={(selected) => selectAnswer(event.eventId, selected)} />
-                                {isCommentOpen ? (
-                                    <Textarea
-                                        aria-label={`Anmerkung zu ${eventTitle(event)}`}
-                                        value={entry.comment}
-                                        onChange={(changeEvent) => changeComment(event.eventId, changeEvent.target.value)}
-                                    />
-                                ) : (
-                                    <Button type="button" variant="ghost" className="-mx-3 justify-start px-3" onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
-                                        ＋ Anmerkung
-                                    </Button>
-                                )}
-                                {isCommentOpen && entry.answer === null && entry.comment !== '' && <p className="text-sm text-muted-foreground">Wird gespeichert, sobald du eine Antwort wählst.</p>}
-                                <SaveNotice status={statuses[event.eventId]} />
-                            </Card>
-                        </li>
-                    )
-                })}
-            </ul>
+                {nothingAnswered && (
+                    <div className="space-y-2">
+                        <p className="text-sm text-muted-foreground">Kannst du fast immer oder fast nie? Dann nur die Ausnahmen ändern.</p>
+                        <div className="flex gap-2">
+                            <Button type="button" variant="secondary" className="flex-1" onClick={() => answerAll('YES')}>
+                                Alle auf Ja
+                            </Button>
+                            <Button type="button" variant="secondary" className="flex-1" onClick={() => answerAll('NO')}>
+                                Alle auf Nein
+                            </Button>
+                        </div>
+                    </div>
+                )}
 
-            <div className="space-y-2">
-                <label htmlFor="allgemeiner-kommentar" className="font-medium">
-                    Noch etwas für {plannerAsObject}? (freiwillig)
-                </label>
-                <Textarea id="allgemeiner-kommentar" value={generalComment} onChange={(changeEvent) => changeGeneralComment(changeEvent.target.value)} />
-                <SaveNotice status={statuses.general} />
-            </div>
-        </div>
+                <ul className="space-y-3">
+                    {request.events.map((event) => {
+                        const entry = entries[event.eventId]
+                        const isCommentOpen = openCommentIds.has(event.eventId)
+                        return (
+                            <li key={event.eventId}>
+                                <Card className={cn('gap-3 p-4', entry.answer === null && 'border-2 border-primary')}>
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">
+                                            {formatDateWithWeekday(event.startTime)}, {formatTime(event.startTime)}
+                                        </p>
+                                        <h2 className="text-lg">{eventTitle(event)}</h2>
+                                        {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
+                                    </div>
+                                    <AnswerButtons event={event} answer={entry.answer} onAnswer={(selected) => selectAnswer(event.eventId, selected)} />
+                                    {isCommentOpen ? (
+                                        <Textarea
+                                            aria-label={`Anmerkung zu ${eventTitle(event)}`}
+                                            value={entry.comment}
+                                            onChange={(changeEvent) => changeComment(event.eventId, changeEvent.target.value)}
+                                        />
+                                    ) : (
+                                        <Button type="button" variant="ghost" className="-mx-3 justify-start px-3" onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
+                                            ＋ Anmerkung
+                                        </Button>
+                                    )}
+                                    {isCommentOpen && entry.answer === null && entry.comment !== '' && <p className="text-sm text-muted-foreground">Wird gespeichert, sobald du eine Antwort wählst.</p>}
+                                    <SaveNotice status={statuses[event.eventId]} />
+                                </Card>
+                            </li>
+                        )
+                    })}
+                </ul>
+
+                <div className="space-y-2">
+                    <label htmlFor="allgemeiner-kommentar" className="font-medium">
+                        Noch etwas für {plannerAsObject}? (freiwillig)
+                    </label>
+                    <Textarea id="allgemeiner-kommentar" value={generalComment} onChange={(changeEvent) => changeGeneralComment(changeEvent.target.value)} />
+                    <SaveNotice status={statuses.general} />
+                </div>
+                {children}
+            </Seiteninhalt>
+        </>
     )
 }

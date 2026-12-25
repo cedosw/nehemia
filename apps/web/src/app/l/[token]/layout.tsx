@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function PersoenlicherLinkLayout({ children }: LayoutProps<'/l/[token]'>) {
-    return <main className="mx-auto w-full max-w-xl px-4 pb-16 pt-6">{children}</main>
+    return <main className="w-full [--page-width:36rem]">{children}</main>
 }

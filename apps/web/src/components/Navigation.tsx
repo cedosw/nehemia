@@ -13,6 +13,8 @@ import {
     navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { cn } from '@/lib/utils'
+import { Logo } from './Logo'
 
 const links = [
     { href: '/abfragen', label: 'Abfragen' },
@@ -54,7 +56,7 @@ function MobileMenu({ userName, signOutAction }: Props) {
                                 <Link
                                     href={href}
                                     aria-current={isCurrentPage(href) ? 'page' : undefined}
-                                    className="flex h-11 items-center rounded-lg px-3 font-medium hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+                                    className="flex h-11 items-center rounded-full px-4 font-medium hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
                                     onClick={() => setIsOpen(false)}
                                 >
                                     {label}
@@ -75,9 +77,9 @@ function MobileMenu({ userName, signOutAction }: Props) {
 export function Navigation({ userName, signOutAction }: Props) {
     const isCurrentPage = useIsCurrentPage()
     return (
-        <header className="border-b border-border bg-card">
+        <header className="bg-card">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
-                <span className="text-lg font-semibold">Nehemia</span>
+                <Logo className="text-[28px]" />
                 <MobileMenu userName={userName} signOutAction={signOutAction} />
                 <NavigationMenu aria-label="Hauptnavigation" className="hidden flex-none md:flex">
                     <NavigationMenuList className="flex-wrap gap-1">
@@ -89,7 +91,10 @@ export function Navigation({ userName, signOutAction }: Props) {
                                         active={isActive}
                                         aria-current={isActive ? 'page' : undefined}
                                         render={<Link href={href} />}
-                                        className={navigationMenuTriggerStyle()}
+                                        className={cn(
+                                            navigationMenuTriggerStyle(),
+                                            'h-11 rounded-full px-4 text-[15px] aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent-foreground data-active:bg-accent data-active:hover:bg-accent data-active:focus:bg-accent'
+                                        )}
                                     >
                                         {label}
                                     </NavigationMenuLink>
