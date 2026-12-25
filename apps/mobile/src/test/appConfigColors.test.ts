@@ -8,22 +8,27 @@ import appConfig from '../../app.config'
 
 const themeCss = readFileSync(join(__dirname, '../../../../packages/design-tokens/theme.css'), 'utf8')
 
-function valueInThemeCss(tokenName: string) {
-    return new RegExp(`--${tokenName}:\\s*([^;]+);`).exec(themeCss)?.[1]
+function valuesInThemeCss(tokenName: string) {
+    const [, light, dark] = new RegExp(`--${tokenName}: light-dark\\((#\\w+), (#\\w+)\\);`).exec(themeCss) ?? []
+    return { light, dark }
 }
 
 describe('Farben in app.config.ts', () => {
-    it('liest die Werte aus theme.css statt sie zu wiederholen', () => {
-        expect(tokenColor('background')).toBe(valueInThemeCss('background'))
-        expect(tokenColor('primary')).toBe(valueInThemeCss('primary'))
+    it('liest den hellen und den dunklen Wert aus theme.css statt sie zu wiederholen', () => {
+        expect(tokenColor('background')).toEqual({ light: '#f7f4ee', dark: '#151b1d' })
+        expect(tokenColor('background')).toEqual(valuesInThemeCss('background'))
+        expect(tokenColor('primary')).toEqual(valuesInThemeCss('primary'))
     })
 
-    it('nutzt Papierweiß für Splash und Hintergrund, FeG-Blau für das Adaptive Icon', () => {
+    it('nutzt den Hintergrund beider Themes für Splash und Fenster, die Aktionsfarbe für das Adaptive Icon', () => {
+        const background = valuesInThemeCss('background')
         const splashPlugin = appConfig.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen')
 
-        expect(appConfig.backgroundColor).toBe(valueInThemeCss('background'))
-        expect(appConfig.android?.adaptiveIcon?.backgroundColor).toBe(valueInThemeCss('primary'))
-        expect(Array.isArray(splashPlugin) && splashPlugin[1].backgroundColor).toBe(valueInThemeCss('background'))
+        expect(appConfig.userInterfaceStyle).toBe('automatic')
+        expect(appConfig.backgroundColor).toBe(background.light)
+        expect(appConfig.extra?.background).toEqual(background)
+        expect(appConfig.android?.adaptiveIcon?.backgroundColor).toBe(valuesInThemeCss('primary').light)
+        expect(Array.isArray(splashPlugin) && splashPlugin[1]).toMatchObject({ backgroundColor: background.light, dark: { backgroundColor: background.dark } })
     })
 
     it('meldet einen Token, der keine Hex-Farbe ist', () => {

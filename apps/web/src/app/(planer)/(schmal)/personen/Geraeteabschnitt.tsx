@@ -26,7 +26,7 @@ export function Geraeteabschnitt({ personId, initialDevices }: { personId: strin
 
     return (
         <section className="max-w-xl space-y-3" aria-labelledby="geraete-titel" aria-busy={isPending}>
-            <h2 id="geraete-titel" className="text-xl font-medium">
+            <h2 id="geraete-titel" className="text-xl">
                 Geräte
             </h2>
             {errorMessage && (

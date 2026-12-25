@@ -4,8 +4,9 @@ import { tokenColor } from '@repo/design-tokens/tokenColor'
 const webUrl = new URL(process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000')
 const appId = 'de.fegsb.nehemia'
 const easProjectId = process.env.EAS_PROJECT_ID
-const splashBackground = tokenColor('background')
-const adaptiveIconBackground = tokenColor('primary')
+const background = tokenColor('background')
+const primary = tokenColor('primary')
+const splashImage = './assets/splash-icon.png'
 
 const config: ExpoConfig = {
     name: 'Nehemia',
@@ -14,9 +15,9 @@ const config: ExpoConfig = {
     scheme: 'nehemia',
     orientation: 'portrait',
     icon: './assets/icon.png',
-    userInterfaceStyle: 'light',
-    extra: easProjectId ? { eas: { projectId: easProjectId } } : {},
-    backgroundColor: splashBackground,
+    userInterfaceStyle: 'automatic',
+    extra: { background, ...(easProjectId && { eas: { projectId: easProjectId } }) },
+    backgroundColor: background.light,
     ios: {
         bundleIdentifier: appId,
         supportsTablet: true,
@@ -25,7 +26,7 @@ const config: ExpoConfig = {
     android: {
         package: appId,
         googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
-        adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: adaptiveIconBackground },
+        adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: primary.light },
         intentFilters: [
             {
                 action: 'VIEW',
@@ -40,7 +41,10 @@ const config: ExpoConfig = {
         'expo-secure-store',
         ['expo-notifications', { defaultChannel: 'default' }],
         ['expo-camera', { cameraPermission: 'Nehemia braucht die Kamera, um den QR-Code mit deinem persönlichen Link zu scannen.' }],
-        ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: splashBackground }],
+        [
+            'expo-splash-screen',
+            { image: splashImage, imageWidth: 160, backgroundColor: background.light, dark: { image: splashImage, backgroundColor: background.dark } },
+        ],
     ],
 }
 

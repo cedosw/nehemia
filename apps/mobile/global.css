@@ -8,5 +8,6 @@
     --font-sans: Inter_400Regular;
     --font-sans-medium: Inter_500Medium;
     --font-sans-semibold: Inter_600SemiBold;
-    --font-heading: SourceSerif4_600SemiBold;
+    --font-heading: BricolageGrotesque_600SemiBold;
+    --font-heading-extrabold: BricolageGrotesque_800ExtraBold;
 }

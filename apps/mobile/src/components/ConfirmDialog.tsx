@@ -17,7 +17,7 @@ type ConfirmDialogProps = {
 export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLabel, isBusy = false, onConfirm, onCancel }: ConfirmDialogProps) {
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-            <View className="flex-1 items-center justify-center bg-foreground/50 p-6">
+            <View className="flex-1 items-center justify-center bg-foreground/50 p-6 dark:bg-background/80">
                 <Card className="w-full max-w-md gap-4">
                     <Text variant="h2">{title}</Text>
                     <Text>{message}</Text>

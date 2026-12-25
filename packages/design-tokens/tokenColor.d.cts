@@ -1,1 +1,1 @@
-export function tokenColor(tokenName: string): string
+export function tokenColor(tokenName: string): { light: string; dark: string }

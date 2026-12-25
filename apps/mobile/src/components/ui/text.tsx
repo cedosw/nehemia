@@ -8,8 +8,8 @@ const textVariants = cva('text-base text-foreground font-sans', {
     variants: {
         variant: {
             default: '',
-            h1: 'font-heading text-3xl',
-            h2: 'font-sans-semibold text-xl',
+            h1: 'font-heading-extrabold text-3xl',
+            h2: 'font-heading text-xl',
             muted: 'text-sm text-muted-foreground',
             destructive: 'text-sm text-destructive',
         },

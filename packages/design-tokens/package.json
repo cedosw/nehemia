@@ -7,6 +7,7 @@
     "./tokenColor": {
       "types": "./tokenColor.d.cts",
       "default": "./tokenColor.cjs"
-    }
+    },
+    "./drawings": "./drawings.json"
   }
 }
