@@ -277,7 +277,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                 <DialogContent>
                     {targetPerson && targetEvent && (
                         <>
-                            <DialogHeader>
+                            <DialogHeader className="pr-8">
                                 <DialogTitle>{personName(targetPerson)}</DialogTitle>
                                 <DialogDescription>
                                     {formatDateWithWeekday(targetEvent.startTime)}, {eventTitle(targetEvent)}: {answerOption(answerOf(targetPerson, targetEvent.id)).label}
