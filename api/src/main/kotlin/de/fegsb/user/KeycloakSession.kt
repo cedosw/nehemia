@@ -25,6 +25,9 @@ private const val BAD_REQUEST = 400
 private const val NOT_FOUND = 404
 private const val CONFLICT = 409
 
+private fun rejected() =
+    ProblemException(ProblemCode.KONTOZUGANG_ABGELEHNT, "The sign-in service rejected the account.")
+
 class KeycloakSession(
     private val client: KeycloakClient,
     private val realmUrl: String,
@@ -32,7 +35,7 @@ class KeycloakSession(
 ) {
     fun findByEmail(email: String): KeycloakAccount? {
         val query = "email=${URLEncoder.encode(email, Charsets.UTF_8)}&exact=true"
-        val response = send(authorized("$realmUrl/users?$query").GET())
+        val response = client.send(authorized("$realmUrl/users?$query").GET())
         requireStatus(response, OK)
         return client.readAnswer {
             Json.parseToJsonElement(response.body()).jsonArray.firstOrNull()?.jsonObject?.toAccount()
@@ -40,7 +43,7 @@ class KeycloakSession(
     }
 
     fun findById(accountId: Uuid): KeycloakAccount? {
-        val response = send(authorized("$realmUrl/users/$accountId").GET())
+        val response = client.send(authorized("$realmUrl/users/$accountId").GET())
         if (response.statusCode() == NOT_FOUND) return null
         requireStatus(response, OK)
         return client.readAnswer { Json.parseToJsonElement(response.body()).jsonObject.toAccount() }
@@ -58,14 +61,11 @@ class KeycloakSession(
                 "enabled" to JsonPrimitive(true),
             ),
         )
-        val response = send(json("$realmUrl/users", "POST", account))
+        val response = client.send(json("$realmUrl/users", "POST", account))
         return when (response.statusCode()) {
             CONFLICT -> null
 
-            BAD_REQUEST -> throw ProblemException(
-                ProblemCode.KONTOZUGANG_ABGELEHNT,
-                "The sign-in service rejected the name or the email address.",
-            )
+            BAD_REQUEST -> throw rejected()
 
             else -> {
                 requireStatus(response, CREATED)
@@ -80,7 +80,7 @@ class KeycloakSession(
         val confirmed = JsonObject(
             account.representation + mapOf("emailVerified" to JsonPrimitive(true), "enabled" to JsonPrimitive(true)),
         )
-        requireStatus(send(json("$realmUrl/users/${account.id}", "PUT", confirmed)), NO_CONTENT)
+        requireAccepted(client.send(json("$realmUrl/users/${account.id}", "PUT", confirmed)))
     }
 
     fun setTemporaryPassword(accountId: Uuid, password: String) {
@@ -91,12 +91,12 @@ class KeycloakSession(
                 "temporary" to JsonPrimitive(true),
             ),
         )
-        requireStatus(send(json("$realmUrl/users/$accountId/reset-password", "PUT", credential)), NO_CONTENT)
+        requireAccepted(client.send(json("$realmUrl/users/$accountId/reset-password", "PUT", credential)))
     }
 
     fun endSessions(accountId: Uuid) {
         val request = authorized("$realmUrl/users/$accountId/logout").POST(HttpRequest.BodyPublishers.noBody())
-        requireStatus(send(request), NO_CONTENT)
+        requireStatus(client.send(request), NO_CONTENT)
     }
 
     private fun authorized(url: String): HttpRequest.Builder =
@@ -106,7 +106,10 @@ class KeycloakSession(
         .header("Content-Type", "application/json")
         .method(method, HttpRequest.BodyPublishers.ofString(body.toString()))
 
-    private fun send(request: HttpRequest.Builder): HttpResponse<String> = client.send(request)
+    private fun requireAccepted(response: HttpResponse<String>) {
+        if (response.statusCode() == BAD_REQUEST || response.statusCode() == CONFLICT) throw rejected()
+        requireStatus(response, NO_CONTENT)
+    }
 
     private fun requireStatus(response: HttpResponse<String>, expected: Int) {
         if (response.statusCode() != expected) {

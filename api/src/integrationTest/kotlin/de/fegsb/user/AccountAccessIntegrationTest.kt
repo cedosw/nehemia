@@ -24,6 +24,10 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.testing.ApplicationTestBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
@@ -31,6 +35,7 @@ import org.slf4j.LoggerFactory
 import strikt.api.expectThat
 import strikt.assertions.all
 import strikt.assertions.contains
+import strikt.assertions.containsExactlyInAnyOrder
 import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
@@ -190,6 +195,39 @@ class AccountAccessIntegrationTest : BaseTest() {
         httpClient.post(PersonAccountAccess(person.id)).apply {
             expectProblem(HttpStatusCode.Conflict, ProblemCode.KONTOZUGANG_VORHANDEN)
         }
+    }
+
+    @Test
+    fun shouldSetUpOnlyOnceWhenCalledConcurrently() = testApp {
+        val email = randomEmail()
+        val person = createPerson(email)
+        grantAdministration(person)
+        TestKeycloakServer.responseDelayMillis = 100
+
+        val responses = coroutineScope {
+            List(2) { async(Dispatchers.IO) { httpClient.post(PersonAccountAccess(person.id)) } }.awaitAll()
+        }
+
+        expectThat(responses.map { it.status })
+            .containsExactlyInAnyOrder(HttpStatusCode.OK, HttpStatusCode.Conflict)
+        val password = responses.single { it.status == HttpStatusCode.OK }.body<AccountAccessPasswordModel>()
+        expectThat(TestKeycloakServer.accountsWithEmail(email).single().password)
+            .isEqualTo(password.temporaryPassword)
+    }
+
+    @Test
+    fun shouldNotReportRejectedAccountAsUnavailableService() = testApp {
+        val email = randomEmail()
+        val person = createPerson(email)
+        grantAdministration(person)
+        TestKeycloakServer.addAccount(email)
+        TestKeycloakServer.rejectUpdates = true
+
+        httpClient.post(PersonAccountAccess(person.id)).apply {
+            expectProblem(HttpStatusCode.Conflict, ProblemCode.KONTOZUGANG_ABGELEHNT)
+        }
+
+        expectThat(user(person).keycloakId).isNull()
     }
 
     @Test

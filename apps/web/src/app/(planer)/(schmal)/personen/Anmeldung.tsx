@@ -60,7 +60,7 @@ export function Anmeldung({
             )}
             {offersSetup && (
                 <>
-                    <Button onClick={() => show(() => createAccountAccessAction(personId))} disabled={isPending || hasUnsavedPermissions}>
+                    <Button variant="outline" onClick={() => show(() => createAccountAccessAction(personId))} disabled={isPending || hasUnsavedPermissions}>
                         Anmeldung einrichten
                     </Button>
                     {hasUnsavedPermissions && <p className="text-sm text-muted-foreground">Speichere zuerst die Berechtigungen.</p>}
