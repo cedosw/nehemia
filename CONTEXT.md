@@ -62,7 +62,7 @@ _Avoid_: Konto, Account, Login
 
 **Berechtigung**:
 Was ein Nutzer in Nehemia tun darf, über das Angeben eigener Verfügbarkeiten hinaus. Jede Berechtigung hat eine Art; je nach Art bezieht sie sich auf einen Bereich oder auf keinen. Arten sind „Bereich planen“ (für einen Bereich) und „Nehemia verwalten“ (ohne Bereich). Berechtigungen werden einzeln vergeben, es gibt keine Bündel.
-_Im Code_: `PlanningPermission` (Art „Bereich planen“); „Nehemia verwalten“ hat heute nur der Admin aus der Konfiguration
+_Im Code_: `PlanningPermission` (Art „Bereich planen“), `AdministrationPermission` (Art „Nehemia verwalten“), beide zusammen an der Person `PersonPermissions…`
 _Avoid_: Rolle, Recht (die Rolle ist eine Aufgabe bei einer Veranstaltung), Zuständigkeit
 
 **Planer**:
@@ -71,7 +71,7 @@ _Im Code_: kein eigener Typ, ein `User` mit `PlanningPermission`
 
 **Admin**:
 Ein Nutzer mit der Berechtigung, Nehemia zu verwalten: Bereiche anlegen, Berechtigungen vergeben und alles, was andere Berechtigungen erlauben. Den ersten Admin legt die Einrichtung fest.
-_Im Code_: `isAdmin`, festgelegt über `NEHEMIA_ADMIN_EMAIL`
+_Im Code_: `hasAllPermissions`, ein `User` mit `AdministrationPermission` oder mit der bestätigten E-Mail-Adresse aus `NEHEMIA_ADMIN_EMAIL` (`SetupAdmin`, erster Admin)
 _Avoid_: Administrator, Superuser
 
 ### Bereiche und Planung

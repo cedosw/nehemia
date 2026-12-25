@@ -1,4 +1,4 @@
-import { getPerson, getPersonalLink, listPersonDevices } from '@repo/api-client'
+import { getCurrentUser, getPerson, getPersonalLink, getPersonPermissions, listPersonDevices } from '@repo/api-client'
 import { apiOptions } from '@/api/apiOptions'
 import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
@@ -8,15 +8,28 @@ import { Linkabschnitt } from '../Linkabschnitt'
 import { fullName } from '../personInput'
 import { Pausenabschnitt } from '../Pausenabschnitt'
 import { Personenformular } from '../Personenformular'
+import { Zugangsabschnitt } from '../Zugangsabschnitt'
+
+async function loadPermissionsForAdmin(options: Awaited<ReturnType<typeof apiOptions>>, personId: string) {
+    const currentUserOutcome = await callApi(getCurrentUser(options))
+    if (!currentUserOutcome.ok) {
+        return currentUserOutcome
+    }
+    if (!currentUserOutcome.data.mayManageUsers) {
+        return { ok: true, data: undefined } as const
+    }
+    return callApi(getPersonPermissions({ ...options, path: { personId } }))
+}
 
 export default async function PersonBearbeitenPage({ params }: PageProps<'/personen/[id]'>) {
     const { id } = await params
     const options = await apiOptions()
-    const [personOutcome, ministriesOutcome, linkOutcome, devicesOutcome] = await Promise.all([
+    const [personOutcome, ministriesOutcome, linkOutcome, devicesOutcome, permissionsOutcome] = await Promise.all([
         callApi(getPerson({ ...options, path: { id } })),
         loadMinistriesWithRoles(),
         callApi(getPersonalLink({ ...options, path: { personId: id } })),
         callApi(listPersonDevices({ ...options, path: { personId: id } })),
+        loadPermissionsForAdmin(options, id),
     ])
     if (!personOutcome.ok) {
         return <ApiFehler failure={personOutcome.failure} />
@@ -30,6 +43,9 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
     if (!devicesOutcome.ok) {
         return <ApiFehler failure={devicesOutcome.failure} />
     }
+    if (!permissionsOutcome.ok) {
+        return <ApiFehler failure={permissionsOutcome.failure} />
+    }
     const person = personOutcome.data
     return (
         <div className="space-y-8">
@@ -38,6 +54,9 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
             <Pausenabschnitt person={person} />
             <Linkabschnitt personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />
             <Geraeteabschnitt personId={person.id} initialDevices={devicesOutcome.data} />
+            {permissionsOutcome.data && (
+                <Zugangsabschnitt person={person} ministries={ministriesOutcome.data.map(({ ministry }) => ministry)} initialPermissions={permissionsOutcome.data} />
+            )}
         </div>
     )
 }
