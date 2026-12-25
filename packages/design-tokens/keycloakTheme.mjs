@@ -21,6 +21,7 @@ const declarations = [.../:root \{([^}]*)\}/.exec(themeCss)[1].matchAll(/--([\w-
 const lightDark = /^light-dark\((#[0-9a-f]+), (#[0-9a-f]+)\)$/
 const modes = { hell: 1, dunkel: 2 }
 const colorSchemes = { hell: 'light', dunkel: 'dark' }
+const colorOf = (token, mode) => tokenColor(token)[colorSchemes[mode]]
 
 const rounded = (number) => Number(number.toFixed(2))
 const svg = (viewBox, width, height, content) =>
@@ -96,7 +97,7 @@ function archSvg({ innerRadius, outerRadius, voussoirs }, mode) {
         const outline =
             `M${point(outerRadius, start)}A${outerRadius} ${outerRadius} 0 0 0 ${point(outerRadius, end)}` +
             `L${point(innerRadius, end)}A${innerRadius} ${innerRadius} 0 0 1 ${point(innerRadius, start)}Z`
-        return `<path fill="${tokenColor(color)[colorSchemes[mode]]}" d="${outline}"/>`
+        return `<path fill="${colorOf(color, mode)}" d="${outline}"/>`
     })
 
     return svg(`${-outerRadius} ${-outerRadius} ${2 * outerRadius} ${outerRadius}`, 2 * outerRadius, outerRadius, paths.join(''))
@@ -108,7 +109,7 @@ function pillarSvg({ innerRadius, outerRadius, pillarStone }, mode) {
     const pitch = rounded(pillarStone.height + pillarStone.gap)
     const stones = [colors.stone, colors.alternate].map(
         (color, row) =>
-            `<rect y="${rounded(row * pitch)}" width="${width}" height="${pillarStone.height}" fill="${tokenColor(color)[colorSchemes[mode]]}"/>`,
+            `<rect y="${rounded(row * pitch)}" width="${width}" height="${pillarStone.height}" fill="${colorOf(color, mode)}"/>`,
     )
 
     return svg(`0 0 ${width} ${rounded(2 * pitch)}`, width, rounded(2 * pitch), stones.join(''))
@@ -117,10 +118,10 @@ function pillarSvg({ innerRadius, outerRadius, pillarStone }, mode) {
 function gateLogoSvg(mode) {
     const { viewBox, arches, rects } = drawings.gate
     const shapes = [
-        ...arches.map(({ d, color }) => `<path fill="${tokenColor(color)[colorSchemes[mode]]}" d="${d}"/>`),
+        ...arches.map(({ d, color }) => `<path fill="${colorOf(color, mode)}" d="${d}"/>`),
         ...rects.map(
             ({ x, y, width, height, color }) =>
-                `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${tokenColor(color)[colorSchemes[mode]]}"/>`,
+                `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${colorOf(color, mode)}"/>`,
         ),
     ]
 

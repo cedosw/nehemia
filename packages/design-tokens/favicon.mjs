@@ -1,4 +1,4 @@
-// Die Web-App braucht favicon.ico als Datei. Dieses Skript zeichnet darin das Tor klein in den hellen Farben.
+// Die Web-App braucht favicon.ico als Datei, weil Healthcheck und Prüfungen im Betrieb sie abrufen.
 // Aufruf: pnpm --filter @repo/design-tokens keycloak-theme
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -19,6 +19,7 @@ const isLeftOfLine = (from, to, point) =>
 
 // Ein Torstein ist als "M A L A Z" um den Ursprung notiert: äußerer Bogen, Fuge, innerer Bogen.
 function archCovers(path) {
+    if (!/^M[^A-Z]+A[^A-Z]+L[^A-Z]+A[^A-Z]+Z$/.test(path)) throw new Error(`Torstein nicht als "M A L A Z" notiert: ${path}`)
     const numbers = path.match(/-?\d+(\.\d+)?/g).map(Number)
     const outerStart = numbers.slice(0, 2)
     const outerRadius = numbers[2]
