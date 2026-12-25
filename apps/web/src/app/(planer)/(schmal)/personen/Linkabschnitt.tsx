@@ -115,7 +115,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
                     </div>
                     {showsQrCode && (
                         <div className="inline-block rounded-lg bg-background p-4 text-foreground">
-                            <QRCodeSVG value={link.url} size={320} fgColor="currentColor" bgColor="transparent" role="img" aria-label="QR-Code des persönlichen Links" />
+                            <QRCodeSVG value={link.url} size={320} className="h-auto max-w-full" fgColor="currentColor" bgColor="transparent" role="img" aria-label="QR-Code des persönlichen Links" />
                         </div>
                     )}
                 </div>

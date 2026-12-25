@@ -169,11 +169,11 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                     onToggle={(personId, role, isAssigned) => toggleAssignment(focusedEvent.id, personId, role, isAssigned)}
                 />
             )}
-            <div className="overflow-x-auto rounded-lg border border-border bg-card">
+            <div className="relative scroll-pl-36 overflow-x-auto rounded-lg border border-border bg-card md:scroll-pl-56">
                 <table className="w-full border-collapse text-sm">
                     <thead>
                         <tr className="border-b border-border text-left align-bottom">
-                            <th className="min-w-56 p-2 font-medium">Mitarbeiter</th>
+                            <th className="sticky left-0 z-10 min-w-36 bg-card p-2 font-medium shadow-[1px_0_0] shadow-border md:min-w-56">Mitarbeiter</th>
                             {events.map((event) => {
                                 const missingRoleIds = unfilledMandatoryRoleIds(planning, event.id)
                                 return (
@@ -209,26 +209,26 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                             const pause = pauseText(person)
                             return (
                                 <tr key={person.id} className="border-b border-border last:border-b-0 align-top">
-                                    <th scope="row" className="p-1 text-left font-normal">
-                                        <div className="h-18 overflow-hidden">
+                                    <th scope="row" className="sticky left-0 z-10 bg-card p-1 text-left font-normal shadow-[1px_0_0] shadow-border">
+                                        <div className="min-h-18 w-36 overflow-hidden md:h-18 md:w-auto">
                                             <div className="flex items-center gap-2">
                                                 <span title={channel.explanation} aria-label={channel.explanation}>
                                                     <channel.Icon className="size-4" aria-hidden="true" />
                                                 </span>
                                                 <span className="font-medium">{personName(person)}</span>
                                             </div>
-                                            <div className="max-w-56 truncate text-xs text-muted-foreground">
+                                            <div className="max-w-36 truncate md:max-w-56 text-xs text-muted-foreground">
                                                 {[...ownRoleIdsOf(ownRoleIdsByPerson, person.id)]
                                                     .map((roleId) => roleNames.get(roleId))
                                                     .filter(Boolean)
                                                     .join(', ')}
                                             </div>
-                                            <div className="max-w-56 truncate text-xs text-muted-foreground">
+                                            <div className="max-w-36 truncate md:max-w-56 text-xs text-muted-foreground">
                                                 {pause ?? responseStatusLabels[person.responseStatus]}
                                                 {pause && `, ${responseStatusLabels[person.responseStatus]}`}
                                             </div>
                                             {person.generalComment && (
-                                                <div className="flex max-w-56 items-center gap-1 text-xs text-muted-foreground" title={person.generalComment}>
+                                                <div className="flex max-w-36 items-center md:max-w-56 gap-1 text-xs text-muted-foreground" title={person.generalComment}>
                                                     <MessageSquare className="size-3 shrink-0" aria-hidden="true" />
                                                     <span className="truncate">{person.generalComment}</span>
                                                 </div>

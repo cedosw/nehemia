@@ -34,9 +34,11 @@ export function Pausenabschnitt({ person: initialPerson }: { person: PersonModel
                 </div>
             ) : (
                 <div className="flex flex-wrap items-end gap-3">
-                    <Feld label="Pausiert bis (optional)">
-                        <Input type="date" value={until} onChange={(event) => setUntil(event.target.value)} />
-                    </Feld>
+                    <div className="w-full sm:w-auto">
+                        <Feld label="Pausiert bis (optional)">
+                            <Input type="date" value={until} onChange={(event) => setUntil(event.target.value)} />
+                        </Feld>
+                    </div>
                     <Button variant="outline" onClick={() => run(() => pausePersonAction(person.id, until), setPerson)}>
                         Pausieren
                     </Button>
