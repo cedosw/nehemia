@@ -15,13 +15,9 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
+import { overviewPages } from './overviewPages'
 
-const links = [
-    { href: '/abfragen', label: 'Abfragen' },
-    { href: '/veranstaltungen', label: 'Veranstaltungen' },
-    { href: '/personen', label: 'Personen' },
-    { href: '/bereiche', label: 'Bereiche' },
-]
+const links = Object.values(overviewPages)
 
 type Props = { userName: string; signOutAction: () => Promise<void> }
 

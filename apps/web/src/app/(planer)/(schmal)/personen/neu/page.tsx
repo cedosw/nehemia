@@ -1,6 +1,7 @@
 import { ApiFehler } from '@/components/ApiFehler'
 import { loadMinistriesWithRoles } from '../../bereiche/loadMinistriesWithRoles'
 import { Personenformular } from '../Personenformular'
+import { overviewPages } from '@/components/overviewPages'
 import { Seiteninhalt } from '@/components/Seiteninhalt'
 import { Seitenkopf } from '@/components/Seitenkopf'
 
@@ -11,7 +12,7 @@ export default async function PersonAnlegenPage() {
     }
     return (
         <>
-            <Seitenkopf title="Person anlegen" backLink={{ href: '/personen', label: 'Personen' }} />
+            <Seitenkopf title="Person anlegen" backLink={overviewPages.personen} />
             <Seiteninhalt>
                 <Personenformular ministries={outcome.data} />
             </Seiteninhalt>

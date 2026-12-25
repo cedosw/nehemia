@@ -74,7 +74,7 @@ const pages: Expectation[] = [
     ['/veranstaltungen/neu', () => NeueVeranstaltungPage(), 'Neue Veranstaltung', overviewLink('Veranstaltungen')],
     ['/veranstaltungen/[id]', () => VeranstaltungBearbeitenPage(pageParams as Parameters<typeof VeranstaltungBearbeitenPage>[0]), 'Veranstaltung bearbeiten', overviewLink('Veranstaltungen')],
     ['/l/[token]', () => UebersichtPage(pageParams as Parameters<typeof UebersichtPage>[0]), 'Hallo Maria'],
-    ['/l/[token]/abfrage/[id]', () => BeantwortenPage(pageParams as Parameters<typeof BeantwortenPage>[0]), 'Musik Januar', ['Zurück zur Übersicht', '/l/geheim']],
+    ['/l/[token]/abfrage/[id]', () => BeantwortenPage(pageParams as Parameters<typeof BeantwortenPage>[0]), 'Musik Januar', ['nehemia, zurück zur Übersicht', '/l/geheim']],
 ]
 
 const headingTexts = () => screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent)

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import drawings from '@repo/design-tokens/drawings'
 import { describe, expect, it } from 'vitest'
+import { drawingFillClass } from '@/components/drawingFillClass'
 
 const themeCss = readFileSync(createRequire(import.meta.url).resolve('@repo/design-tokens/theme.css'), 'utf8')
 const rootBlock = /:root \{([^}]*)\}/.exec(themeCss)![1]
@@ -101,6 +102,8 @@ describe('Designtokens', () => {
         const { gate, gateSmall, cityWall } = drawings
         const tokenNames = [gate, gateSmall].flatMap((drawing) => [...drawing.arches, ...drawing.rects].map((shape) => shape.color))
 
-        expect(colorTokens).toEqual(expect.arrayContaining([...tokenNames, cityWall.stone.color, cityWall.gate.color]))
+        const drawnTokens = [...tokenNames, cityWall.stone.color, cityWall.gate.color]
+        expect(colorTokens).toEqual(expect.arrayContaining(drawnTokens))
+        expect(drawnTokens.filter((token) => drawingFillClass(token) === undefined)).toEqual([])
     })
 })

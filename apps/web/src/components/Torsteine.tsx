@@ -1,13 +1,8 @@
 import type drawings from '@repo/design-tokens/drawings'
-
-const fillClassByToken: Record<string, string> = { primary: 'fill-primary', schlussstein: 'fill-schlussstein', mauer: 'fill-mauer', tor: 'fill-tor' }
-
-export function fillClass(token: string) {
-    return fillClassByToken[token]
-}
+import { drawingFillClass } from './drawingFillClass'
 
 export function Torsteine({ drawing, primaryStoneToken = 'primary' }: { drawing: typeof drawings.gate; primaryStoneToken?: string }) {
-    const stoneFill = (token: string) => fillClass(token === 'primary' ? primaryStoneToken : token)
+    const stoneFill = (token: string) => drawingFillClass(token === 'primary' ? primaryStoneToken : token)
     return (
         <>
             {drawing.arches.map((arch) => (

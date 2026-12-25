@@ -48,6 +48,7 @@ import {
     type Planning,
 } from './planungsansicht'
 import type { ActionResult } from '@/api/actionResult'
+import { overviewPages } from '@/components/overviewPages'
 import { Seiteninhalt } from '@/components/Seiteninhalt'
 import { Seitenkopf } from '@/components/Seitenkopf'
 
@@ -110,7 +111,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
         <>
             <Seitenkopf
                 title={planning.request.title}
-                backLink={{ href: '/abfragen', label: 'Abfragen' }}
+                backLink={overviewPages.abfragen}
                 subtitle={
                     <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
                         <strong className="font-semibold">

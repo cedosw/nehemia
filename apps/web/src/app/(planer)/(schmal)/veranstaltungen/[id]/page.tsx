@@ -3,6 +3,7 @@ import { apiOptions } from '@/api/apiOptions'
 import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
 import { Veranstaltungsformular } from '../Veranstaltungsformular'
+import { overviewPages } from '@/components/overviewPages'
 import { Seiteninhalt } from '@/components/Seiteninhalt'
 import { Seitenkopf } from '@/components/Seitenkopf'
 
@@ -14,7 +15,7 @@ export default async function VeranstaltungBearbeitenPage({ params }: PageProps<
     }
     return (
         <>
-            <Seitenkopf title="Veranstaltung bearbeiten" backLink={{ href: '/veranstaltungen', label: 'Veranstaltungen' }} />
+            <Seitenkopf title="Veranstaltung bearbeiten" backLink={overviewPages.veranstaltungen} />
             <Seiteninhalt>
                 <Veranstaltungsformular event={outcome.data} />
             </Seiteninhalt>

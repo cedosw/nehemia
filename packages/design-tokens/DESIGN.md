@@ -5,7 +5,8 @@ ein Tor aus Steinen als Logo und eine Stadtmauer als Schmuck, hell und dunkel. E
 `docs/adr/0006-designsystem-shadcn.md`.
 
 Die Werte stehen in `theme.css` in diesem Paket, **einzige Quelle** für beide Apps (Tailwind 4, in der App über
-NativeWind). Werte werden nie kopiert, nur hier geändert. Was nur eine Plattform betrifft (Komponenten, Abstände,
+NativeWind). Werte werden nie kopiert, nur hier geändert. Einzige Ausnahme ist das Favicon der Web-App (`apps/web/src/app/icon.svg`), eine
+statische Datei, die ein Test mit den Tokens vergleicht. Was nur eine Plattform betrifft (Komponenten, Abstände,
 Bedienung), steht in `apps/web/DESIGN.md` bzw. `apps/mobile/DESIGN.md`.
 
 ## Regeln

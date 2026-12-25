@@ -4,6 +4,7 @@ import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
 import { todayInBerlin } from '@/lib/todayInBerlin'
 import { Abfrageformular } from '../../Abfrageformular'
+import { overviewPages } from '@/components/overviewPages'
 import { Seiteninhalt } from '@/components/Seiteninhalt'
 import { Seitenkopf } from '@/components/Seitenkopf'
 
@@ -20,7 +21,7 @@ export default async function AbfrageBearbeitenPage({ params }: PageProps<'/abfr
     if (request.data.closedAt) {
         return (
             <>
-                <Seitenkopf title={request.data.title} backLink={{ href: '/abfragen', label: 'Abfragen' }} />
+                <Seitenkopf title={request.data.title} backLink={overviewPages.abfragen} />
                 <Seiteninhalt>
                     <p className="text-muted-foreground">Diese Abfrage ist abgeschlossen und lässt sich nicht mehr bearbeiten.</p>
                 </Seiteninhalt>
@@ -29,7 +30,7 @@ export default async function AbfrageBearbeitenPage({ params }: PageProps<'/abfr
     }
     return (
         <>
-            <Seitenkopf title="Abfrage bearbeiten" backLink={{ href: '/abfragen', label: 'Abfragen' }} />
+            <Seitenkopf title="Abfrage bearbeiten" backLink={overviewPages.abfragen} />
             <Seiteninhalt>
                 <Abfrageformular request={request.data} events={events.data} today={todayInBerlin()} />
             </Seiteninhalt>
