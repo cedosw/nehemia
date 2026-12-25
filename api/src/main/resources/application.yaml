@@ -20,6 +20,12 @@ fegsb:
     clientId: "$KEYCLOAK_CLIENT_ID:nehemia-web"
     adminEmail: "$?NEHEMIA_ADMIN_EMAIL"
 
+  keycloakAdmin:
+    url: "$NEHEMIA_KEYCLOAK_URL:http://localhost:8180"
+    clientId: nehemia-api
+    clientSecret: "$NEHEMIA_KEYCLOAK_CLIENT_SECRET:nehemia-api-lokal"
+    timeoutMillis: "5000"
+
   web:
     url: "$NEHEMIA_WEB_URL:http://localhost:3000"
 
