@@ -47,7 +47,11 @@ export async function resumePersonAction(id: string): Promise<ActionResult<Perso
 }
 
 export async function createPersonalLinkAction(personId: string, signOutDevices: boolean): Promise<ActionResult<PersonalLinkModel>> {
-    return toActionResult(createPersonalLink({ ...(await apiOptions()), path: { personId }, query: signOutDevices ? { signOutDevices: 'true' } : undefined }))
+    const created = await toActionResult(createPersonalLink({ ...(await apiOptions()), path: { personId }, query: signOutDevices ? { signOutDevices: 'true' } : undefined }))
+    if (created.ok) {
+        revalidatePath(`/personen/${personId}`)
+    }
+    return created
 }
 
 export async function revokePersonDeviceAction(personId: string, deviceId: string): Promise<ActionResult> {
@@ -71,7 +75,11 @@ export async function sendPersonalLinkAction(personId: string): Promise<ActionRe
 }
 
 export async function changeUserStatusAction(user: UserModel, status: UserModel['status']): Promise<ActionResult<UserModel>> {
-    return toActionResult(updateUser({ ...(await apiOptions()), path: { id: user.id }, body: { personId: user.personId, email: user.email, status } }))
+    const changed = await toActionResult(updateUser({ ...(await apiOptions()), path: { id: user.id }, body: { personId: user.personId, email: user.email, status } }))
+    if (changed.ok) {
+        revalidatePath(`/personen/${user.personId}`)
+    }
+    return changed
 }
 
 export async function replacePersonPermissionsAction(personId: string, permissions: PersonPermissionsRequest): Promise<ActionResult<PersonPermissionsModel>> {

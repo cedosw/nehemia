@@ -7,6 +7,8 @@ import { server } from '@/test/server'
 import { Zugangsabschnitt } from './Zugangsabschnitt'
 
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
+const revalidatePath = vi.hoisted(() => vi.fn())
+vi.mock('next/cache', () => ({ revalidatePath }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 
 vi.stubEnv('API_URL', 'http://api.test')
@@ -212,6 +214,7 @@ describe('Zugangsabschnitt', () => {
         fireEvent.click(screen.getAllByRole('button', { name: 'Archivieren' }).at(-1) as HTMLElement)
         expect(await screen.findByText('Status: Archiviert')).toBeTruthy()
         expect(requests).toEqual([{ personId: 'p1', email: 'anna@example.org', status: 'ARCHIVED' }])
+        expect(revalidatePath).toHaveBeenCalledWith('/personen/p1')
     })
 
     it('nennt ohne Rollen nur den Widerruf der Zugänge und holt zurück', async () => {

@@ -24,15 +24,13 @@ export function Rueckfrage({
     onOpenChange,
     open,
 }: {
-    triggerLabel?: string
     title: string
     description: ReactNode
     confirmLabel: string
     destructive?: boolean
     onConfirm: () => void
     onOpenChange?: (isOpen: boolean) => void
-    open?: boolean
-}) {
+} & ({ triggerLabel: string; open?: never } | { triggerLabel?: never; open: boolean })) {
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
             {triggerLabel && (

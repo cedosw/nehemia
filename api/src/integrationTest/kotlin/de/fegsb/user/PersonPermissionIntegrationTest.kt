@@ -177,7 +177,7 @@ class PersonPermissionIntegrationTest : BaseTest() {
     fun shouldGiveUserFromPersonalLinkTheCurrentEmailAddress() = testApp {
         listOf(null, randomEmail()).forEach { formerEmail ->
             val person = createPerson(formerEmail)
-            httpClient.post("persons/${person.id}/personal-link").apply {
+            httpClient.post(PersonalLinks(person.id)).apply {
                 expectThat(status).isEqualTo(HttpStatusCode.OK)
             }
             val currentEmail = randomEmail()
@@ -237,6 +237,35 @@ class PersonPermissionIntegrationTest : BaseTest() {
         expectThat(permissions(person)) {
             get { user }.isNull()
             get { managesNehemia }.isFalse()
+        }
+    }
+
+    @Test
+    fun shouldAllowPartialRevocationAlthoughAnotherUserHasTheEmailAddress() = testApp {
+        val email = randomEmail()
+        val person = createPerson(email)
+        val ministry = createMinistry()
+        httpClient.put(permissionsOf(person)) { setBody(administration(ministry)) }
+        httpClient.post(PersonalLinks(createPerson(email).id))
+
+        httpClient.put(permissionsOf(person)) { setBody(planning(ministry)) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<PersonPermissionsModel>().managesNehemia).isFalse()
+        }
+    }
+
+    @Test
+    fun shouldBindAccountToPermittedUserAlthoughAPersonalLinkUserSharesTheEmailAddress() = testApp {
+        val email = randomEmail()
+        val person = createPerson(email)
+        httpClient.put(permissionsOf(person)) { setBody(administration()) }
+        httpClient.post(PersonalLinks(createPerson(email).id)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
+
+        accountClient(email).get(permissionsOf(person)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<PersonPermissionsModel>().isOwnUser).isTrue()
         }
     }
 

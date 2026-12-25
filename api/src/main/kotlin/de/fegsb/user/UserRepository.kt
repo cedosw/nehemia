@@ -106,7 +106,9 @@ class UserRepository(private val personRepository: PersonRepository) {
         } else {
             emptyList()
         }
-        val existingUser = unboundUsers.singleOrNull()
+        // Familien teilen sich Adressen: Ein Nutzer ohne Berechtigung darf die Bindung nicht verhindern.
+        val existingUser = unboundUsers.singleOrNull { hasStoredPermission(it.id) }
+            ?: unboundUsers.singleOrNull()
         return when {
             // Eine gleichzeitige Anfrage kann den Nutzer seit der Abfrage in findByKeycloakId gebunden haben.
             existingUser == null && !isAdminBySetup -> findByKeycloakId(identity.accountId)

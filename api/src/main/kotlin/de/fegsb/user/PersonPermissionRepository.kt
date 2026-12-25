@@ -63,34 +63,38 @@ class PersonPermissionRepository(
         }
 
     private fun prepareForBinding(person: PersonModel, user: UserModel?, isGranting: Boolean): Uuid? {
-        val emailAddress = person.emailAddresses.firstOrNull { it.isNotBlank() }
-        if (emailAddress == null) {
-            if (isGranting) {
-                throw ProblemException(ProblemCode.EMAIL_ADRESSE_FEHLT, "The person has no email address.")
-            }
-            return user?.id
+        val emailAddress = person.firstEmailAddress()
+        val isUsedByOtherUser = emailAddress != null && isEmailOfOtherUser(emailAddress, user?.id)
+        if (isGranting && emailAddress == null) {
+            throw ProblemException(ProblemCode.EMAIL_ADRESSE_FEHLT, "The person has no email address.")
         }
-        val isUsedByOtherUser = UserTable.selectAll()
-            .where { UserTable.email.lowerCase() eq emailAddress.lowercase() }
-            .any { it[UserTable.id].value != user?.id }
-        if (isUsedByOtherUser) {
+        if (isGranting && isUsedByOtherUser) {
             throw ProblemException(ProblemCode.EMAIL_ADRESSE_VERGEBEN, "Another user has this email address.")
         }
-        return if (user == null) {
-            UserTable.insertAndGetId {
-                it[personId] = EntityID(person.id, PersonTable)
-                it[email] = emailAddress
-                it[status] = UserStatus.INVITED
-            }.value
-        } else {
-            UserTable.update(where = { UserTable.id eq user.id }) { it[email] = emailAddress }
-            user.id
+        return when {
+            emailAddress == null || isUsedByOtherUser -> user?.id
+            user == null -> createInvitedUser(person.id, emailAddress)
+            else -> user.id.also { updateEmail(it, emailAddress) }
         }
+    }
+
+    private fun isEmailOfOtherUser(emailAddress: String, userId: Uuid?): Boolean = UserTable.selectAll()
+        .where { UserTable.email.lowerCase() eq emailAddress.lowercase() }
+        .any { it[UserTable.id].value != userId }
+
+    private fun createInvitedUser(personId: Uuid, emailAddress: String): Uuid = UserTable.insertAndGetId {
+        it[UserTable.personId] = EntityID(personId, PersonTable)
+        it[email] = emailAddress
+        it[status] = UserStatus.INVITED
+    }.value
+
+    private fun updateEmail(userId: Uuid, emailAddress: String) {
+        UserTable.update(where = { UserTable.id eq userId }) { it[email] = emailAddress }
     }
 
     private fun permissionsOf(person: PersonModel, requestingUserId: Uuid): PersonPermissionsModel {
         val user = userRepository.findByPersonId(person.id)
-        val signInEmail = if (user?.keycloakId != null) user.email else person.emailAddresses.firstOrNull()
+        val signInEmail = if (user?.keycloakId != null) user.email else person.firstEmailAddress()
         return PersonPermissionsModel(
             managesNehemia = user != null && administrationPermissionRepository.isGrantedTo(user.id),
             plannableMinistryIds = user?.let { planningPermissionRepository.findPlannableMinistryIds(it.id) }
@@ -101,6 +105,8 @@ class PersonPermissionRepository(
             user = user,
         )
     }
+
+    private fun PersonModel.firstEmailAddress(): String? = emailAddresses.firstOrNull { it.isNotBlank() }
 
     private fun lockPerson(personId: Uuid) {
         PersonTable.selectAll().where { PersonTable.id eq personId }.forUpdate().toList()
