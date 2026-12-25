@@ -57,6 +57,8 @@ type Props = {
 
 type CellTarget = { eventId: string; personId: string }
 
+const stickyColumn = 'sticky left-0 z-10 bg-card shadow-[1px_0_0] shadow-border'
+
 export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPerson }: Props) {
     const [planning, setPlanning] = useState(initialPlanning)
     const [errorMessage, setErrorMessage] = useState<string>()
@@ -170,10 +172,10 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                 />
             )}
             <div className="relative scroll-pl-36 overflow-x-auto rounded-lg border border-border bg-card md:scroll-pl-56">
-                <table className="w-full border-collapse text-sm">
+                <table className="w-full border-collapse text-sm wrap-normal">
                     <thead>
                         <tr className="border-b border-border text-left align-bottom">
-                            <th className="sticky left-0 z-10 min-w-36 bg-card p-2 font-medium shadow-[1px_0_0] shadow-border md:min-w-56">Mitarbeiter</th>
+                            <th className={`${stickyColumn} min-w-36 p-2 font-medium md:min-w-56`}>Mitarbeiter</th>
                             {events.map((event) => {
                                 const missingRoleIds = unfilledMandatoryRoleIds(planning, event.id)
                                 return (
@@ -185,7 +187,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                             onClick={() => setFocusedEventId(event.id)}
                                         >
                                             <span className="font-medium">{formatDateWithWeekday(event.startTime)}</span>
-                                            <span className="text-xs text-muted-foreground">{eventTitle(event)}</span>
+                                            <span className="max-w-full text-xs text-muted-foreground wrap-anywhere">{eventTitle(event)}</span>
                                             {missingRoleIds.length > 0 ? (
                                                 <span className="text-xs font-medium text-destructive">
                                                     ohne {missingRoleIds.map((roleId) => roleNames.get(roleId)).join(', ')}
@@ -209,8 +211,8 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                             const pause = pauseText(person)
                             return (
                                 <tr key={person.id} className="border-b border-border last:border-b-0 align-top">
-                                    <th scope="row" className="sticky left-0 z-10 bg-card p-1 text-left font-normal shadow-[1px_0_0] shadow-border">
-                                        <div className="min-h-18 w-36 overflow-hidden md:h-18 md:w-auto">
+                                    <th scope="row" className={`${stickyColumn} p-1 text-left font-normal`}>
+                                        <div className="min-h-18 w-36 overflow-hidden max-md:wrap-anywhere md:h-18 md:w-auto">
                                             <div className="flex items-center gap-2">
                                                 <span title={channel.explanation} aria-label={channel.explanation}>
                                                     <channel.Icon className="size-4" aria-hidden="true" />
