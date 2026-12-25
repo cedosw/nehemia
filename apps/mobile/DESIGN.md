@@ -3,7 +3,7 @@
 Die allgemeinen Regeln (Farben, Schrift, Texte, Kontrast) und alle Token-Werte stehen in
 `packages/design-tokens/DESIGN.md` und `packages/design-tokens/theme.css`, hier nur die Besonderheiten der App.
 `global.css` bindet `theme.css` ein und enthält keine eigenen Farbwerte.
-`app.config.ts` (Splash, Fensterhintergrund, Adaptive Icon) liest `--background` und `--primary` beim Build über `tokenColor`
+`app.config.ts` (Splash, Fensterhintergrund, Adaptive Icon) liest `--background` und `--saarwasser` beim Build über `tokenColor`
 aus `@repo/design-tokens` aus `theme.css`, ein Test (`src/test/appConfigColors.test.ts`) sichert das ab.
 Die beiden Tokens müssen deshalb Hex-Werte in `light-dark()` bleiben. Fenster und Navigation bekommen den Hintergrund
 zum Theme über `components/ui/appBackground.tsx`, die `StatusBar` folgt ihm. `src/test/darkTheme.test.ts` weist nach,
@@ -25,5 +25,8 @@ Native), der Portierung von shadcn. Entscheidung in `docs/adr/0006-designsystem-
   `font-heading-extrabold` (800, `h1`). Sie
   stammen aus `global.css` und werden in `src/app/_layout.tsx` geladen.
 - **Tippflächen** sind mindestens 44 px hoch (`h-11`), das gilt für die ganze App.
-- **Navigation** ohne native Kopfzeile (`headerShown: false`), jede Ansicht bringt ihren Titel und bei Bedarf einen
-  „Zurück“-Button selbst mit, damit Farben nur aus Tokens kommen.
+- **Navigation** ohne native Kopfzeile (`headerShown: false`), damit Farben nur aus Tokens kommen. Jede Ansicht nutzt
+  `components/Page`: Seitenkopf auf `saarwasser` mit Logo, Stadtmauer, Titel und bei Bedarf „Zurück“-Button. Die Fläche
+  reicht bis unter die Statusleiste, deren Streifen beim Scrollen stehen bleibt.
+- **Zeichnungen** (Logo, Mauer, Symbole) entstehen mit `react-native-svg`. Ihre Farben kommen über Klassen wie
+  `fill-primary` und `stroke-primary` aus `components/ui/tokenSvg.tsx`.

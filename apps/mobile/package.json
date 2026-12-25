@@ -9,7 +9,8 @@
     "ios": "expo start --ios",
     "lint": "eslint",
     "check-types": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "icons": "node scripts/generate-icons.cjs"
   },
   "dependencies": {
     "@expo-google-fonts/bricolage-grotesque": "^0.4.2",

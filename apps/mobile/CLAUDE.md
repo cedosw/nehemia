@@ -46,7 +46,8 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
   EAS-Credentials.
 - Bundle-ID und Paketname `de.fegsb.nehemia`. Die Web-App liefert dazu `/.well-known/apple-app-site-association` und
   `/.well-known/assetlinks.json`, ihre Werte (Team-ID, Fingerabdruck) kommen aus Umgebungsvariablen der Web-App.
-- Icons unter `assets/` sind Platzhalter.
+- Icons und Splash unter `assets/` erzeugt `pnpm --filter mobile icons` (`scripts/generate-icons.cjs`) aus
+  `@repo/design-tokens/drawings` und `theme.css`. Die PNG-Dateien sind eingecheckt und werden nicht von Hand bearbeitet.
 
 ## Design
 
