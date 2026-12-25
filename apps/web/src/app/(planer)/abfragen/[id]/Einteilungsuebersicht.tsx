@@ -183,7 +183,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                         <Button
                                             type="button"
                                             variant="ghost"
-                                            className="h-auto w-full flex-col items-start gap-0.5 whitespace-normal py-1 text-left"
+                                            className="h-auto w-full flex-col items-start gap-0.5 rounded-lg px-2.5 py-1 text-left whitespace-normal"
                                             onClick={() => setFocusedEventId(event.id)}
                                         >
                                             <span className="font-medium">{formatDateWithWeekday(event.startTime)}</span>

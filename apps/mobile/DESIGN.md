@@ -3,9 +3,11 @@
 Die allgemeinen Regeln (Farben, Schrift, Texte, Kontrast) und alle Token-Werte stehen in
 `packages/design-tokens/DESIGN.md` und `packages/design-tokens/theme.css`, hier nur die Besonderheiten der App.
 `global.css` bindet `theme.css` ein und enthält keine eigenen Farbwerte.
-`app.config.ts` (Splash, Adaptive Icon) liest `--background` und `--primary` beim Build über `tokenColor`
+`app.config.ts` (Splash, Fensterhintergrund, Adaptive Icon) liest `--background` und `--primary` beim Build über `tokenColor`
 aus `@repo/design-tokens` aus `theme.css`, ein Test (`src/test/appConfigColors.test.ts`) sichert das ab.
-Die beiden Tokens müssen deshalb Hex-Werte bleiben.
+Die beiden Tokens müssen deshalb Hex-Werte in `light-dark()` bleiben. Fenster und Navigation bekommen den Hintergrund
+zum Theme über `components/ui/appBackground.tsx`, die `StatusBar` folgt ihm. `src/test/darkTheme.test.ts` weist nach,
+dass `react-native-css` die dunklen Werte übernimmt.
 
 Die App baut auf [React Native Reusables](https://reactnativereusables.com) mit NativeWind (Tailwind-Klassen in React
 Native), der Portierung von shadcn. Entscheidung in `docs/adr/0006-designsystem-shadcn.md`.
@@ -19,7 +21,8 @@ Native), der Portierung von shadcn. Entscheidung in `docs/adr/0006-designsystem-
   `src/components/ui/`). Farben, die nur als Prop statt als Klasse gesetzt werden können (z. B. Header-Farben), gehören
   in eine Komponente unter `src/components/ui/`.
 - **Schrift:** Gewichte sind eigene Schriftfamilien, weil React Native sie nicht aus `font-weight` wählt:
-  `font-sans` (Inter Regular), `font-sans-medium`, `font-sans-semibold` und `font-heading` (Source Serif 4). Sie
+  `font-sans` (Inter Regular), `font-sans-medium`, `font-sans-semibold`, `font-heading` (Bricolage Grotesque 600) und
+  `font-heading-extrabold` (800, `h1`). Sie
   stammen aus `global.css` und werden in `src/app/_layout.tsx` geladen.
 - **Tippflächen** sind mindestens 44 px hoch (`h-11`), das gilt für die ganze App.
 - **Navigation** ohne native Kopfzeile (`headerShown: false`), jede Ansicht bringt ihren Titel und bei Bedarf einen

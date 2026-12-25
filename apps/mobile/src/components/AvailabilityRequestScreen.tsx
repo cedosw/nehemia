@@ -77,7 +77,7 @@ function AnswerButtons({ title, answer, onAnswer }: { title: string; answer: Ava
                         role="radio"
                         aria-checked={isSelected}
                         aria-label={`${option.label}, ${title}`}
-                        className={cn('flex-1 px-1', isSelected && option.selectedClassName)}
+                        className={cn('flex-1 rounded-lg px-1', isSelected && option.selectedClassName)}
                         onPress={() => onAnswer(option.answer)}
                     >
                         <Text className={option.textClassName}>

@@ -1,14 +1,31 @@
-# Designsystem: shadcn/ui mit eigenem Theme „Klar und herzlich“
+# Designsystem: shadcn/ui mit eigenem Theme „Saarufer Pastell“
 
 Die Web-App braucht ein einheitliches Aussehen, das auch Agenten zuverlässig umsetzen. Wir nutzen shadcn/ui (Stil
 `base-nova` auf Base UI), weil die Komponenten als Quellcode im Repo liegen und sich über CSS-Variablen thematisieren
 lassen.
 
-Das Theme ist aus einem Moodboard mit vier Richtungen entstanden. Gewählt ist „Klar und herzlich“: Aufbau, Dichte und
-Inter als Schrift eines sachlichen Werkzeugs, dazu warmes Papierweiß, Source Serif 4 für Seitentitel und Farben vom
-Saarufer aus dem Willkommensbild von feg-sb.de. Das FeG-Blau `#0069B4` der Webseite bleibt die einzige Aktionsfarbe.
+Das Theme heißt „Saarufer Pastell“: gedeckte Farben vom Saarufer mit Saar tief als Aktionsfarbe, Bricolage Grotesque
+für Überschriften, Inter für alles andere, runde Formen, dazu ein eigenes Logo (ein Tor aus Steinen) und eine
+Stadtmauer als Schmuck. Es hat einen helleren und einen dunklen Satz Werte.
+
+Es löst „Klar und herzlich“ ab, das sich eng an feg-sb.de anlehnte (FeG-Blau `#0069B4` als Aktionsfarbe, Source Serif 4
+für Seitentitel). Nehemia bekommt mit Logo und Mauer mehr eigenen Charakter, das FeG-Blau ist deshalb nicht mehr die
+Aktionsfarbe.
 
 Die Tokens stehen in `packages/design-tokens/theme.css`, die gemeinsamen Regeln in `packages/design-tokens/DESIGN.md`, Besonderheiten der Web-App in `apps/web/DESIGN.md`.
+
+## Helles und dunkles Theme
+
+Jeder Farb-Token steht in `theme.css` einmal als `light-dark(hell, dunkel)`. Welcher Wert gilt, bestimmt das
+`color-scheme`: ohne Wahl die Geräteeinstellung. Im Web legt das Attribut `data-theme` (`light` oder `dark`) am
+`html`-Element das Theme gegen die Geräteeinstellung fest, `color-scheme` und die Tailwind-Variante `dark:` folgen ihm
+(`globals.css`). In der App übersetzt `react-native-css` `light-dark()` in `@media (prefers-color-scheme: dark)`, eine
+Wahl geschieht dort über `Appearance.setColorScheme()`. Die Werte werden für keinen der Wege wiederholt. Das Bedienelement
+für die Wahl kommt mit #177.
+
+Next.js übersetzt `light-dark()` beim Build für ältere Browser in eigene Variablen, die nur dort umschalten, wo
+`color-scheme` in einem Stylesheet steht. Das Theme wird deshalb über das Attribut gewählt, nicht über
+`style="color-scheme: …"`.
 
 ## Consequences
 
@@ -18,8 +35,6 @@ Verfügbarkeit haben eigene Tokens (`verfuegbar-ja` usw.).
 Damit Agenten sich daran halten, prüft eine ESLint-Regel (`@repo/eslint-config/design-tokens`, in Web-App und App) feste Farbwerte, Farbklassen der
 Tailwind-Standardpalette und Farben in `style`, ausgenommen `src/components/ui/`. Weiche Regeln wie ein Hauptbutton pro
 Ansicht bleiben bei `DESIGN.md` und Review.
-
-Ein dunkles Theme ist bewusst nicht vorgesehen.
 
 ## Native App
 

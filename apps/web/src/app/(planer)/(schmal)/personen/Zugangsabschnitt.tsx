@@ -103,7 +103,7 @@ export function Zugangsabschnitt({
 
     return (
         <section className="max-w-xl space-y-3" aria-labelledby="zugang-titel" aria-busy={isPending}>
-            <h2 id="zugang-titel" className="text-xl font-medium">
+            <h2 id="zugang-titel" className="text-xl">
                 Zugang
             </h2>
             {errorMessage && (

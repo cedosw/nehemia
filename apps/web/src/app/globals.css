@@ -3,10 +3,20 @@
 @import "shadcn/tailwind.css";
 @import "@repo/design-tokens/theme.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Ohne data-theme am html-Element gilt die Geräteeinstellung, mit "light" oder "dark" diese Wahl */
+@custom-variant dark {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
+        @slot;
+    }
+    @media (prefers-color-scheme: dark) {
+        &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+            @slot;
+        }
+    }
+}
 
 @theme inline {
-    --font-heading: var(--font-serif);
+    --font-heading: var(--font-bricolage);
     --font-sans: var(--font-sans);
 }
 
@@ -22,5 +32,18 @@
     }
   html {
     @apply font-sans;
+    color-scheme: light dark;
+    }
+  html[data-theme="light"] {
+    color-scheme: light;
+    }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    }
+  h1 {
+    @apply font-heading font-extrabold;
+    }
+  h2 {
+    @apply font-heading font-semibold;
     }
 }

@@ -14,5 +14,9 @@ Die Web-App baut auf [shadcn/ui](https://ui.shadcn.com) (Stil `base-nova`, Base 
   `src/components/` und setzen sich aus diesen zusammen.
 - **Farben nur über Tokens**, geprüft von `pnpm turbo run lint` (Regel `design/nur-farb-tokens`, Ausnahme
   `src/components/ui/`).
-- **Schrift:** `font-sans` und `font-heading` kommen aus `src/app/layout.tsx` (Inter, Source Serif 4 über
-  `next/font`).
+- **Schrift:** `font-sans` und `font-heading` kommen aus `src/app/layout.tsx` (Inter, Bricolage Grotesque über
+  `next/font`). `h1` und `h2` bekommen Schrift und Gewicht über `globals.css`.
+- **Theme:** `data-theme="light"` oder `"dark"` am `html`-Element legt es gegen die Geräteeinstellung fest. `theme-color`
+  kommt je Theme beim Build aus `theme.css` (`next.config.ts`).
+- **Größen:** Buttons und Felder sind 44 px hoch (Standardgröße). `sm` und `xs` nur in dichten Ansichten wie der
+  Einteilungsübersicht.

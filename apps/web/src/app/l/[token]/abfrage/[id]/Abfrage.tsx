@@ -65,7 +65,7 @@ function AnswerButtons({ event, answer, onAnswer }: { event: MyAvailabilityEvent
                         type="button"
                         variant="outline"
                         aria-pressed={isSelected}
-                        className={cn('h-11 flex-1 px-1 text-base', option.className, isSelected && option.selectedClassName)}
+                        className={cn('flex-1 rounded-lg px-1 text-base', option.className, isSelected && option.selectedClassName)}
                         onClick={() => onAnswer(option.answer)}
                     >
                         {isSelected && <Check aria-hidden />}
@@ -211,7 +211,7 @@ export function Abfrage({ token, request }: { token: string; request: MyAvailabi
                                     <p className="text-sm text-muted-foreground">
                                         {formatDateWithWeekday(event.startTime)}, {formatTime(event.startTime)}
                                     </p>
-                                    <h2 className="text-lg font-medium">{eventTitle(event)}</h2>
+                                    <h2 className="text-lg">{eventTitle(event)}</h2>
                                     {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
                                 </div>
                                 <AnswerButtons event={event} answer={entry.answer} onAnswer={(selected) => selectAnswer(event.eventId, selected)} />

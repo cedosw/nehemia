@@ -17,7 +17,7 @@ export function Pausenabschnitt({ person: initialPerson }: { person: PersonModel
 
     return (
         <section className="max-w-xl space-y-3" aria-labelledby="pause-titel" aria-busy={isPending}>
-            <h2 id="pause-titel" className="text-xl font-medium">
+            <h2 id="pause-titel" className="text-xl">
                 Mitarbeit
             </h2>
             {errorMessage && (

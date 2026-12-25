@@ -3,7 +3,7 @@ import { Pressable, type PressableProps } from 'react-native'
 import { TextClassContext } from '@/components/ui/text'
 import { cn } from '@/lib/utils'
 
-const buttonVariants = cva('shrink-0 flex-row items-center justify-center gap-2 rounded-md', {
+const buttonVariants = cva('shrink-0 flex-row items-center justify-center gap-2 rounded-full', {
     variants: {
         variant: {
             default: 'bg-primary active:bg-primary/90',

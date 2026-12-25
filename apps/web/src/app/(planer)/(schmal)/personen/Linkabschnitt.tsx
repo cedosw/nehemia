@@ -41,7 +41,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
 
     return (
         <section className="max-w-xl space-y-3" aria-labelledby="link-titel" aria-busy={isPending}>
-            <h2 id="link-titel" className="text-xl font-medium">
+            <h2 id="link-titel" className="text-xl">
                 Persönlicher Link
             </h2>
             {errorMessage && (
@@ -114,7 +114,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
                         />
                     </div>
                     {showsQrCode && (
-                        <div className="inline-block rounded-lg bg-background p-4 text-foreground">
+                        <div className="inline-block rounded-lg bg-background p-4 text-foreground dark:bg-foreground dark:text-background">
                             <QRCodeSVG value={link.url} size={320} className="h-auto max-w-full" fgColor="currentColor" bgColor="transparent" role="img" aria-label="QR-Code des persönlichen Links" />
                         </div>
                     )}
