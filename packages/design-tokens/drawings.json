@@ -91,7 +91,7 @@
   "gateArch": {
     "colors": {"stone": "bogenstein", "alternate": "bogenstein-wechsel", "keystone": "schlussstein"},
     "jointDegrees": 1.4,
-    "wide": {"innerRadius": 233, "outerRadius": 288, "voussoirs": 9, "pillarStone": {"height": 74.3, "gap": 7}},
-    "narrow": {"innerRadius": 175, "outerRadius": 196, "voussoirs": 11, "pillarStone": {"height": 29.8, "gap": 5.1}}
+    "wide": {"cardRadius": 226, "innerRadius": 233, "outerRadius": 288, "voussoirs": 9, "pillarStone": {"height": 74.3, "gap": 7}},
+    "narrow": {"cardRadius": 170, "innerRadius": 175, "outerRadius": 196, "voussoirs": 11, "pillarStone": {"height": 29.8, "gap": 5.1}}
   }
 }

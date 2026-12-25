@@ -1,0 +1,9 @@
+/* Erzeugt aus packages/design-tokens/drawings.json, nicht von Hand ändern. */
+:root {
+    --mauer-kachel-breite: 99px;
+    --mauer-kachel-hoehe: 94px;
+    --tor-breit-aussen: 1.2743;
+    --tor-breit-pfeiler: 0.1217;
+    --tor-schmal-aussen: 1.1529;
+    --tor-schmal-pfeiler: 0.0618;
+}

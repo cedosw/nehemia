@@ -66,6 +66,27 @@ function wallSvg() {
     return svg(`0 0 ${pitch.x} ${2 * pitch.y}`, pitch.x, 2 * pitch.y, stones)
 }
 
+// Verhältnisse zur Breite der Karte im Tor, damit das Tor mit ihr wächst und schrumpft.
+function measuresCss() {
+    const { width, height, gap } = drawings.wallStone
+    const ratios = (name, { cardRadius, innerRadius, outerRadius }) => [
+        [`tor-${name}-aussen`, Number((outerRadius / cardRadius).toFixed(4))],
+        [`tor-${name}-pfeiler`, Number(((outerRadius - innerRadius) / (2 * cardRadius)).toFixed(4))],
+    ]
+    const measures = [
+        ['mauer-kachel-breite', `${width + gap}px`],
+        ['mauer-kachel-hoehe', `${2 * (height + gap)}px`],
+        ...ratios('breit', drawings.gateArch.wide),
+        ...ratios('schmal', drawings.gateArch.narrow),
+    ]
+
+    return `/* Erzeugt aus packages/design-tokens/drawings.json, nicht von Hand ändern. */
+:root {
+${measures.map(([name, value]) => `    --${name}: ${value};`).join('\n')}
+}
+`
+}
+
 function archSvg({ innerRadius, outerRadius, voussoirs }, mode) {
     const { colors, jointDegrees } = drawings.gateArch
     const point = (radius, degrees) => {
@@ -115,6 +136,7 @@ function gateLogoSvg(mode) {
 export function generatedFiles() {
     const files = new Map([
         [join(generatedDirectory, 'tokens.css'), Buffer.from(tokensCss())],
+        [join(generatedDirectory, 'masse.css'), Buffer.from(measuresCss())],
         [join(generatedDirectory, 'mauer.svg'), Buffer.from(wallSvg())],
         [faviconPath, readFileSync(join(repository, 'apps/web/src/app/favicon.ico'))],
     ])

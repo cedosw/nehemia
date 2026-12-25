@@ -107,7 +107,7 @@ services:
     command: start --import-realm
     # Keycloak behält das Theme im Speicher. Ändert es sich, ändert sich diese Zeile und Compose ersetzt den Container.
     labels:
-      de.fegsb.theme-stand: "36c2ad8c9383"
+      de.fegsb.theme-stand: "beddd895fae2"
     ports:
       # Nur für die Admin-Konsole per SSH-Tunnel.
       - "127.0.0.1:8181:8080"
@@ -129,6 +129,9 @@ services:
       KC_PROXY_HEADERS: xforwarded
       KC_HEALTH_ENABLED: "true"
       KC_CACHE: local
+      # Die Adressen der Theme-Dateien ändern sich nur mit der Keycloak-Version. Länger gecacht, sähen Browser nach einem
+      # Deployment bis zu 30 Tage das alte Theme.
+      KC_SPI_THEME__STATIC_MAX_AGE: "3600"
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
       NEHEMIA_HOST: ${NEHEMIA_HOST:?}
