@@ -7,12 +7,17 @@ import de.fegsb.core.ProblemCode
 import de.fegsb.core.ProblemException
 import de.fegsb.person.PersonModel
 import de.fegsb.person.PersonRepository
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
  * Richtet den Kontozugang in Keycloak ein. Die Aufrufe an Keycloak laufen außerhalb von Transaktionen. Gebunden wird
  * erst als letzter Schritt: Scheitert etwas davor, führt ein erneuter Aufruf zum richtigen Ergebnis.
+ *
+ * Eingerichtet wird nacheinander, sonst überschriebe ein gleichzeitiger Aufruf das Passwort eines anderen. Die Sperre
+ * reicht, weil genau eine Instanz der API läuft.
  */
 class AccountAccessService(
     private val personRepository: PersonRepository,
@@ -21,7 +26,11 @@ class AccountAccessService(
     private val setupAdmin: SetupAdmin,
     private val keycloakClient: KeycloakClient,
 ) {
-    fun setUp(personId: Uuid): AccountAccessPasswordModel {
+    private val setUpLock = ReentrantLock()
+
+    fun setUp(personId: Uuid): AccountAccessPasswordModel = setUpLock.withLock { setUpExclusively(personId) }
+
+    private fun setUpExclusively(personId: Uuid): AccountAccessPasswordModel {
         val person = findPerson(personId)
         val user = findEligibleUser(person)
         if (user.keycloakId != null) {
@@ -29,13 +38,8 @@ class AccountAccessService(
         }
 
         val keycloak = keycloakClient.signIn()
-        val existingAccount = keycloak.findByEmail(user.email)
-        val createdAccountId = if (existingAccount == null) {
-            keycloak.create(user.email, person.firstName, person.lastName)
-        } else {
-            null
-        }
-        val accountId = createdAccountId ?: takeOver(keycloak, existingAccount ?: keycloak.findByEmail(user.email))
+        val createdAccountId = createUnlessExisting(keycloak, person, user.email)
+        val accountId = createdAccountId ?: takeOverExisting(keycloak, user.email)
         val password = TemporaryPasswordGenerator.generate()
         keycloak.setTemporaryPassword(accountId, password)
         if (createdAccountId == null) keycloak.endSessions(accountId)
@@ -65,13 +69,19 @@ class AccountAccessService(
         }
     }
 
-    private fun takeOver(keycloak: KeycloakSession, account: KeycloakAccount?): Uuid {
-        if (account == null) {
-            throw ProblemException(
-                ProblemCode.KONTOZUGANG_ABGELEHNT,
-                "The sign-in service has an account with this user name but another email address.",
-            )
+    private fun createUnlessExisting(keycloak: KeycloakSession, person: PersonModel, email: String): Uuid? =
+        if (keycloak.findByEmail(email) == null) {
+            keycloak.create(email, person.firstName, person.lastName)
+        } else {
+            null
         }
+
+    private fun takeOverExisting(keycloak: KeycloakSession, email: String): Uuid {
+        // Ohne Treffer hat ein Konto mit anderer Adresse diese Adresse als Benutzernamen.
+        val account = keycloak.findByEmail(email) ?: throw ProblemException(
+            ProblemCode.KONTOZUGANG_ABGELEHNT,
+            "The sign-in service has an account with this user name but another email address.",
+        )
         if (accountAccessRepository.isBound(account.id)) {
             throw ProblemException(
                 ProblemCode.KONTOZUGANG_ANDERWEITIG_VERGEBEN,
@@ -97,7 +107,7 @@ class AccountAccessService(
     }
 
     private fun hasPermission(user: UserModel): Boolean =
-        setupAdmin.hasEmail(user.email) || accountAccessRepository.hasStoredPermission(user.id)
+        setupAdmin.hasEmail(user.email) || accountAccessRepository.hasPermissionStored(user.id)
 
     private fun missingAccountAccess() =
         ProblemException(ProblemCode.KONTOZUGANG_FEHLT, "The user has no account access.")

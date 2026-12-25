@@ -177,6 +177,6 @@ private fun TokenIdentity.toPersonRequest() = PersonRequest(
     emailAddresses = listOf(email),
 )
 
-private fun hasStoredPermission(userId: Uuid): Boolean =
+internal fun hasStoredPermission(userId: Uuid): Boolean =
     !PlanningPermissionTable.selectAll().where { PlanningPermissionTable.userId eq userId }.empty() ||
         !AdministrationPermissionTable.selectAll().where { AdministrationPermissionTable.userId eq userId }.empty()

@@ -22,10 +22,7 @@ class AccountAccessRepository {
         !UserTable.selectAll().where { UserTable.keycloakId eq accountId }.empty()
     }
 
-    fun hasStoredPermission(userId: Uuid): Boolean = transaction {
-        !PlanningPermissionTable.selectAll().where { PlanningPermissionTable.userId eq userId }.empty() ||
-            !AdministrationPermissionTable.selectAll().where { AdministrationPermissionTable.userId eq userId }.empty()
-    }
+    fun hasPermissionStored(userId: Uuid): Boolean = transaction { hasStoredPermission(userId) }
 
     fun bind(userId: Uuid, accountId: Uuid) {
         try {

@@ -358,7 +358,7 @@ describe('Anmeldung im Zugangsabschnitt', () => {
         [409, 'KONTOZUGANG_NICHT_MOEGLICH', /gespeicherte Berechtigung/],
         [409, 'KONTOZUGANG_VORHANDEN', /schon eingerichtet/],
         [409, 'KONTOZUGANG_ANDERWEITIG_VERGEBEN', /gehört schon einem anderen Nutzer/],
-        [409, 'KONTOZUGANG_ABGELEHNT', /Keycloak lehnt das Konto ab/],
+        [409, 'KONTOZUGANG_ABGELEHNT', /Keycloak lehnt den Kontozugang ab/],
         [503, 'ANMELDEDIENST_NICHT_ERREICHBAR', /Anmeldedienst ist nicht erreichbar/],
     ])('zeigt beim Einrichten die Meldung zu %i %s', async (status, code, message) => {
         server.use(http.post(`${baseUrl}/persons/p1/account-access`, () => problem(status, code)))

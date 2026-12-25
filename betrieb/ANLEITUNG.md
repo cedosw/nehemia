@@ -273,7 +273,8 @@ anlegen (oder das vorhandene öffnen), „Email verified“ einschalten und unte
 
 ## Client nehemia-api in einem bestehenden Realm einrichten
 
-Die API richtet Konten über den Client `nehemia-api` ein. Ein neuer Server bekommt ihn mit dem Import des Realms. Gibt es
+Die API richtet Konten über den Client `nehemia-api` ein und darf dafür Passwörter im Realm `nehemia` zurücksetzen. Dort
+deshalb keinem Konto Verwaltungsrechte für Keycloak geben, die gehören in den Realm `master`. Ein neuer Server bekommt ihn mit dem Import des Realms. Gibt es
 den Realm `nehemia` schon, richtet man ihn einmalig von Hand ein, und zwar **vor** dem Merge der Version, die ihn braucht.
 Ohne `NEHEMIA_KEYCLOAK_CLIENT_SECRET` in der Umgebungsdatei bricht deren Deployment ab.
 

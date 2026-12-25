@@ -26,7 +26,7 @@ object TestKeycloakServer {
     private const val ACCESS_TOKEN = "test-access-token"
     private const val REALM_PATH = "/admin/realms/nehemia"
 
-    class Account(
+    data class Account(
         val id: Uuid,
         val username: String,
         val email: String,
@@ -49,6 +49,9 @@ object TestKeycloakServer {
     var failPasswordRequests = false
 
     @Volatile
+    var rejectUpdates = false
+
+    @Volatile
     var beforePasswordIsSet: () -> Unit = {}
 
     private val server: HttpServer by lazy {
@@ -68,6 +71,7 @@ object TestKeycloakServer {
     fun reset() {
         responseDelayMillis = 0
         failPasswordRequests = false
+        rejectUpdates = false
         beforePasswordIsSet = {}
     }
 
@@ -157,17 +161,17 @@ object TestKeycloakServer {
     }
 
     private fun update(exchange: HttpExchange, account: Account, body: String) {
+        if (rejectUpdates) {
+            exchange.sendStatus(400)
+            return
+        }
         val request = Json.parseToJsonElement(body).jsonObject
-        accounts[account.id] = Account(
-            id = account.id,
-            username = account.username,
+        accounts[account.id] = account.copy(
             email = request.text("email"),
             firstName = request.text("firstName"),
             lastName = request.text("lastName"),
             emailVerified = request.getValue("emailVerified").jsonPrimitive.boolean,
             enabled = request.getValue("enabled").jsonPrimitive.boolean,
-            password = account.password,
-            isPasswordTemporary = account.isPasswordTemporary,
         )
         exchange.sendStatus(204)
     }
@@ -180,14 +184,7 @@ object TestKeycloakServer {
             exchange.sendJson(request, status = 500)
             return
         }
-        accounts[account.id] = Account(
-            id = account.id,
-            username = account.username,
-            email = account.email,
-            firstName = account.firstName,
-            lastName = account.lastName,
-            emailVerified = account.emailVerified,
-            enabled = account.enabled,
+        accounts[account.id] = account.copy(
             password = request.text("value"),
             isPasswordTemporary = request.getValue("temporary").jsonPrimitive.boolean,
         )
