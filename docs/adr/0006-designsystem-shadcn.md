@@ -36,6 +36,13 @@ Damit Agenten sich daran halten, prüft eine ESLint-Regel (`@repo/eslint-config/
 Tailwind-Standardpalette und Farben in `style`, ausgenommen `src/components/ui/`. Weiche Regeln wie ein Hauptbutton pro
 Ansicht bleiben bei `DESIGN.md` und Review.
 
+## Anmeldeseite
+
+Die Anmeldeseite von Keycloak gehört zum Designsystem, als eigenes Login-Theme unter `betrieb/keycloak/themes/`. Weil
+Keycloak `theme.css` und `drawings.json` nicht einbinden kann, liegt im Theme eine per Skript erzeugte Kopie der Tokens
+und Zeichnungen, die ein Test mit den Quellen vergleicht. Das ist die einzige Ausnahme von „Werte werden nie kopiert“.
+Eine eigene Anmeldeseite in der Web-App wurde verworfen, die Passworteingabe bleibt bei Keycloak (ADR 0004).
+
 ## Native App
 
 Die App (`apps/mobile`, Expo) nutzt React Native Reusables mit NativeWind, die Portierung von shadcn: Komponenten als

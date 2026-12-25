@@ -1,0 +1,86 @@
+/* Erzeugt aus packages/design-tokens/theme.css, nicht von Hand ändern. */
+:root {
+    --background: #f7f4ee;
+    --foreground: #2b2a27;
+    --card: #ffffff;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: #2f5f68;
+    --primary-foreground: #ffffff;
+    --secondary: #efeae0;
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --muted-foreground: #5c5750;
+    --accent: var(--saarwasser);
+    --accent-foreground: var(--primary);
+    --destructive: #9c3a25;
+    --border: #e6dfd3;
+    --input: #948b7d;
+    --ring: var(--primary);
+    --chart-1: var(--primary);
+    --chart-2: var(--linde-foreground);
+    --chart-3: var(--schlussstein);
+    --chart-4: var(--muted-foreground);
+    --chart-5: var(--input);
+    --sidebar: var(--card);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+    --saarwasser: #d5e4e6;
+    --linde: #dce7d3;
+    --linde-foreground: #2f4a2c;
+    --sandstein: #f0d9cf;
+    --ocker: #f3e4c2;
+    --akzent: #9c4a32;
+    --schlussstein: #9c4a32;
+    --mauer: #ffffff;
+    --tor: #ffffff;
+    --bogenstein: #86abb1;
+    --bogenstein-wechsel: #a3c1c5;
+    --verfuegbar-ja: #e3f0e4;
+    --verfuegbar-ja-foreground: #2e6b3f;
+    --verfuegbar-wenn-noetig: var(--warnung);
+    --verfuegbar-wenn-noetig-foreground: var(--warnung-foreground);
+    --verfuegbar-nein: #e9eaf0;
+    --verfuegbar-nein-foreground: #3c4050;
+    --warnung: #fcefd8;
+    --warnung-foreground: #8a5100;
+    --radius: 13px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #151b1d;
+        --foreground: #f0ede6;
+        --card: #1f2729;
+        --primary: #8fc1c9;
+        --primary-foreground: #10262a;
+        --secondary: #2a3437;
+        --muted-foreground: #aab4b4;
+        --destructive: #f0a08c;
+        --border: #334043;
+        --input: #7f8d90;
+        --saarwasser: #213a40;
+        --linde: #2e4030;
+        --linde-foreground: #cbddc2;
+        --sandstein: #4e362d;
+        --ocker: #453a20;
+        --akzent: #e89e85;
+        --schlussstein: #d07a5c;
+        --mauer: #365860;
+        --tor: #5c8891;
+        --bogenstein: #54808a;
+        --bogenstein-wechsel: #406770;
+        --verfuegbar-ja: #1f3b28;
+        --verfuegbar-ja-foreground: #a2dbaf;
+        --verfuegbar-nein: #343744;
+        --verfuegbar-nein-foreground: #c9cddb;
+        --warnung: #45341a;
+        --warnung-foreground: #f2c682;
+    }
+}

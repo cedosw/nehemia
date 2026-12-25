@@ -42,6 +42,8 @@
     --schlussstein: light-dark(#9c4a32, #d07a5c);
     --mauer: light-dark(#ffffff, #365860);
     --tor: light-dark(#ffffff, #5c8891);
+    --bogenstein: light-dark(#86abb1, #54808a);
+    --bogenstein-wechsel: light-dark(#a3c1c5, #406770);
 
     --verfuegbar-ja: light-dark(#e3f0e4, #1f3b28);
     --verfuegbar-ja-foreground: light-dark(#2e6b3f, #a2dbaf);
@@ -97,6 +99,8 @@
     --color-schlussstein: var(--schlussstein);
     --color-mauer: var(--mauer);
     --color-tor: var(--tor);
+    --color-bogenstein: var(--bogenstein);
+    --color-bogenstein-wechsel: var(--bogenstein-wechsel);
     --color-verfuegbar-ja: var(--verfuegbar-ja);
     --color-verfuegbar-ja-foreground: var(--verfuegbar-ja-foreground);
     --color-verfuegbar-wenn-noetig: var(--verfuegbar-wenn-noetig);

@@ -24,6 +24,7 @@ services:
       - "8180:8080"
     volumes:
       - "./keycloak/nehemia-realm.json:/opt/keycloak/data/import/nehemia-realm.json:ro"
+      - "./betrieb/keycloak/themes/nehemia:/opt/keycloak/themes/nehemia:ro"
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin0815

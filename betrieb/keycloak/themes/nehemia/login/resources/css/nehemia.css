@@ -1,0 +1,471 @@
+/* Anmeldeseite in „Saarufer Pastell“: Das Formular steht im Tor der Stadtmauer. Farben kommen nur aus
+   erzeugt/tokens.css. Maße des Tors: gateArch in packages/design-tokens/drawings.json. */
+
+@font-face {
+    font-family: 'Inter';
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+        U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../fonts/bricolage-grotesque-latin-opsz-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+        U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../fonts/bricolage-grotesque-latin-ext-opsz-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root,
+:root.pf-v5-theme-dark {
+    color-scheme: light dark;
+    --schrift: 'Inter', system-ui, sans-serif;
+    --schrift-ueberschrift: 'Bricolage Grotesque', system-ui, sans-serif;
+
+    --pf-v5-global--FontFamily--text: var(--schrift);
+    --pf-v5-global--FontFamily--heading: var(--schrift);
+    --pf-v5-global--primary-color--100: var(--primary);
+    --pf-v5-global--link--Color: var(--primary);
+    --pf-v5-global--link--Color--hover: var(--foreground);
+    --pf-v5-global--Color--100: var(--foreground);
+    --pf-v5-global--Color--200: var(--muted-foreground);
+    --pf-v5-global--BackgroundColor--100: var(--card);
+    --pf-v5-global--BackgroundColor--200: var(--secondary);
+    --pf-v5-global--BorderColor--100: var(--border);
+    --pf-v5-global--danger-color--100: var(--destructive);
+}
+
+html.login-pf,
+.login-pf body {
+    background: var(--saarwasser);
+    color: var(--foreground);
+    font-family: var(--schrift);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.login-pf body {
+    margin: 0;
+}
+
+/* Seite und Mauer */
+
+.login-pf .pf-v5-c-login {
+    --innen: min(452px, calc((100vw - 32px) / 1.2743));
+    --aussen: calc(var(--innen) * 1.2743);
+    --pfeiler: calc(var(--innen) * 0.1217);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0;
+    overflow: hidden;
+}
+
+.login-pf .pf-v5-c-login::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--mauer);
+    mask-image: url('../erzeugt/mauer.svg'), radial-gradient(ellipse 870px 1100px at 50% 100%, #000 36%, transparent);
+    mask-size:
+        99px 94px,
+        100% 100%;
+    mask-repeat: repeat, no-repeat;
+    mask-position:
+        50% 100%,
+        0 0;
+    mask-composite: intersect;
+}
+
+/* Torbogen */
+
+.login-pf .pf-v5-c-login__container {
+    --rand: calc((var(--aussen) - var(--innen)) / 2);
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: var(--innen);
+    max-width: none;
+    margin: calc(var(--rand) + 24px) 0 0;
+    padding: 0 max(16px, calc((var(--innen) - 336px) / 2)) 36px;
+    background: var(--card);
+    border-radius: calc(var(--innen) / 2) calc(var(--innen) / 2) 0 0;
+    /* Hält die Mauer aus der Fuge zwischen Karte und Torsteinen heraus. */
+    box-shadow: 0 0 0 calc(var(--rand) + 4px) var(--saarwasser);
+    flex: 0 0 auto;
+}
+
+.login-pf .pf-v5-c-login__container::before,
+.login-pf .pf-v5-c-login__container::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--rand) * -1);
+    width: var(--aussen);
+    pointer-events: none;
+}
+
+.login-pf .pf-v5-c-login__container::before {
+    top: calc(var(--rand) * -1);
+    height: calc(var(--aussen) / 2);
+    background: url('../erzeugt/bogen-breit-hell.svg') center / 100% 100% no-repeat;
+}
+
+.login-pf .pf-v5-c-login__container::after {
+    top: calc(var(--innen) / 2 + 3px);
+    bottom: 0;
+    background-image: url('../erzeugt/pfeiler-breit-hell.svg'), url('../erzeugt/pfeiler-breit-hell.svg');
+    background-position:
+        left top,
+        right top;
+    background-size: var(--pfeiler) auto;
+    background-repeat: repeat-y;
+}
+
+/* Kopf mit Wortmarke */
+
+.login-pf .pf-v5-c-login__header {
+    margin: 0;
+    padding: calc(var(--innen) * 0.17) 0 6px;
+    color: var(--foreground);
+}
+
+.login-pf #kc-header-wrapper {
+    color: var(--foreground) !important;
+    font-family: var(--schrift-ueberschrift);
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    text-align: center;
+}
+
+.nehemia-n {
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.04em;
+    overflow: hidden;
+    color: transparent;
+    background: url('../erzeugt/logo-hell.svg') center / contain no-repeat;
+}
+
+.nehemia-gemeinde {
+    display: block;
+    margin-top: 10px;
+    color: var(--muted-foreground);
+    font-family: var(--schrift);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0;
+}
+
+/* Inhalt */
+
+.login-pf .pf-v5-c-login__main {
+    margin: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.login-pf .pf-v5-c-login__main-header {
+    display: block;
+    padding: 12px 0 18px;
+    border: 0;
+}
+
+.login-pf #kc-page-title {
+    margin: 0;
+    font-family: var(--schrift-ueberschrift);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+
+.login-pf .pf-v5-c-login__main-body,
+.login-pf .pf-v5-c-login__main-footer,
+.login-pf .pf-v5-c-login__main-footer-band {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow-wrap: break-word;
+}
+
+.login-pf .pf-v5-c-login__main-footer-band {
+    padding-top: 14px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+}
+
+.login-pf .pf-v5-c-login__main-body p {
+    margin: 0 0 12px;
+}
+
+.login-pf .pf-v5-c-form {
+    gap: 18px;
+}
+
+.login-pf .pf-v5-c-form__label-text {
+    color: var(--foreground);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.login-pf a {
+    color: var(--primary);
+}
+
+.login-pf :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+}
+
+/* Felder */
+
+.login-pf .pf-v5-c-input-group {
+    gap: 4px;
+}
+
+.login-pf .pf-v5-c-form-control {
+    box-sizing: border-box;
+    min-height: 48px;
+    background: var(--card);
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    color: var(--foreground);
+}
+
+.login-pf .pf-v5-c-form-control::before,
+.login-pf .pf-v5-c-form-control::after {
+    display: none;
+}
+
+.login-pf .pf-v5-c-form-control > input {
+    min-width: 0;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: var(--radius);
+    color: var(--foreground);
+    font-size: 16px;
+}
+
+.login-pf .pf-v5-c-form-control:focus-within {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+}
+
+.login-pf .pf-v5-c-form-control > input:focus-visible {
+    outline: none;
+}
+
+.login-pf .pf-v5-c-form-control.pf-m-error {
+    border-color: var(--destructive);
+}
+
+.login-pf .pf-v5-c-helper-text__item-text,
+.login-pf .kc-feedback-text {
+    color: var(--foreground);
+    font-size: 14px;
+}
+
+.login-pf [id^='input-error'] .pf-v5-c-helper-text__item-text,
+.login-pf .pf-v5-c-helper-text__item-text.pf-m-error {
+    color: var(--destructive);
+}
+
+.login-pf .pf-v5-c-form__helper-text:empty,
+.login-pf .pf-v5-c-helper-text:empty {
+    display: none;
+}
+
+/* Buttons */
+
+.login-pf .pf-v5-c-button {
+    min-height: 44px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.login-pf .pf-v5-c-button::after {
+    border-radius: inherit;
+}
+
+.login-pf .pf-v5-c-button.pf-m-primary {
+    min-height: 48px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 16px;
+}
+
+.login-pf .pf-v5-c-button.pf-m-primary:hover {
+    background: color-mix(in srgb, var(--primary) 90%, var(--card));
+}
+
+.login-pf a.pf-v5-c-button.pf-m-secondary,
+.login-pf button.pf-v5-c-button.pf-m-secondary,
+.login-pf input.pf-v5-c-button.pf-m-secondary {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--primary);
+    background: transparent;
+    border: 1px solid var(--input);
+}
+
+.login-pf .pf-v5-c-button.pf-m-secondary::after {
+    border: 0;
+}
+
+.login-pf .pf-v5-c-button.pf-m-control {
+    min-width: 48px;
+    min-height: 48px;
+    background: var(--card);
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    color: var(--foreground);
+}
+
+.login-pf .pf-v5-c-button.pf-m-control::after {
+    border: 0;
+}
+
+.login-pf .pf-v5-c-form__actions {
+    padding: 0;
+    gap: 8px;
+}
+
+.nehemia-passwort-vergessen {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    margin-top: -14px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.nehemia-passwort-vergessen:hover {
+    text-decoration: underline;
+}
+
+.login-pf .pf-v5-c-login__main-body .nehemia-hinweis {
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 14px;
+}
+
+/* Meldungen */
+
+.login-pf .pf-v5-c-alert {
+    --pf-v5-c-alert--BackgroundColor: var(--secondary);
+    --pf-v5-c-alert--BorderTopColor: var(--primary);
+    --pf-v5-c-alert__icon--Color: var(--primary);
+    border-radius: var(--radius);
+    box-shadow: none;
+}
+
+.login-pf .pf-v5-c-alert.pf-m-danger {
+    --pf-v5-c-alert--BorderTopColor: var(--destructive);
+    --pf-v5-c-alert__icon--Color: var(--destructive);
+}
+
+.login-pf .pf-v5-c-alert.pf-m-warning {
+    --pf-v5-c-alert--BackgroundColor: var(--warnung);
+    --pf-v5-c-alert--BorderTopColor: var(--warnung-foreground);
+    --pf-v5-c-alert__icon--Color: var(--warnung-foreground);
+}
+
+.login-pf .pf-v5-c-alert__title {
+    color: var(--foreground);
+    font-weight: 500;
+}
+
+.login-pf .pf-v5-c-alert.pf-m-warning .pf-v5-c-alert__title {
+    color: var(--warnung-foreground);
+}
+
+@media (max-width: 640px) {
+    .login-pf .pf-v5-c-login {
+        --innen: min(340px, calc((100vw - 16px) / 1.153));
+        --aussen: calc(var(--innen) * 1.153);
+        --pfeiler: calc(var(--innen) * 0.0618);
+    }
+
+    .login-pf .pf-v5-c-login::before {
+        mask-image: url('../erzeugt/mauer.svg'), radial-gradient(ellipse 540px 1000px at 50% 100%, #000 37%, transparent);
+        mask-size:
+            57px 54px,
+            100% 100%;
+    }
+
+    .login-pf .pf-v5-c-login__container {
+        padding: 0 max(16px, calc((var(--innen) - 300px) / 2)) 28px;
+    }
+
+    .login-pf .pf-v5-c-login__container::before {
+        background-image: url('../erzeugt/bogen-schmal-hell.svg');
+    }
+
+    .login-pf .pf-v5-c-login__container::after {
+        background-image: url('../erzeugt/pfeiler-schmal-hell.svg'), url('../erzeugt/pfeiler-schmal-hell.svg');
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .nehemia-n {
+        background-image: url('../erzeugt/logo-dunkel.svg');
+    }
+
+    .login-pf .pf-v5-c-login__container::before {
+        background-image: url('../erzeugt/bogen-breit-dunkel.svg');
+    }
+
+    .login-pf .pf-v5-c-login__container::after {
+        background-image: url('../erzeugt/pfeiler-breit-dunkel.svg'), url('../erzeugt/pfeiler-breit-dunkel.svg');
+    }
+}
+
+@media (prefers-color-scheme: dark) and (max-width: 640px) {
+    .login-pf .pf-v5-c-login__container::before {
+        background-image: url('../erzeugt/bogen-schmal-dunkel.svg');
+    }
+
+    .login-pf .pf-v5-c-login__container::after {
+        background-image: url('../erzeugt/pfeiler-schmal-dunkel.svg'), url('../erzeugt/pfeiler-schmal-dunkel.svg');
+    }
+}

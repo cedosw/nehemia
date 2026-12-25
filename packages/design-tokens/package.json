@@ -2,6 +2,10 @@
   "name": "@repo/design-tokens",
   "version": "0.0.0",
   "private": true,
+  "scripts": {
+    "keycloak-theme": "node keycloakTheme.mjs",
+    "test": "node --test"
+  },
   "exports": {
     "./theme.css": "./theme.css",
     "./tokenColor": {

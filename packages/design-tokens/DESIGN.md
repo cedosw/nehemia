@@ -47,6 +47,7 @@ Bedienung), steht in `apps/web/DESIGN.md` bzw. `apps/mobile/DESIGN.md`.
 | `ocker` | `#F3E4C2` | `#453A20` | Fläche, Text darauf `foreground` |
 | `akzent` | `#9C4A32` | `#E89E85` | Text „noch offen“, „unvollständig“ |
 | `schlussstein` | `#9C4A32` | `#D07A5C` | Schlussstein in Logo und Mauer |
+| `bogenstein` / `bogenstein-wechsel` | `#86ABB1` / `#A3C1C5` | `#54808A` / `#406770` | Torsteine der Anmeldeseite, im Wechsel |
 | `mauer` / `tor` | `#FFFFFF` | `#365860` / `#5C8891` | Steine der Stadtmauer und des Tors darin |
 
 Von diesen abgeleitet sind `accent-foreground` (`primary`), `chart-1` bis `chart-5` (`primary`, `linde-foreground`,
@@ -71,6 +72,27 @@ nach links unten durchsichtig, rechts oben sind sie deckend. In der Aussparung (
 Steine in `tor` statt `primary`, der Schlussstein bleibt `schlussstein`. Die Mauer ist Schmuck und für Screenreader
 verborgen.
 
+## Anmeldeseite
+
+Die Anmeldeseite zeigt Keycloak (ADR 0004), sie gehört trotzdem zum Designsystem: Hintergrund `saarwasser` mit Mauer
+über die ganze Seite, in der Mitte ein Torbogen aus Steinen mit Schlussstein, darin auf `card` die Wortmarke, darunter
+„FeG Saarbrücken“ und das Formular. Alle Seiten des Realms stehen in diesem Rahmen.
+
+Das Login-Theme liegt unter `betrieb/keycloak/themes/nehemia/` und baut auf `keycloak.v2` auf. Keycloak kann `theme.css`
+und `drawings.json` nicht einbinden, deshalb erzeugt `keycloakTheme.mjs` in diesem Paket daraus die Kopie unter
+`login/resources/erzeugt/`. Sie wird nie von Hand geändert. Nach jeder Änderung an Tokens, Zeichnungen oder am Theme:
+
+```bash
+pnpm --filter @repo/design-tokens keycloak-theme
+```
+
+Das Skript schreibt auch den Stand des Themes in `betrieb/compose.yml`, damit Keycloak im Betrieb neu startet. Ein Test
+im Paket (`pnpm turbo run test`, in der CI außerdem in `betrieb/ci/stack-pruefen.sh`) schlägt fehl, wenn etwas abweicht.
+
+Das Theme löst möglichst viel über CSS und Texte (`messages/messages_de.properties`, alle Texte mit „du“). Die einzige
+eigene Vorlage ist `login.ftl`. Schriften liegen im Theme, die Seite lädt nichts von fremden Servern. Beim Anheben der
+Keycloak-Version `login.ftl` mit dem Original vergleichen, neue Texte mit „Sie“ überschreiben und die Seiten ansehen.
+
 ## Texte
 
 - **Anrede mit „du“**: „Trag deine Verfügbarkeit ein“, „Dafür fehlt dir die Berechtigung.“
@@ -80,7 +102,7 @@ verborgen.
 - **Buttons sagen, was passiert**: „Verfügbarkeit speichern“, „Abfrage starten“, nicht „OK“ oder „Absenden“.
 - **Keine Gender-Sonderzeichen** (siehe `CLAUDE.md` im Repo-Root).
 
-Die Regeln gelten für Web, App und E-Mails.
+Die Regeln gelten für Web, App, E-Mails und die Anmeldeseite.
 
 ## Dunkles Theme
 

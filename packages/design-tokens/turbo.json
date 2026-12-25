@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/betrieb/compose.yml",
+        "$TURBO_ROOT$/betrieb/keycloak/themes/**",
+        "$TURBO_ROOT$/apps/web/src/app/favicon.ico"
+      ]
+    }
+  }
+}

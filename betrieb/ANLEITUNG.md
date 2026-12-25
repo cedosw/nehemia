@@ -2,7 +2,7 @@
 
 Nehemia läuft auf einem Server mit Docker. GitHub Actions baut bei jedem Merge auf main drei private Images
 (`ghcr.io/cedosw/nehemia-api`, `-web` und `-betrieb`), jeweils mit dem Commit als Version. `-betrieb` enthält
-`compose.yml`, Caddy-Konfiguration, Realm-Datei, das Skript, das die Datenbanken anlegt, und zum Vergleich mit den installierten die
+`compose.yml`, Caddy-Konfiguration, Realm-Datei, das Login-Theme von Keycloak, das Skript, das die Datenbanken anlegt, und zum Vergleich mit den installierten die
 Skripte aus `server/`.
 
 | Auf dem Server | Inhalt |
@@ -390,6 +390,17 @@ Soll nur eine Datenbank zurück, die Schleife nur über diese laufen lassen.
 Admin-Konsole machen (SSH-Tunnel wie oben), danach in `betrieb/keycloak/nehemia-realm.json` per PR nachtragen, ohne
 Konten und mit Platzhaltern wie `${NEHEMIA_HOST}` statt fester Werte und Secrets. Betrifft die Änderung auch die
 Entwicklung, gehört sie ebenso in `keycloak/nehemia-realm.json`.
+
+## Anmeldeseite auf einem vorhandenen Server einschalten
+
+Einmalig nötig, wenn der Realm `nehemia` schon vor dem Login-Theme importiert war, weil der Import ihn nicht ändert. Das
+Theme selbst kommt mit dem Deployment.
+
+1. SSH-Tunnel wie unter „Erstes Konto in Keycloak“, in der Admin-Konsole den Realm `nehemia` wählen.
+2. Unter „Realm settings“, Reiter „Themes“, bei „Login theme“ `nehemia` wählen und speichern.
+3. Reiter „Localization“: „Internationalization“ einschalten, als unterstützte Sprache nur „Deutsch“ und als
+   Standardsprache „Deutsch“ wählen, speichern.
+4. Unter `https://<hostname>` anmelden: Die Seite ist auf Deutsch und zeigt das Tor.
 
 ## E-Mail-Versand ändern
 

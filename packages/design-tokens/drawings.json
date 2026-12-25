@@ -86,5 +86,12 @@
     ],
     "gateOpening": "M217.5 195 V135.5 A64.5 64.5 0 0 1 346.5 135.5 V195 Z",
     "gate": { "transform": "translate(282 135.5) scale(0.62)", "opacity": 0.8, "color": "tor" }
+  },
+  "wallStone": {"width": 92, "height": 40, "gap": 7, "radius": 3},
+  "gateArch": {
+    "colors": {"stone": "bogenstein", "alternate": "bogenstein-wechsel", "keystone": "schlussstein"},
+    "jointDegrees": 1.4,
+    "wide": {"innerRadius": 233, "outerRadius": 288, "voussoirs": 9, "pillarStone": {"height": 74.3, "gap": 7}},
+    "narrow": {"innerRadius": 175, "outerRadius": 196, "voussoirs": 11, "pillarStone": {"height": 29.8, "gap": 5.1}}
   }
 }

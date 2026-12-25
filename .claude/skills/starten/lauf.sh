@@ -64,9 +64,30 @@ start_containers() {
     wait_for http://localhost:8180/realms/nehemia 120
 }
 
+admin_token() {
+    curl -sf http://localhost:8180/realms/master/protocol/openid-connect/token "${keycloak_admin[@]}" | jq -r .access_token
+}
+
+# Der Import ändert einen vorhandenen Realm nicht, deshalb werden Theme, Sprache und Mailserver nachgetragen.
+apply_login_page_settings() {
+    local token realm settings
+    token=$(admin_token)
+    realm=$(curl -sf -H "Authorization: Bearer $token" http://localhost:8180/admin/realms/nehemia)
+    settings=$(jq --argjson realm "$realm" '{
+            loginTheme: (.loginTheme // ""),
+            internationalizationEnabled: (.internationalizationEnabled // false),
+            supportedLocales: (.supportedLocales // []),
+            defaultLocale: (.defaultLocale // ""),
+            smtpServer: (if ($realm.smtpServer // {}) == {} then .smtpServer else $realm.smtpServer end // {})
+        }' "$worktree/keycloak/nehemia-realm.json")
+    curl -sf -X PUT -H "Authorization: Bearer $token" -H 'Content-Type: application/json' --data "$settings" \
+        http://localhost:8180/admin/realms/nehemia
+    echo "Keycloak hat Theme und Sprache der Anmeldeseite"
+}
+
 allow_host_in_keycloak() {
     local host=$1 token client_id client
-    token=$(curl -sf http://localhost:8180/realms/master/protocol/openid-connect/token "${keycloak_admin[@]}" | jq -r .access_token)
+    token=$(admin_token)
     client_id=$(curl -sf -H "Authorization: Bearer $token" "http://localhost:8180/admin/realms/nehemia/clients?clientId=nehemia-web" | jq -r '.[0].id')
     client=$(curl -sf -H "Authorization: Bearer $token" "http://localhost:8180/admin/realms/nehemia/clients/$client_id" |
         jq --arg web "http://$host:3000" '.redirectUris = (.redirectUris + [$web + "/*"] | unique) | .webOrigins = (.webOrigins + [$web] | unique)')
@@ -86,6 +107,7 @@ prepare() {
     start_containers
     curl -sf -o /dev/null "$(issuer "$host")" || fail "Keycloak ist unter $(issuer "$host") nicht erreichbar"
     allow_host_in_keycloak "$host"
+    apply_login_page_settings
     (cd "$worktree" && pnpm install --frozen-lockfile > /dev/null && pnpm --filter @repo/api-client generate > /dev/null)
     echo "Vorbereitet. Jetzt 'api $host' und 'web' im Hintergrund starten."
 }
@@ -106,14 +128,18 @@ run_web() {
 }
 
 check() {
-    local host=$1 cookies keycloak_cookies sign_in form callback
+    local host=$1 cookies keycloak_cookies sign_in login_page theme form callback
     wait_for "http://$host:8000/api/v1/persons" 180
     wait_for "http://$host:3000/anmelden" 120
     cookies=$(mktemp) keycloak_cookies=$(mktemp)
     trap 'rm -f "$cookies" "$keycloak_cookies"' RETURN
     sign_in=$(curl -s -c "$cookies" -b "$cookies" -o /dev/null -w '%{redirect_url}' "http://$host:3000/anmelden?callbackUrl=%2Fveranstaltungen")
     case $sign_in in "$(issuer "$host")"/*) ;; *) fail "Anmeldung leitet nicht auf $(issuer "$host") weiter, sondern auf '$sign_in'" ;; esac
-    form=$(curl -s -c "$keycloak_cookies" -b "$keycloak_cookies" "$sign_in" | grep -o 'action="[^"]*"' | head -1 | sed 's/^action="//; s/"$//; s/&amp;/\&/g')
+    login_page=$(curl -s -c "$keycloak_cookies" -b "$keycloak_cookies" "$sign_in")
+    theme=$(curl -sf -H "Authorization: Bearer $(admin_token)" http://localhost:8180/admin/realms/nehemia | jq -r '.loginTheme // empty')
+    [[ -z $theme || $login_page == *"/login/$theme/"* ]] ||
+        fail "Keycloak kennt das Theme $theme nicht. Der Container ist älter als das Theme und muss neu angelegt werden: docker compose up -d keycloak"
+    form=$(echo "$login_page" | grep -o 'action="[^"]*"' | head -1 | sed 's/^action="//; s/"$//; s/&amp;/\&/g')
     callback=$(curl -s -c "$keycloak_cookies" -b "$keycloak_cookies" -o /dev/null -w '%{redirect_url}' \
         --data-urlencode username=planer@nehemia.local --data-urlencode password=planer "$form")
     [ "$(curl -s -c "$cookies" -b "$cookies" -o /dev/null -w '%{redirect_url}' "$callback")" = "http://$host:3000/veranstaltungen" ] ||

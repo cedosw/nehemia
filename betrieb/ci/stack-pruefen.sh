@@ -11,6 +11,9 @@ host=nehemia.internal
 https_port=18443
 tmp=$(mktemp -d)
 
+# Hier, weil der Workflow "ts" nicht läuft, wenn nur unter betrieb/ etwas geändert wurde.
+node --test "$betrieb/../packages/design-tokens/keycloakTheme.test.mjs"
+
 zufall() { openssl rand -hex 32; }
 cat >"$tmp/nehemia.env" <<ENV
 NEHEMIA_HOST=$host
@@ -71,4 +74,25 @@ erwarte /api/v1/persons 401 kopf "www-authenticate: Bearer"
 erwarte /api/auth/providers 200 inhalt '"keycloak"'
 erwarte /auth/realms/nehemia/.well-known/openid-configuration 200 inhalt "https://$host/auth/realms/nehemia"
 erwarte /auth/admin/ 404
+
+anmeldung="/auth/realms/nehemia/protocol/openid-connect/auth?client_id=nehemia-web&response_type=code&scope=openid"
+anmeldung+="&redirect_uri=https%3A%2F%2F$host%2Fapi%2Fauth%2Fcallback%2Fkeycloak"
+anmeldung+="&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
+erwarte "$anmeldung" 200 inhalt 'lang="de"'
+cp "$tmp/inhalt" "$tmp/anmeldeseite"
+for muster in '/login/nehemia/css/nehemia.css' 'E-Mail-Adresse' 'Passwort vergessen?' 'FeG Saarbrücken' 'deinen persönlichen Link'; do
+    grep -qF -- "$muster" "$tmp/anmeldeseite" || { echo "FEHLER: Auf der Anmeldeseite fehlt: $muster"; exit 1; }
+done
+
+# Alle Stylesheets der Seite und die Schriften und Zeichnungen, die das Theme darin nennt.
+mapfile -t stylesheets < <(grep -oE 'href="/auth/resources/[^"]+\.css"' "$tmp/anmeldeseite" | cut -d'"' -f2)
+for stylesheet in "${stylesheets[@]}"; do
+    erwarte "$stylesheet" 200
+    [[ $stylesheet == */css/nehemia.css ]] || continue
+    mapfile -t dateien < <(grep -oE "url\('\.\./[^']+'\)" "$tmp/inhalt" | cut -d"'" -f2 | sort -u)
+    for datei in "${dateien[@]}"; do
+        erwarte "${stylesheet%/css/nehemia.css}/${datei#../}" 200
+    done
+    ((${#dateien[@]})) || { echo "FEHLER: nehemia.css nennt keine Schriften"; exit 1; }
+done
 erwarte /auth/realms/master/.well-known/openid-configuration 404

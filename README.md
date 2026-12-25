@@ -59,6 +59,10 @@ startet Keycloak auf http://localhost:8180 (Admin-Konsole: `admin` / `admin0815`
 `nehemia` aus `keycloak/nehemia-realm.json`: Client `nehemia-web`, Selbstregistrierung aus, Testkonto
 `planer@nehemia.local` mit Passwort `planer`.
 
+Die Anmeldeseite hat das Theme `betrieb/keycloak/themes/nehemia` (`packages/design-tokens/DESIGN.md`, Abschnitt
+„Anmeldeseite“), E-Mails von Keycloak wie „Passwort vergessen“ landen in Mailpit. Weil der Import einen vorhandenen
+Realm nicht ändert, legt man den Container dafür neu an (`docker compose up -d keycloak`) oder nutzt `/starten`.
+
 Die API liest die Einstellungen aus Umgebungsvariablen:
 
 | Variable | Bedeutung | Standard (lokal) |

@@ -98,9 +98,9 @@ describe('Designtokens', () => {
     })
 
     it('nennt in den Zeichnungen nur Farb-Tokens', () => {
-        const { gate, gateSmall, cityWall } = drawings
+        const { gate, gateSmall, cityWall, gateArch } = drawings
         const tokenNames = [gate, gateSmall].flatMap((drawing) => [...drawing.arches, ...drawing.rects].map((shape) => shape.color))
 
-        expect(colorTokens).toEqual(expect.arrayContaining([...tokenNames, cityWall.stone.color, cityWall.gate.color]))
+        expect(colorTokens).toEqual(expect.arrayContaining([...tokenNames, cityWall.stone.color, cityWall.gate.color, ...Object.values(gateArch.colors)]))
     })
 })
