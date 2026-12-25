@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator } from 'react-native'
 import type { MeModel } from '@repo/api-client'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { Page, PageHeader } from '@/components/Page'
+import { Page, PageHeader, PageTitle } from '@/components/Page'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { useBinding } from '@/binding/BindingProvider'
@@ -51,7 +51,13 @@ export function LinkBinding({ linkToken }: { linkToken: string }) {
     }, [isLoading])
 
     return (
-        <Page header={<PageHeader />}>
+        <Page
+            header={
+                <PageHeader>
+                    <PageTitle>Gerät verbinden</PageTitle>
+                </PageHeader>
+            }
+        >
             {(step.name === 'checking' || step.name === 'binding') && (
                 <>
                     <ActivityIndicator />

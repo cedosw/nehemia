@@ -1,31 +1,20 @@
 /**
  * @jest-environment node
  */
-import { spawnSync } from 'node:child_process'
 import { tokenColor } from '@repo/design-tokens/tokenColor'
-
-type Rule = { d?: unknown[]; m?: unknown[] }
-type StyleSheet = { s: [className: string, rules: Rule[]][] }
+import { compiledStyleSheet } from '@/test/compiledStyleSheet'
 
 const darkMode = ['=', 'prefers-color-scheme', 'dark']
 
-// Der Compiler läuft in einem eigenen Prozess, weil Jest die ES-Module von Tailwind nicht lädt
-function compileGlobalCss() {
-    const { stdout, stderr, status } = spawnSync('node', ['src/test/compileGlobalCss.cjs'], { cwd: process.cwd(), encoding: 'utf8' })
-    if (status !== 0) throw new Error(stderr)
-    return JSON.parse(stdout) as StyleSheet
-}
-
 describe('Dunkles Theme in der App', () => {
-    let styleSheet: StyleSheet
+    let styleSheet: ReturnType<typeof compiledStyleSheet>
 
     beforeAll(() => {
-        styleSheet = compileGlobalCss()
+        styleSheet = compiledStyleSheet()
     }, 30_000)
 
     function declarations(className: string, isDark: boolean) {
-        const rules = styleSheet.s.find(([name]) => name === className)?.[1] ?? []
-        return rules.filter((rule) => (rule.m !== undefined) === isDark).map((rule) => ({ values: rule.d, media: rule.m }))
+        return styleSheet.rulesFor(className).filter((rule) => (rule.m !== undefined) === isDark).map((rule) => ({ values: rule.d, media: rule.m }))
     }
 
     it.each([

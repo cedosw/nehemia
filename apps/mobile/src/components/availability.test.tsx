@@ -49,6 +49,25 @@ describe('Startansicht', () => {
         expect(listing?.bearerToken).toBe('device.anna')
     })
 
+    it.each([
+        [0, undefined],
+        [1, 'Eine Abfrage wartet auf deine Antwort.'],
+        [3, 'Drei Abfragen warten auf deine Antwort.'],
+    ])('nennt bei %s wartenden Abfragen den passenden Satz', async (waitingCount, sentence) => {
+        const answered = { ...summary, id: 'fertig', title: 'Beantwortete Abfrage', answeredEventCount: summary.eventCount }
+        const waiting = Array.from({ length: waitingCount }, (_, index) => ({ ...summary, id: `offen-${index}`, title: `Offene Abfrage ${index}` }))
+        respondTo('GET', '/api/v1/me/availability-requests', { status: 200, body: [answered, ...waiting] })
+
+        await renderApp()
+        await screen.findByText('Beantwortete Abfrage')
+
+        if (sentence === undefined) {
+            expect(screen.queryByText(/auf deine Antwort/)).not.toBeOnTheScreen()
+        } else {
+            expect(screen.getByText(sentence)).toBeOnTheScreen()
+        }
+    })
+
     it('sagt, dass gerade keine Abfrage offen ist', async () => {
         respondTo('GET', '/api/v1/me/availability-requests', { status: 200, body: [] })
 

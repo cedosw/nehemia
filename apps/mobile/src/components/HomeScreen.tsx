@@ -32,7 +32,7 @@ function RequestCard({ request, onPress }: { request: MyAvailabilityRequestSumma
                 <View className="flex-1 gap-1">
                     <Text variant="h2">{request.title}</Text>
                     <Text variant="muted">bitte bis {formatDateWithWeekday(request.deadline)}</Text>
-                    <View className="flex-row items-center gap-2.5 pt-1.5">
+                    <View className="flex-row flex-wrap items-center gap-2.5 pt-1.5">
                         <View aria-hidden className="h-2 w-[84px] overflow-hidden rounded-full bg-saarwasser">
                             <View className="h-full bg-primary" style={{ width: `${answeredPercent}%` }} />
                         </View>

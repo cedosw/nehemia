@@ -2,6 +2,7 @@ import type { MyAvailabilityRequestModel } from '@repo/api-client'
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { fetchAvailabilityRequest, saveAvailability, saveGeneralComment } from '@/api/availabilityApi'
 import type { ApiFailure } from '@/api/deviceApi'
 import { LoadFailure } from '@/components/LoadFailure'
@@ -21,6 +22,27 @@ import { cn } from '@/lib/utils'
 type Loaded = { status: 'loading' } | { status: 'loaded'; request: MyAvailabilityRequestModel } | { status: 'failed'; failure: ApiFailure }
 
 type EventEntry = { answer: AvailabilityAnswer | null; comment: string }
+
+const answerClassNames: Record<AvailabilityAnswer, { width: string; selected: string; text: string; check: string }> = {
+    YES: {
+        width: 'flex-1',
+        selected: 'border-verfuegbar-ja-foreground bg-verfuegbar-ja',
+        text: 'text-verfuegbar-ja-foreground',
+        check: 'stroke-verfuegbar-ja-foreground',
+    },
+    IF_NEEDED: {
+        width: 'flex-[1.35]',
+        selected: 'border-verfuegbar-wenn-noetig-foreground bg-verfuegbar-wenn-noetig',
+        text: 'text-verfuegbar-wenn-noetig-foreground',
+        check: 'stroke-verfuegbar-wenn-noetig-foreground',
+    },
+    NO: {
+        width: 'flex-1',
+        selected: 'border-verfuegbar-nein-foreground bg-verfuegbar-nein',
+        text: 'text-verfuegbar-nein-foreground',
+        check: 'stroke-verfuegbar-nein-foreground',
+    },
+}
 
 export function AvailabilityRequestScreen() {
     const router = useRouter()
@@ -58,6 +80,7 @@ export function AvailabilityRequestScreen() {
                 <View className="gap-4">
                     <PageHeader>
                         <BackButton onPress={() => router.back()} />
+                        <PageTitle>Abfrage</PageTitle>
                     </PageHeader>
                     <View className="px-4">{loaded.status === 'failed' && <LoadFailure failure={loaded.failure} onRetry={retry} />}</View>
                 </View>
@@ -71,6 +94,7 @@ function AnswerButtons({ title, answer, onAnswer }: { title: string; answer: Ava
         <View role="radiogroup" aria-label={`Verfügbarkeit für ${title}`} className="flex-row gap-2">
             {answerOptions.map((option) => {
                 const isSelected = answer === option.answer
+                const classNames = answerClassNames[option.answer]
                 return (
                     <Button
                         key={option.answer}
@@ -78,11 +102,11 @@ function AnswerButtons({ title, answer, onAnswer }: { title: string; answer: Ava
                         role="radio"
                         aria-checked={isSelected}
                         aria-label={`${option.label}, ${title}`}
-                        className={cn('h-12 gap-1 rounded-lg px-1', option.widthClassName, isSelected && cn('border-2', option.selectedClassName))}
+                        className={cn('h-auto min-h-12 gap-1 rounded-lg px-1 py-1', classNames.width, isSelected && cn('border-2', classNames.selected))}
                         onPress={() => onAnswer(option.answer)}
                     >
-                        {isSelected && <Icon name="check" size={16} className={option.checkClassName} />}
-                        <Text className={cn('text-[15px]', isSelected ? cn('font-sans-semibold', option.textClassName) : 'font-sans')}>{option.label}</Text>
+                        {isSelected && <Icon name="check" size={16} className={classNames.check} />}
+                        <Text className={cn('shrink text-center text-[15px]', isSelected ? cn('font-sans-semibold', classNames.text) : 'font-sans')}>{option.label}</Text>
                     </Button>
                 )
             })}
@@ -97,6 +121,7 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
     const [openCommentIds, setOpenCommentIds] = useState(() => new Set(request.events.filter((event) => event.comment).map((event) => event.eventId)))
     const [generalComment, setGeneralComment] = useState(request.generalComment ?? '')
     const { statuses, save, saveCommentLater, cancelPendingComment } = useAutosave()
+    const { top: statusBarHeight } = useSafeAreaInsets()
 
     const planner = request.plannerName ?? 'deinem Planer'
     const openCount = countOpenEvents(request.events.map((event) => entries[event.eventId].answer))
@@ -124,8 +149,9 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
         saveCommentLater('general', () => save('general', () => saveGeneralComment(deviceToken, request.id, commentOrNull(comment))))
     }
 
+    // KeyboardAvoidingView misst sich relativ zum Elternelement, der Streifen unter der Statusleiste liegt darüber
     return (
-        <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={statusBarHeight}>
             <ScrollView contentContainerClassName="gap-4 pb-8" stickyHeaderIndices={[1]} keyboardShouldPersistTaps="handled">
                 <PageHeader>
                     <BackButton onPress={onBack} />

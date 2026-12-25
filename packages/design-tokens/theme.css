@@ -52,7 +52,6 @@
     --warnung: light-dark(#fcefd8, #45341a);
     --warnung-foreground: light-dark(#8a5100, #f2c682);
 
-    /* In px, weil ein rem in der App kleiner ist als im Web. */
     --radius: 13px;
 }
 
