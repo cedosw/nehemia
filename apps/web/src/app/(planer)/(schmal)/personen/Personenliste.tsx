@@ -6,18 +6,12 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { formatGermanDate } from './formatGermanDate'
-import { fullName } from './personInput'
+import { fullName, rolesByMinistryText } from './personInput'
 import { personenkanalAnzeige, type LinkStatus, type Personenkanal } from './personenkanal'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { Seitenkopf } from '@/components/Seitenkopf'
 
 const linkStatusLabels: Record<LinkStatus, string> = { gueltig: 'Link gültig', keiner: 'Kein Link', unbekannt: 'Link unbekannt' }
-
-function rolesByMinistry(person: PersonModel) {
-    const rolesOfMinistry = new Map<string, string[]>()
-    for (const role of person.roles) {
-        rolesOfMinistry.set(role.ministry.name, [...(rolesOfMinistry.get(role.ministry.name) ?? []), role.name])
-    }
-    return [...rolesOfMinistry].map(([ministry, roles]) => `${ministry}: ${roles.join(', ')}`).join(' · ')
-}
 
 function pauseLabel(person: PersonModel) {
     if (!person.pause) {
@@ -45,32 +39,36 @@ export function Personenliste({ persons, linkStatuses, channels }: { persons: Pe
         .sort((first, second) => fullName(first).localeCompare(fullName(second), 'de'))
 
     return (
-        <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl">Personen</h1>
-                <Button className="ml-auto" nativeButton={false} render={<Link href="/personen/neu" />}>
-                    Person anlegen
-                </Button>
-            </div>
-            <Input aria-label="Nach Name suchen" placeholder="Nach Name suchen" value={search} onChange={(event) => setSearch(event.target.value)} className="max-w-sm" />
-            {shown.length === 0 ? (
-                <p className="text-muted-foreground">Keine Personen gefunden.</p>
-            ) : (
-                <ul className="divide-y divide-border rounded-lg border border-border bg-card px-4" aria-label="Personen">
-                    {shown.map((person) => (
-                        <li key={person.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-                            <Link href={`/personen/${person.id}`} className="min-w-44 font-medium text-primary underline-offset-4 hover:underline">
-                                {fullName(person)}
-                            </Link>
-                            <span className="min-w-48 text-sm text-muted-foreground">{person.emailAddresses[0]}</span>
-                            <span className="text-sm">{rolesByMinistry(person)}</span>
-                            {pauseLabel(person) && <span className="text-sm font-medium text-muted-foreground">{pauseLabel(person)}</span>}
-                            <ChannelMark channel={channels[person.id]} />
-                            <span className="ml-auto text-sm text-muted-foreground">{linkStatusLabels[linkStatuses[person.id] ?? 'unbekannt']}</span>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
+        <>
+            <Seitenkopf
+                title="Personen"
+                actions={
+                    <Button nativeButton={false} render={<Link href="/personen/neu" />}>
+                        Person anlegen
+                    </Button>
+                }
+            />
+            <Seiteninhalt className="space-y-4">
+                <Input aria-label="Nach Name suchen" placeholder="Nach Name suchen" value={search} onChange={(event) => setSearch(event.target.value)} className="max-w-sm" />
+                {shown.length === 0 ? (
+                    <p className="text-muted-foreground">Keine Personen gefunden.</p>
+                ) : (
+                    <ul className="divide-y divide-border rounded-lg border border-border bg-card px-4" aria-label="Personen">
+                        {shown.map((person) => (
+                            <li key={person.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                                <Link href={`/personen/${person.id}`} className="min-w-44 font-medium text-primary underline-offset-4 hover:underline">
+                                    {fullName(person)}
+                                </Link>
+                                <span className="min-w-48 text-sm text-muted-foreground">{person.emailAddresses[0]}</span>
+                                <span className="text-sm">{rolesByMinistryText(person)}</span>
+                                {pauseLabel(person) && <span className="text-sm font-medium text-muted-foreground">{pauseLabel(person)}</span>}
+                                <ChannelMark channel={channels[person.id]} />
+                                <span className="ml-auto text-sm text-muted-foreground">{linkStatusLabels[linkStatuses[person.id] ?? 'unbekannt']}</span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </Seiteninhalt>
+        </>
     )
 }

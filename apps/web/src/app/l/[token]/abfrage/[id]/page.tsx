@@ -9,12 +9,11 @@ export default async function AbfragePage({ params }: PageProps<'/l/[token]/abfr
     const { token, id } = await params
     const outcome = await callApiWithoutSignIn(getMyAvailabilityRequest({ ...linkOptions(token), path: { id } }))
     if (!outcome.ok) {
-        return <LinkFehler failure={outcome.failure} />
+        return <LinkFehler failure={outcome.failure} homeHref={`/l/${token}`} />
     }
     return (
-        <>
-            <Abfrage token={token} request={outcome.data} />
+        <Abfrage token={token} request={outcome.data}>
             <AppHinweis />
-        </>
+        </Abfrage>
     )
 }

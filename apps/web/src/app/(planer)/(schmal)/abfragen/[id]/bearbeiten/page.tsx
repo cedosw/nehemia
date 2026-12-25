@@ -4,29 +4,36 @@ import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
 import { todayInBerlin } from '@/lib/todayInBerlin'
 import { Abfrageformular } from '../../Abfrageformular'
+import { overviewPages } from '@/components/overviewPages'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { Seitenkopf } from '@/components/Seitenkopf'
 
 export default async function AbfrageBearbeitenPage({ params }: PageProps<'/abfragen/[id]/bearbeiten'>) {
     const { id } = await params
     const options = await apiOptions()
     const [request, events] = await Promise.all([callApi(getAvailabilityRequest({ ...options, path: { id } })), callApi(listEvents(options))])
     if (!request.ok) {
-        return <ApiFehler failure={request.failure} />
+        return <ApiFehler failure={request.failure} backLink={overviewPages.abfragen} />
     }
     if (!events.ok) {
-        return <ApiFehler failure={events.failure} />
+        return <ApiFehler failure={events.failure} backLink={overviewPages.abfragen} />
     }
     if (request.data.closedAt) {
         return (
-            <div className="space-y-4">
-                <h1 className="text-2xl">{request.data.title}</h1>
-                <p className="text-muted-foreground">Diese Abfrage ist abgeschlossen und lässt sich nicht mehr bearbeiten.</p>
-            </div>
+            <>
+                <Seitenkopf title={request.data.title} backLink={overviewPages.abfragen} />
+                <Seiteninhalt>
+                    <p className="text-muted-foreground">Diese Abfrage ist abgeschlossen und lässt sich nicht mehr bearbeiten.</p>
+                </Seiteninhalt>
+            </>
         )
     }
     return (
-        <div className="space-y-4">
-            <h1 className="text-2xl">Abfrage bearbeiten</h1>
-            <Abfrageformular request={request.data} events={events.data} today={todayInBerlin()} />
-        </div>
+        <>
+            <Seitenkopf title="Abfrage bearbeiten" backLink={overviewPages.abfragen} />
+            <Seiteninhalt>
+                <Abfrageformular request={request.data} events={events.data} today={todayInBerlin()} />
+            </Seiteninhalt>
+        </>
     )
 }

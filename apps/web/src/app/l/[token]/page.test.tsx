@@ -35,7 +35,7 @@ describe('Übersicht der Abfragen', () => {
         expect(link.getAttribute('href')).toBe('/l/geheim/abfrage/a1')
         expect(link.textContent).toContain('bitte bis So., 20. Dezember 2026')
         expect(link.textContent).toContain('3 von 11 beantwortet')
-        expect(screen.getByRole('heading', { name: 'Hallo Maria' })).toBeTruthy()
+        expect(screen.getByRole('heading', { level: 1, name: 'Hallo Maria' })).toBeTruthy()
         expect(authorization).toBe('Bearer geheim')
     })
 
