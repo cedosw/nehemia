@@ -44,6 +44,9 @@ object TestKeycloakServer {
     private val receivedSearches = CopyOnWriteArrayList<String>()
 
     @Volatile
+    var failAccountLookups = false
+
+    @Volatile
     var ignoreExactSearch = false
 
     @Volatile
@@ -80,6 +83,7 @@ object TestKeycloakServer {
         failPasswordRequests = false
         rejectUpdates = false
         beforePasswordIsSet = {}
+        failAccountLookups = false
         ignoreExactSearch = false
         stallAfterHeadersMillis = 0
     }
@@ -121,6 +125,8 @@ object TestKeycloakServer {
             val segments = path.removePrefix("$REALM_PATH/users/").split('/')
             val account = accounts[Uuid.parse(segments.first())]
             when {
+                failAccountLookups && exchange.requestMethod == "GET" -> exchange.sendStatus(403)
+
                 account == null -> exchange.sendStatus(404)
 
                 segments.size == 1 && exchange.requestMethod == "GET" -> exchange.sendJson(account.toJson())
