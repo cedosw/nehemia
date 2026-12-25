@@ -5,7 +5,7 @@ const webUrl = new URL(process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000
 const appId = 'de.fegsb.nehemia'
 const easProjectId = process.env.EAS_PROJECT_ID
 const background = tokenColor('background')
-const primary = tokenColor('primary')
+const saarwasser = tokenColor('saarwasser')
 const splashImage = './assets/splash-icon.png'
 
 const config: ExpoConfig = {
@@ -20,13 +20,14 @@ const config: ExpoConfig = {
     backgroundColor: background.light,
     ios: {
         bundleIdentifier: appId,
+        icon: { light: './assets/icon.png', dark: './assets/icon-dark.png' },
         supportsTablet: true,
         associatedDomains: [`applinks:${webUrl.host}`],
     },
     android: {
         package: appId,
         googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
-        adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: primary.light },
+        adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: saarwasser.light },
         intentFilters: [
             {
                 action: 'VIEW',
@@ -43,7 +44,7 @@ const config: ExpoConfig = {
         ['expo-camera', { cameraPermission: 'Nehemia braucht die Kamera, um den QR-Code mit deinem persönlichen Link zu scannen.' }],
         [
             'expo-splash-screen',
-            { image: splashImage, imageWidth: 160, backgroundColor: background.light, dark: { image: splashImage, backgroundColor: background.dark } },
+            { image: splashImage, imageWidth: 160, backgroundColor: background.light, dark: { image: './assets/splash-icon-dark.png', backgroundColor: background.dark } },
         ],
     ],
 }
