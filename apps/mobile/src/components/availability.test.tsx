@@ -117,6 +117,17 @@ describe('Abfrage-Bildschirm', () => {
         expect(screen.getByLabelText('Wenn nötig, Gottesdienst 3. Mai')).toBeChecked()
     })
 
+    it('kennzeichnet einen Termin als „noch offen“, bis er beantwortet ist', async () => {
+        respondTo('GET', '/api/v1/me/availability-requests/r1', { status: 200, body: detail({ e2: 'YES' }) })
+        respondTo('PUT', '/api/v1/me/availabilities/e1', { status: 200, body: eventModel('e1', 'Gottesdienst 3. Mai', '2026-05-03T10:00:00', 'YES') })
+        await renderApp('/abfrage/r1')
+        expect(await screen.findByText('noch offen')).toBeOnTheScreen()
+
+        await fireEvent.press(screen.getByLabelText('Ja, Gottesdienst 3. Mai'))
+
+        expect(screen.queryByText('noch offen')).not.toBeOnTheScreen()
+    })
+
     it('beantwortet mit der Abkürzung alle Termine auf Ja', async () => {
         respondTo('GET', '/api/v1/me/availability-requests/r1', { status: 200, body: detail() })
         respondTo('PUT', '/api/v1/me/availabilities/e1', { status: 200, body: eventModel('e1', 'Gottesdienst', '2026-05-03T10:00:00', 'YES') })

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator } from 'react-native'
 import type { MeModel } from '@repo/api-client'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { Screen } from '@/components/Screen'
+import { Page, PageHeader } from '@/components/Page'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { useBinding } from '@/binding/BindingProvider'
@@ -51,7 +51,7 @@ export function LinkBinding({ linkToken }: { linkToken: string }) {
     }, [isLoading])
 
     return (
-        <Screen>
+        <Page header={<PageHeader />}>
             {(step.name === 'checking' || step.name === 'binding') && (
                 <>
                     <ActivityIndicator />
@@ -78,6 +78,6 @@ export function LinkBinding({ linkToken }: { linkToken: string }) {
                     onCancel={() => router.replace('/')}
                 />
             )}
-        </Screen>
+        </Page>
     )
 }
