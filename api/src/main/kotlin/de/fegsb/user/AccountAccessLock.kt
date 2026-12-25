@@ -7,8 +7,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 
 /**
- * Lässt Kontozugänge nacheinander einrichten und ersetzen, sonst überschriebe ein gleichzeitiger Aufruf das Passwort
- * eines anderen. Die Sperre reicht, weil genau eine Instanz der API läuft.
+ * Lässt Kontozugänge nacheinander einrichten und ersetzen, damit sich die Schritte gleichzeitiger Aufrufe nicht
+ * mischen. Die Sperre reicht, weil genau eine Instanz der API läuft.
  */
 class AccountAccessLock(
     private val keycloakClient: KeycloakClient,

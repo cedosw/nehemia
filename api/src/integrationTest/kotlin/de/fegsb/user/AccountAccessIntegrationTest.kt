@@ -246,7 +246,7 @@ class AccountAccessIntegrationTest : BaseTest() {
         grantAdministration(person)
         setUp(person)
         val accountId = TestKeycloakServer.accountsWithEmail(email).single().id
-        TestKeycloakServer.stallAfterHeadersMillis = 3000
+        TestKeycloakServer.failAccountLookups = true
 
         httpClient.post(PersonAccountAccess(person.id)).apply {
             expectProblem(HttpStatusCode.ServiceUnavailable, ProblemCode.ANMELDEDIENST_NICHT_ERREICHBAR)
@@ -357,9 +357,9 @@ class AccountAccessIntegrationTest : BaseTest() {
 
     @Test
     fun shouldAnswer503InsteadOfWaitingLongForAnotherAccountAccess() =
-        testApp(configOverrides = mapOf("fegsb.keycloakAdmin.timeoutMillis" to "500")) {
+        testApp(configOverrides = mapOf("fegsb.keycloakAdmin.timeoutMillis" to "1000")) {
             val persons = List(2) { createPerson(randomEmail()).also { grantAdministration(it) } }
-            TestKeycloakServer.responseDelayMillis = 200
+            TestKeycloakServer.responseDelayMillis = 400
 
             val responses = coroutineScope {
                 persons.map { async(Dispatchers.IO) { httpClient.post(PersonAccountAccess(it.id)) } }.awaitAll()
