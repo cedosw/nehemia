@@ -43,16 +43,20 @@ import de.fegsb.person.PersonRoleController
 import de.fegsb.person.PersonRoleRepository
 import de.fegsb.song.SongController
 import de.fegsb.song.SongRepository
+import de.fegsb.user.AdministrationPermissionRepository
 import de.fegsb.user.BoundDevicePushRepository
 import de.fegsb.user.BoundDeviceRepository
 import de.fegsb.user.CurrentUserController
 import de.fegsb.user.MeController
 import de.fegsb.user.MeDeviceController
 import de.fegsb.user.PersonDeviceController
+import de.fegsb.user.PersonPermissionController
+import de.fegsb.user.PersonPermissionRepository
 import de.fegsb.user.PersonalLinkCipher
 import de.fegsb.user.PersonalLinkController
 import de.fegsb.user.PersonalLinkRepository
 import de.fegsb.user.PlanningPermissionRepository
+import de.fegsb.user.SetupAdmin
 import de.fegsb.user.UserAccountResolver
 import de.fegsb.user.UserController
 import de.fegsb.user.UserLinkResolver
@@ -136,6 +140,10 @@ val appModule = module {
     singleOf(::UserController) { bind<Controller>() }
     singleOf(::UserRepository)
     singleOf(::PlanningPermissionRepository)
+    singleOf(::AdministrationPermissionRepository)
+    singleOf(::PersonPermissionRepository)
+    singleOf(::PersonPermissionController) { bind<Controller>() }
+    single { SetupAdmin(get<ApplicationConfig>().propertyOrNull("auth.adminEmail")?.getString()) }
     single { PersonalLinkCipher(get<ApplicationConfig>().propertyOrNull("link.key")?.getString()) }
     single {
         PersonalLinkRepository(
@@ -159,7 +167,8 @@ val appModule = module {
         UserAccountResolver(
             userRepository = get(),
             planningPermissionRepository = get(),
-            adminEmail = get<ApplicationConfig>().propertyOrNull("auth.adminEmail")?.getString(),
+            administrationPermissionRepository = get(),
+            setupAdmin = get(),
         )
     }
 }

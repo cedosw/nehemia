@@ -9,13 +9,12 @@ import de.fegsb.core.TokenIdentity
 class UserAccountResolver(
     private val userRepository: UserRepository,
     private val planningPermissionRepository: PlanningPermissionRepository,
-    private val adminEmail: String?,
+    private val administrationPermissionRepository: AdministrationPermissionRepository,
+    private val setupAdmin: SetupAdmin,
 ) : AccountResolver {
     override fun resolve(identity: TokenIdentity): AuthenticatedUser {
-        val isAdmin =
-            !adminEmail.isNullOrBlank() && identity.isEmailVerified &&
-                identity.email.equals(adminEmail, ignoreCase = true)
-        val user = userRepository.signInWithAccount(identity, isAdmin = isAdmin)
+        val isAdminBySetup = identity.isEmailVerified && setupAdmin.hasEmail(identity.email)
+        val user = userRepository.signInWithAccount(identity, isAdminBySetup = isAdminBySetup)
             ?: return AuthenticatedUser(userId = null, plannableMinistryIds = emptySet(), hasAllPermissions = false)
 
         if (user.status.isBlocked) {
@@ -25,7 +24,7 @@ class UserAccountResolver(
         return AuthenticatedUser(
             userId = user.id,
             plannableMinistryIds = planningPermissionRepository.findPlannableMinistryIds(user.id),
-            hasAllPermissions = isAdmin,
+            hasAllPermissions = isAdminBySetup || administrationPermissionRepository.isGrantedTo(user.id),
         )
     }
 }
