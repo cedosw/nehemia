@@ -3,15 +3,15 @@ import { errorMessageFor, forbiddenCode } from '@/api/errorMessages'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { KeineBerechtigung } from '@/components/KeineBerechtigung'
 import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { Seitenkopf } from '@/components/Seitenkopf'
+import { type BackLink, Seitenkopf } from '@/components/Seitenkopf'
 
-export function ApiFehler({ failure }: { failure: ApiFailure }) {
+export function ApiFehler({ failure, backLink }: { failure: ApiFailure; backLink?: BackLink }) {
     if (failure.status === 403 && failure.code === forbiddenCode) {
-        return <KeineBerechtigung />
+        return <KeineBerechtigung backLink={backLink} />
     }
     return (
         <>
-            <Seitenkopf title="Seite nicht geladen" />
+            <Seitenkopf title="Seite nicht geladen" backLink={backLink} />
             <Seiteninhalt>
                 <Alert variant="destructive">
                     <AlertDescription>{errorMessageFor(failure.code)}</AlertDescription>

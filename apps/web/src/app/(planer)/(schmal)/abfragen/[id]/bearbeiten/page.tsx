@@ -13,10 +13,10 @@ export default async function AbfrageBearbeitenPage({ params }: PageProps<'/abfr
     const options = await apiOptions()
     const [request, events] = await Promise.all([callApi(getAvailabilityRequest({ ...options, path: { id } })), callApi(listEvents(options))])
     if (!request.ok) {
-        return <ApiFehler failure={request.failure} />
+        return <ApiFehler failure={request.failure} backLink={overviewPages.abfragen} />
     }
     if (!events.ok) {
-        return <ApiFehler failure={events.failure} />
+        return <ApiFehler failure={events.failure} backLink={overviewPages.abfragen} />
     }
     if (request.data.closedAt) {
         return (

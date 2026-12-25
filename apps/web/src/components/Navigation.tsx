@@ -74,7 +74,7 @@ export function Navigation({ userName, signOutAction }: Props) {
     const isCurrentPage = useIsCurrentPage()
     return (
         <header className="bg-card">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
+            <div className="mx-auto flex max-w-(--page-width) flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
                 <Logo className="text-[28px]" />
                 <MobileMenu userName={userName} signOutAction={signOutAction} />
                 <NavigationMenu aria-label="Hauptnavigation" className="hidden flex-none md:flex">

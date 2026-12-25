@@ -8,7 +8,7 @@ import { Seitenkopf } from '@/components/Seitenkopf'
 export default async function PersonAnlegenPage() {
     const outcome = await loadMinistriesWithRoles()
     if (!outcome.ok) {
-        return <ApiFehler failure={outcome.failure} />
+        return <ApiFehler failure={outcome.failure} backLink={overviewPages.personen} />
     }
     return (
         <>

@@ -48,7 +48,7 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
   eigenen Text eine allgemeine Meldung). Neue Fehlercodes mit eigenem Text kommen in `errorMessages.ts`. Server Actions zeigen den Text aus `errorMessages.ts` auch bei `KEINE_BERECHTIGUNG` („Dafür fehlt dir die Berechtigung.“), weil die Seite selbst geladen ist.
 - Das Access-Token wird im Proxy und in Server Components erneuert. Das setzt nicht rotierende Refresh-Tokens voraus:
   Im Keycloak-Realm ist `revokeRefreshToken` aus.
-- Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation. Die meisten liegen in der Untergruppe `(schmal)`, deren Layout die Seitenbreite `--page-width` setzt. Seiten mit breiten Tabellen (`abfragen/[id]`) liegen direkt in `(planer)`, ohne `--page-width`, und nutzen die volle Fensterbreite. Sonst liegen direkt unter `(planer)/` nur `layout.tsx` und `abmelden.ts`, neue Seiten gehören nach `(schmal)`.
+- Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation. Die meisten liegen in der Untergruppe `(schmal)`, deren Layout sie mit `data-narrow-page` markiert. Das Layout von `(planer)` setzt dann die Seitenbreite `--page-width` für Kopfleiste, Seitenkopf und Inhalt. Seiten mit breiten Tabellen (`abfragen/[id]`) liegen direkt in `(planer)`, ohne `--page-width`, und nutzen die volle Fensterbreite. Sonst liegen direkt unter `(planer)/` nur `layout.tsx` und `abmelden.ts`, neue Seiten gehören nach `(schmal)`.
 - Die Abfrageseite für Mitarbeiter liegt unter `src/app/l/[token]/` (persönlicher Link, ohne Anmeldung). Sie reicht den Token als `auth` an
   den Client (`linkOptions`, `callApiWithoutSignIn`, kein Redirect bei 401) und speichert über Server Actions. Optional `APP_STORE_URL`
   und `PLAY_STORE_URL` für den App-Hinweis.

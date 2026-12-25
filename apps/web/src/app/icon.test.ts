@@ -16,10 +16,10 @@ describe('Favicon', () => {
     })
 
     it('zeichnet das Tor klein', () => {
-        const drawnShapes = drawings.gateSmall.arches.map((arch) => `<path class="${arch.color}" d="${arch.d}"/>`)
+        const drawnArches = drawings.gateSmall.arches.map((arch) => `<path class="${arch.color}" d="${arch.d}"/>`)
         const drawnRects = drawings.gateSmall.rects.map((rect) => `<rect class="${rect.color}" x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}"/>`)
 
-        for (const shape of [...drawnShapes, ...drawnRects]) {
+        for (const shape of [...drawnArches, ...drawnRects]) {
             expect(icon).toContain(shape)
         }
     })

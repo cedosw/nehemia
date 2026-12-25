@@ -11,7 +11,7 @@ export default async function VeranstaltungBearbeitenPage({ params }: PageProps<
     const { id } = await params
     const outcome = await callApi(getEvent({ ...(await apiOptions()), path: { id } }))
     if (!outcome.ok) {
-        return <ApiFehler failure={outcome.failure} />
+        return <ApiFehler failure={outcome.failure} backLink={overviewPages.veranstaltungen} />
     }
     return (
         <>
