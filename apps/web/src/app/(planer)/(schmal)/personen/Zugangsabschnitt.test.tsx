@@ -29,7 +29,8 @@ const ministries = [
     { id: 'm1', name: 'Musik' },
     { id: 'm2', name: 'Technik' },
 ]
-const accountHint = 'Für die Anmeldung braucht Anna Muster ein Konto mit derselben E-Mail-Adresse in Keycloak.'
+const accountHint = 'Für die Anmeldung braucht Anna Muster ein Konto mit der E-Mail-Adresse anna@example.org in Keycloak.'
+const outdatedEmailHint = /Erneutes Speichern übernimmt sie/
 const emailHint = 'Trage zuerst eine E-Mail-Adresse ein, um Berechtigungen zu vergeben.'
 
 function permissions(overrides: Partial<PersonPermissionsModel> = {}): PersonPermissionsModel {
@@ -76,7 +77,7 @@ function isDisabled(name: string) {
     return checkbox(name).getAttribute('aria-disabled') === 'true'
 }
 
-const save = () => fireEvent.click(screen.getByRole('button', { name: 'Speichern' }))
+const save = () => fireEvent.click(screen.getByRole('button', { name: 'Berechtigungen speichern' }))
 
 describe('Zugangsabschnitt', () => {
     it('vergibt Berechtigungen an eine Person ohne Nutzer und weist auf das Konto hin', async () => {
@@ -155,7 +156,7 @@ describe('Zugangsabschnitt', () => {
         expect(isDisabled('Nehemia verwalten')).toBe(true)
         expect(isDisabled('Musik planen')).toBe(true)
         expect(screen.getByText(emailHint)).toBeTruthy()
-        expect((screen.getByRole('button', { name: 'Speichern' }) as HTMLButtonElement).disabled).toBe(true)
+        expect((screen.getByRole('button', { name: 'Berechtigungen speichern' }) as HTMLButtonElement).disabled).toBe(true)
     })
 
     it('lässt ohne E-Mail-Adresse Vorhandenes entziehen', () => {
@@ -170,6 +171,33 @@ describe('Zugangsabschnitt', () => {
 
         expect(isDisabled('Musik planen')).toBe(false)
         expect(screen.queryByText(emailHint)).toBeNull()
+    })
+
+    it('nennt die Anmelde-Adresse und wie eine geänderte übernommen wird', () => {
+        renderSection({ plannableMinistryIds: ['m1'], user: { ...user, email: 'alt@example.org' } })
+
+        expect(screen.getByText(/ein Konto mit der E-Mail-Adresse alt@example\.org in Keycloak\./).textContent).toContain(
+            'Die Person hat inzwischen die Adresse anna@example.org. Erneutes Speichern übernimmt sie, sofern sie frei ist.'
+        )
+    })
+
+    it('sagt bei abweichender Groß- und Kleinschreibung nichts zu einer geänderten Adresse', () => {
+        renderSection({ plannableMinistryIds: ['m1'], user: { ...user, email: 'Anna@Example.org' } })
+
+        expect(screen.queryByText(outdatedEmailHint)).toBeNull()
+    })
+
+    it('zeigt nach dem Archivieren keine Berechtigungen mehr', async () => {
+        answerStatusChanges()
+        renderSection({ managesNehemia: true, plannableMinistryIds: ['m1'], user })
+
+        fireEvent.click(screen.getByRole('button', { name: 'Archivieren' }))
+        fireEvent.click(screen.getAllByRole('button', { name: 'Archivieren' }).at(-1) as HTMLElement)
+
+        expect(await screen.findByText('Status: Archiviert')).toBeTruthy()
+        expect(isChecked('Nehemia verwalten')).toBe(false)
+        expect(isChecked('Musik planen')).toBe(false)
+        expect(screen.queryByText(/Für die Anmeldung/)).toBeNull()
     })
 
     it.each([
@@ -208,7 +236,7 @@ describe('Zugangsabschnitt', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Archivieren' }))
 
         const dialog = screen.getByRole('alertdialog')
-        expect(dialog.textContent).toContain('Alle Zugänge werden widerrufen.')
+        expect(dialog.textContent).toContain('Alle Zugänge werden widerrufen und alle Berechtigungen entzogen.')
         expect(dialog.textContent).toContain('Anna Muster hat noch Rollen in Musik, Technik. Mitarbeit beenden?')
         expect(requests).toEqual([])
         fireEvent.click(screen.getAllByRole('button', { name: 'Archivieren' }).at(-1) as HTMLElement)

@@ -41,13 +41,21 @@ export function Zugangsabschnitt({
     const hasPermission = isAdminBySetup || permissions.managesNehemia || permissions.plannableMinistryIds.length > 0
     const keepsOwnAdministration = isOwnUser && permissions.managesNehemia
     const cannotBeGranted = (isGranted: boolean) => lacksEmailAddress && !isGranted
+    const currentEmailAddress = person.emailAddresses[0]
+    const hasOutdatedSignInEmail = currentEmailAddress !== undefined && currentEmailAddress.toLowerCase() !== user?.email.toLowerCase()
 
     const changeStatus = (current: UserModel, status: UserModel['status']) =>
         run(
             () => changeUserStatusAction(current, status),
             (changed) => {
                 setNotice(undefined)
-                setPermissions((previous) => ({ ...previous, user: changed }))
+                if (changed.status === 'ARCHIVED') {
+                    const archived = { ...permissions, managesNehemia: false, plannableMinistryIds: [], isAdminBySetup: false, user: changed }
+                    setPermissions(archived)
+                    setSelection(selectionOf(archived))
+                } else {
+                    setPermissions((previous) => ({ ...previous, user: changed }))
+                }
             }
         )
 
@@ -80,7 +88,7 @@ export function Zugangsabschnitt({
 
     const archiveDescription = (
         <>
-            Alle Zugänge werden widerrufen.
+            Alle Zugänge werden widerrufen und alle Berechtigungen entzogen.
             {person.roles.length > 0 && (
                 <>
                     {' '}
@@ -169,11 +177,14 @@ export function Zugangsabschnitt({
                 ))}
             </fieldset>
             {lacksEmailAddress && <p className="text-sm text-muted-foreground">Trage zuerst eine E-Mail-Adresse ein, um Berechtigungen zu vergeben.</p>}
-            {hasPermission && !hasBoundAccount && (
-                <p className="text-sm text-muted-foreground">Für die Anmeldung braucht {fullName(person)} ein Konto mit derselben E-Mail-Adresse in Keycloak.</p>
+            {hasPermission && !hasBoundAccount && user && (
+                <p className="text-sm text-muted-foreground">
+                    Für die Anmeldung braucht {fullName(person)} ein Konto mit der E-Mail-Adresse {user.email} in Keycloak.
+                    {hasOutdatedSignInEmail && ` Die Person hat inzwischen die Adresse ${currentEmailAddress}. Erneutes Speichern übernimmt sie, sofern sie frei ist.`}
+                </p>
             )}
             <Button variant="outline" onClick={save} disabled={isPending || (lacksEmailAddress && !hasPermission)}>
-                Speichern
+                Berechtigungen speichern
             </Button>
             <Rueckfrage
                 open={asksToGrantAdministration}

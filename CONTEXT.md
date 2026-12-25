@@ -37,7 +37,7 @@ Ein Nutzer, dessen Zugänge vorübergehend nicht wirken, z. B. weil sein Konto g
 _Im Code_: `UserStatus.LOCKED`
 
 **Archiviert**:
-Ein Nutzer, der endgültig keinen Zugriff mehr haben soll, z. B. nach einem Wegzug. Alle Zugänge werden widerrufen. Der Admin kann ihn zurückholen, er braucht dann neue Zugänge. Die Person bleibt erhalten und wird dadurch weder pausiert noch verliert sie Rollen.
+Ein Nutzer, der endgültig keinen Zugriff mehr haben soll, z. B. nach einem Wegzug. Alle Zugänge werden widerrufen und alle Berechtigungen entzogen. Der Admin kann ihn zurückholen, er braucht dann neue Zugänge und Berechtigungen. Die Person bleibt erhalten und wird dadurch weder pausiert noch verliert sie Rollen.
 _Im Code_: `UserStatus.ARCHIVED`
 _Avoid_: gelöscht, deaktiviert
 
@@ -160,7 +160,7 @@ _Avoid_: Asset
 
 - Ein **Nutzer** gehört zu genau einer **Person**, eine **Person** hat höchstens einen **Nutzer**.
 - Ein **Nutzer** hat beliebig viele **Zugänge** und **Berechtigungen**. Ein neuer persönlicher Link für dieselbe Person ist ein neuer Zugang, kein neuer Nutzer.
-- Ein **Nutzer** entsteht, wenn für seine Person der erste persönliche Link erzeugt oder ein Kontozugang angelegt wird.
+- Ein **Nutzer** entsteht, wenn für seine Person der erste persönliche Link erzeugt, die erste Berechtigung vergeben oder ein Kontozugang angelegt wird.
 - Status des **Nutzers** (Zugang) und Pause der **Person** (Mitarbeit) sind unabhängig: Sperren oder Archivieren ändert nichts an Rollen und Pause, Pausieren nichts am Zugang. Ein gesperrter oder archivierter Mitarbeiter wird weiter abgefragt, ist aber nur von Hand erreichbar.
 - Ein **persönlicher Link** kann beliebig viele **Geräte binden**. Ein neuer Link macht den alten ungültig, die gebundenen Geräte bleiben, außer der Planer meldet sie dabei mit ab.
 - Einen **Kontozugang** hat nur, wer mindestens eine **Berechtigung** hat. Persönlicher Link und gebundenes Gerät geben nie Berechtigungen, auch wenn der Nutzer welche hat.

@@ -94,13 +94,13 @@ class PersonPermissionRepository(
 
     private fun permissionsOf(person: PersonModel, requestingUserId: Uuid): PersonPermissionsModel {
         val user = userRepository.findByPersonId(person.id)
-        val signInEmail = if (user?.keycloakId != null) user.email else person.firstEmailAddress()
+        val boundEmail = user?.takeIf { it.keycloakId != null }?.email
         return PersonPermissionsModel(
             managesNehemia = user != null && administrationPermissionRepository.isGrantedTo(user.id),
             plannableMinistryIds = user?.let { planningPermissionRepository.findPlannableMinistryIds(it.id) }
                 .orEmpty()
                 .toList(),
-            isAdminBySetup = signInEmail != null && setupAdmin.hasEmail(signInEmail),
+            isAdminBySetup = boundEmail != null && setupAdmin.hasEmail(boundEmail),
             isOwnUser = user?.id == requestingUserId,
             user = user,
         )
