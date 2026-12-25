@@ -52,10 +52,10 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
             <h1 className="font-heading text-2xl">{fullName(person)}</h1>
             <Personenformular person={person} ministries={ministriesOutcome.data} />
             <Pausenabschnitt person={person} />
-            <Linkabschnitt personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />
-            <Geraeteabschnitt personId={person.id} initialDevices={devicesOutcome.data} />
+            <Linkabschnitt key={linkOutcome.ok ? 'link' : 'ohne-link'} personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />
+            <Geraeteabschnitt key={devicesOutcome.data.map((device) => device.id).join()} personId={person.id} initialDevices={devicesOutcome.data} />
             {permissionsOutcome.data && (
-                <Zugangsabschnitt person={person} ministries={ministriesOutcome.data.map(({ ministry }) => ministry)} initialPermissions={permissionsOutcome.data} />
+                <Zugangsabschnitt key={permissionsOutcome.data.user?.id ?? 'ohne-nutzer'} person={person} ministries={ministriesOutcome.data.map(({ ministry }) => ministry)} initialPermissions={permissionsOutcome.data} />
             )}
         </div>
     )

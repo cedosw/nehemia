@@ -172,7 +172,7 @@ export function Zugangsabschnitt({
             {hasPermission && !hasBoundAccount && (
                 <p className="text-sm text-muted-foreground">Für die Anmeldung braucht {fullName(person)} ein Konto mit derselben E-Mail-Adresse in Keycloak.</p>
             )}
-            <Button onClick={save} disabled={isPending || (lacksEmailAddress && !hasPermission)}>
+            <Button variant="outline" onClick={save} disabled={isPending || (lacksEmailAddress && !hasPermission)}>
                 Speichern
             </Button>
             <Rueckfrage
