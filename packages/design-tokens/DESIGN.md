@@ -49,6 +49,9 @@ Bedienung), steht in `apps/web/DESIGN.md` bzw. `apps/mobile/DESIGN.md`.
 | `schlussstein` | `#9C4A32` | `#D07A5C` | Schlussstein in Logo und Mauer |
 | `mauer` / `tor` | `#FFFFFF` | `#365860` / `#5C8891` | Steine der Stadtmauer und des Tors darin |
 
+Von diesen abgeleitet sind `accent-foreground` (`primary`), `chart-1` bis `chart-5` (`primary`, `linde-foreground`,
+`schlussstein`, `muted-foreground`, `input`) und `sidebar-*` (die gleichnamigen Tokens ohne Präfix, die Fläche aus `card`).
+
 ### Fachliche Farben
 
 | Token | Hell (Fläche / Text) | Dunkel (Fläche / Text) | Verwendung |
