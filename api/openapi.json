@@ -5245,6 +5245,7 @@
                             "KONTOZUGANG_FEHLT",
                             "KONTOZUGANG_ANDERWEITIG_VERGEBEN",
                             "KONTOZUGANG_ABGELEHNT",
+                            "KONTOZUGANG_DEAKTIVIERT",
                             "EIGENES_PASSWORT_NICHT_ERSETZBAR",
                             "ANMELDEDIENST_NICHT_ERREICHBAR",
                             "INTERNER_FEHLER"

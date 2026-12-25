@@ -43,7 +43,10 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `AccountAccessService`). Die API meldet sich mit dem Client `nehemia-api` bei Keycloak an (`KeycloakClient`,
   `fegsb.keycloakAdmin`, Realm aus dem Issuer, intern unter `NEHEMIA_KEYCLOAK_URL`). Aufrufe an Keycloak laufen außerhalb
   von Transaktionen, `users.keycloak_id` wird erst als letzter Schritt gesetzt, damit ein erneuter Aufruf abgebrochene
-  Versuche heilt. Passwörter werden nie gespeichert und weder Anfragen noch Antworten von Keycloak geloggt. Keycloak nicht
+  Versuche heilt. Gibt es das gebundene
+  Konto in Keycloak nachweislich nicht mehr (404), ersetzt `account-access` die Bindung. Deaktivierte Konten werden
+  weder übernommen noch bekommen sie ein Passwort (409 `KONTOZUGANG_DEAKTIVIERT`). Einrichten und Ersetzen laufen
+  nacheinander (`AccountAccessLock`), wer zu lange wartet, bekommt 503. Passwörter werden nie gespeichert und weder Anfragen noch Antworten von Keycloak geloggt. Keycloak nicht
   erreichbar, zu langsam oder Zugang abgelehnt: 503 `ANMELDEDIENST_NICHT_ERREICHBAR`. Integrationstests nutzen
   `TestKeycloakServer`, die echten Rechte prüft `betrieb/ci/stack-pruefen.sh`.
 - Persönlicher Link: Ein Controller mit `override val authentication = LINK_AUTHENTICATION` (`MeController`, Pfad
@@ -73,7 +76,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `INTERNER_FEHLER` und die Fachcodes `BEREICH_HAT_ROLLEN`,
   `BEREICH_EXISTIERT_BEREITS`, `ROLLE_IN_VERWENDUNG`, `ROLLE_EXISTIERT_BEREITS`, `DIENSTEINTEILUNG_EXISTIERT_BEREITS`, `ABFRAGE_ABGESCHLOSSEN`, `EMAIL_ADRESSE_FEHLT`, `EMAIL_ADRESSE_VERGEBEN`,
   `EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR`, `KONTOZUGANG_NICHT_MOEGLICH`, `KONTOZUGANG_VORHANDEN`, `KONTOZUGANG_FEHLT`,
-  `KONTOZUGANG_ANDERWEITIG_VERGEBEN`, `KONTOZUGANG_ABGELEHNT`, `EIGENES_PASSWORT_NICHT_ERSETZBAR`, alle 409, dazu
+  `KONTOZUGANG_ANDERWEITIG_VERGEBEN`, `KONTOZUGANG_ABGELEHNT`, `KONTOZUGANG_DEAKTIVIERT`, `EIGENES_PASSWORT_NICHT_ERSETZBAR`, alle 409, dazu
   `ANMELDEDIENST_NICHT_ERREICHBAR`, 503). Fachliche Fehler werfen
   Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,
   `InvalidRequestException` 400, `ConflictException` 409), `core/configureExceptionHandling.kt` bildet sie zentral auf
@@ -135,7 +138,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Pausiert | `person` | `PersonPause…` (`persons.is_paused`, `persons.paused_until`, `/persons/{id}/pause`) |
 | Rollen einer Person | `person` | `PersonRole…` (`person_roles`) |
 | Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“), `AdministrationPermission…` (`administration_permissions`, „Nehemia verwalten“), `PersonPermission…` (`/persons/{personId}/permissions`), `SetupAdmin` |
-| Kontozugang (Konto in Keycloak) | `user` | `AccountAccess…` (Controller, Service, Repository, `AccountAccessPasswordModel`, `PersonAccountAccess`), `Keycloak…`, `TemporaryPasswordGenerator` |
+| Kontozugang (Konto in Keycloak) | `user` | `AccountAccess…` (Controller, Service, Repository, Lock, `AccountAccessPasswordModel`, `PersonAccountAccess`), `Keycloak…`, `TemporaryPasswordGenerator` |
 | Angemeldeter Nutzer für die Oberfläche (darf Nutzer verwalten) | `user` | `CurrentUser…` (`GET /users/current`, auch ohne Berechtigung 200, `Controller.requireAnyPermission = false`) |
 | Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model, Cipher, Token), `Me…` (Endpunkte unter `/me`) |
 | Gebundenes Gerät | `user` | `BoundDevice…` (`bound_devices`), `DeviceToken`, `MeDevice…` (unter `/me/devices`), `PersonDevice…` (Planer) |

@@ -24,12 +24,15 @@ class AccountAccessRepository {
 
     fun hasPermissionStored(userId: Uuid): Boolean = transaction { hasStoredPermission(userId) }
 
-    fun bind(userId: Uuid, accountId: Uuid) {
+    fun bind(userId: Uuid, accountId: Uuid, replacedAccountId: Uuid?) {
         try {
             transaction {
+                val isStillUnchanged = replacedAccountId
+                    ?.let { UserTable.keycloakId eq it }
+                    ?: UserTable.keycloakId.isNull()
                 val boundRows = UserTable.update(
                     where = {
-                        (UserTable.id eq userId) and UserTable.keycloakId.isNull() and
+                        (UserTable.id eq userId) and isStillUnchanged and
                             (UserTable.status inList UserStatus.entries.filterNot { it.isBlocked })
                     },
                 ) { it[keycloakId] = accountId }

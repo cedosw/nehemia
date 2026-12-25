@@ -43,10 +43,11 @@ export function Zugangsabschnitt({
     const [asksToGrantAdministration, setAsksToGrantAdministration] = useState(false)
     const [notice, setNotice] = useState<string>()
     const [credentials, setCredentials] = useState<AccountAccessPasswordModel>()
+    const [accountState, setAccountState] = useState<'setUp' | 'missing'>()
     const { errorMessage, isPending, run } = useAction()
 
     const { user, isAdminBySetup, isOwnUser } = permissions
-    const hasBoundAccount = Boolean(user?.keycloakId) || credentials !== undefined
+    const hasBoundAccount = accountState === 'setUp' || (accountState !== 'missing' && Boolean(user?.keycloakId))
     const lacksEmailAddress = !hasBoundAccount && person.emailAddresses.length === 0
     const hasPermission = isAdminBySetup || permissions.managesNehemia || permissions.plannableMinistryIds.length > 0
     const keepsOwnAdministration = isOwnUser && permissions.managesNehemia
@@ -56,12 +57,20 @@ export function Zugangsabschnitt({
     const currentEmailAddress = person.emailAddresses.find((emailAddress) => emailAddress.trim() !== '')
     const hasOutdatedSignInEmail = currentEmailAddress !== undefined && currentEmailAddress.toLowerCase() !== user?.email.toLowerCase()
 
+    const showCredentials = (created: AccountAccessPasswordModel | undefined) => {
+        setCredentials(created)
+        if (created) {
+            setAccountState('setUp')
+        }
+    }
+
     const changeStatus = (current: UserModel, status: UserModel['status']) =>
         run(
             () => changeUserStatusAction(current, status),
             (changed) => {
                 setNotice(undefined)
                 setCredentials(undefined)
+                setAccountState(undefined)
                 if (changed.status === 'ARCHIVED') {
                     const withoutPermissions = { managesNehemia: false, plannableMinistryIds: [] }
                     setPermissions((previous) => ({ ...previous, ...withoutPermissions, isAdminBySetup: false, user: changed }))
@@ -204,7 +213,8 @@ export function Zugangsabschnitt({
                     personId={person.id}
                     name={fullName(person)}
                     credentials={credentials}
-                    onCredentials={setCredentials}
+                    onCredentials={showCredentials}
+                    onAccountMissing={() => setAccountState('missing')}
                     offersSetup={maySignIn && !hasBoundAccount}
                     offersNewPassword={maySignIn && hasBoundAccount && !isOwnUser}
                     hasUnsavedPermissions={!isSameSelection(selection, selectionOf(permissions))}

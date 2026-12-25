@@ -44,6 +44,7 @@ import de.fegsb.person.PersonRoleRepository
 import de.fegsb.song.SongController
 import de.fegsb.song.SongRepository
 import de.fegsb.user.AccountAccessController
+import de.fegsb.user.AccountAccessLock
 import de.fegsb.user.AccountAccessRepository
 import de.fegsb.user.AccountAccessService
 import de.fegsb.user.AdministrationPermissionRepository
@@ -71,7 +72,6 @@ import io.ktor.server.config.*
 import kotlinx.coroutines.cancel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
-import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import org.koin.ktor.plugin.Koin
@@ -165,8 +165,9 @@ val appModule = module {
         )
     }
     singleOf(::AccountAccessRepository)
+    single { AccountAccessLock(keycloakClient = get()) }
     singleOf(::AccountAccessService)
-    single { AccountAccessController(accountAccessService = get()) } bind Controller::class
+    singleOf(::AccountAccessController) { bind<Controller>() }
     single { SetupAdmin(get<ApplicationConfig>().propertyOrNull("auth.adminEmail")?.getString()) }
     single { PersonalLinkCipher(get<ApplicationConfig>().propertyOrNull("link.key")?.getString()) }
     single {
