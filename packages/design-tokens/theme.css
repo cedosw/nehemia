@@ -52,7 +52,7 @@
     --warnung: light-dark(#fcefd8, #45341a);
     --warnung-foreground: light-dark(#8a5100, #f2c682);
 
-    /* rounded-lg 13px (Eingabefelder), rounded-xl 18px (Karten). In px, weil ein rem in der App kleiner ist als im Web. */
+    /* In px, weil ein rem in der App kleiner ist als im Web. */
     --radius: 13px;
 }
 

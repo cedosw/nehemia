@@ -71,6 +71,7 @@ const pairs = textOnSurface.flatMap(([surface, texts]) => texts.map((text) => ({
 const translucentSurfaces: [surface: string, opacity: number, text: string, backdrops: string[]][] = [
     ['destructive', 0.1, 'destructive', ['background', 'card', 'popover']],
     ['destructive', 0.2, 'destructive', ['background', 'card', 'popover']],
+    ['destructive', 0.9, 'primary-foreground', ['background', 'card', 'popover']],
     ['primary', 0.9, 'primary-foreground', ['background', 'card', 'popover', 'saarwasser']],
 ]
 

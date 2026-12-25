@@ -3,7 +3,6 @@
 @import "shadcn/tailwind.css";
 @import "@repo/design-tokens/theme.css";
 
-/* Ohne data-theme am html-Element gilt die Geräteeinstellung, mit "light" oder "dark" diese Wahl */
 @custom-variant dark {
     &:where([data-theme="dark"], [data-theme="dark"] *) {
         @slot;
