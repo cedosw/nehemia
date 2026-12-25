@@ -15,6 +15,7 @@ import de.fegsb.person.PersonTable
 import de.fegsb.song.SongAssetTable
 import de.fegsb.song.SongTable
 import de.fegsb.song.omr.OmrJobTable
+import de.fegsb.user.AdministrationPermissionTable
 import de.fegsb.user.PersonalLinkTable
 import de.fegsb.user.PlanningPermissionTable
 import de.fegsb.user.UserTable
@@ -53,6 +54,7 @@ fun main(args: Array<String>) {
 
         val statements = MigrationUtils.statementsRequiredForDatabaseMigration(
             AddressTable,
+            AdministrationPermissionTable,
             MinistryTable,
             AvailabilityRequestCommentTable,
             AvailabilityRequestEventTable,

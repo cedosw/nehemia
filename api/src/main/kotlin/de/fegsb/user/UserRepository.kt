@@ -52,10 +52,10 @@ class UserRepository(private val personRepository: PersonRepository) {
         findById(insertedId.value) ?: error("User not found after insert.")
     }
 
-    fun signInWithAccount(identity: TokenIdentity, isAdmin: Boolean): UserModel? {
+    fun signInWithAccount(identity: TokenIdentity, isAdminBySetup: Boolean): UserModel? {
         fun signInInTransaction(): UserModel? = transaction {
             val signedInUser = findByKeycloakId(identity.accountId)
-                ?: bindOrRegisterAccount(identity, isAdmin)
+                ?: bindOrRegisterAccount(identity, isAdminBySetup)
 
             signedInUser?.let { user ->
                 if (user.status == UserStatus.INVITED) {
@@ -98,7 +98,7 @@ class UserRepository(private val personRepository: PersonRepository) {
         .map { it.toUser() }
         .firstOrNull()
 
-    private fun bindOrRegisterAccount(identity: TokenIdentity, isAdmin: Boolean): UserModel? {
+    private fun bindOrRegisterAccount(identity: TokenIdentity, isAdminBySetup: Boolean): UserModel? {
         val unboundUsers = if (identity.isEmailVerified) {
             UserTable.selectAll()
                 .where { (UserTable.email.lowerCase() eq identity.email.lowercase()) and UserTable.keycloakId.isNull() }
@@ -109,7 +109,7 @@ class UserRepository(private val personRepository: PersonRepository) {
         val existingUser = unboundUsers.singleOrNull()
         return when {
             // Eine gleichzeitige Anfrage kann den Nutzer seit der Abfrage in findByKeycloakId gebunden haben.
-            existingUser == null && !isAdmin -> findByKeycloakId(identity.accountId)
+            existingUser == null && !isAdminBySetup -> findByKeycloakId(identity.accountId)
 
             existingUser == null -> {
                 val person = personRepository.create(identity.toPersonRequest())
@@ -124,7 +124,7 @@ class UserRepository(private val personRepository: PersonRepository) {
 
             existingUser.status.isBlocked -> existingUser
 
-            isAdmin || hasPlanningPermission(existingUser.id) -> {
+            isAdminBySetup || hasStoredPermission(existingUser.id) -> {
                 val boundRows = UserTable.update(
                     where = { (UserTable.id eq existingUser.id) and UserTable.keycloakId.isNull() },
                 ) { it[keycloakId] = identity.accountId }
@@ -173,6 +173,6 @@ private fun TokenIdentity.toPersonRequest() = PersonRequest(
     emailAddresses = listOf(email),
 )
 
-private fun hasPlanningPermission(userId: Uuid): Boolean = PlanningPermissionTable.selectAll()
-    .where { PlanningPermissionTable.userId eq userId }
-    .any()
+private fun hasStoredPermission(userId: Uuid): Boolean =
+    !PlanningPermissionTable.selectAll().where { PlanningPermissionTable.userId eq userId }.empty() ||
+        !AdministrationPermissionTable.selectAll().where { AdministrationPermissionTable.userId eq userId }.empty()

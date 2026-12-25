@@ -598,6 +598,187 @@
                 ]
             }
         },
+        "/api/v1/persons/{personId}/permissions": {
+            "put": {
+                "operationId": "replacePersonPermissions",
+                "parameters": [
+                    {
+                        "name": "personId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PersonPermissionsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PersonPermissionsModel"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
+            },
+            "get": {
+                "operationId": "getPersonPermissions",
+                "parameters": [
+                    {
+                        "name": "personId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PersonPermissionsModel"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
+            }
+        },
         "/api/v1/persons/{personId}/devices": {
             "get": {
                 "operationId": "listPersonDevices",
@@ -4852,6 +5033,9 @@
                             "ROLLE_EXISTIERT_BEREITS",
                             "DIENSTEINTEILUNG_EXISTIERT_BEREITS",
                             "ABFRAGE_ABGESCHLOSSEN",
+                            "EMAIL_ADRESSE_FEHLT",
+                            "EMAIL_ADRESSE_VERGEBEN",
+                            "EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR",
                             "INTERNER_FEHLER"
                         ]
                     }
@@ -5149,6 +5333,103 @@
                             "string",
                             "null"
                         ]
+                    }
+                }
+            },
+            "PersonPermissionsModel": {
+                "type": "object",
+                "title": "de.fegsb.user.PersonPermissionsModel",
+                "required": [
+                    "managesNehemia",
+                    "plannableMinistryIds",
+                    "isAdminBySetup",
+                    "isOwnUser"
+                ],
+                "properties": {
+                    "managesNehemia": {
+                        "type": "boolean"
+                    },
+                    "plannableMinistryIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "isAdminBySetup": {
+                        "type": "boolean"
+                    },
+                    "isOwnUser": {
+                        "type": "boolean"
+                    },
+                    "user": {
+                        "oneOf": [
+                            {
+                                "type": "object",
+                                "title": "de.fegsb.user.UserModel",
+                                "required": [
+                                    "id",
+                                    "personId",
+                                    "email",
+                                    "status",
+                                    "createdAt",
+                                    "updatedAt"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string"
+                                    },
+                                    "keycloakId": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "personId": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "INVITED",
+                                            "ACTIVE",
+                                            "LOCKED",
+                                            "ARCHIVED"
+                                        ]
+                                    },
+                                    "createdAt": {
+                                        "type": "string"
+                                    },
+                                    "updatedAt": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                }
+            },
+            "PersonPermissionsRequest": {
+                "type": "object",
+                "title": "de.fegsb.user.PersonPermissionsRequest",
+                "required": [
+                    "managesNehemia",
+                    "plannableMinistryIds"
+                ],
+                "properties": {
+                    "managesNehemia": {
+                        "type": "boolean"
+                    },
+                    "plannableMinistryIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 }
             },
