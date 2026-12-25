@@ -54,17 +54,17 @@ export function Abfrageliste({ requests, ministries }: { requests: RequestWithPr
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-3">
-                <h1 className="font-heading text-2xl">Verfügbarkeitsabfragen</h1>
+                <h1 className="text-2xl">Verfügbarkeitsabfragen</h1>
                 <Button className="ml-auto" nativeButton={false} render={<Link href="/abfragen/neu" />}>
                     Abfrage starten
                 </Button>
             </div>
             <section className="space-y-2">
-                <h2 className="font-heading text-xl">Laufend</h2>
+                <h2 className="text-xl">Laufend</h2>
                 {running.length === 0 ? <p className="text-muted-foreground">Keine laufenden Abfragen.</p> : <RequestList label="Laufende Abfragen" entries={running} ministries={ministries} />}
             </section>
             <section className="space-y-2">
-                <h2 className="font-heading text-xl">Abgeschlossen</h2>
+                <h2 className="text-xl">Abgeschlossen</h2>
                 {closed.length === 0 ? <p className="text-muted-foreground">Keine abgeschlossenen Abfragen.</p> : <RequestList label="Abgeschlossene Abfragen" entries={closed} ministries={ministries} />}
             </section>
         </div>

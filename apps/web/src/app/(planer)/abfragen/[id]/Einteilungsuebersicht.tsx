@@ -107,7 +107,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
     return (
         <div className="space-y-4" aria-busy={isPending}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <h1 className="font-heading text-2xl">{planning.request.title}</h1>
+                <h1 className="text-2xl">{planning.request.title}</h1>
                 <span className="text-sm">
                     {completeCount(planning)} von {personsAsked(planning).length} vollständig
                 </span>

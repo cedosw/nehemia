@@ -19,7 +19,7 @@ export default async function NeueAbfragePage() {
     }
     return (
         <div className="space-y-4">
-            <h1 className="font-heading text-2xl">Neue Verfügbarkeitsabfrage</h1>
+            <h1 className="text-2xl">Neue Verfügbarkeitsabfrage</h1>
             <Abfrageformular ministries={ministries.data} events={events.data} persons={persons.data} today={todayInBerlin()} />
         </div>
     )

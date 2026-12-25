@@ -37,6 +37,6 @@ describe('Dunkles Theme in der App', () => {
     })
 
     it('folgt auch bei Tokens, die auf andere Tokens verweisen', () => {
-        expect(declarations('text-card-foreground', true)).toContainEqual({ values: [{ color: '#f0ede6' }], media: [darkMode] })
+        expect(declarations('text-card-foreground', true)).toContainEqual({ values: [{ color: tokenColor('foreground').dark }], media: [darkMode] })
     })
 })

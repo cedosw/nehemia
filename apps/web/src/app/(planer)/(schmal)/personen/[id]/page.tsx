@@ -52,7 +52,7 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
     const devicesStateKey = devicesOutcome.data.map((device) => device.id).join()
     return (
         <div className="space-y-8">
-            <h1 className="font-heading text-2xl">{fullName(person)}</h1>
+            <h1 className="text-2xl">{fullName(person)}</h1>
             <Personenformular person={person} ministries={ministriesOutcome.data} />
             <Pausenabschnitt person={person} />
             <Linkabschnitt key={linkStateKey} personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />

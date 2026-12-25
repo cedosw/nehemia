@@ -47,7 +47,7 @@ export function Personenliste({ persons, linkStatuses, channels }: { persons: Pe
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
-                <h1 className="font-heading text-2xl">Personen</h1>
+                <h1 className="text-2xl">Personen</h1>
                 <Button className="ml-auto" nativeButton={false} render={<Link href="/personen/neu" />}>
                     Person anlegen
                 </Button>
