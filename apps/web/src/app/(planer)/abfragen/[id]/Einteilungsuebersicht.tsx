@@ -48,6 +48,8 @@ import {
     type Planning,
 } from './planungsansicht'
 import type { ActionResult } from '@/api/actionResult'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { Seitenkopf } from '@/components/Seitenkopf'
 
 type Props = {
     initialPlanning: Planning
@@ -105,210 +107,219 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
         })
 
     return (
-        <div className="space-y-4" aria-busy={isPending}>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <h1 className="text-2xl">{planning.request.title}</h1>
-                <span className="text-sm">
-                    {completeCount(planning)} von {personsAsked(planning).length} vollständig
-                </span>
-                <span className="text-sm text-muted-foreground">
-                    Frist {formatDateWithWeekday(planning.request.deadline)}, {formatTime(planning.request.deadline)}
-                </span>
-                <label className="flex items-center gap-2 text-sm">
+        <>
+            <Seitenkopf
+                title={planning.request.title}
+                backLink={{ href: '/abfragen', label: 'Abfragen' }}
+                subtitle={
+                    <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+                        <strong className="font-semibold">
+                            {completeCount(planning)} von {personsAsked(planning).length} vollständig
+                        </strong>
+                        <span>
+                            Frist {formatDateWithWeekday(planning.request.deadline)}, {formatTime(planning.request.deadline)}
+                        </span>
+                    </p>
+                }
+                actions={
+                    !isClosed && (
+                        <>
+                            <Button type="button" variant="outline" disabled={isPending || openCount === 0} onClick={remind}>
+                                Jetzt erinnern ({openCount} offen)
+                            </Button>
+                            <AlertDialog>
+                                <AlertDialogTrigger render={<Button type="button" disabled={isPending} />}>Abfrage abschließen</AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Abfrage abschließen?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Die Verfügbarkeiten werden eingefroren und die Abfrage verschwindet bei den Mitarbeitern. Diensteinteilungen bleiben änderbar.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+                                        <AlertDialogAction disabled={isPending} onClick={() => apply(() => closeRequestAction(planning.request.id))}>
+                                            Abfrage abschließen
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        </>
+                    )
+                }
+            />
+            <Seiteninhalt className="space-y-4" aria-busy={isPending}>
+                <label className="flex min-h-11 items-center gap-2 text-sm">
                     <Checkbox checked={onlyMissing} onCheckedChange={(isChecked) => setOnlyMissing(isChecked === true)} aria-label="nur Mitarbeiter mit fehlenden Antworten" />
                     <span>nur Mitarbeiter mit fehlenden Antworten</span>
                 </label>
-                {!isClosed && (
-                    <div className="ml-auto flex flex-wrap gap-2">
-                        <Button type="button" variant="outline" disabled={isPending || openCount === 0} onClick={remind}>
-                            Jetzt erinnern ({openCount} offen)
-                        </Button>
-                        <AlertDialog>
-                            <AlertDialogTrigger render={<Button type="button" disabled={isPending} />}>Abfrage abschließen</AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>Abfrage abschließen?</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        Die Verfügbarkeiten werden eingefroren und die Abfrage verschwindet bei den Mitarbeitern. Diensteinteilungen bleiben änderbar.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                                    <AlertDialogAction disabled={isPending} onClick={() => apply(() => closeRequestAction(planning.request.id))}>
-                                        Abfrage abschließen
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                    </div>
+                {errorMessage && (
+                    <Alert variant="destructive">
+                        <AlertDescription>{errorMessage}</AlertDescription>
+                    </Alert>
                 )}
-            </div>
-            {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
-            )}
-            {reminderResult && !isClosed && (
-                <Alert>
-                    <AlertDescription>{reminderResult}</AlertDescription>
-                </Alert>
-            )}
-            {isClosed && (
-                <Alert>
-                    <AlertDescription>
-                        Abgeschlossen. Verfügbarkeiten sind eingefroren, Diensteinteilungen bleiben änderbar. Spätere Absagen laufen über Worshiptools.
-                    </AlertDescription>
-                </Alert>
-            )}
-            {focusedEvent && (
-                <Fokusleiste
-                    planning={planning}
-                    event={focusedEvent}
-                    roles={roles}
-                    ownRoleIdsByPerson={ownRoleIdsByPerson}
-                    disabled={isPending}
-                    onClose={() => setFocusedEventId(undefined)}
-                    onToggle={(personId, role, isAssigned) => toggleAssignment(focusedEvent.id, personId, role, isAssigned)}
-                />
-            )}
-            <div className="relative scroll-pl-36 overflow-x-auto rounded-lg border border-border bg-card md:scroll-pl-56">
-                <table className="w-full border-collapse text-sm wrap-normal">
-                    <thead>
-                        <tr className="border-b border-border text-left align-bottom">
-                            <th className={`${stickyColumn} min-w-36 p-2 font-medium md:min-w-56`}>Mitarbeiter</th>
-                            {events.map((event) => {
-                                const missingRoleIds = unfilledMandatoryRoleIds(planning, event.id)
+                {reminderResult && !isClosed && (
+                    <Alert>
+                        <AlertDescription>{reminderResult}</AlertDescription>
+                    </Alert>
+                )}
+                {isClosed && (
+                    <Alert>
+                        <AlertDescription>
+                            Abgeschlossen. Verfügbarkeiten sind eingefroren, Diensteinteilungen bleiben änderbar. Spätere Absagen laufen über Worshiptools.
+                        </AlertDescription>
+                    </Alert>
+                )}
+                {focusedEvent && (
+                    <Fokusleiste
+                        planning={planning}
+                        event={focusedEvent}
+                        roles={roles}
+                        ownRoleIdsByPerson={ownRoleIdsByPerson}
+                        disabled={isPending}
+                        onClose={() => setFocusedEventId(undefined)}
+                        onToggle={(personId, role, isAssigned) => toggleAssignment(focusedEvent.id, personId, role, isAssigned)}
+                    />
+                )}
+                <div className="relative scroll-pl-36 overflow-x-auto rounded-lg border border-border bg-card md:scroll-pl-56">
+                    <table className="w-full border-collapse text-sm wrap-normal">
+                        <thead>
+                            <tr className="border-b border-border text-left align-bottom">
+                                <th className={`${stickyColumn} min-w-36 p-2 font-medium md:min-w-56`}>Mitarbeiter</th>
+                                {events.map((event) => {
+                                    const missingRoleIds = unfilledMandatoryRoleIds(planning, event.id)
+                                    return (
+                                        <th key={event.id} className="w-36 min-w-36 p-1 font-normal">
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                className="h-auto w-full flex-col items-start gap-0.5 rounded-lg px-2.5 py-1 text-left whitespace-normal"
+                                                onClick={() => setFocusedEventId(event.id)}
+                                            >
+                                                <span className="font-medium">{formatDateWithWeekday(event.startTime)}</span>
+                                                <span className="max-w-full text-xs text-muted-foreground wrap-anywhere">{eventTitle(event)}</span>
+                                                {missingRoleIds.length > 0 ? (
+                                                    <span className="text-xs font-medium text-destructive">
+                                                        ohne {missingRoleIds.map((roleId) => roleNames.get(roleId)).join(', ')}
+                                                    </span>
+                                                ) : (
+                                                    <span className="flex items-center gap-1 text-xs font-medium text-verfuegbar-ja-foreground">
+                                                        <Check className="size-3" aria-hidden="true" />
+                                                        besetzt
+                                                    </span>
+                                                )}
+                                            </Button>
+                                        </th>
+                                    )
+                                })}
+                                <th className="p-2 text-right font-medium">Einsätze</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {persons.map((person) => {
+                                const channel = channelSigns[person.channel]
+                                const pause = pauseText(person)
                                 return (
-                                    <th key={event.id} className="w-36 min-w-36 p-1 font-normal">
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            className="h-auto w-full flex-col items-start gap-0.5 rounded-lg px-2.5 py-1 text-left whitespace-normal"
-                                            onClick={() => setFocusedEventId(event.id)}
-                                        >
-                                            <span className="font-medium">{formatDateWithWeekday(event.startTime)}</span>
-                                            <span className="max-w-full text-xs text-muted-foreground wrap-anywhere">{eventTitle(event)}</span>
-                                            {missingRoleIds.length > 0 ? (
-                                                <span className="text-xs font-medium text-destructive">
-                                                    ohne {missingRoleIds.map((roleId) => roleNames.get(roleId)).join(', ')}
-                                                </span>
-                                            ) : (
-                                                <span className="flex items-center gap-1 text-xs font-medium text-verfuegbar-ja-foreground">
-                                                    <Check className="size-3" aria-hidden="true" />
-                                                    besetzt
-                                                </span>
-                                            )}
-                                        </Button>
-                                    </th>
+                                    <tr key={person.id} className="border-b border-border last:border-b-0 align-top">
+                                        <th scope="row" className={`${stickyColumn} p-1 text-left font-normal`}>
+                                            <div className="min-h-18 w-36 overflow-hidden max-md:wrap-anywhere md:h-18 md:w-auto">
+                                                <div className="flex items-center gap-2">
+                                                    <span title={channel.explanation} aria-label={channel.explanation}>
+                                                        <channel.Icon className="size-4" aria-hidden="true" />
+                                                    </span>
+                                                    <span className="font-medium">{personName(person)}</span>
+                                                </div>
+                                                <div className="max-w-56 truncate text-xs text-muted-foreground">
+                                                    {[...ownRoleIdsOf(ownRoleIdsByPerson, person.id)]
+                                                        .map((roleId) => roleNames.get(roleId))
+                                                        .filter(Boolean)
+                                                        .join(', ')}
+                                                </div>
+                                                <div className="max-w-56 truncate text-xs text-muted-foreground">
+                                                    {pause ?? responseStatusLabels[person.responseStatus]}
+                                                    {pause && `, ${responseStatusLabels[person.responseStatus]}`}
+                                                </div>
+                                                {person.generalComment && (
+                                                    <div className="flex max-w-56 items-center gap-1 text-xs text-muted-foreground" title={person.generalComment}>
+                                                        <MessageSquare className="size-3 shrink-0" aria-hidden="true" />
+                                                        <span className="truncate">{person.generalComment}</span>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </th>
+                                        {events.map((event) => {
+                                            const assignedRoles = assignedRoleIds(planning, event.id, person.id).flatMap((roleId) => {
+                                                const role = roles.find((candidate) => candidate.id === roleId)
+                                                return role ? [{ role, abbreviation: abbreviations.get(roleId) ?? role.name }] : []
+                                            })
+                                            const ownRoleIds = [...ownRoleIdsOf(ownRoleIdsByPerson, person.id)]
+                                            const soleOwnRole =
+                                                ownRoleIds.length === 1 && assignedRoles.length === 0 ? roles.find((candidate) => candidate.id === ownRoleIds[0]) : undefined
+                                            return (
+                                                <td key={event.id} className="p-1">
+                                                    <Zelle
+                                                        person={person}
+                                                        event={event}
+                                                        answer={answerOf(person, event.id)}
+                                                        hasComment={Boolean(commentOf(person, event.id))}
+                                                        warnings={warningTextsForCell(planning, event.id, person.id, roleNames)}
+                                                        assignedRoles={assignedRoles}
+                                                        directRole={soleOwnRole}
+                                                        disabled={isPending}
+                                                        onOpen={() =>
+                                                            soleOwnRole
+                                                                ? toggleAssignment(event.id, person.id, soleOwnRole, false)
+                                                                : setCellTarget({ eventId: event.id, personId: person.id })
+                                                        }
+                                                        onRemove={(role) => toggleAssignment(event.id, person.id, role, true)}
+                                                    />
+                                                </td>
+                                            )
+                                        })}
+                                        <td className="p-2 text-right">{person.assignmentCount}</td>
+                                    </tr>
                                 )
                             })}
-                            <th className="p-2 text-right font-medium">Einsätze</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {persons.map((person) => {
-                            const channel = channelSigns[person.channel]
-                            const pause = pauseText(person)
-                            return (
-                                <tr key={person.id} className="border-b border-border last:border-b-0 align-top">
-                                    <th scope="row" className={`${stickyColumn} p-1 text-left font-normal`}>
-                                        <div className="min-h-18 w-36 overflow-hidden max-md:wrap-anywhere md:h-18 md:w-auto">
-                                            <div className="flex items-center gap-2">
-                                                <span title={channel.explanation} aria-label={channel.explanation}>
-                                                    <channel.Icon className="size-4" aria-hidden="true" />
-                                                </span>
-                                                <span className="font-medium">{personName(person)}</span>
-                                            </div>
-                                            <div className="max-w-56 truncate text-xs text-muted-foreground">
-                                                {[...ownRoleIdsOf(ownRoleIdsByPerson, person.id)]
-                                                    .map((roleId) => roleNames.get(roleId))
-                                                    .filter(Boolean)
-                                                    .join(', ')}
-                                            </div>
-                                            <div className="max-w-56 truncate text-xs text-muted-foreground">
-                                                {pause ?? responseStatusLabels[person.responseStatus]}
-                                                {pause && `, ${responseStatusLabels[person.responseStatus]}`}
-                                            </div>
-                                            {person.generalComment && (
-                                                <div className="flex max-w-56 items-center gap-1 text-xs text-muted-foreground" title={person.generalComment}>
-                                                    <MessageSquare className="size-3 shrink-0" aria-hidden="true" />
-                                                    <span className="truncate">{person.generalComment}</span>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </th>
-                                    {events.map((event) => {
-                                        const assignedRoles = assignedRoleIds(planning, event.id, person.id).flatMap((roleId) => {
-                                            const role = roles.find((candidate) => candidate.id === roleId)
-                                            return role ? [{ role, abbreviation: abbreviations.get(roleId) ?? role.name }] : []
-                                        })
-                                        const ownRoleIds = [...ownRoleIdsOf(ownRoleIdsByPerson, person.id)]
-                                        const soleOwnRole =
-                                            ownRoleIds.length === 1 && assignedRoles.length === 0 ? roles.find((candidate) => candidate.id === ownRoleIds[0]) : undefined
-                                        return (
-                                            <td key={event.id} className="p-1">
-                                                <Zelle
-                                                    person={person}
-                                                    event={event}
-                                                    answer={answerOf(person, event.id)}
-                                                    hasComment={Boolean(commentOf(person, event.id))}
-                                                    warnings={warningTextsForCell(planning, event.id, person.id, roleNames)}
-                                                    assignedRoles={assignedRoles}
-                                                    directRole={soleOwnRole}
-                                                    disabled={isPending}
-                                                    onOpen={() =>
-                                                        soleOwnRole
-                                                            ? toggleAssignment(event.id, person.id, soleOwnRole, false)
-                                                            : setCellTarget({ eventId: event.id, personId: person.id })
-                                                    }
-                                                    onRemove={(role) => toggleAssignment(event.id, person.id, role, true)}
-                                                />
-                                            </td>
-                                        )
-                                    })}
-                                    <td className="p-2 text-right">{person.assignmentCount}</td>
-                                </tr>
-                            )
-                        })}
-                    </tbody>
-                </table>
-            </div>
-            <Dialog open={Boolean(cellTarget)} onOpenChange={(isOpen) => !isOpen && setCellTarget(undefined)}>
-                <DialogContent>
-                    {targetPerson && targetEvent && (
-                        <>
-                            <DialogHeader className="pr-8">
-                                <DialogTitle>{personName(targetPerson)}</DialogTitle>
-                                <DialogDescription>
-                                    {formatDateWithWeekday(targetEvent.startTime)}, {eventTitle(targetEvent)}: {answerOption(answerOf(targetPerson, targetEvent.id)).label}
-                                </DialogDescription>
-                            </DialogHeader>
-                            {commentOf(targetPerson, targetEvent.id) && (
-                                <p className="flex items-center gap-1 text-sm">
-                                    <MessageSquare className="size-4 shrink-0" aria-hidden="true" />
-                                    {commentOf(targetPerson, targetEvent.id)}
-                                </p>
-                            )}
-                            {warningTextsForCell(planning, targetEvent.id, targetPerson.id, roleNames).map((warning) => (
-                                <p key={warning} className="flex items-center gap-1 text-sm text-warnung-foreground">
-                                    <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
-                                    {warning}
-                                </p>
-                            ))}
-                            <RollenKnoepfe
-                                roles={roles}
-                                ownRoleIds={ownRoleIdsOf(ownRoleIdsByPerson, targetPerson.id)}
-                                assignedRoleIds={assignedRoleIds(planning, targetEvent.id, targetPerson.id)}
-                                disabled={isPending}
-                                onToggle={(role, isAssigned) => {
-                                    toggleAssignment(targetEvent.id, targetPerson.id, role, isAssigned)
-                                    setCellTarget(undefined)
-                                }}
-                            />
-                        </>
-                    )}
-                </DialogContent>
-            </Dialog>
-        </div>
+                        </tbody>
+                    </table>
+                </div>
+                <Dialog open={Boolean(cellTarget)} onOpenChange={(isOpen) => !isOpen && setCellTarget(undefined)}>
+                    <DialogContent>
+                        {targetPerson && targetEvent && (
+                            <>
+                                <DialogHeader className="pr-8">
+                                    <DialogTitle>{personName(targetPerson)}</DialogTitle>
+                                    <DialogDescription>
+                                        {formatDateWithWeekday(targetEvent.startTime)}, {eventTitle(targetEvent)}: {answerOption(answerOf(targetPerson, targetEvent.id)).label}
+                                    </DialogDescription>
+                                </DialogHeader>
+                                {commentOf(targetPerson, targetEvent.id) && (
+                                    <p className="flex items-center gap-1 text-sm">
+                                        <MessageSquare className="size-4 shrink-0" aria-hidden="true" />
+                                        {commentOf(targetPerson, targetEvent.id)}
+                                    </p>
+                                )}
+                                {warningTextsForCell(planning, targetEvent.id, targetPerson.id, roleNames).map((warning) => (
+                                    <p key={warning} className="flex items-center gap-1 text-sm text-warnung-foreground">
+                                        <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+                                        {warning}
+                                    </p>
+                                ))}
+                                <RollenKnoepfe
+                                    roles={roles}
+                                    ownRoleIds={ownRoleIdsOf(ownRoleIdsByPerson, targetPerson.id)}
+                                    assignedRoleIds={assignedRoleIds(planning, targetEvent.id, targetPerson.id)}
+                                    disabled={isPending}
+                                    onToggle={(role, isAssigned) => {
+                                        toggleAssignment(targetEvent.id, targetPerson.id, role, isAssigned)
+                                        setCellTarget(undefined)
+                                    }}
+                                />
+                            </>
+                        )}
+                    </DialogContent>
+                </Dialog>
+            </Seiteninhalt>
+        </>
     )
 }

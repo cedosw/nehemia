@@ -10,6 +10,8 @@ import { deleteEventAction } from './actions'
 import { eventSubject } from './eventSubject'
 import { LoeschenMitRueckfrage } from '@/components/LoeschenMitRueckfrage'
 import { SonntageAnlegen } from './SonntageAnlegen'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { Seitenkopf } from '@/components/Seitenkopf'
 
 function byStartTime(first: EventModel, second: EventModel) {
     return first.startTime.localeCompare(second.startTime)
@@ -54,31 +56,35 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
         })
 
     return (
-        <div className="space-y-4" aria-busy={isPending}>
-            <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl">{showPast ? 'Vergangene Veranstaltungen' : 'Kommende Veranstaltungen'}</h1>
-                <Button className="ml-auto" nativeButton={false} render={<Link href="/veranstaltungen/neu" />}>
-                    Veranstaltung anlegen
+        <>
+            <Seitenkopf
+                title={showPast ? 'Vergangene Veranstaltungen' : 'Kommende Veranstaltungen'}
+                actions={
+                    <Button nativeButton={false} render={<Link href="/veranstaltungen/neu" />}>
+                        Veranstaltung anlegen
+                    </Button>
+                }
+            />
+            <Seiteninhalt className="space-y-4" aria-busy={isPending}>
+                <SonntageAnlegen onCreated={(created) => setEvents((current) => [...current, ...created])} />
+                {errorMessage && (
+                    <Alert variant="destructive">
+                        <AlertDescription>{errorMessage}</AlertDescription>
+                    </Alert>
+                )}
+                <Button variant="ghost" onClick={() => setShowPast((current) => !current)}>
+                    {showPast ? 'Kommende anzeigen' : 'Vergangene anzeigen'}
                 </Button>
-            </div>
-            <SonntageAnlegen onCreated={(created) => setEvents((current) => [...current, ...created])} />
-            {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
-            )}
-            <Button variant="ghost" onClick={() => setShowPast((current) => !current)}>
-                {showPast ? 'Kommende anzeigen' : 'Vergangene anzeigen'}
-            </Button>
-            {shown.length === 0 ? (
-                <p className="text-muted-foreground">{showPast ? 'Keine vergangenen Veranstaltungen.' : 'Keine kommenden Veranstaltungen.'}</p>
-            ) : (
-                <ul className="divide-y divide-border rounded-lg border border-border bg-card px-4" aria-label="Veranstaltungen">
-                    {shown.map((event) => (
-                        <EventRow key={event.id} event={event} onDelete={() => remove(event.id)} />
-                    ))}
-                </ul>
-            )}
-        </div>
+                {shown.length === 0 ? (
+                    <p className="text-muted-foreground">{showPast ? 'Keine vergangenen Veranstaltungen.' : 'Keine kommenden Veranstaltungen.'}</p>
+                ) : (
+                    <ul className="divide-y divide-border rounded-lg border border-border bg-card px-4" aria-label="Veranstaltungen">
+                        {shown.map((event) => (
+                            <EventRow key={event.id} event={event} onDelete={() => remove(event.id)} />
+                        ))}
+                    </ul>
+                )}
+            </Seiteninhalt>
+        </>
     )
 }

@@ -2,6 +2,8 @@ import type { AvailabilityRequestModel, MinistryModel } from '@repo/api-client'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { Seitenkopf } from '@/components/Seitenkopf'
 
 export type RequestWithProgress = {
     request: AvailabilityRequestModel
@@ -52,21 +54,25 @@ export function Abfrageliste({ requests, ministries }: { requests: RequestWithPr
     const running = requests.filter((entry) => !entry.request.closedAt).sort(byDeadline)
     const closed = requests.filter((entry) => entry.request.closedAt).sort((first, second) => byDeadline(second, first))
     return (
-        <div className="space-y-6">
-            <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl">Verfügbarkeitsabfragen</h1>
-                <Button className="ml-auto" nativeButton={false} render={<Link href="/abfragen/neu" />}>
-                    Abfrage starten
-                </Button>
-            </div>
-            <section className="space-y-2">
-                <h2 className="text-xl">Laufend</h2>
-                {running.length === 0 ? <p className="text-muted-foreground">Keine laufenden Abfragen.</p> : <RequestList label="Laufende Abfragen" entries={running} ministries={ministries} />}
-            </section>
-            <section className="space-y-2">
-                <h2 className="text-xl">Abgeschlossen</h2>
-                {closed.length === 0 ? <p className="text-muted-foreground">Keine abgeschlossenen Abfragen.</p> : <RequestList label="Abgeschlossene Abfragen" entries={closed} ministries={ministries} />}
-            </section>
-        </div>
+        <>
+            <Seitenkopf
+                title="Verfügbarkeitsabfragen"
+                actions={
+                    <Button nativeButton={false} render={<Link href="/abfragen/neu" />}>
+                        Abfrage starten
+                    </Button>
+                }
+            />
+            <Seiteninhalt className="space-y-6">
+                <section className="space-y-2">
+                    <h2 className="text-xl">Laufend</h2>
+                    {running.length === 0 ? <p className="text-muted-foreground">Keine laufenden Abfragen.</p> : <RequestList label="Laufende Abfragen" entries={running} ministries={ministries} />}
+                </section>
+                <section className="space-y-2">
+                    <h2 className="text-xl">Abgeschlossen</h2>
+                    {closed.length === 0 ? <p className="text-muted-foreground">Keine abgeschlossenen Abfragen.</p> : <RequestList label="Abgeschlossene Abfragen" entries={closed} ministries={ministries} />}
+                </section>
+            </Seiteninhalt>
+        </>
     )
 }

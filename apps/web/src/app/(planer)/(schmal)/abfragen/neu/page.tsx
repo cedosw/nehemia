@@ -4,6 +4,8 @@ import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
 import { todayInBerlin } from '@/lib/todayInBerlin'
 import { Abfrageformular } from '../Abfrageformular'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { Seitenkopf } from '@/components/Seitenkopf'
 
 export default async function NeueAbfragePage() {
     const options = await apiOptions()
@@ -18,9 +20,11 @@ export default async function NeueAbfragePage() {
         return <ApiFehler failure={persons.failure} />
     }
     return (
-        <div className="space-y-4">
-            <h1 className="text-2xl">Neue Verfügbarkeitsabfrage</h1>
-            <Abfrageformular ministries={ministries.data} events={events.data} persons={persons.data} today={todayInBerlin()} />
-        </div>
+        <>
+            <Seitenkopf title="Neue Verfügbarkeitsabfrage" backLink={{ href: '/abfragen', label: 'Abfragen' }} />
+            <Seiteninhalt>
+                <Abfrageformular ministries={ministries.data} events={events.data} persons={persons.data} today={todayInBerlin()} />
+            </Seiteninhalt>
+        </>
     )
 }

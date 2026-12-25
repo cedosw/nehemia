@@ -5,10 +5,12 @@ import { ApiFehler } from '@/components/ApiFehler'
 import { loadMinistriesWithRoles } from '../../bereiche/loadMinistriesWithRoles'
 import { Geraeteabschnitt } from '../Geraeteabschnitt'
 import { Linkabschnitt } from '../Linkabschnitt'
-import { fullName } from '../personInput'
+import { fullName, rolesByMinistry } from '../personInput'
 import { Pausenabschnitt } from '../Pausenabschnitt'
 import { Personenformular } from '../Personenformular'
 import { Zugangsabschnitt } from '../Zugangsabschnitt'
+import { Seiteninhalt } from '@/components/Seiteninhalt'
+import { Seitenkopf } from '@/components/Seitenkopf'
 
 async function loadPermissionsForAdmin(options: Awaited<ReturnType<typeof apiOptions>>, personId: string) {
     const currentUserOutcome = await callApi(getCurrentUser(options))
@@ -51,15 +53,17 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
     const linkStateKey = linkOutcome.ok ? 'link' : 'ohne-link'
     const devicesStateKey = devicesOutcome.data.map((device) => device.id).join()
     return (
-        <div className="space-y-8">
-            <h1 className="text-2xl">{fullName(person)}</h1>
-            <Personenformular person={person} ministries={ministriesOutcome.data} />
-            <Pausenabschnitt person={person} />
-            <Linkabschnitt key={linkStateKey} personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />
-            <Geraeteabschnitt key={devicesStateKey} personId={person.id} initialDevices={devicesOutcome.data} />
-            {permissionsOutcome.data && (
-                <Zugangsabschnitt key={permissionsOutcome.data.user?.id ?? 'ohne-nutzer'} person={person} ministries={ministriesOutcome.data.map(({ ministry }) => ministry)} initialPermissions={permissionsOutcome.data} />
-            )}
-        </div>
+        <>
+            <Seitenkopf title={fullName(person)} backLink={{ href: '/personen', label: 'Personen' }} subtitle={person.roles.length > 0 && <p>{rolesByMinistry(person)}</p>} />
+            <Seiteninhalt className="space-y-8">
+                <Personenformular person={person} ministries={ministriesOutcome.data} />
+                <Pausenabschnitt person={person} />
+                <Linkabschnitt key={linkStateKey} personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />
+                <Geraeteabschnitt key={devicesStateKey} personId={person.id} initialDevices={devicesOutcome.data} />
+                {permissionsOutcome.data && (
+                    <Zugangsabschnitt key={permissionsOutcome.data.user?.id ?? 'ohne-nutzer'} person={person} ministries={ministriesOutcome.data.map(({ ministry }) => ministry)} initialPermissions={permissionsOutcome.data} />
+                )}
+            </Seiteninhalt>
+        </>
     )
 }
