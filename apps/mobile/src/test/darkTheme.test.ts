@@ -36,6 +36,13 @@ describe('Dunkles Theme in der App', () => {
         expect(declarations(className, true)).toEqual([{ values: [{ backgroundColor: tokenColor(token).dark }], media: [darkMode] }])
     })
 
+    it.each([
+        ['fill-mauer', 'fill', 'mauer'],
+        ['stroke-primary', 'stroke', 'primary'],
+    ])('färbt auch die Zeichnungen: %s wechselt mit dem Theme', (className, property, token) => {
+        expect(declarations(className, true)).toContainEqual({ values: [[tokenColor(token).dark, [property]]], media: [darkMode] })
+    })
+
     it('folgt auch bei Tokens, die auf andere Tokens verweisen', () => {
         expect(declarations('text-card-foreground', true)).toContainEqual({ values: [{ color: tokenColor('foreground').dark }], media: [darkMode] })
     })

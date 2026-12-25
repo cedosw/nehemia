@@ -2,7 +2,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { Screen } from '@/components/Screen'
+import { BackButton, Page, PageHeader, PageTitle } from '@/components/Page'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { notALinkMessage, personalLinkToken } from '@/binding/personalLink'
@@ -22,11 +22,14 @@ export function ScanScreen() {
     }
 
     return (
-        <Screen>
-            <Button variant="ghost" className="self-start" onPress={() => router.back()}>
-                <Text>Zurück</Text>
-            </Button>
-            <Text variant="h1">QR-Code scannen</Text>
+        <Page
+            header={
+                <PageHeader>
+                    <BackButton onPress={() => router.back()} />
+                    <PageTitle>QR-Code scannen</PageTitle>
+                </PageHeader>
+            }
+        >
             {permission?.granted === true ? (
                 <>
                     <View className="aspect-square w-full overflow-hidden rounded-xl">
@@ -42,6 +45,6 @@ export function ScanScreen() {
                     </Button>
                 </>
             )}
-        </Screen>
+        </Page>
     )
 }

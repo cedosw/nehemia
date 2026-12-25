@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { Screen } from '@/components/Screen'
+import { Page, PageHeader, PageTitle } from '@/components/Page'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -24,12 +24,17 @@ export function StartScreen({ notice }: { notice?: string }) {
     }
 
     return (
-        <Screen>
-            <Text variant="h1">Nehemia</Text>
-            <Text>
-                Mit der App siehst du deine Termine und trägst ein, wann du Zeit hast. Dafür verbindest du dieses Gerät mit deinem persönlichen Link, den du vom Planer bekommen
-                hast.
-            </Text>
+        <Page
+            header={
+                <PageHeader>
+                    <PageTitle className="mt-8">Willkommen</PageTitle>
+                    <Text>
+                        Mit der App siehst du deine Termine und trägst ein, wann du Zeit hast. Dafür verbindest du dieses Gerät mit deinem persönlichen Link, den du vom Planer
+                        bekommen hast.
+                    </Text>
+                </PageHeader>
+            }
+        >
             {notice !== undefined && (
                 <Card className="border-warnung bg-warnung">
                     <Text className="text-warnung-foreground">{notice}</Text>
@@ -63,6 +68,6 @@ export function StartScreen({ notice }: { notice?: string }) {
                     </Button>
                 </View>
             )}
-        </Screen>
+        </Page>
     )
 }

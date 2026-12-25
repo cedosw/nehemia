@@ -2,13 +2,14 @@ import type { MyAvailabilityRequestModel } from '@repo/api-client'
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { fetchAvailabilityRequest, saveAvailability, saveGeneralComment } from '@/api/availabilityApi'
 import type { ApiFailure } from '@/api/deviceApi'
 import { LoadFailure } from '@/components/LoadFailure'
+import { BackButton, PageFrame, PageHeader, PageTitle } from '@/components/Page'
 import { SaveNotice } from '@/components/SaveNotice'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { Icon } from '@/components/ui/icons'
 import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
 import { useBinding } from '@/binding/BindingProvider'
@@ -50,18 +51,18 @@ export function AvailabilityRequestScreen() {
     if (deviceToken === undefined) return <Redirect href="/" />
 
     return (
-        <SafeAreaView className="flex-1 bg-background">
+        <PageFrame>
             {loaded.status === 'loaded' ? (
                 <RequestForm deviceToken={deviceToken} request={loaded.request} onBack={() => router.back()} />
             ) : (
-                <View className="gap-4 p-4">
-                    <Button variant="ghost" className="self-start" onPress={() => router.back()}>
-                        <Text>Zurück</Text>
-                    </Button>
-                    {loaded.status === 'failed' && <LoadFailure failure={loaded.failure} onRetry={retry} />}
+                <View className="gap-4">
+                    <PageHeader>
+                        <BackButton onPress={() => router.back()} />
+                    </PageHeader>
+                    <View className="px-4">{loaded.status === 'failed' && <LoadFailure failure={loaded.failure} onRetry={retry} />}</View>
                 </View>
             )}
-        </SafeAreaView>
+        </PageFrame>
     )
 }
 
@@ -77,13 +78,11 @@ function AnswerButtons({ title, answer, onAnswer }: { title: string; answer: Ava
                         role="radio"
                         aria-checked={isSelected}
                         aria-label={`${option.label}, ${title}`}
-                        className={cn('flex-1 rounded-lg px-1', isSelected && option.selectedClassName)}
+                        className={cn('h-12 gap-1 rounded-lg px-1', option.widthClassName, isSelected && cn('border-2', option.selectedClassName))}
                         onPress={() => onAnswer(option.answer)}
                     >
-                        <Text className={option.textClassName}>
-                            {isSelected ? '✓ ' : ''}
-                            {option.label}
-                        </Text>
+                        {isSelected && <Icon name="check" size={16} className={option.checkClassName} />}
+                        <Text className={cn('text-[15px]', isSelected ? cn('font-sans-semibold', option.textClassName) : 'font-sans')}>{option.label}</Text>
                     </Button>
                 )
             })}
@@ -128,21 +127,21 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
     return (
         <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <ScrollView contentContainerClassName="gap-4 pb-8" stickyHeaderIndices={[1]} keyboardShouldPersistTaps="handled">
-                <View className="gap-2 px-4 pt-4">
-                    <Button variant="ghost" className="self-start" onPress={onBack}>
-                        <Text>Zurück</Text>
-                    </Button>
-                    <Text variant="h1">{request.title}</Text>
+                <PageHeader>
+                    <BackButton onPress={onBack} />
+                    <PageTitle>{request.title}</PageTitle>
                     <Text>
                         Wann kannst du im Bereich {request.ministryName} dabei sein? Frage von {planner}, bitte bis {formatDateWithWeekday(request.deadline)}.
                     </Text>
-                </View>
+                </PageHeader>
 
-                <View role="status" className={cn('gap-1 px-4 py-3', openCount === 0 ? 'bg-verfuegbar-ja' : 'bg-primary')}>
-                    <Text className={cn('font-sans-semibold', openCount === 0 ? 'text-verfuegbar-ja-foreground' : 'text-primary-foreground')}>{openEventsText(openCount)}</Text>
-                    <Text variant="muted" className={openCount === 0 ? 'text-verfuegbar-ja-foreground' : 'text-primary-foreground'}>
-                        Jede Antwort wird sofort gespeichert. Ändern geht auch nach der Frist, bis {request.plannerName ?? 'dein Planer'} die Planung abschließt.
-                    </Text>
+                <View className="px-4 pt-2">
+                    <View role="status" className={cn('gap-0.5 rounded-xl px-4 py-3.5', openCount === 0 ? 'bg-verfuegbar-ja' : 'bg-primary')}>
+                        <Text className={cn('font-sans-semibold', openCount === 0 ? 'text-verfuegbar-ja-foreground' : 'text-primary-foreground')}>{openEventsText(openCount)}</Text>
+                        <Text variant="muted" className={openCount === 0 ? 'text-verfuegbar-ja-foreground' : 'text-primary-foreground'}>
+                            Jede Antwort wird sofort gespeichert. Ändern geht auch nach der Frist, bis {request.plannerName ?? 'dein Planer'} die Planung abschließt.
+                        </Text>
+                    </View>
                 </View>
 
                 {nothingAnswered && (
@@ -167,9 +166,12 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
                         return (
                             <Card key={event.eventId} className={cn(entry.answer === null && 'border-2 border-primary')}>
                                 <View>
-                                    <Text variant="muted">
-                                        {formatDateWithWeekday(event.startTime)}, {formatTime(event.startTime)}
-                                    </Text>
+                                    <View className="flex-row justify-between gap-2">
+                                        <Text variant="muted" className="shrink">
+                                            {formatDateWithWeekday(event.startTime)}, {formatTime(event.startTime)}
+                                        </Text>
+                                        {entry.answer === null && <Text className="font-sans-semibold text-sm text-akzent">noch offen</Text>}
+                                    </View>
                                     <Text variant="h2">{title}</Text>
                                     {event.description ? <Text variant="muted">{event.description}</Text> : null}
                                 </View>
@@ -184,8 +186,8 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
                                         onChangeText={(comment) => changeComment(event.eventId, comment)}
                                     />
                                 ) : (
-                                    <Button variant="ghost" className="justify-start" onPress={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
-                                        <Text>＋ Anmerkung</Text>
+                                    <Button variant="ghost" className="-my-1 -ml-2 self-start px-2" onPress={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
+                                        <Text className="text-primary">＋ Anmerkung</Text>
                                     </Button>
                                 )}
                                 {isCommentOpen && entry.answer === null && entry.comment !== '' && <Text variant="muted">Wird gespeichert, sobald du eine Antwort wählst.</Text>}

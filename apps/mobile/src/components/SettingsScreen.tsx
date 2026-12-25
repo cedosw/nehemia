@@ -2,7 +2,7 @@ import { Redirect, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { NotificationHint } from '@/components/NotificationHint'
-import { Screen } from '@/components/Screen'
+import { BackButton, Page, PageHeader, PageTitle } from '@/components/Page'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
@@ -35,11 +35,14 @@ export function SettingsScreen() {
     }
 
     return (
-        <Screen>
-            <Button variant="ghost" className="self-start" onPress={() => router.back()}>
-                <Text>Zurück</Text>
-            </Button>
-            <Text variant="h1">Einstellungen</Text>
+        <Page
+            header={
+                <PageHeader>
+                    <BackButton onPress={() => router.back()} />
+                    <PageTitle>Einstellungen</PageTitle>
+                </PageHeader>
+            }
+        >
             <Card>
                 <Text variant="muted">Dieses Gerät gehört zu</Text>
                 <Text variant="h2">
@@ -61,6 +64,6 @@ export function SettingsScreen() {
                 onConfirm={() => void confirmSignOut()}
                 onCancel={() => setIsConfirmingSignOut(false)}
             />
-        </Screen>
+        </Page>
     )
 }
