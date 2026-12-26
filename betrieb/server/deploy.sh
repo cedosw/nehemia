@@ -46,8 +46,19 @@ versionsnummer_des_images() {
         image=$(images_mit_daten "$konfiguration" "$version" | grep -vxF -- "$image_der_datenbank")
     fi
     image=${image%@*}
-    [[ ${image##*:} =~ ^[0-9]+(\.[0-9]+)*(-[0-9]+)? ]] || abbrechen "Keine Versionsnummer im Image $image von $dienst."
+    local tag=${image##*:}
+    # Der Commit hinter der Version gehört nicht zu ihr, auch wenn er mit Ziffern beginnt.
+    [[ ! $tag =~ -[0-9a-f]{40}$ ]] || tag=${tag%-*}
+    [[ $tag =~ ^[0-9]+(\.[0-9]+)*(-[0-9]+)? ]] || abbrechen "Keine Versionsnummer im Image $image von $dienst."
     echo "${BASH_REMATCH[0]}"
+}
+
+# Gleiche Versionsnummern heißt: An den Daten war kein anderes Keycloak und Postgres. Das Theme darf sich unterscheiden.
+versionsnummern_mit_daten() {
+    local konfiguration=$1 keycloak db
+    keycloak=$(versionsnummer_des_images "$konfiguration" keycloak)
+    db=$(versionsnummer_des_images "$konfiguration" db)
+    echo "keycloak $keycloak, db $db"
 }
 
 aeltere_version_ablehnen() {
@@ -97,8 +108,7 @@ images_holen() {
         image=$IMAGE_PRAEFIX-$teil:$version
         docker image inspect "$image" >/dev/null 2>&1 || fehlende+=("$image")
     done
-    ((${#fehlende[@]})) || return 0
-
+    # Auch ohne fehlendes Image: Das von Keycloak steht erst in der Konfiguration, die noch zu entpacken ist.
     if [[ -n $registry_token ]]; then
         # Die Anmeldung verschwindet mit dem Arbeitsverzeichnis, auf dem Server bleibt kein Zugang zur Registry.
         export DOCKER_CONFIG=$arbeitsverzeichnis/docker
@@ -224,10 +234,12 @@ als_gesund_merken() {
 
 # Behält die Images der neuen und der vorigen Version, sonst läuft die Platte voll. Von Hand vergebene Tags bleiben.
 alte_images_entfernen() {
-    local image
+    local image commit
     while IFS= read -r image; do
-        [[ $image == "$IMAGE_PRAEFIX"-* && ${image##*:} =~ ^[0-9a-f]{40}$ ]] || continue
-        [[ ${image##*:} == "$version" || ${image##*:} == "$vorige_version" ]] && continue
+        # Der Tag ist der Commit, bei Keycloak steht die Version davor.
+        [[ $image == "$IMAGE_PRAEFIX"-* && ${image##*:} =~ (^|-)([0-9a-f]{40})$ ]] || continue
+        commit=${BASH_REMATCH[2]}
+        [[ $commit == "$version" || $commit == "$vorige_version" ]] && continue
         docker image rm "$image" >/dev/null 2>&1 || true
     done < <(docker image ls --format '{{.Repository}}:{{.Tag}}')
 }
@@ -249,10 +261,10 @@ vorige_version=""
 # auch nicht durch ein abgebrochenes Deployment.
 rueckweg_erlaubt=false
 if [[ -n $vorige_version ]]; then
-    images_der_neuen=$(images_mit_daten "$neue_konfiguration" "$version")
-    images_der_gestarteten=$(images_mit_daten "$zuletzt_gestartet" "$version")
-    images_der_vorigen=$(images_mit_daten "$zuletzt_gesund" "$vorige_version")
-    [[ $images_der_neuen != "$images_der_vorigen" || $images_der_gestarteten != "$images_der_vorigen" ]] \
+    versionen_der_neuen=$(versionsnummern_mit_daten "$neue_konfiguration")
+    versionen_der_gestarteten=$(versionsnummern_mit_daten "$zuletzt_gestartet")
+    versionen_der_vorigen=$(versionsnummern_mit_daten "$zuletzt_gesund")
+    [[ $versionen_der_neuen != "$versionen_der_vorigen" || $versionen_der_gestarteten != "$versionen_der_vorigen" ]] \
         || rueckweg_erlaubt=true
 fi
 

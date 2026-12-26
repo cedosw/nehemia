@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Startet den echten Stack aus compose.yml, compose.lokal.yml und ci/compose.pruefung.yml mit erzeugten Werten und
 # prüft ihn über Caddy.
-# Aufruf: stack-pruefen.sh <tag>, die Images von API und Web-App müssen unter diesem Tag vorhanden sein.
+# Aufruf: stack-pruefen.sh <tag>, die Images von API und Web-App müssen unter diesem Tag vorhanden sein, das von
+# Keycloak unter <Version von Keycloak>-<tag>.
 # Die Ports 18443 und 8181 müssen frei sein.
 set -euo pipefail
 
@@ -73,6 +74,34 @@ erwarte /api/v1/persons 401 kopf "www-authenticate: Bearer"
 erwarte /api/auth/providers 200 inhalt '"keycloak"'
 erwarte /auth/realms/nehemia/.well-known/openid-configuration 200 inhalt "https://$host/auth/realms/nehemia"
 erwarte /auth/admin/ 404
+
+anmeldung="/auth/realms/nehemia/protocol/openid-connect/auth?client_id=nehemia-web&response_type=code&scope=openid"
+anmeldung+="&redirect_uri=https%3A%2F%2F$host%2Fapi%2Fauth%2Fcallback%2Fkeycloak"
+anmeldung+="&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
+erwarte "$anmeldung" 200 inhalt 'kcContext.themeName = "nehemia"'
+cp "$tmp/inhalt" "$tmp/anmeldeseite"
+for muster in '"currentLanguageTag": "de"' 'Melde dich mit E-Mail-Adresse und Passwort an.'; do
+    grep -qF -- "$muster" "$tmp/anmeldeseite" || { echo "FEHLER: Auf der Anmeldeseite fehlt: $muster"; exit 1; }
+done
+
+mapfile -t dateien < <(grep -oE '(src|href)="/auth/resources/[^"]+\.(js|css|ico)"' "$tmp/anmeldeseite" | cut -d'"' -f2)
+schriften=0
+skripte=0
+for datei in "${dateien[@]}"; do
+    erwarte "$datei" 200
+    case $datei in
+        *.js) skripte=$((skripte + 1)) ;;
+        *.css)
+            mapfile -t adressen < <(grep -oE 'url\("?[^")]+\.woff2' "$tmp/inhalt" | sed 's/^url(//; s/^"//' | sort -u)
+            for adresse in "${adressen[@]}"; do
+                [[ $adresse == /* ]] || adresse=${datei%/*}/${adresse#./}
+                erwarte "$adresse" 200
+                schriften=$((schriften + 1))
+            done
+            ;;
+    esac
+done
+((skripte && schriften)) || { echo "FEHLER: Die Anmeldeseite lädt kein JavaScript oder keine Schriften"; exit 1; }
 erwarte /auth/realms/master/.well-known/openid-configuration 404
 
 # Die Admin-API erreicht nur, wer wie die API im Docker-Netz ist.

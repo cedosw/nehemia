@@ -59,7 +59,7 @@ start_containers() {
     if port_open 5432 && port_open 8180; then
         echo "Postgres und Keycloak laufen schon, Docker bleibt unverändert"
     else
-        (cd "$worktree" && docker compose up -d db mailpit keycloak)
+        (cd "$worktree" && docker compose up -d --build db mailpit keycloak)
     fi
     wait_for http://localhost:8180/realms/nehemia 120
 }
@@ -104,6 +104,22 @@ add_api_client_to_keycloak() {
     keycloak_request POST "clients/$client_id/scope-mappings/clients/$management_id" --data "[$role]"
 }
 
+# Der Import ändert einen vorhandenen Realm nicht, deshalb werden Theme, Sprache und Mailserver nachgetragen.
+apply_login_page_settings() {
+    local realm settings
+    realm=$(curl -sf -H "Authorization: Bearer $keycloak_token" http://localhost:8180/admin/realms/nehemia)
+    settings=$(jq --argjson realm "$realm" '{
+            loginTheme,
+            internationalizationEnabled,
+            supportedLocales,
+            defaultLocale,
+            smtpServer: (if ($realm.smtpServer // {}) == {} then .smtpServer else $realm.smtpServer end)
+        }' "$worktree/keycloak/nehemia-realm.json")
+    curl -sf -X PUT -H "Authorization: Bearer $keycloak_token" -H 'Content-Type: application/json' --data "$settings" \
+        http://localhost:8180/admin/realms/nehemia
+    echo "Keycloak hat Theme und Sprache der Anmeldeseite"
+}
+
 prepare() {
     local host=$1 ref=${2:-origin/main}
     check_host "$host"
@@ -117,6 +133,7 @@ prepare() {
     sign_in_to_keycloak
     allow_host_in_keycloak "$host"
     add_api_client_to_keycloak
+    apply_login_page_settings
     (cd "$worktree" && pnpm install --frozen-lockfile > /dev/null && pnpm --filter @repo/api-client generate > /dev/null)
     echo "Vorbereitet. Jetzt 'api $host' und 'web' im Hintergrund starten."
 }
@@ -137,14 +154,20 @@ run_web() {
 }
 
 check() {
-    local host=$1 cookies keycloak_cookies sign_in form callback
+    local host=$1 cookies keycloak_cookies sign_in login_page compose_directory form callback
     wait_for "http://$host:8000/api/v1/persons" 180
     wait_for "http://$host:3000/anmelden" 120
     cookies=$(mktemp) keycloak_cookies=$(mktemp)
     trap 'rm -f "$cookies" "$keycloak_cookies"' RETURN
     sign_in=$(curl -s -c "$cookies" -b "$cookies" -o /dev/null -w '%{redirect_url}' "http://$host:3000/anmelden?callbackUrl=%2Fveranstaltungen")
     case $sign_in in "$(issuer "$host")"/*) ;; *) fail "Anmeldung leitet nicht auf $(issuer "$host") weiter, sondern auf '$sign_in'" ;; esac
-    form=$(curl -s -c "$keycloak_cookies" -b "$keycloak_cookies" "$sign_in" | grep -o 'action="[^"]*"' | head -1 | sed 's/^action="//; s/"$//; s/&amp;/\&/g')
+    login_page=$(curl -s -c "$keycloak_cookies" -b "$keycloak_cookies" "$sign_in")
+    if [[ $login_page != *'kcContext.themeName = "nehemia"'* ]]; then
+        compose_directory=$(docker ps --filter publish=8180 --format '{{.Label "com.docker.compose.project.working_dir"}}') || true
+        fail "Die Anmeldeseite hat nicht das Theme nehemia. Der Container muss neu angelegt werden: in ${compose_directory:-$worktree} 'docker compose up -d --build keycloak' ausführen"
+    fi
+    # Das Formular entsteht erst im Browser, sein Ziel steht in den Daten der Seite.
+    form=$(grep -o '"loginAction": "[^"]*"' <<<"$login_page" | head -1 | sed 's/^"loginAction": "//; s/"$//; s|\\/|/|g')
     callback=$(curl -s -c "$keycloak_cookies" -b "$keycloak_cookies" -o /dev/null -w '%{redirect_url}' \
         --data-urlencode username=planer@nehemia.local --data-urlencode password=planer "$form")
     [ "$(curl -s -c "$cookies" -b "$cookies" -o /dev/null -w '%{redirect_url}' "$callback")" = "http://$host:3000/veranstaltungen" ] ||

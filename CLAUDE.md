@@ -22,6 +22,9 @@ API-Änderungen bleiben abwärtskompatibel.
 - `api/`: Ktor-Backend, Gradle (`./gradlew verify`, `./gradlew check`)
 - `apps/web/`: Next.js-Web-App
 - `apps/mobile/`: Expo-App (React Native) für Mitarbeiter
+- `apps/keycloak/`: Anmeldeseite als Login-Theme für Keycloak (Keycloakify, Vite), aus den Bausteinen von `@repo/ui`.
+  Sein Dockerfile baut das Keycloak-Image für lokal und Betrieb. Vor einem Update von Keycloak `README.md`, Abschnitt
+  „Keycloak anheben“ lesen.
 - `packages/`: geteilte TypeScript-Konfiguration (`typescript-config`, `eslint-config` mit der Lint-Regel für
   Designtokens), `design-tokens` (Farben und Designregeln für Web und App) und `api-client`, der TypeScript-Client, der
   aus `api/openapi.json` generiert wird, `availability` (UI-freie Logik der Verfügbarkeitsabfrage für Web und App) und `ui`

@@ -6,8 +6,9 @@ Gemeindeverwaltung der FeG Saarbrücken.
 |---|---|---|
 | API (Kotlin, Ktor) | `api/` | `cd api && ./gradlew check` |
 | Web-App (Next.js) | `apps/web/` | `pnpm turbo run check-types lint test --filter=web...` |
+| Anmeldeseite (Keycloakify) | `apps/keycloak/` | `pnpm turbo run check-types lint test --filter=keycloak...` |
 | Geteilte TS-Konfiguration | `packages/` | |
-| Betrieb (Images, Compose, Caddy) | `betrieb/`, `api/Dockerfile`, `apps/web/Dockerfile` | `cd betrieb && docker compose config` (mit `.env`), `betrieb/tests/deployment-test.sh` (mit Docker), `betrieb/ci/stack-pruefen.sh <tag>` (gebaute Images, Ports 18443 und 8181 frei) |
+| Betrieb (Images, Compose, Caddy) | `betrieb/`, `api/Dockerfile`, `apps/web/Dockerfile`, `apps/keycloak/Dockerfile` | `cd betrieb && docker compose config` (mit `.env`), `betrieb/tests/deployment-test.sh` (mit Docker), `betrieb/ci/stack-pruefen.sh <tag>` (gebaute Images, Ports 18443 und 8181 frei) |
 
 ## Lokal starten
 
@@ -38,7 +39,7 @@ Keycloak unter `/auth`, dazu ein Postgres mit den Datenbanken `nehemia` und `key
 ```bash
 cd betrieb
 cp .env.example .env        # ausfüllen
-docker compose build        # API und Web-App
+docker compose build        # API, Web-App und Keycloak
 docker compose up -d --wait
 ```
 
@@ -58,7 +59,23 @@ Die API verlangt für `/api/v1/*` ein Bearer-Token eines Kontozugangs aus Keyclo
 startet Keycloak auf http://localhost:8180 (Admin-Konsole: `admin` / `admin0815`) und importiert den Entwicklungs-Realm
 `nehemia` aus `keycloak/nehemia-realm.json`: Client `nehemia-web`, Client `nehemia-api` (die API richtet damit Konten
 ein), Selbstregistrierung aus, Testkonto
-`planer@nehemia.local` mit Passwort `planer`.
+`planer@nehemia.local` mit Passwort `planer`. E-Mails wie „Passwort vergessen“ landen in Mailpit.
+
+### Anmeldeseite
+
+Das Login-Theme `nehemia` entsteht mit Keycloakify in `apps/keycloak` aus den Bausteinen von `@repo/ui` (ADR 0007).
+`apps/keycloak/Dockerfile` baut daraus ein Keycloak-Image, das `docker compose` und der Betrieb nutzen. Nach einer
+Änderung am Theme baut `docker compose up -d --build keycloak` neu. Weil der Import einen vorhandenen Realm nicht
+ändert, trägt `/starten` Theme und Sprache in einem älteren Realm nach. Ansehen ohne Keycloak: alle Seiten stehen im
+Storybook (`pnpm --filter @repo/ui storybook`, „Anmeldeseite“).
+
+### Keycloak anheben
+
+1. Prüfen, dass Keycloakify die neue Version unterstützt (Releases von Keycloakify), bei Bedarf Keycloakify mit anheben.
+2. Die Version in `apps/keycloak/Dockerfile` und im Tag des Images in `betrieb/compose.yml` anheben,
+   `betrieb/tests/deployment-test.sh` prüft, dass beide übereinstimmen.
+3. Neue Texte von Keycloak mit „Sie“ in `apps/keycloak/src/login/i18n.ts` überschreiben.
+4. Image bauen und die Seiten durchklicken, auch „Passwort vergessen“ und den zweiten Faktor.
 
 Die API liest die Einstellungen aus Umgebungsvariablen:
 

@@ -108,7 +108,11 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.4-2
+    # Keycloak samt Login-Theme. Der Tag beginnt mit der Version von Keycloak, deploy.sh liest sie daraus.
+    image: ghcr.io/cedosw/nehemia-keycloak:26.8.4-2-${NEHEMIA_VERSION:?}
+    build:
+      context: ..
+      dockerfile: apps/keycloak/Dockerfile
     logging: *logging
     command: start --import-realm
     ports:

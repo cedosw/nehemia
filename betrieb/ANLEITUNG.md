@@ -1,7 +1,8 @@
 # Betrieb auf dem Server
 
-Nehemia läuft auf einem Server mit Docker. GitHub Actions baut bei jedem Merge auf main drei private Images
-(`ghcr.io/cedosw/nehemia-api`, `-web` und `-betrieb`), jeweils mit dem Commit als Version. `-betrieb` enthält
+Nehemia läuft auf einem Server mit Docker. GitHub Actions baut bei jedem Merge auf main vier private Images
+(`ghcr.io/cedosw/nehemia-api`, `-web`, `-betrieb` und `-keycloak`), jeweils mit dem Commit als Version. `-keycloak` ist
+Keycloak samt Login-Theme, sein Tag beginnt mit der Version von Keycloak, z. B. `26.8.4-2-<commit>`. `-betrieb` enthält
 `compose.yml`, Caddy-Konfiguration, Realm-Datei, das Skript, das die Datenbanken anlegt, und zum Vergleich mit den installierten die
 Skripte aus `server/`.
 
@@ -321,6 +322,9 @@ der Realm `nehemia` antworten. Dafür hat sie drei Minuten Zeit, beim ersten Sta
 Zertifikat. Das Skript prüft vom Server aus. Ob der Server von außen erreichbar ist, etwa an einer Firewall des
 Anbieters vorbei, zeigt das nicht.
 
+Scheitert eine neue Version, geht das Skript von selbst auf die vorige zurück, solange beide dieselben Versionsnummern
+von Keycloak und Postgres haben. Ein neues Login-Theme steht dem nicht im Weg.
+
 Eine Version mit älterem Keycloak oder Postgres als die zuletzt gestartete lehnt das Skript ab, bevor es etwas ändert,
 auch beim Start von Hand über GitHub.
 
@@ -427,6 +431,22 @@ Soll nur eine Datenbank zurück, die Schleife nur über diese laufen lassen.
 Admin-Konsole machen (SSH-Tunnel wie oben), danach in `betrieb/keycloak/nehemia-realm.json` per PR nachtragen, ohne
 Konten und mit Platzhaltern wie `${NEHEMIA_HOST}` statt fester Werte und Secrets. Betrifft die Änderung auch die
 Entwicklung, gehört sie ebenso in `keycloak/nehemia-realm.json`.
+
+## Anmeldeseite auf einem vorhandenen Server einschalten
+
+Einmalig nötig, wenn der Realm `nehemia` schon vor dem Login-Theme importiert war, weil der Import ihn nicht ändert. Das
+Theme selbst kommt mit dem Deployment. Vorher die Skripte neu installieren (Abschnitt „Skripte installieren“): Ein
+älteres `nehemia-deploy` geht nach einer gescheiterten Version nicht mehr von selbst zurück und räumt alte Images von
+Keycloak nicht auf.
+
+1. SSH-Tunnel wie unter „Erstes Konto in Keycloak“, in der Admin-Konsole den Realm `nehemia` wählen.
+2. Unter „Realm settings“, Reiter „Themes“, bei „Login theme“ `nehemia` wählen und speichern.
+3. Reiter „Localization“: „Internationalization“ einschalten, als unterstützte Sprache nur „Deutsch“ und als
+   Standardsprache „Deutsch“ wählen, speichern.
+4. Unter `https://<hostname>` anmelden: Die Seite ist auf Deutsch und zeigt das Tor.
+
+Nach dem Rückweg auf eine Version ohne Theme bleibt die Einstellung im Realm stehen: Keycloak zeigt dann seine
+mitgelieferte Anmeldeseite und vermerkt das fehlende Theme im Log. Die Anmeldung funktioniert weiter.
 
 ## E-Mail-Versand ändern
 

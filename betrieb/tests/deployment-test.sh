@@ -25,6 +25,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext su
 
 fehler=0
 versionen=()
+keycloak_images=()
 
 aufraeumen() {
     docker ps --all --quiet --filter "label=com.docker.compose.project=$NEHEMIA_PROJEKT" | xargs -r docker rm --force >/dev/null
@@ -36,7 +37,7 @@ aufraeumen() {
             docker image rm "ghcr.io/cedosw/nehemia-$teil:$version" >/dev/null 2>&1
         done
     done
-    docker image rm nehemia-deploytest/keycloak:{1,2} nehemia-deploytest/postgres:{1,2} >/dev/null 2>&1
+    docker image rm "${keycloak_images[@]}" nehemia-deploytest/postgres:{1,2} >/dev/null 2>&1
     rm -rf "${tmp:?}"
 }
 trap aufraeumen EXIT
@@ -107,7 +108,7 @@ services:
   web:
     image: ghcr.io/cedosw/nehemia-web:\${NEHEMIA_VERSION:?}
   keycloak:
-    image: nehemia-deploytest/keycloak:$keycloak
+    image: ghcr.io/cedosw/nehemia-keycloak:$keycloak-\${NEHEMIA_VERSION:?}
     command: ["sleep", "infinity"]
     depends_on: { db: { condition: service_healthy } }
   db:
@@ -127,6 +128,10 @@ COMPOSE
         printf 'FROM busybox:1.37\n%s\nLABEL version=%s\nCMD ["sleep", "infinity"]\n' "$marke" "$version" |
             docker build --quiet --tag "ghcr.io/cedosw/nehemia-$teil:$version" - >/dev/null
     done
+    keycloak_images+=("ghcr.io/cedosw/nehemia-keycloak:$keycloak-$version")
+    # Je Commit ein eigenes Image, wie im Betrieb.
+    printf 'FROM busybox:1.37\nLABEL version=%s\n' "$version" |
+        docker build --quiet --tag "ghcr.io/cedosw/nehemia-keycloak:$keycloak-$version" - >/dev/null
 }
 
 version() { printf '%040d' "$1"; }
@@ -211,9 +216,15 @@ gleiche_version() {
     produktion=$(image_aus_compose "$1")
     [[ -n $produktion && $(image_aus_compose "$1" "$betrieb/../docker-compose.yml") == "$produktion" ]]
 }
-for image in postgres quay.io/keycloak/keycloak; do
-    pruefe "Entwicklung und Produktion nutzen dieselbe Version von $image" gleiche_version "$image"
-done
+pruefe "Entwicklung und Produktion nutzen dieselbe Version von postgres" gleiche_version postgres
+keycloak_dockerfile=$betrieb/../apps/keycloak/Dockerfile
+keycloak_des_dockerfiles=$(sed -n 's|^FROM quay.io/keycloak/keycloak:\([^ ]*\)$|\1|p' "$keycloak_dockerfile")
+# shellcheck disable=SC2016
+keycloak_des_tags=$(sed -n 's|^ *image: ghcr.io/cedosw/nehemia-keycloak:\(.*\)-\${NEHEMIA_VERSION:?}$|\1|p' "$betrieb/compose.yml")
+pruefe "Dockerfile und Tag in compose.yml nennen dieselbe Version von Keycloak" \
+    test -n "$keycloak_des_dockerfiles" -a "$keycloak_des_dockerfiles" = "$keycloak_des_tags"
+pruefe "Entwicklung baut Keycloak aus demselben Dockerfile" \
+    grep -qF "dockerfile: apps/keycloak/Dockerfile" "$betrieb/../docker-compose.yml"
 dienste_ohne_obergrenze() {
     env -i PATH="$PATH" HOME="$HOME" docker compose --env-file "$tmp/beispiel.env" --file "$betrieb/compose.yml" \
         config --format json |
@@ -228,7 +239,6 @@ echo "== Lokaler Stack"
 docker pull --quiet busybox:1.37 >/dev/null
 docker pull --quiet "$postgres_image" >/dev/null
 for stand in 1 2; do
-    docker tag busybox:1.37 "nehemia-deploytest/keycloak:$stand"
     docker tag "$postgres_image" "nehemia-deploytest/postgres:$stand"
 done
 touch "$NEHEMIA_UMGEBUNGSDATEI"
@@ -256,6 +266,8 @@ for nummer in 4 5 6 7 8 9; do
     version_bauen "$(version $nummer)" gesund
     pruefe "Deployment von Version $nummer" deployen "$(version $nummer)"
 done
+pruefe "von Keycloak bleiben nur die Images der letzten beiden Versionen" \
+    test "$(docker image ls --format '{{.Tag}}' ghcr.io/cedosw/nehemia-keycloak | sed 's/.*-//' | grep -cxF -e "$(version 4)" -e "$(version 7)")" -eq 0
 pruefe "die abgebrochene Sicherung ist weg" \
     test -z "$(find "$NEHEMIA_SICHERUNGSVERZEICHNIS" -name '*.unvollstaendig')"
 pruefe "es liegen fünf Sicherungen da" test "$(anzahl_sicherungen)" -eq 5
@@ -294,6 +306,13 @@ pruefe "gesunde Version läuft danach wieder" deployen "$(version 12)"
 version_bauen "$(version 13)" krank 1 2
 pruefe "neues Postgres, krank: Fehler" scheitert deployen "$(version 13)"
 pruefe "mit Abbruchmeldung" ausgabe_enthaelt "Kein automatischer Rückweg"
+
+echo "== Commit mit führenden Ziffern gehört nicht zur Version"
+kennung_mit_ziffern=9999999999999999999999999999999999999999
+version_bauen "$kennung_mit_ziffern" gesund 1 2
+pruefe "gesunde Version wird deployed" deployen "$kennung_mit_ziffern"
+version_bauen "$(version 14)" gesund 1 2
+pruefe "ein kleinerer Commit mit gleicher Version ist keine ältere Version" deployen "$(version 14)"
 
 echo "== Öffentlich nicht erreichbar"
 version_bauen "$(version 20)" gesund 1 2

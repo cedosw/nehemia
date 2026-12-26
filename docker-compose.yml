@@ -18,7 +18,10 @@ services:
       - "8025:8025"
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.4-2
+    # Keycloak samt Login-Theme, dasselbe Dockerfile wie im Betrieb.
+    build:
+      context: .
+      dockerfile: apps/keycloak/Dockerfile
     command: start-dev --import-realm
     ports:
       - "8180:8080"
