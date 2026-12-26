@@ -4,7 +4,7 @@ import { callApiWithoutSignIn } from '@/api/callApi'
 import { EmptyState } from '@repo/ui/components/EmptyState'
 import { ListCard } from '@repo/ui/components/ListCard'
 import { ProgressBar } from '@repo/ui/components/ProgressBar'
-import { countRequestsWithOpenAnswers, formatDateWithWeekday, openRequestsText } from '@repo/availability'
+import { countWaitingRequests, formatDateWithWeekday, waitingRequestsText } from '@repo/availability'
 import { AppHinweis } from './AppHinweis'
 import { LinkFehler } from './LinkFehler'
 import { linkOptions } from './linkOptions'
@@ -23,7 +23,7 @@ export default async function UebersichtPage({ params }: PageProps<'/l/[token]'>
     }
     return (
         <>
-            <PageHeader variant="compact" title={`Hallo ${me.data.firstName}`} subtitle={<p>{openRequestsText(countRequestsWithOpenAnswers(requests.data))}</p>} />
+            <PageHeader variant="compact" title={`Hallo ${me.data.firstName}`} subtitle={<p>{waitingRequestsText(countWaitingRequests(requests.data))}</p>} />
             <PageContent className="space-y-6">
                 {requests.data.length === 0 ? (
                     <EmptyState>Gerade keine offene Abfrage. Du bekommst Bescheid, sobald es eine neue gibt.</EmptyState>

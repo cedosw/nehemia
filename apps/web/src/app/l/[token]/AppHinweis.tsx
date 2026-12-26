@@ -17,7 +17,7 @@ export function AppHinweis() {
             <p>Mit der Nehemia-App bekommst du Bescheid, sobald es eine neue Abfrage gibt. Danach diesen Link einmal in der App öffnen.</p>
             <p className="flex flex-wrap gap-x-5">
                 {links.map((link) => (
-                    <a key={link.label} href={link.url} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">
+                    <a key={link.label} href={link.url} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
                         {link.label}
                     </a>
                 ))}
