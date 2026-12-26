@@ -2,8 +2,8 @@
 
 import type { BoundDeviceModel } from '@repo/api-client'
 import { useState } from 'react'
-import { Rueckfrage } from '@/components/Rueckfrage'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
 import { berlinLocalDateTime } from '@/lib/berlinLocalDateTime'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { revokePersonDeviceAction } from './actions'
@@ -46,7 +46,7 @@ export function Geraeteabschnitt({ personId, initialDevices }: { personId: strin
                                 <p className="text-sm text-muted-foreground">Zuletzt gesehen: {formatInstant(device.lastSeenAt)}</p>
                                 <p className="text-sm text-muted-foreground">Push erlaubt: {device.isPushAllowed ? 'ja' : 'nein'}</p>
                             </div>
-                            <Rueckfrage
+                            <ConfirmDialog
                                 triggerLabel="Widerrufen"
                                 title="Gerät widerrufen?"
                                 description={`„${device.name}“ ist danach abgemeldet und muss den Link erneut öffnen.`}

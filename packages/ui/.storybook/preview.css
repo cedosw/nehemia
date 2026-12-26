@@ -1,0 +1,10 @@
+@import "@repo/ui/styles/globals.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/bricolage-grotesque";
+
+@source "../stories";
+
+:root {
+    --font-sans: "Inter Variable", sans-serif;
+    --font-bricolage: "Bricolage Grotesque Variable", sans-serif;
+}

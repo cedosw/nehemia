@@ -9,9 +9,10 @@ import { fullName, rolesByMinistryText } from '../personInput'
 import { Pausenabschnitt } from '../Pausenabschnitt'
 import { Personenformular } from '../Personenformular'
 import { Zugangsabschnitt } from '../Zugangsabschnitt'
+import { backLinkTo } from '@/components/backLinkTo'
 import { overviewPages } from '@/components/overviewPages'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { Seitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 async function loadPermissionsForAdmin(options: Awaited<ReturnType<typeof apiOptions>>, personId: string) {
     const currentUserOutcome = await callApi(getCurrentUser(options))
@@ -55,8 +56,8 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
     const devicesStateKey = devicesOutcome.data.map((device) => device.id).join()
     return (
         <>
-            <Seitenkopf title={fullName(person)} backLink={overviewPages.personen} subtitle={person.roles.length > 0 && <p>{rolesByMinistryText(person)}</p>} />
-            <Seiteninhalt className="space-y-8">
+            <PageHeader title={fullName(person)} backLink={backLinkTo(overviewPages.personen)} subtitle={person.roles.length > 0 && <p>{rolesByMinistryText(person)}</p>} />
+            <PageContent className="space-y-8">
                 <Personenformular person={person} ministries={ministriesOutcome.data} />
                 <Pausenabschnitt person={person} />
                 <Linkabschnitt key={linkStateKey} personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />
@@ -64,7 +65,7 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
                 {permissionsOutcome.data && (
                     <Zugangsabschnitt key={permissionsOutcome.data.user?.id ?? 'ohne-nutzer'} person={person} ministries={ministriesOutcome.data.map(({ ministry }) => ministry)} initialPermissions={permissionsOutcome.data} />
                 )}
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

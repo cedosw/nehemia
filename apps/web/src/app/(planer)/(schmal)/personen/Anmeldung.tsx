@@ -2,10 +2,10 @@
 
 import type { AccountAccessPasswordModel } from '@repo/api-client'
 import { useState } from 'react'
-import { Rueckfrage } from '@/components/Rueckfrage'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Button } from '@repo/ui/components/ui/button'
+import { Input } from '@repo/ui/components/ui/input'
 import { createAccountAccessAction, replaceTemporaryPasswordAction } from './actions'
 import { useAction } from './useAction'
 
@@ -79,7 +79,7 @@ export function Anmeldung({
                     <Button variant="outline" onClick={() => setAsksForNewPassword(true)} disabled={isPending}>
                         Neues vorläufiges Passwort
                     </Button>
-                    <Rueckfrage
+                    <ConfirmDialog
                         open={asksForNewPassword}
                         onOpenChange={setAsksForNewPassword}
                         title={`Neues vorläufiges Passwort für ${name}?`}

@@ -4,9 +4,10 @@ import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
 import { todayInBerlin } from '@/lib/todayInBerlin'
 import { Abfrageformular } from '../../Abfrageformular'
+import { backLinkTo } from '@/components/backLinkTo'
 import { overviewPages } from '@/components/overviewPages'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { Seitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 export default async function AbfrageBearbeitenPage({ params }: PageProps<'/abfragen/[id]/bearbeiten'>) {
     const { id } = await params
@@ -21,19 +22,19 @@ export default async function AbfrageBearbeitenPage({ params }: PageProps<'/abfr
     if (request.data.closedAt) {
         return (
             <>
-                <Seitenkopf title={request.data.title} backLink={overviewPages.abfragen} />
-                <Seiteninhalt>
+                <PageHeader title={request.data.title} backLink={backLinkTo(overviewPages.abfragen)} />
+                <PageContent>
                     <p className="text-muted-foreground">Diese Abfrage ist abgeschlossen und lässt sich nicht mehr bearbeiten.</p>
-                </Seiteninhalt>
+                </PageContent>
             </>
         )
     }
     return (
         <>
-            <Seitenkopf title="Abfrage bearbeiten" backLink={overviewPages.abfragen} />
-            <Seiteninhalt>
+            <PageHeader title="Abfrage bearbeiten" backLink={backLinkTo(overviewPages.abfragen)} />
+            <PageContent>
                 <Abfrageformular request={request.data} events={events.data} today={todayInBerlin()} />
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

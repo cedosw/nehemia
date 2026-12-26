@@ -1,8 +1,8 @@
 import { ApiFehler } from '@/components/ApiFehler'
 import { Bereichsverwaltung } from './Bereichsverwaltung'
 import { loadMinistriesWithRoles } from './loadMinistriesWithRoles'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { Seitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 export default async function BereichePage() {
     const outcome = await loadMinistriesWithRoles()
@@ -11,10 +11,10 @@ export default async function BereichePage() {
     }
     return (
         <>
-            <Seitenkopf title="Bereiche und Rollen" />
-            <Seiteninhalt>
+            <PageHeader title="Bereiche und Rollen" />
+            <PageContent>
                 <Bereichsverwaltung initialMinistries={outcome.data} />
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

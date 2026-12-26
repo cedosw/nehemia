@@ -3,11 +3,11 @@
 import type { PersonalLinkModel } from '@repo/api-client'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
-import { Rueckfrage } from '@/components/Rueckfrage'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
+import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Button } from '@repo/ui/components/ui/button'
+import { Checkbox } from '@repo/ui/components/ui/checkbox'
+import { Input } from '@repo/ui/components/ui/input'
 import { createPersonalLinkAction, revokePersonalLinkAction, sendPersonalLinkAction } from './actions'
 import { useAction } from './useAction'
 
@@ -79,7 +79,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
                         >
                             Per E-Mail schicken
                         </Button>
-                        <Rueckfrage
+                        <ConfirmDialog
                             triggerLabel="Neuer Link"
                             title="Neuen Link erzeugen?"
                             description={
@@ -95,7 +95,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
                             onOpenChange={() => setSignsOutDevices(false)}
                             onConfirm={() => createLink(signsOutDevices)}
                         />
-                        <Rueckfrage
+                        <ConfirmDialog
                             triggerLabel="Widerrufen"
                             title="Link widerrufen?"
                             description="Der Link wird ungültig. Die Person kann damit nichts mehr aufrufen."

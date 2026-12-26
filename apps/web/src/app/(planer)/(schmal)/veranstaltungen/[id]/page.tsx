@@ -3,9 +3,10 @@ import { apiOptions } from '@/api/apiOptions'
 import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
 import { Veranstaltungsformular } from '../Veranstaltungsformular'
+import { backLinkTo } from '@/components/backLinkTo'
 import { overviewPages } from '@/components/overviewPages'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { Seitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 export default async function VeranstaltungBearbeitenPage({ params }: PageProps<'/veranstaltungen/[id]'>) {
     const { id } = await params
@@ -15,10 +16,10 @@ export default async function VeranstaltungBearbeitenPage({ params }: PageProps<
     }
     return (
         <>
-            <Seitenkopf title="Veranstaltung bearbeiten" backLink={overviewPages.veranstaltungen} />
-            <Seiteninhalt>
+            <PageHeader title="Veranstaltung bearbeiten" backLink={backLinkTo(overviewPages.veranstaltungen)} />
+            <PageContent>
                 <Veranstaltungsformular event={outcome.data} />
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

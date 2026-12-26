@@ -11,10 +11,10 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
+} from '@repo/ui/components/ui/alert-dialog'
+import { Button } from '@repo/ui/components/ui/button'
 
-export function Rueckfrage({
+export function ConfirmDialog({
     triggerLabel,
     title,
     description,

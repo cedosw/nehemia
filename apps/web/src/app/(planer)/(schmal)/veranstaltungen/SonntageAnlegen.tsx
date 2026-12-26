@@ -2,13 +2,13 @@
 
 import type { EventModel } from '@repo/api-client'
 import { useState, useTransition } from 'react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Button } from '@repo/ui/components/ui/button'
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@repo/ui/components/ui/dialog'
+import { Input } from '@repo/ui/components/ui/input'
 import { createSundaysAction } from './actions'
 import { defaultEventType, eventTypeSuggestions, type SeriesFormValues } from './eventInput'
-import { Feld } from '@/components/Feld'
+import { Field } from '@repo/ui/components/Field'
 
 const defaultValues: SeriesFormValues = {
     from: '',
@@ -74,16 +74,16 @@ export function SonntageAnlegen({ onCreated }: { onCreated: (created: EventModel
                             </Alert>
                         )}
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Feld label="Von">
+                            <Field label="Von">
                                 <Input type="date" value={values.from} onChange={change('from')} required />
-                            </Feld>
-                            <Feld label="Bis">
+                            </Field>
+                            <Field label="Bis">
                                 <Input type="date" value={values.to} onChange={change('to')} required />
-                            </Feld>
-                            <Feld label="Uhrzeit">
+                            </Field>
+                            <Field label="Uhrzeit">
                                 <Input type="time" value={values.startTime} onChange={change('startTime')} required />
-                            </Feld>
-                            <Feld label="Dauer in Minuten">
+                            </Field>
+                            <Field label="Dauer in Minuten">
                                 <Input
                                     type="number"
                                     min={1}
@@ -91,22 +91,22 @@ export function SonntageAnlegen({ onCreated }: { onCreated: (created: EventModel
                                     onChange={(event) => setValues((current) => ({ ...current, durationMinutes: Number(event.target.value) }))}
                                     required
                                 />
-                            </Feld>
+                            </Field>
                         </div>
-                        <Feld label="Art">
+                        <Field label="Art">
                             <Input value={values.type} onChange={change('type')} list="serienarten" required />
                             <datalist id="serienarten">
                                 {eventTypeSuggestions.map((suggestion) => (
                                     <option key={suggestion} value={suggestion} />
                                 ))}
                             </datalist>
-                        </Feld>
-                        <Feld label="Titel">
+                        </Field>
+                        <Field label="Titel">
                             <Input value={values.name} onChange={change('name')} />
-                        </Feld>
-                        <Feld label="Ort">
+                        </Field>
+                        <Field label="Ort">
                             <Input value={values.location} onChange={change('location')} />
-                        </Feld>
+                        </Field>
                         <DialogFooter>
                             <DialogClose render={<Button type="button" variant="ghost" />}>Abbrechen</DialogClose>
                             <Button type="submit" disabled={isPending}>

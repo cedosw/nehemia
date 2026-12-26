@@ -3,12 +3,12 @@
 import type { PersonModel } from '@repo/api-client'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { Feld } from '@/components/Feld'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+import { Field } from '@repo/ui/components/Field'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Button } from '@repo/ui/components/ui/button'
+import { Checkbox } from '@repo/ui/components/ui/checkbox'
+import { Input } from '@repo/ui/components/ui/input'
+import { Textarea } from '@repo/ui/components/ui/textarea'
 import type { MinistryWithRoles } from '../bereiche/Bereichsverwaltung'
 import { createPersonAction, updatePersonAction } from './actions'
 import { initialPersonValues, type PersonFormValues } from './personInput'
@@ -42,22 +42,22 @@ export function Personenformular({ person, ministries }: { person?: PersonModel;
                 </Alert>
             )}
             <div className="grid gap-4 sm:grid-cols-2">
-                <Feld label="Vorname">
+                <Field label="Vorname">
                     <Input value={values.firstName} onChange={change('firstName')} required />
-                </Feld>
-                <Feld label="Nachname">
+                </Field>
+                <Field label="Nachname">
                     <Input value={values.lastName} onChange={change('lastName')} required />
-                </Feld>
+                </Field>
             </div>
-            <Feld label="Geburtsdatum">
+            <Field label="Geburtsdatum">
                 <Input type="date" value={values.birthdate} onChange={change('birthdate')} />
-            </Feld>
-            <Feld label="E-Mail-Adressen (eine pro Zeile)">
+            </Field>
+            <Field label="E-Mail-Adressen (eine pro Zeile)">
                 <Textarea value={values.emailAddresses} onChange={change('emailAddresses')} />
-            </Feld>
-            <Feld label="Telefonnummern (eine pro Zeile)">
+            </Field>
+            <Field label="Telefonnummern (eine pro Zeile)">
                 <Textarea value={values.phoneNumbers} onChange={change('phoneNumbers')} />
-            </Feld>
+            </Field>
             <label className="flex items-center gap-2 text-sm font-medium">
                 <Checkbox checked={values.isMember} onCheckedChange={(isMember) => setValues((current) => ({ ...current, isMember }))} aria-label="Mitglied der Gemeinde" />
                 Mitglied der Gemeinde

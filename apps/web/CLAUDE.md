@@ -20,8 +20,13 @@ UI-Texte sind Deutsch.
 
 ## Design
 
-Vor jeder Änderung an der Oberfläche `DESIGN.md` und `packages/design-tokens/DESIGN.md` lesen. Komponenten kommen aus shadcn (`src/components/ui/`, ergänzen mit
-`pnpm dlx shadcn@latest add <name>`), Farben nur über Tokens aus `packages/design-tokens/theme.css` (eingebunden in `src/app/globals.css`, das keine eigenen Farbwerte enthält), nie als feste Werte. `pnpm turbo run lint` prüft das (Regel `design/nur-farb-tokens` aus `@repo/eslint-config/design-tokens`, `src/components/ui/` ausgenommen): jedes String-Literal und jeder Template-String ist geprüft, auch Konstanten und Objekte. Zusammengesetzte Klassen wie `bg-${farbe}-500` sind nicht erkennbar und verboten. Feste Farbwerte (`bg-[#…]`), Farbklassen der
+Vor jeder Änderung an der Oberfläche `DESIGN.md` und `packages/design-tokens/DESIGN.md` lesen. Komponenten ohne fachliche Logik kommen aus `@repo/ui` (`packages/ui`): shadcn unter `src/components/ui/` (ergänzen im
+Ordner `packages/ui` mit `pnpm dlx shadcn@latest add <name>`), eigene Bausteine wie `PageHeader`, `PageContent`, `Field`,
+`ConfirmDialog` oder `DeleteWithConfirm` unter `src/components/`, je mit einer Story unter `stories/`
+(`pnpm --filter @repo/ui storybook`). Import als `@repo/ui/components/PageHeader` bzw. `@repo/ui/components/ui/button`.
+In `apps/web/src/components/` bleibt, was Routen, Sitzung oder API kennt.
+
+Farben nur über Tokens aus `packages/design-tokens/theme.css` (eingebunden in `packages/ui/src/styles/globals.css`, das `src/app/globals.css` importiert und das keine eigenen Farbwerte enthält), nie als feste Werte. `pnpm turbo run lint` prüft das (Regel `design/nur-farb-tokens` aus `@repo/eslint-config/design-tokens`, `packages/ui/src/components/ui/` ausgenommen): jedes String-Literal und jeder Template-String ist geprüft, auch Konstanten und Objekte. Zusammengesetzte Klassen wie `bg-${farbe}-500` sind nicht erkennbar und verboten. Feste Farbwerte (`bg-[#…]`), Farbklassen der
 Tailwind-Standardpalette (`text-blue-600`) und Farbeigenschaften in `style` schlagen fehl.
 
 ## API-Client

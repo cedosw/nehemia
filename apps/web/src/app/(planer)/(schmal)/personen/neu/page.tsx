@@ -1,9 +1,10 @@
 import { ApiFehler } from '@/components/ApiFehler'
 import { loadMinistriesWithRoles } from '../../bereiche/loadMinistriesWithRoles'
 import { Personenformular } from '../Personenformular'
+import { backLinkTo } from '@/components/backLinkTo'
 import { overviewPages } from '@/components/overviewPages'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { Seitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 export default async function PersonAnlegenPage() {
     const outcome = await loadMinistriesWithRoles()
@@ -12,10 +13,10 @@ export default async function PersonAnlegenPage() {
     }
     return (
         <>
-            <Seitenkopf title="Person anlegen" backLink={overviewPages.personen} />
-            <Seiteninhalt>
+            <PageHeader title="Person anlegen" backLink={backLinkTo(overviewPages.personen)} />
+            <PageContent>
                 <Personenformular ministries={outcome.data} />
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

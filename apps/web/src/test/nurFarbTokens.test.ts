@@ -60,8 +60,4 @@ describe("Lint-Regel nur-farb-tokens", () => {
     const code = `export const A = () => <div style={{ width: 10, gridColumn: 2 }} />;`;
     expect(await meldungen(code)).toStrictEqual([]);
   });
-
-  it("nimmt src/components/ui aus", async () => {
-    expect(await meldungen(komponente("bg-[#ff0000] text-blue-600"), "src/components/ui/beispiel.tsx")).toStrictEqual([]);
-  });
 });

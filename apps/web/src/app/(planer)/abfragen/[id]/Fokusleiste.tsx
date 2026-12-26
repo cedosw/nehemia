@@ -1,7 +1,7 @@
 import type { RoleModel } from '@repo/api-client'
 import { TriangleAlert } from 'lucide-react'
 import { formatDateWithWeekday } from '@/lib/formatDate'
-import { Button } from '@/components/ui/button'
+import { Button } from '@repo/ui/components/ui/button'
 import { RollenKnoepfe } from './RollenKnoepfe'
 import {
     answerOption,
