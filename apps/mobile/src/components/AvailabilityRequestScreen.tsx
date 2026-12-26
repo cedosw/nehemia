@@ -184,7 +184,7 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
                 </View>
 
                 <View className="gap-2 px-4">
-                    <Text className="font-sans-medium">Noch etwas für {request.plannerName ?? 'deinen Planer'}? (freiwillig)</Text>
+                    <Text className="font-sans-medium text-sm">Noch etwas für {request.plannerName ?? 'deinen Planer'}? (freiwillig)</Text>
                     <Input
                         aria-label="Allgemeiner Kommentar"
                         multiline
