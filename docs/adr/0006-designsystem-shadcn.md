@@ -21,8 +21,8 @@ Wie Web-App, Anmeldeseite und App dieselben Bausteine bekommen, entscheidet ADR 
 Jeder Farb-Token steht in `theme.css` einmal als `light-dark(hell, dunkel)`. Welcher Wert gilt, bestimmt das
 `color-scheme`: ohne Wahl die Geräteeinstellung. Im Web legt das Attribut `data-theme` (`light` oder `dark`) am
 `html`-Element das Theme gegen die Geräteeinstellung fest, `color-scheme` und die Tailwind-Variante `dark:` folgen ihm
-(`globals.css`). In der App übersetzt `react-native-css` `light-dark()` in `@media (prefers-color-scheme: dark)`, eine
-Wahl geschieht dort über `Appearance.setColorScheme()`. Die Werte werden für keinen der Wege wiederholt. Das Bedienelement
+(`packages/ui/src/styles/globals.css`). In der App übersetzt `react-native-css` `light-dark()` in
+`@media (prefers-color-scheme: dark)`, eine Wahl geschieht dort über `Appearance.setColorScheme()`. Die Werte werden für keinen der Wege wiederholt. Das Bedienelement
 für die Wahl kommt mit #177.
 
 Next.js übersetzt `light-dark()` beim Build für ältere Browser in eigene Variablen, die nur dort umschalten, wo
@@ -34,8 +34,8 @@ Next.js übersetzt `light-dark()` beim Build für ältere Browser in eigene Vari
 Neue Oberflächen nutzen nur shadcn-Komponenten und Tokens, keine festen Farben. Fachliche Zustände wie die
 Verfügbarkeit haben eigene Tokens (`verfuegbar-ja` usw.).
 
-Damit Agenten sich daran halten, prüft eine ESLint-Regel (`@repo/eslint-config/design-tokens`, in Web-App und App) feste Farbwerte, Farbklassen der
-Tailwind-Standardpalette und Farben in `style`, ausgenommen `src/components/ui/`. Weiche Regeln wie ein Hauptbutton pro
+Damit Agenten sich daran halten, prüft eine ESLint-Regel (`@repo/eslint-config/design-tokens`, in Web-App, `@repo/ui` und App) feste Farbwerte,
+Farbklassen der Tailwind-Standardpalette und Farben in `style`, ausgenommen `src/components/ui/`. Weiche Regeln wie ein Hauptbutton pro
 Ansicht bleiben bei `DESIGN.md` und Review.
 
 ## Native App
@@ -46,7 +46,8 @@ demselben Modell. Bibliotheken mit eigenem Theming (Tamagui, React Native Paper)
 bedeutet.
 
 Die Tokens liegen in `packages/design-tokens/theme.css` (Tailwind 4, `:root` mit den Werten und `@theme inline` mit den
-Zuordnungen zu Farbnamen). Web-App (`globals.css`) und App (`global.css`) binden die Datei ein, Werte werden nie kopiert.
+Zuordnungen zu Farbnamen). `@repo/ui` (`src/styles/globals.css`, das die Web-App importiert) und App (`global.css`) binden die Datei ein,
+Werte werden nie kopiert.
 Einzige Ausnahme ist das Favicon `apps/web/src/app/icon.svg`: Eine statische Datei kann keine Tokens lesen, sie enthält
 die Werte als Kopie, und `icon.test.ts` prüft, dass sie übereinstimmen.
 Das setzt NativeWind 5 mit Tailwind 4 voraus, weil NativeWind 4 an Tailwind 3 gebunden ist und die Datei dort nicht lesen

@@ -6,7 +6,7 @@ Next.js-App (App Router, React Compiler, Tailwind 4). Teststrategie: `docs/adr/0
 
 ## Befehle
 
-- `pnpm turbo run check-types lint test --filter=web`: Prüfung wie in CI.
+- `pnpm turbo run check-types lint test --filter=web...`: prüft Web-App samt ihren Paketen (u. a. `@repo/ui`). CI prüft alles.
 - `pnpm --filter web dev`: Entwicklungsserver auf Port 3000. Die API läuft lokal über `cd api && ./gradlew run`.
 
 ## Aufbau
@@ -24,7 +24,7 @@ Vor jeder Änderung an der Oberfläche `DESIGN.md` und `packages/design-tokens/D
 Ordner `packages/ui` mit `pnpm dlx shadcn@latest add <name>`), eigene Bausteine wie `PageHeader`, `PageContent`, `Field`,
 `ConfirmDialog` oder `DeleteWithConfirm` unter `src/components/`, je mit einer Story unter `stories/`
 (`pnpm --filter @repo/ui storybook`). Import als `@repo/ui/components/PageHeader` bzw. `@repo/ui/components/ui/button`.
-In `apps/web/src/components/` bleibt, was Routen, Sitzung oder API kennt.
+In `apps/web/src/components/` bleibt, was Routen, Sitzung, API oder Fachbegriffe kennt.
 
 Farben nur über Tokens aus `packages/design-tokens/theme.css` (eingebunden in `packages/ui/src/styles/globals.css`, das `src/app/globals.css` importiert und das keine eigenen Farbwerte enthält), nie als feste Werte. `pnpm turbo run lint` prüft das (Regel `design/nur-farb-tokens` aus `@repo/eslint-config/design-tokens`, `packages/ui/src/components/ui/` ausgenommen): jedes String-Literal und jeder Template-String ist geprüft, auch Konstanten und Objekte. Zusammengesetzte Klassen wie `bg-${farbe}-500` sind nicht erkennbar und verboten. Feste Farbwerte (`bg-[#…]`), Farbklassen der
 Tailwind-Standardpalette (`text-blue-600`) und Farbeigenschaften in `style` schlagen fehl.
