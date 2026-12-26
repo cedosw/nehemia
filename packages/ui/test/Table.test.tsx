@@ -21,8 +21,14 @@ describe('Table', () => {
             </Table>
         )
 
-        expect(screen.getByRole('table', { name: 'Personen' })).toBeDefined()
-        expect(screen.getByRole('columnheader', { name: 'Rollen' })).toBeDefined()
+        const table = screen.getByRole('table', { name: 'Personen' })
+        const rolesOf = (selector: string) => [...table.querySelectorAll(selector)].map((element) => element.getAttribute('role'))
+        expect(table.getAttribute('role')).toBe('table')
+        expect(rolesOf('thead, tbody')).toEqual(['rowgroup', 'rowgroup'])
+        expect(rolesOf('tr')).toEqual(['row', 'row'])
+        expect(rolesOf('thead th')).toEqual(['columnheader', 'columnheader'])
+        expect(rolesOf('tbody th')).toEqual(['rowheader'])
+        expect(rolesOf('td')).toEqual(['cell'])
         expect(screen.getByRole('rowheader', { name: 'Anna Muster' })).toBeDefined()
         expect(screen.getByRole('link', { name: 'Anna Muster' }).getAttribute('href')).toBe('/personen/1')
     })

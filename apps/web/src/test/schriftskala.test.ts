@@ -27,6 +27,8 @@ describe("Lint-Regel schriftskala", () => {
     "md:text-[15px]/6",
     "text-[larger]",
     "[font-size:15px]",
+    "text-(length:--x)",
+    "md:text-(length:--x)",
   ])("meldet die eigene Größe %s als Fehler", async (className) => {
     const treffer = await meldungen(komponente(className));
 

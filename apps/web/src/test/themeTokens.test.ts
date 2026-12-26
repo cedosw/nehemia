@@ -53,7 +53,7 @@ const textOnSurface: [surface: string, texts: string[]][] = [
     ['destructive', ['primary-foreground']],
     ['secondary', ['secondary-foreground', 'muted-foreground']],
     ['muted', ['foreground', 'muted-foreground']],
-    ['accent', ['accent-foreground', 'foreground', ...answerTexts]],
+    ['accent', ['accent-foreground', 'foreground', 'muted-foreground', ...answerTexts]],
     ['saarwasser', ['foreground', 'muted-foreground', 'primary']],
     ['sidebar', ['sidebar-foreground']],
     ['sidebar-primary', ['sidebar-primary-foreground']],

@@ -11,7 +11,7 @@ const controls = [
     [
         'Select',
         <Select key="select">
-            <SelectTrigger aria-label="Feld">
+            <SelectTrigger>
                 <SelectValue />
             </SelectTrigger>
         </Select>,

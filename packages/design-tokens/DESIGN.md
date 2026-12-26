@@ -78,7 +78,7 @@ Lange Titel werden getrennt, nicht verkleinert.
 | `muted-foreground` | `#5C5750` | `#AAB4B4` | Nebentext |
 | `border` | `#E6DFD3` | `#334043` | Linien |
 | `input` | `#948B7D` | `#7F8D90` | Ränder von Eingabefeldern |
-| `saarwasser`, `accent` | `#D5E4E6` | `#213A40` | Seitenköpfe, Hover in Listen, Text darauf `primary` oder `foreground` |
+| `saarwasser`, `accent` | `#D5E4E6` | `#213A40` | Seitenköpfe, Hover in Listen, Text darauf `primary`, `foreground` oder `muted-foreground` |
 | `destructive` | `#9C3A25` | `#F0A08C` | Löschen, Fehler |
 | `linde` / `linde-foreground` | `#DCE7D3` / `#2F4A2C` | `#2E4030` / `#CBDDC2` | Chips für Rollen und Art |
 | `sandstein` | `#F0D9CF` | `#4E362D` | Fläche, Text darauf `foreground` |
