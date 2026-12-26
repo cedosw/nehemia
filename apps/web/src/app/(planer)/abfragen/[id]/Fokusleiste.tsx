@@ -13,13 +13,13 @@ import {
     groupedByAnswer,
     isAssigned,
     ownRoleIdsOf,
-    pauseText,
     personName,
     roleNamesById,
     warningTextsForCell,
     type Planning,
     type PlanningEvent,
 } from './planungsansicht'
+import { pauseText } from '@/lib/pauseText'
 
 type Props = {
     planning: Planning
@@ -68,7 +68,7 @@ export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onTogg
                             <ul className="divide-y divide-border">
                                 {persons.map((person) => {
                                     const ownRoleIds = ownRoleIdsOf(ownRoleIdsByPerson, person.id)
-                                    const pause = pauseText(person)
+                                    const pause = person.pause && pauseText(person.pause)
                                     return (
                                         <li key={person.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                                             <span className="flex min-w-40 flex-col items-start gap-1 wrap-anywhere md:w-56 md:shrink-0">
