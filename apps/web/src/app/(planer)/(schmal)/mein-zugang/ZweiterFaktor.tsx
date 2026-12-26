@@ -2,6 +2,7 @@ import type { SecondFactorModel } from '@repo/api-client'
 import { Notice } from '@repo/ui/components/Notice'
 import { buttonVariants } from '@repo/ui/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
+import { cn } from '@repo/ui/lib/utils'
 import type { ApiOutcome } from '@/api/callApi'
 import { errorMessageFor } from '@/api/errorMessages'
 import { deleteCredentialAction, signInForActionUrl } from '@/auth/accountActions'
@@ -12,7 +13,7 @@ const nameOf = ({ label }: SecondFactorModel) => label ?? 'Authenticator-App'
 
 function Einrichten({ label, variant }: { label: string; variant: 'default' | 'outline' }) {
     return (
-        <a href={signInForActionUrl('CONFIGURE_TOTP')} className={buttonVariants({ variant })}>
+        <a href={signInForActionUrl('CONFIGURE_TOTP')} className={cn(buttonVariants({ variant }))}>
             {label}
         </a>
     )
@@ -38,7 +39,7 @@ function Apps({ secondFactors }: { secondFactors: SecondFactorModel[] }) {
                         </div>
                         <a
                             href={signInForActionUrl(deleteCredentialAction(secondFactor.id))}
-                            className={buttonVariants({ variant: 'outline' })}
+                            className={cn(buttonVariants({ variant: 'outline' }))}
                             aria-label={`Entfernen: ${nameOf(secondFactor)}`}
                         >
                             Entfernen

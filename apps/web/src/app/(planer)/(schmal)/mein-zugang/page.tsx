@@ -3,6 +3,7 @@ import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
 import { buttonVariants } from '@repo/ui/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
+import { cn } from '@repo/ui/lib/utils'
 import { apiOptions } from '@/api/apiOptions'
 import { callApi } from '@/api/callApi'
 import { auth } from '@/auth'
@@ -33,7 +34,7 @@ export default async function MeinZugangPage({ searchParams }: PageProps<'/mein-
                         <CardTitle id="passwort-titel">Passwort</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <a href={signInForActionUrl('UPDATE_PASSWORD')} className={buttonVariants({ variant: 'outline' })}>
+                        <a href={signInForActionUrl('UPDATE_PASSWORD')} className={cn(buttonVariants({ variant: 'outline' }))}>
                             Passwort ändern
                         </a>
                     </CardContent>
