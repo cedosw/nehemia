@@ -1,10 +1,10 @@
-import { accountActionFrom, accountPagePath } from './accountActions'
+import { accountActionFrom, accountPagePath, actionParam } from './accountActions'
 import { safeRedirectTarget } from './redirectTarget'
 
 export function signInRequestFrom(searchParams: URLSearchParams) {
-    const action = accountActionFrom(searchParams.get('aktion'))
+    const action = accountActionFrom(searchParams.get(actionParam))
     const redirectTo = action
-        ? `${accountPagePath}?${new URLSearchParams({ aktion: action.name })}`
+        ? `${accountPagePath}?${new URLSearchParams({ [actionParam]: action.name })}`
         : safeRedirectTarget(searchParams.get('callbackUrl'))
     const isRetryAfterRejectedToken = searchParams.get('erneut') === '1'
     const authorizationParams: Record<string, string> = {

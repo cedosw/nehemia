@@ -1,10 +1,10 @@
 import { Notice } from '@repo/ui/components/Notice'
-import type { AccountActionName } from '@/auth/accountActions'
+import { type AccountActionName, deleteCredential } from '@/auth/accountActions'
 
 const messages: Record<AccountActionName, { success: string; error: string }> = {
     UPDATE_PASSWORD: { success: 'Dein Passwort wurde geändert.', error: 'Dein Passwort konnte nicht geändert werden.' },
     CONFIGURE_TOTP: { success: 'Der zweite Faktor ist eingerichtet.', error: 'Der zweite Faktor konnte nicht eingerichtet werden.' },
-    delete_credential: { success: 'Die Authenticator-App wurde entfernt.', error: 'Die Authenticator-App konnte nicht entfernt werden.' },
+    [deleteCredential]: { success: 'Die Authenticator-App wurde entfernt.', error: 'Die Authenticator-App konnte nicht entfernt werden.' },
 }
 
 export function Aktionshinweis({ action, status }: { action: string | string[] | undefined; status: string | string[] | undefined }) {

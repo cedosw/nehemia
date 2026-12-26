@@ -1,30 +1,23 @@
 import type { SecondFactorModel } from '@repo/api-client'
 import { ErrorState } from '@repo/ui/components/ErrorState'
-import { buttonVariants } from '@repo/ui/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
-import { cn } from '@repo/ui/lib/utils'
 import type { ApiOutcome } from '@/api/callApi'
 import { errorMessageFor } from '@/api/errorMessages'
-import { deleteCredentialAction, signInForActionUrl } from '@/auth/accountActions'
+import { deleteCredentialAction } from '@/auth/accountActions'
 import { berlinLocalDateTime } from '@/lib/berlinLocalDateTime'
 import { formatDateWithWeekday } from '@/lib/formatDate'
+import { AktionsLink } from './AktionsLink'
 
 const nameOf = ({ label }: SecondFactorModel) => label ?? 'Authenticator-App'
-
-function EinrichtenLink({ label, variant }: { label: string; variant: 'default' | 'outline' }) {
-    return (
-        <a href={signInForActionUrl('CONFIGURE_TOTP')} className={cn(buttonVariants({ variant }))}>
-            {label}
-        </a>
-    )
-}
 
 function ZweiterFaktorInhalt({ secondFactors }: { secondFactors: SecondFactorModel[] }) {
     if (secondFactors.length === 0) {
         return (
             <>
                 <p>Mit einem zweiten Faktor genügt dein Passwort allein nicht zum Anmelden. Du gibst zusätzlich einen Einmalcode aus einer App auf deinem Handy ein.</p>
-                <EinrichtenLink label="Zweiten Faktor einrichten" variant="default" />
+                <AktionsLink action="CONFIGURE_TOTP" variant="default">
+                    Zweiten Faktor einrichten
+                </AktionsLink>
             </>
         )
     }
@@ -37,18 +30,14 @@ function ZweiterFaktorInhalt({ secondFactors }: { secondFactors: SecondFactorMod
                             <p className="font-medium break-words">{nameOf(secondFactor)}</p>
                             <p className="text-sm text-muted-foreground">Eingerichtet: {formatDateWithWeekday(berlinLocalDateTime(secondFactor.createdAt))}</p>
                         </div>
-                        <a
-                            href={signInForActionUrl(deleteCredentialAction(secondFactor.id))}
-                            className={cn(buttonVariants({ variant: 'outline' }))}
-                            aria-label={`Entfernen: ${nameOf(secondFactor)}`}
-                        >
+                        <AktionsLink action={deleteCredentialAction(secondFactor.id)} aria-label={`Entfernen: ${nameOf(secondFactor)}`}>
                             Entfernen
-                        </a>
+                        </AktionsLink>
                     </li>
                 ))}
             </ul>
             <p className="text-sm text-muted-foreground">Neues Handy? Richte erst das neue Gerät ein und entferne danach das alte.</p>
-            <EinrichtenLink label="Weiteres Gerät einrichten" variant="outline" />
+            <AktionsLink action="CONFIGURE_TOTP">Weiteres Gerät einrichten</AktionsLink>
         </>
     )
 }
