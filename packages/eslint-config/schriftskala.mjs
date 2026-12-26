@@ -5,7 +5,7 @@ const MELDUNG =
 
 const STUFE_AUSSERHALB_DER_SKALA = /^text-(?:xs|lg|2xl|[5-9]xl)$/;
 const EIGENE_GROESSE =
-  /^text-(?:\[(?:length:|absolute-size:|relative-size:|\.?\d|(?:clamp|calc|min|max)\(|(?:xx?x?-)?(?:small|large)\]|medium\])|\(length:)/;
+  /^(?:text-\[(?:length:|absolute-size:|relative-size:|\.?\d|(?:clamp|calc|min|max|round)\(|(?:(?:x{1,3}-)?(?:small|large)|medium|larger|smaller)\])|text-\(length:|\[font(?:-size)?:)/;
 
 const EINTEILUNGSUEBERSICHT = "/app/(planer)/abfragen/[id]/";
 const BAUSTEINE_MIT_KLEINEN_GROESSEN = ["/components/ui/button.tsx", "/components/Chip.tsx"];
@@ -56,6 +56,7 @@ export const schriftskala = {
         pruefeText(node, node.value.cooked ?? node.value.raw);
       },
       JSXAttribute(node) {
+        if (node.name.name === "fontSize") context.report({ node, messageId: "ausserhalb" });
         if (node.name.name !== "style") return;
         const ausdruck = node.value?.type === "JSXExpressionContainer" ? node.value.expression : undefined;
         if (ausdruck?.type !== "ObjectExpression") return;

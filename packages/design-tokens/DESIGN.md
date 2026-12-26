@@ -58,7 +58,7 @@ mit #185. Das jeweilige Ticket streicht hier seinen Teil.
 | `text-xl` | 20 px | `h2`, Titel von Karten und Rückfragen |
 | `text-base` | 16 px | Text, Eingabefelder, Buttons |
 | `text-sm` | 14 px | Nebentext, Feldbeschriftungen, Chips, Tabellen |
-| `text-xs` | 12 px | nur in der Einteilungsübersicht |
+| `text-xs` | 12 px | nur in der Einteilungsübersicht und in den kleinen Größen von `Button` und `Chip` |
 
 Andere Größen gibt es nicht, weder eigene (`text-[15px]`) noch weitere Stufen (`text-lg`). Das Logo hat eigene Tokens:
 `text-logo` (28 px) und auf der Anmeldeseite `text-logo-lg` (48 px). Die Lint-Regel `design/schriftskala` prüft das in
@@ -139,6 +139,7 @@ Der Code-Name ist in `@repo/ui` und in der App derselbe. Die App setzt nur um, w
 ### Status
 
 **Chip** (`Chip`): kurzer Status oder Merkmal, 28 px hoch, 14 px, auf Wunsch mit Symbol. Nicht anklickbar.
+Die kleine Größe (`sm`, 20 px hoch, 12 px) steht nur in der Einteilungsübersicht.
 
 | Variante | Farbe | Beispiele |
 | --- | --- | --- |
