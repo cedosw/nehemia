@@ -31,12 +31,12 @@ function RequestTable({ label, entries, ministries, isRunning = false }: { label
         <Table aria-label={label} className="md:table-fixed">
             <TableHeader>
                 <TableRow>
-                    <TableHead className="md:w-44 lg:w-64 xl:w-96">Abfrage</TableHead>
+                    <TableHead className="md:w-44 lg:w-52 xl:w-80">Abfrage</TableHead>
                     <TableHead className="md:w-28 lg:w-36">Bereich</TableHead>
                     <TableHead className={isRunning ? 'md:w-36 lg:w-56' : undefined}>Frist</TableHead>
                     {isRunning && (
                         <>
-                            <TableHead className="md:w-40 lg:w-48">Antworten</TableHead>
+                            <TableHead className="md:w-40 lg:w-68">Antworten</TableHead>
                             <TableHead>
                                 <span className="sr-only">Bearbeiten</span>
                             </TableHead>

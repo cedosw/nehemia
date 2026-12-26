@@ -29,17 +29,22 @@ export function AnswerButtons({ value, onChange, className, 'aria-label': ariaLa
             {answerOptions.map((option) => {
                 const isSelected = value === option.answer
                 return (
-                    // Ohne Haken gleicht das größere Padding dessen Breite aus, damit die Knöpfe beim Wählen nicht springen.
+                    // Padding und unsichtbare halbfette Kopie des Texts gleichen Haken, Rand und Schriftstärke aus, damit die Knöpfe beim Wählen nicht springen.
                     <Button
                         key={option.answer}
                         type="button"
                         variant="outline"
                         aria-pressed={isSelected}
-                        className={cn('h-auto min-h-11 min-w-0 flex-auto gap-1 rounded-lg py-1 whitespace-normal', isSelected ? cn('px-1', option.selectedClassName) : 'px-3.5')}
+                        className={cn(
+                            'h-auto min-h-11 min-w-0 flex-auto gap-1 rounded-lg py-1 whitespace-normal',
+                            isSelected ? cn('border-2 px-0.75 font-semibold', option.selectedClassName) : 'px-3.5 font-normal',
+                        )}
                         onClick={() => onChange(option.answer)}
                     >
                         {isSelected && <Check aria-hidden="true" />}
-                        {option.label}
+                        <span data-label={option.label} className="after:invisible after:block after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-label)]">
+                            {option.label}
+                        </span>
                     </Button>
                 )
             })}
