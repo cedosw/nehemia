@@ -14,7 +14,7 @@ Die Regeln sind als Konsist-Tests festgeschrieben (`TestStrategyTest`) und laufe
 - **Die API wird nur auf Höhe von `fetch` ersetzt, mit MSW.** Keine Mocks eigener Module, `vi.mock` nur für Module, die in jsdom nicht laufen.
 - **Kein E2E.** Was nur im Browser prüfbar ist, steht im PR als Checkliste „Im Browser prüfen“.
 
-Die Web-App prüft sich mit `pnpm turbo run check-types lint test --filter=web`, in CI über `.github/workflows/ts.yml`.
+Die Web-App prüft sich samt ihren Paketen (u. a. `@repo/ui`) mit `pnpm turbo run check-types lint test --filter=web...`, in CI über `.github/workflows/ts.yml`.
 
 ## Consequences
 

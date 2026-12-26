@@ -25,7 +25,7 @@ Werte werden nie kopiert, nur in `theme.css` geändert. Einzige Ausnahme sind di
 `pnpm --filter @repo/design-tokens favicon`.
 
 **Stand der Umsetzung:** Diese Datei beschreibt das Ziel. Fehlende Bausteine, `erfolg` und
-die Lint-Regel zur Schriftskala mit #184, die Anmeldeseite mit #176, die Angleichung der App mit #185. Das jeweilige
+die Lint-Regel zur Schriftskala entstehen mit #184, die Anmeldeseite mit #176, die Angleichung der App mit #185. Das jeweilige
 Ticket streicht hier seinen Teil.
 
 ## Regeln

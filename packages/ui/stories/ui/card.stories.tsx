@@ -14,7 +14,7 @@ export const Standard: StoryObj<typeof meta> = {
                     <CardDescription>Drei Rollen</CardDescription>
                 </CardHeader>
                 <CardContent>Piano, Gesang, Schlagzeug</CardContent>
-                <CardFooter>Zuletzt geändert am 3. Mai 2026</CardFooter>
+                <CardFooter>Zuletzt geändert am So., 3. Mai 2026</CardFooter>
             </Card>
         </div>
     ),
