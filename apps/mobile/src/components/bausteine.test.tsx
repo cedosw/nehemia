@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
+import { AccessibilityInfo } from 'react-native'
 import { AnswerButtons } from '@/components/AnswerButtons'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
@@ -16,21 +17,24 @@ describe('Bausteine', () => {
         expect(screen.getByText('4 von 6 beantwortet')).toBeOnTheScreen()
     })
 
-    it('macht die ganze Listenkarte zum Link mit dem Titel als Namen', async () => {
+    it('macht die ganze Listenkarte zum Link, dessen Name auch Frist und Stand nennt', async () => {
         const onPress = jest.fn()
         await render(
             <ListCard title="Gottesdienste im Mai" onPress={onPress}>
                 <Text>bitte bis So., 26. April 2026</Text>
+                <ProgressBar value={4} max={6} label="4 von 6 beantwortet" />
             </ListCard>
         )
-        expect(screen.getByText('bitte bis So., 26. April 2026')).toBeOnTheScreen()
 
-        await fireEvent.press(screen.getByRole('link', { name: 'Gottesdienste im Mai' }))
+        await fireEvent.press(screen.getByRole('link', { name: /Gottesdienste im Mai.*bitte bis So\., 26\. April 2026.*4 von 6 beantwortet/ }))
 
         expect(onPress).toHaveBeenCalledTimes(1)
     })
 
-    it.each(['offen', 'erledigt'] as const)('zeigt den Stand „%s“ der Statusfläche als Text', async (variant) => {
+    it.each([
+        ['offen', 'bg-primary'],
+        ['erledigt', 'bg-erfolg'],
+    ] as const)('zeigt den Stand „%s“ der Statusfläche als Text auf %s', async (variant, surface) => {
         await render(
             <StatusBanner variant={variant}>
                 <Text>Noch 2 Termine offen</Text>
@@ -38,6 +42,7 @@ describe('Bausteine', () => {
         )
 
         expect(screen.getByText('Noch 2 Termine offen')).toBeOnTheScreen()
+        expect(screen.root?.props.className.split(' ')).toContain(surface)
     })
 
     it('benennt jede Antwort und markiert die gewählte', async () => {
@@ -54,7 +59,11 @@ describe('Bausteine', () => {
         expect(onChange).toHaveBeenCalledWith('NO')
     })
 
-    it.each(['info', 'warnung', 'fehler'] as const)('zeigt den Hinweis „%s“ mit seinem Text', async (variant) => {
+    it.each([
+        ['info', 'bg-ocker', undefined],
+        ['warnung', 'bg-warnung', undefined],
+        ['fehler', 'border-destructive', 'alert'],
+    ] as const)('zeigt den Hinweis „%s“ mit seinem Text auf %s', async (variant, surface, role) => {
         await render(
             <Notice variant={variant}>
                 <Text>Benachrichtigungen sind aus</Text>
@@ -62,6 +71,8 @@ describe('Bausteine', () => {
         )
 
         expect(screen.getByText('Benachrichtigungen sind aus')).toBeOnTheScreen()
+        expect(screen.root?.props.className.split(' ')).toContain(surface)
+        expect(screen.root?.props.role).toBe(role)
     })
 
     it('sagt im leeren Zustand, warum nichts da ist', async () => {
@@ -84,6 +95,18 @@ describe('Bausteine', () => {
         await fireEvent.press(screen.getByText('Erneut versuchen'))
 
         expect(onRetry).toHaveBeenCalledTimes(1)
+    })
+
+    it('sagt den Grund eines Fehlers genau einmal an und ohne zusätzliche Live-Region', async () => {
+        const announce = jest.mocked(AccessibilityInfo.announceForAccessibility)
+        announce.mockClear()
+        const { rerender } = await render(<ErrorState>Keine Verbindung zum Server.</ErrorState>)
+
+        await rerender(<ErrorState>Keine Verbindung zum Server.</ErrorState>)
+
+        expect(announce.mock.calls).toEqual([['Keine Verbindung zum Server.']])
+        expect(screen.root?.props['aria-live']).toBeUndefined()
+        expect(screen.root?.props.accessibilityLiveRegion).toBeUndefined()
     })
 
     it('bietet keinen erneuten Versuch an, wenn er nicht helfen kann', async () => {
