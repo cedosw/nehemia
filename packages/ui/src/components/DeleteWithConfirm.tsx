@@ -27,11 +27,7 @@ export function DeleteWithConfirm({
     onConfirm: () => void
     focusAfterConfirm?: RefObject<HTMLElement | null>
 }) {
-    const { markConfirmed, focusProps } = useFocusAfterConfirm(focusAfterConfirm)
-    const confirm = () => {
-        markConfirmed()
-        onConfirm()
-    }
+    const { confirmWith, focusProps } = useFocusAfterConfirm(focusAfterConfirm)
     return (
         <AlertDialog>
             <AlertDialogTrigger render={<Button variant="ghost" size={iconOnly ? 'icon' : 'default'} className="text-destructive" aria-label={`${subject} löschen`} />}>
@@ -44,7 +40,7 @@ export function DeleteWithConfirm({
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                    <AlertDialogAction variant="destructive" onClick={confirm}>
+                    <AlertDialogAction variant="destructive" onClick={confirmWith(onConfirm)}>
                         Löschen
                     </AlertDialogAction>
                 </AlertDialogFooter>

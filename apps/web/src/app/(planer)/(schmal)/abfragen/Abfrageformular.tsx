@@ -48,7 +48,7 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
     const [errorMessage, setErrorMessage] = useState<string>()
     const [isPending, startTransition] = useTransition()
     const form = useRef<HTMLFormElement>(null)
-    const { markConfirmed, focusProps } = useFocusAfterConfirm(form)
+    const { confirmWith, focusProps } = useFocusAfterConfirm(form)
 
     const ministryNames = Object.fromEntries(ministries.map((ministry) => [ministry.id, ministry.name]))
     const shownEvents = upcomingEvents(events, today, request?.eventIds)
@@ -175,14 +175,7 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                                 <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                                <AlertDialogAction
-                                    onClick={() => {
-                                        markConfirmed()
-                                        save()
-                                    }}
-                                >
-                                    Abfrage starten
-                                </AlertDialogAction>
+                                <AlertDialogAction onClick={confirmWith(save)}>Abfrage starten</AlertDialogAction>
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>

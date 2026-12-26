@@ -4,8 +4,9 @@ export function useFocusAfterConfirm(target: RefObject<HTMLElement | null> | und
     const isConfirmed = useRef(false)
 
     return {
-        markConfirmed: () => {
+        confirmWith: (action: () => void) => () => {
             isConfirmed.current = true
+            action()
         },
         focusProps: {
             // läuft beim Öffnen und setzt die Bestätigung einer früheren Rückfrage zurück

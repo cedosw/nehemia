@@ -34,11 +34,7 @@ export function ConfirmDialog({
     onOpenChange?: (isOpen: boolean) => void
     focusAfterConfirm?: RefObject<HTMLElement | null>
 } & ({ triggerLabel: string; open?: never } | { triggerLabel?: never; open: boolean })) {
-    const { markConfirmed, focusProps } = useFocusAfterConfirm(focusAfterConfirm)
-    const confirm = () => {
-        markConfirmed()
-        onConfirm()
-    }
+    const { confirmWith, focusProps } = useFocusAfterConfirm(focusAfterConfirm)
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
             {triggerLabel && (
@@ -51,7 +47,7 @@ export function ConfirmDialog({
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                    <AlertDialogAction variant={destructive ? 'destructive' : 'default'} onClick={confirm}>
+                    <AlertDialogAction variant={destructive ? 'destructive' : 'default'} onClick={confirmWith(onConfirm)}>
                         {confirmLabel}
                     </AlertDialogAction>
                 </AlertDialogFooter>
