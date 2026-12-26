@@ -14,7 +14,7 @@ import { linkClassName } from './classes'
 
 const noticeVariants = { error: 'fehler', warning: 'warnung', info: 'info', success: 'info' } as const
 
-/** Das Tor steht für das Hineingehen, alle anderen Seiten stehen in der Box auf der Mauer. */
+/** Das Tor steht für das Hineingehen. */
 const pagesInGate: KcContext['pageId'][] = ['login.ftl', 'login-otp.ftl']
 
 /** Die Seitenskripte von Keycloak (Passkeys, Sitzungsabfrage) brauchen weiterhin die Vorlage, ihr Aussehen nicht. */

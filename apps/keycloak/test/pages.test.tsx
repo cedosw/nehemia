@@ -55,6 +55,8 @@ const pagesInGate: [PageId, object][] = [
     ['login-otp.ftl', {}],
 ]
 
+const pagesInBox = ownPages.map(([pageId]) => pageId).filter((pageId) => !pagesInGate.some(([inGate]) => inGate === pageId))
+
 describe('Rahmen', () => {
     it.each(ownPages)('%s steht mit Wortmarke im Rahmen und heißt „%s“', async (pageId, title) => {
         await show(pageId)
@@ -70,14 +72,11 @@ describe('Rahmen', () => {
         expect(frameOf(container)).toBe('gate-frame')
     })
 
-    it.each(ownPages.map(([pageId]) => pageId).filter((pageId) => !pagesInGate.some(([inGate]) => inGate === pageId)))(
-        '%s steht in der Box auf der Mauer',
-        async (pageId) => {
-            const { container } = await show(pageId)
+    it.each(pagesInBox)('%s steht in der Box auf der Mauer', async (pageId) => {
+        const { container } = await show(pageId)
 
-            expect(frameOf(container)).toBe('box-frame')
-        }
-    )
+        expect(frameOf(container)).toBe('box-frame')
+    })
 
     it.each(pagesFromKeycloakify)('%s steht ohne Aussehen von Keycloak in derselben Box', async (pageId) => {
         const { container } = await show(pageId)

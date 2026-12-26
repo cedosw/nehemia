@@ -28,7 +28,6 @@ function Wall({ scale, className }: { scale: number; className: string }) {
     )
 }
 
-/** Die Mauer über die ganze Seite, die sich die Rahmen der Anmeldung teilen. */
 export function WallBackdrop({ className, children, ...props }: ComponentProps<'div'>) {
     return (
         <div className={cn('relative isolate flex min-h-dvh flex-col items-center overflow-hidden bg-saarwasser', className)} {...props}>

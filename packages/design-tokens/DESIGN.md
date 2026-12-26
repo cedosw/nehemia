@@ -207,15 +207,17 @@ Berechtigungen.
 - Reihenfolge: Rückweg, Titel als einzige `h1`, Unterzeile, Aktionen.
 - `wide` für Planer unter der Kopfleiste. `compact` für Mitarbeiter in Web und App, mit Logo oben, unten 28 px gerundet.
 
+**Mauerfläche** (`WallBackdrop`): `saarwasser` mit der Mauer über die ganze Seite.
+- Nur als Grundlage von Torrahmen und Boxrahmen, damit beide dieselbe Mauer zeigen.
+
 **Torrahmen** (`GateFrame`): der Rahmen der Seiten, mit denen man hineingeht, also Anmelden und Einmalcode.
-- Hintergrund `saarwasser` mit Mauer über die ganze Seite, in der Mitte ein Torbogen aus Steinen mit Schlussstein, darin
+- Mauerfläche, in der Mitte ein Torbogen aus Steinen mit Schlussstein, darin
   der Inhalt auf `card`. Die Fugen zwischen Karte und Steinen sind `saarwasser`.
 - Nur für die Anmeldeseite, Seiten der Web-App beginnen mit dem Seitenkopf.
 
 **Boxrahmen** (`BoxFrame`): der Rahmen aller anderen Seiten der Anmeldung.
-- Dieselbe Mauer auf `saarwasser` wie beim Torrahmen (`WallBackdrop`), darauf eine Karte (`Card`), waagerecht und
-  senkrecht mittig. Ist der Inhalt höher als das Fenster, wächst sie nach unten und die Seite scrollt.
-- Der Inhalt ist so breit wie im Tor.
+- Mauerfläche, darauf eine Karte (`Card`), waagerecht und senkrecht mittig. Ist der Inhalt höher als das Fenster, wächst sie nach unten und die Seite scrollt.
+- Der Inhalt ist höchstens so breit wie im Tor in voller Größe: 300 px, ab `sm` 336 px.
 - Nur für die Anmeldeseite.
 
 **Listenkarte** (`ListCard`): ein Eintrag, der zu einer Unterseite führt, für Mitarbeiter.
