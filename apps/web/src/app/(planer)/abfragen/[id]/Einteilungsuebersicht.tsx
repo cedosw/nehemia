@@ -45,7 +45,6 @@ import {
     completeCount,
     eventsByStart,
     eventTitle,
-    pauseText,
     isMissingAnswer,
     ownRoleIdsOf,
     personName,
@@ -60,6 +59,7 @@ import {
     warningTextsForCell,
     type Planning,
 } from './planungsansicht'
+import { pauseText } from '@/lib/pauseText'
 import type { ActionResult } from '@/api/actionResult'
 import { backLinkTo } from '@/components/backLinkTo'
 import { overviewPages } from '@/components/overviewPages'
@@ -219,7 +219,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                     <tbody>
                         {persons.map((person) => {
                             const channel = channelSigns[person.channel]
-                            const pause = pauseText(person)
+                            const pause = person.pause && pauseText(person.pause)
                             const ownRoleIds = [...ownRoleIdsOf(ownRoleIdsByPerson, person.id)]
                             return (
                                 <MatrixRow key={person.id}>

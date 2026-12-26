@@ -1,7 +1,6 @@
 import type { AvailabilityPlanningModel, RoleModel } from '@repo/api-client'
 import type { AvailabilityTone } from '@repo/ui/components/AvailabilityTile'
 import { Hand, Mail, Smartphone } from 'lucide-react'
-import { formatDateWithWeekday } from '@/lib/formatDate'
 
 export type Planning = AvailabilityPlanningModel
 export type PlanningPerson = Planning['persons'][number]
@@ -33,13 +32,6 @@ export function eventTitle(event: PlanningEvent) {
 
 export function personName(person: PlanningPerson) {
     return `${person.firstName} ${person.lastName}`
-}
-
-export function pauseText(person: PlanningPerson) {
-    if (!person.pause) {
-        return null
-    }
-    return person.pause.until ? `pausiert bis ${formatDateWithWeekday(`${person.pause.until}T00:00`)}` : 'pausiert'
 }
 
 export function eventsByStart(planning: Planning) {
