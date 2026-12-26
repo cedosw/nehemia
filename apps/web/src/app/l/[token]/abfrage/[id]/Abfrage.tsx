@@ -197,7 +197,7 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                                                 onChange={(changeEvent) => changeComment(event.eventId, changeEvent.target.value)}
                                             />
                                         ) : (
-                                            <Button type="button" variant="ghost" className="-mx-3 justify-start px-3" onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
+                                            <Button type="button" variant="link" className="px-0" onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
                                                 ＋ Anmerkung
                                             </Button>
                                         )}

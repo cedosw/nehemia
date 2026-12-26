@@ -180,8 +180,8 @@ Die kleine Größe (`sm`, 20 px hoch, 12 px) steht nur in der Einteilungsübersi
 | `rolle` | `linde` | Rollen, Art einer Veranstaltung |
 
 **Fortschrittsbalken** (`ProgressBar`): Anteil erledigter Antworten.
-- 8 px hoch, `primary` auf `saarwasser`, immer mit Text daneben („4 von 6 beantwortet“). Der Balken ist Schmuck und für
-  Screenreader verborgen.
+- 84 px breit, 8 px hoch, `primary` auf `saarwasser`, immer mit Text daneben („4 von 6 beantwortet“), der bei Platzmangel
+  umbricht. Der Balken ist Schmuck und für Screenreader verborgen.
 
 **Statusfläche** (`StatusBanner`): der eine Stand der ganzen Ansicht, z. B. „Noch 2 Termine offen“.
 - Offen in `primary`, erledigt in `erfolg`, `rounded-xl`, höchstens eine je Ansicht.
@@ -198,8 +198,8 @@ Berechtigungen.
 - Nicht zum Auslösen einer Aktion.
 
 **Antwortknöpfe** (`AnswerButtons`): „Ja“, „Wenn nötig“, „Nein“ zu einem Termin.
-- Mindestens 44 px hoch, `rounded-lg`, ungewählt wie `outline`. Gewählt mit Haken, Fläche und Rand in der jeweiligen
-  `verfuegbar-*`-Farbe.
+- Mindestens 44 px hoch, `rounded-lg`, ungewählt wie `outline` in normaler Stärke. Gewählt halbfett mit Haken, Fläche
+  und 2 px Rand in der jeweiligen `verfuegbar-*`-Farbe, ohne dass die Knöpfe beim Wählen springen.
 - Nur für Verfügbarkeiten.
 
 ### Aufbau

@@ -114,12 +114,14 @@ describe('Abfrage beantworten', () => {
         recordAvailabilitySaves([])
         await renderPage()
         expect(screen.getAllByText('noch offen')).toHaveLength(2)
+        expect(screen.getByRole('status').getAttribute('data-variant')).toBe('offen')
 
         fireEvent.click(answerButton('4. Advent', 'Ja'))
 
         await waitFor(() => expect(screen.getAllByText('noch offen')).toHaveLength(1))
         fireEvent.click(answerButton('Heiligabend', 'Nein'))
         await waitFor(() => expect(screen.queryByText('noch offen')).toBeNull())
+        expect(screen.getByRole('status').getAttribute('data-variant')).toBe('erledigt')
     })
 
     it('setzt mit „Alle auf Ja“ alle Termine, danach verschwindet die Abkürzung', async () => {
