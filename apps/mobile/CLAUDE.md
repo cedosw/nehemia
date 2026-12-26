@@ -18,6 +18,7 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
 - `src/binding/`: Gerätebindung. `BindingProvider` hält den Zustand (`loading`, `unbound`, `bound`), der Gerätetoken liegt
   im SecureStore (`storedDevice.ts`). Beim Start und beim Zurückkehren in die App prüft ein Aufruf von `GET /me`, ob das
   Gerät noch gilt. `GERAET_UNGUELTIG` löscht den Token und zeigt den Startbildschirm mit Hinweis.
+- `src/appearance/`: gewähltes Theme („System“, „Hell“, „Dunkel“). Es liegt im SecureStore und übersteht das Abmelden.
 - `src/api/`: Aufrufe über `@repo/api-client` (`deviceApi.ts`). Den Bearer-Token der Endpunkte unter `/me`
   (Gerätetoken, bei der Bindung der persönliche Link) übergibt der Aufrufer als `auth`, den Header setzt der Client.
 - `src/notifications/`: Push. `PushNotifications` (im Root-Layout) meldet beim Start und beim Zurückkehren in die App
@@ -32,7 +33,8 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
   jede Antwort sofort.
 - `src/test/`: Test-Setup. `fakeApi.ts` ersetzt `fetch` (`respondTo('GET', '/api/v1/me', …)`), ein Aufruf ohne Antwort
   schlägt fehl. SecureStore ist in `setup.ts` durch einen Speicher ersetzt, `expo-notifications` durch
-  `fakeNotifications.ts` (Erlaubnis standardmäßig erteilt, `tapNotification` spielt den Tipp). Tests der Abläufe nutzen
+  `fakeNotifications.ts` (Erlaubnis standardmäßig erteilt, `tapNotification` spielt den Tipp) und das native Modul hinter
+  `Appearance` durch `fakeAppearance.ts` (`setDeviceScheme` stellt das Gerät um). Tests der Abläufe nutzen
   `renderRouter('./src/app', { initialUrl })` aus `expo-router/testing-library`, Tests liegen als `*.test.ts(x)` neben dem
   Code. MSW läuft unter Jest nicht (ESM), deshalb `fakeApi`.
 

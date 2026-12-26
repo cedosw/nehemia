@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import '../../global.css'
+import { AppearanceProvider } from '@/appearance/AppearanceProvider'
 import { BindingProvider } from '@/binding/BindingProvider'
 import { AppBackground } from '@/components/ui/appBackground'
 import { PushNotifications } from '@/notifications/PushNotifications'
@@ -18,12 +19,14 @@ export default function RootLayout() {
     })
     if (!fontsLoaded) return null
     return (
-        <BindingProvider>
-            <StatusBar style="auto" />
-            <AppBackground>
-                <Stack screenOptions={{ headerShown: false }} />
-            </AppBackground>
-            <PushNotifications />
-        </BindingProvider>
+        <AppearanceProvider>
+            <BindingProvider>
+                <StatusBar style="auto" />
+                <AppBackground>
+                    <Stack screenOptions={{ headerShown: false }} />
+                </AppBackground>
+                <PushNotifications />
+            </BindingProvider>
+        </AppearanceProvider>
     )
 }

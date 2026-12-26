@@ -22,8 +22,13 @@ Jeder Farb-Token steht in `theme.css` einmal als `light-dark(hell, dunkel)`. Wel
 `color-scheme`: ohne Wahl die Geräteeinstellung. Im Web legt das Attribut `data-theme` (`light` oder `dark`) am
 `html`-Element das Theme gegen die Geräteeinstellung fest, `color-scheme` und die Tailwind-Variante `dark:` folgen ihm
 (`packages/ui/src/styles/globals.css`). In der App übersetzt `react-native-css` `light-dark()` in
-`@media (prefers-color-scheme: dark)`, eine Wahl geschieht dort über `Appearance.setColorScheme()`. Die Werte werden für keinen der Wege wiederholt. Das Bedienelement
-für die Wahl kommt mit #177.
+`@media (prefers-color-scheme: dark)`, eine Wahl geschieht dort über `Appearance.setColorScheme()`. Die Werte werden für keinen der Wege wiederholt.
+
+Die Wahl trifft man mit dem Baustein `ThemeChoice` („System“, „Hell“, „Dunkel“). Sie gilt je Browser bzw. Gerät und
+wird nicht in der API gespeichert. Im Web liegt sie im Cookie `theme`, damit der Server `data-theme` und `theme-color`
+schon mit dem ersten HTML ausliefert und nichts aufblitzt. Deshalb rendert jede Seite je Anfrage. In der App liegt sie
+im SecureStore und wird beim Start gesetzt, bevor die erste Ansicht erscheint. Der Startbildschirm (Splash) davor folgt
+der Geräteeinstellung, ebenso die Anmeldeseite von Keycloak.
 
 Next.js übersetzt `light-dark()` beim Build für ältere Browser in eigene Variablen, die nur dort umschalten, wo
 `color-scheme` in einem Stylesheet steht. Das Theme wird deshalb über das Attribut gewählt, nicht über

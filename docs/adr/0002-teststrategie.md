@@ -24,4 +24,4 @@ Integrationstests brauchen Docker und sind langsamer. `verify` bleibt schnell, `
 
 Die App (`apps/mobile`) testet mit Jest (`jest-expo`) und React Native Testing Library, Abläufe über `renderRouter` von
 Expo Router. Die API wird wie im Web nur auf Höhe von `fetch` ersetzt, aber nicht mit MSW, das unter Jest nicht läuft
-(ESM), sondern mit `src/test/fakeApi.ts`. Als Fremdmodule werden nur `expo-secure-store` und `expo-notifications` gemockt, weil beide ein Gerät brauchen.
+(ESM), sondern mit `src/test/fakeApi.ts`. Als Fremdmodule werden nur `expo-secure-store`, `expo-notifications` und das native Modul hinter `Appearance` gemockt, weil alle drei ein Gerät brauchen.
