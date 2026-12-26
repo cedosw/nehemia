@@ -1,4 +1,5 @@
 import type { AvailabilityPlanningModel, RoleModel } from '@repo/api-client'
+import type { AvailabilityTone } from '@repo/ui/components/AvailabilityTile'
 import { Hand, Mail, Smartphone } from 'lucide-react'
 import { formatDateWithWeekday } from '@/lib/formatDate'
 
@@ -7,11 +8,11 @@ export type PlanningPerson = Planning['persons'][number]
 export type PlanningEvent = Planning['events'][number]
 export type Answer = 'YES' | 'IF_NEEDED' | 'NO' | 'OPEN'
 
-export const answerOptions: { answer: Answer; label: string; className: string }[] = [
-    { answer: 'YES', label: 'Ja', className: 'bg-verfuegbar-ja text-verfuegbar-ja-foreground' },
-    { answer: 'IF_NEEDED', label: 'Wenn nötig', className: 'bg-verfuegbar-wenn-noetig text-verfuegbar-wenn-noetig-foreground' },
-    { answer: 'OPEN', label: 'Offen', className: 'bg-muted text-muted-foreground' },
-    { answer: 'NO', label: 'Nein', className: 'bg-verfuegbar-nein text-verfuegbar-nein-foreground' },
+export const answerOptions: { answer: Answer; label: string; tone: AvailabilityTone }[] = [
+    { answer: 'YES', label: 'Ja', tone: 'yes' },
+    { answer: 'IF_NEEDED', label: 'Wenn nötig', tone: 'ifNeeded' },
+    { answer: 'OPEN', label: 'Offen', tone: 'open' },
+    { answer: 'NO', label: 'Nein', tone: 'no' },
 ]
 
 export function answerOption(answer: Answer) {

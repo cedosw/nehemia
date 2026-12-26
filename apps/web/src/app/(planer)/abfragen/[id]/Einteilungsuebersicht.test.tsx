@@ -356,4 +356,21 @@ describe('Einteilungsübersicht', () => {
 
         expect(await screen.findByText('Die Person ist für diese Rolle bei der Veranstaltung schon eingeteilt.')).toBeTruthy()
     })
+
+    it('nennt offene Verfügbarkeit, Warnung und fehlende Pflichtrolle als Text', () => {
+        renderView(
+            planningOf({
+                assignments: [{ eventId: 'e1', personId: 'clara', roleId: 'r-piano' }],
+                warnings: [
+                    { type: 'MANDATORY_ROLE_UNFILLED', eventId: 'e1', roleId: 'r-lead' },
+                    { type: 'ASSIGNED_WITHOUT_MATCHING_ROLE', eventId: 'e1', roleId: 'r-piano', personId: 'clara' },
+                ],
+            })
+        )
+
+        expect(screen.getByRole('columnheader', { name: /ohne Leitung/ })).toBeTruthy()
+        const cell = screen.getByRole('button', { name: /Clara Test, .*: Offen\. Warnung: Piano: ohne passende Rolle/ })
+        expect(within(cell).getByText('Offen')).toBeTruthy()
+        expect(within(cell).getByText('Piano: ohne passende Rolle')).toBeTruthy()
+    })
 })
