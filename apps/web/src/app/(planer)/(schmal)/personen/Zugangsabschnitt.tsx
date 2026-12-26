@@ -240,10 +240,7 @@ export function Zugangsabschnitt({
                     title={`${fullName(person)} Nehemia verwalten lassen?`}
                     description="Die Person darf dann alles, auch Berechtigungen vergeben."
                     confirmLabel="Einschalten"
-                    onConfirm={() => {
-                        setSelection((current) => ({ ...current, managesNehemia: true }))
-                        setAsksToGrantAdministration(false)
-                    }}
+                    onConfirm={() => setSelection((current) => ({ ...current, managesNehemia: true }))}
                 />
             </CardContent>
         </Card>

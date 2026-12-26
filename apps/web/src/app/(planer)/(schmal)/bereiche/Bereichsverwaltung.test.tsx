@@ -79,6 +79,7 @@ describe('Bereichsverwaltung', () => {
         click(screen.getByRole('button', { name: 'Bereich Musik löschen' }))
         confirmDeletion()
 
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
         expect((await screen.findByRole('alert')).textContent).toBe('Der Bereich hat noch Rollen.')
         expect(screen.getByText('Musik')).toBeDefined()
     })
@@ -90,6 +91,7 @@ describe('Bereichsverwaltung', () => {
         click(screen.getByRole('button', { name: 'Rolle Leitung löschen' }))
         confirmDeletion()
 
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
         expect((await screen.findByRole('alert')).textContent).toBe('Die Rolle ist Personen oder Diensteinteilungen zugeordnet.')
         expect(screen.getByText('Leitung')).toBeDefined()
     })
@@ -209,6 +211,7 @@ describe('Bereichsverwaltung', () => {
         click(screen.getByRole('button', { name: 'Rolle Ton löschen' }))
         confirmDeletion()
 
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
         expect((await screen.findByRole('alert')).textContent).toBe('Dafür fehlt dir die Berechtigung.')
     })
 })

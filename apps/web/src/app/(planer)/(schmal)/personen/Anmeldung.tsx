@@ -82,10 +82,7 @@ export function Anmeldung({
                         title={`Neues vorläufiges Passwort für ${name}?`}
                         description="Das alte Passwort wird ungültig und die Person wird abgemeldet."
                         confirmLabel="Neues Passwort erzeugen"
-                        onConfirm={() => {
-                            setAsksForNewPassword(false)
-                            requestCredentials(() => replaceTemporaryPasswordAction(personId))
-                        }}
+                        onConfirm={() => requestCredentials(() => replaceTemporaryPasswordAction(personId))}
                     />
                 </>
             )}

@@ -61,21 +61,6 @@ function NameForm({
     )
 }
 
-function DeleteClosingOnConfirm({ subject, onConfirm }: { subject: string; onConfirm: () => void }) {
-    const [confirmationCount, setConfirmationCount] = useState(0)
-    return (
-        <DeleteWithConfirm
-            // DeleteWithConfirm bleibt nach dem Bestätigen offen und würde die Meldung einer Ablehnung verdecken, ein neuer key schließt es.
-            key={confirmationCount}
-            subject={subject}
-            onConfirm={() => {
-                setConfirmationCount((count) => count + 1)
-                onConfirm()
-            }}
-        />
-    )
-}
-
 function RoleRow({ role, runAction, onChanged, onDeleted }: { role: RoleModel; runAction: RunAction; onChanged: (role: RoleModel) => void; onDeleted: () => void }) {
     const [isRenaming, setIsRenaming] = useState(false)
     const update = (changes: { name: string; mandatory: boolean }) =>
@@ -109,7 +94,7 @@ function RoleRow({ role, runAction, onChanged, onDeleted }: { role: RoleModel; r
                     <Button variant="ghost" onClick={() => setIsRenaming(true)} aria-label={`Rolle ${role.name} umbenennen`}>
                         Umbenennen
                     </Button>
-                    <DeleteClosingOnConfirm subject={`Rolle ${role.name}`} onConfirm={() => runAction(deleteRoleAction(role.ministryId, role.id), onDeleted)} />
+                    <DeleteWithConfirm subject={`Rolle ${role.name}`} onConfirm={() => runAction(deleteRoleAction(role.ministryId, role.id), onDeleted)} />
                 </>
             )}
         </li>
@@ -141,7 +126,7 @@ function MinistryCard({ entry, runAction, onChange, onDeleted }: { entry: Minist
                         <Button variant="ghost" onClick={() => setIsRenaming(true)} aria-label={`Bereich ${ministry.name} umbenennen`}>
                             Umbenennen
                         </Button>
-                        <DeleteClosingOnConfirm subject={`Bereich ${ministry.name}`} onConfirm={() => runAction(deleteMinistryAction(ministry.id), onDeleted)} />
+                        <DeleteWithConfirm subject={`Bereich ${ministry.name}`} onConfirm={() => runAction(deleteMinistryAction(ministry.id), onDeleted)} />
                     </>
                 )}
             </CardHeader>
