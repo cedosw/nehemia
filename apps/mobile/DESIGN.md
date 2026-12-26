@@ -18,6 +18,8 @@ Native), der Portierung von shadcn. Entscheidung in `docs/adr/0006-designsystem-
 - **Komponenten kommen aus Reusables** und liegen als Quellcode unter `src/components/ui/`. Fehlt eine, wird sie
   mit `pnpm dlx @react-native-reusables/cli@latest add <name>` (im Ordner `apps/mobile`) ergänzt, nicht nachgebaut.
   Fachliche Komponenten liegen in `src/components/` und setzen sich aus diesen zusammen.
+- **Gemeinsame Bausteine** heißen wie im Katalog in `packages/design-tokens/DESIGN.md` und halten sich an dessen Varianten,
+  Tokens und Maße. Komponenten aus `@repo/ui` laufen hier nicht, sie sind für den Browser (ADR 0007).
 - **Farben nur über Tokens**, geprüft von `pnpm turbo run lint` (Regel `design/nur-farb-tokens`, Ausnahme
   `src/components/ui/`). Farben, die nur als Prop statt als Klasse gesetzt werden können (z. B. Header-Farben), gehören
   in eine Komponente unter `src/components/ui/`.

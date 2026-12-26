@@ -14,6 +14,8 @@ Aktionsfarbe.
 
 Die Tokens stehen in `packages/design-tokens/theme.css`, die gemeinsamen Regeln in `packages/design-tokens/DESIGN.md`, Besonderheiten der Web-App in `apps/web/DESIGN.md`.
 
+Wie Web-App, Anmeldeseite und App dieselben Bausteine bekommen, entscheidet ADR 0007.
+
 ## Helles und dunkles Theme
 
 Jeder Farb-Token steht in `theme.css` einmal als `light-dark(hell, dunkel)`. Welcher Wert gilt, bestimmt das

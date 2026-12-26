@@ -89,6 +89,7 @@ Drei Arten von Sessions, jede mit eigenem, kurzem Kontext:
   - `## Nicht Teil dieses Tickets`
   - `## Freigabeliste`: die neuen Kanten in `FEATURE_DEPENDENCIES`, oder „Keine neuen Kanten" (nur `api`)
   - Letzte Zeile: `Umsetzung mit /ticket <nr>.`
+- **Mockups** nennt ein Ticket nur mit ihrer Kennung aus `docs/ui/README.md`, z. B. `G-Personen`. Maße, Farben und Schriftgrößen stehen nicht im Ticket, sondern in `packages/design-tokens/DESIGN.md`. Das Ticket nennt die Bausteine und ihre Varianten.
 - **Keine Migrationsnummern vergeben.** `/ticket` nimmt beim Fertigmachen die nächste freie.
 - **Assignment:** Wer ein Ticket bearbeitet, steht als Assignee drin (die Person hinter dem lokalen `gh`-Login, nicht der Claude-Account). Übernehmen nur ausdrücklich per `/ticket <nr> übernehmen`, abgeben per `/ticket <nr> freigeben`.
 - **Sichtbarkeit:** Angefangene Arbeit liegt immer als gepushter Branch mit Draft-PR vor, nie nur lokal.
