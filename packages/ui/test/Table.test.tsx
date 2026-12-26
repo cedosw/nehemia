@@ -32,4 +32,20 @@ describe('Table', () => {
         expect(screen.getByRole('rowheader', { name: 'Anna Muster' })).toBeDefined()
         expect(screen.getByRole('link', { name: 'Anna Muster' }).getAttribute('href')).toBe('/personen/1')
     })
+
+    it('stellt Schmuck und Nebenzeile zum Namen in den Zeilenkopf', () => {
+        render(
+            <Table aria-label="Personen">
+                <TableBody>
+                    <TableRow>
+                        <TableRowName link={<a href="/personen/1">Anna Muster</a>} media={<span aria-hidden="true">AM</span>} description="anna@example.org" />
+                    </TableRow>
+                </TableBody>
+            </Table>
+        )
+
+        const header = screen.getByRole('rowheader')
+        expect(header.textContent).toBe('AMAnna Musteranna@example.org')
+        expect(screen.getByRole('link').textContent).toBe('Anna Muster')
+    })
 })

@@ -54,10 +54,16 @@ export function fullName(person: Pick<PersonModel, 'firstName' | 'lastName'>) {
     return `${person.firstName} ${person.lastName}`
 }
 
-export function rolesByMinistryText(person: PersonModel) {
+export function rolesByMinistry(person: PersonModel) {
     const rolesOfMinistry = new Map<string, string[]>()
     for (const role of person.roles) {
         rolesOfMinistry.set(role.ministry.name, [...(rolesOfMinistry.get(role.ministry.name) ?? []), role.name])
     }
-    return [...rolesOfMinistry].map(([ministry, roles]) => `${ministry}: ${roles.join(', ')}`).join(' · ')
+    return [...rolesOfMinistry]
+}
+
+export function rolesByMinistryText(person: PersonModel) {
+    return rolesByMinistry(person)
+        .map(([ministry, roles]) => `${ministry}: ${roles.join(', ')}`)
+        .join(' · ')
 }

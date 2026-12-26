@@ -1,5 +1,6 @@
 'use client'
 
+import { Trash2 } from 'lucide-react'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -13,10 +14,12 @@ import {
 } from '@repo/ui/components/ui/alert-dialog'
 import { Button } from '@repo/ui/components/ui/button'
 
-export function DeleteWithConfirm({ subject, onConfirm }: { subject: string; onConfirm: () => void }) {
+export function DeleteWithConfirm({ subject, iconOnly = false, onConfirm }: { subject: string; iconOnly?: boolean; onConfirm: () => void }) {
     return (
         <AlertDialog>
-            <AlertDialogTrigger render={<Button variant="ghost" className="text-destructive" aria-label={`${subject} löschen`} />}>Löschen</AlertDialogTrigger>
+            <AlertDialogTrigger render={<Button variant="ghost" size={iconOnly ? 'icon' : 'default'} className="text-destructive" aria-label={`${subject} löschen`} />}>
+                {iconOnly ? <Trash2 aria-hidden="true" /> : 'Löschen'}
+            </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
                     <AlertDialogTitle>{subject} löschen?</AlertDialogTitle>
