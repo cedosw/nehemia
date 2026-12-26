@@ -8,10 +8,7 @@ export default meta
 export const Rollen: StoryObj = {
     render: () => (
         <ul className="flex gap-1 p-4">
-            <AssignmentPill>
-                Le
-                <AssignmentRemoveButton aria-label="Leitung entfernen" />
-            </AssignmentPill>
+            <AssignmentPill removeButton={<AssignmentRemoveButton aria-label="Leitung entfernen" />}>Le</AssignmentPill>
             <AssignmentPill>+2</AssignmentPill>
         </ul>
     ),

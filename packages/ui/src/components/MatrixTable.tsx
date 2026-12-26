@@ -27,7 +27,7 @@ export function MatrixCorner({ className, ...props }: ComponentProps<'th'>) {
 export function MatrixRowName({ className, children, ...props }: ComponentProps<'th'>) {
     return (
         <th scope="row" className={cn(stickyColumn, 'px-3 py-1 font-normal', className)} {...props}>
-            <div className="flex min-h-18 w-32 flex-col justify-center-safe overflow-hidden max-md:wrap-anywhere md:h-18 md:w-auto">{children}</div>
+            <div className="flex min-h-18 w-32 flex-col justify-center-safe overflow-hidden max-md:wrap-anywhere md:w-auto">{children}</div>
         </th>
     )
 }

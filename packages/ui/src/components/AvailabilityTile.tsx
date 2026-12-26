@@ -14,7 +14,7 @@ export type AvailabilityTone = keyof typeof tones
 type ToneProps = { tone: AvailabilityTone }
 
 export function AvailabilityTile({ tone, className, ...props }: ComponentProps<'div'> & ToneProps) {
-    return <div data-slot="availability-tile" className={cn('flex h-18 w-36 flex-col justify-between overflow-hidden rounded-lg border p-1', tones[tone], className)} {...props} />
+    return <div data-slot="availability-tile" className={cn('flex h-18 w-36 flex-col justify-between overflow-hidden rounded-lg border p-1 outline-ring has-[>button:focus-visible]:outline-2 has-[>button:focus-visible]:outline-offset-1', tones[tone], className)} {...props} />
 }
 
 export function AvailabilityTag({ tone, className, ...props }: ComponentProps<'span'> & ToneProps) {

@@ -357,6 +357,19 @@ describe('Einteilungsübersicht', () => {
         expect(await screen.findByText('Die Person ist für diese Rolle bei der Veranstaltung schon eingeteilt.')).toBeTruthy()
     })
 
+    it('nennt einen Kommentar zur Verfügbarkeit im Namen der Zelle', () => {
+        renderView(planningOf())
+
+        expect(screen.getByRole('button', { name: /Ben Test, .*: Nein\. Mit Kommentar$/ })).toBeTruthy()
+        expect(screen.getByRole('button', { name: /Anna Test, .*: Ja$/ })).toBeTruthy()
+    })
+
+    it('benennt die Tabelle für Screenreader', () => {
+        renderView(planningOf())
+
+        expect(screen.getByRole('table', { name: 'Einteilung' })).toBeTruthy()
+    })
+
     it('nennt offene Verfügbarkeit, Warnung und fehlende Pflichtrolle als Text', () => {
         renderView(
             planningOf({
