@@ -47,7 +47,7 @@ const answerTexts = ['verfuegbar-ja-foreground', 'verfuegbar-wenn-noetig-foregro
 
 const textOnSurface: [surface: string, texts: string[]][] = [
     ['background', ['foreground', 'muted-foreground', 'primary', 'destructive', 'akzent', ...answerTexts]],
-    ['card', ['card-foreground', 'foreground', 'muted-foreground', 'primary', 'destructive', 'akzent', 'warnung-foreground', ...answerTexts]],
+    ['card', ['card-foreground', 'foreground', 'muted-foreground', 'primary', 'destructive', 'akzent', 'warnung-foreground', 'erfolg-foreground', ...answerTexts]],
     ['popover', ['popover-foreground', 'muted-foreground', 'warnung-foreground']],
     ['primary', ['primary-foreground']],
     ['destructive', ['primary-foreground']],
@@ -58,7 +58,8 @@ const textOnSurface: [surface: string, texts: string[]][] = [
     ['sidebar', ['sidebar-foreground']],
     ['sidebar-primary', ['sidebar-primary-foreground']],
     ['sidebar-accent', ['sidebar-accent-foreground']],
-    ['linde', ['linde-foreground']],
+    ['linde', ['linde-foreground', 'foreground']],
+    ['erfolg', ['erfolg-foreground']],
     ['sandstein', ['foreground']],
     ['ocker', ['foreground']],
     ['verfuegbar-ja', ['verfuegbar-ja-foreground']],

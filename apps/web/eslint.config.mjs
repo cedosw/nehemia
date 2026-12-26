@@ -9,7 +9,7 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     plugins: { design: designTokens },
-    rules: { "design/nur-farb-tokens": "error" },
+    rules: { "design/nur-farb-tokens": "error", "design/schriftskala": "error" },
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);

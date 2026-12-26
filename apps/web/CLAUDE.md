@@ -29,6 +29,9 @@ In `apps/web/src/components/` bleibt, was Routen, Sitzung, API oder Fachbegriffe
 Farben nur über Tokens aus `packages/design-tokens/theme.css` (eingebunden in `packages/ui/src/styles/globals.css`, das `src/app/globals.css` importiert und das keine eigenen Farbwerte enthält), nie als feste Werte. `pnpm turbo run lint` prüft das (Regel `design/nur-farb-tokens` aus `@repo/eslint-config/design-tokens`, `packages/ui/src/components/ui/` ausgenommen): jedes String-Literal und jeder Template-String ist geprüft, auch Konstanten und Objekte. Zusammengesetzte Klassen wie `bg-${farbe}-500` sind nicht erkennbar und verboten. Feste Farbwerte (`bg-[#…]`), Farbklassen der
 Tailwind-Standardpalette (`text-blue-600`) und Farbeigenschaften in `style` schlagen fehl.
 
+Schriftgrößen nur aus der Skala in `packages/design-tokens/DESIGN.md`. Das prüft die Regel `design/schriftskala`, auch in
+`packages/ui/src/components/ui/`. Nach `shadcn add` dort fremde Größen (`text-lg`, `text-[0.8rem]`, `text-xs`) ersetzen.
+
 ## API-Client
 
 Die API wird über `@repo/api-client` (`packages/api-client`) aufgerufen, nicht über handgeschriebene Typen oder `fetch`.

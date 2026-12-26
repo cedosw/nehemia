@@ -15,3 +15,13 @@ export const MitEingabefeld: StoryObj = {
         </div>
     ),
 }
+
+export const MitFehlermeldung: StoryObj = {
+    render: () => (
+        <div className="max-w-sm p-4">
+            <Field label="E-Mail-Adresse" error="Das ist keine E-Mail-Adresse.">
+                <Input defaultValue="anna" />
+            </Field>
+        </div>
+    ),
+}

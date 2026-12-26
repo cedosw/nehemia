@@ -1,6 +1,6 @@
 import type { ApiFailure } from '@/api/callApi'
 import { errorMessageFor, forbiddenCode } from '@/api/errorMessages'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { ErrorState } from '@repo/ui/components/ErrorState'
 import { KeineBerechtigung } from '@/components/KeineBerechtigung'
 import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
@@ -14,9 +14,7 @@ export function ApiFehler({ failure, backLink }: { failure: ApiFailure; backLink
         <>
             <PageHeader title="Seite nicht geladen" backLink={backLink && backLinkTo(backLink)} />
             <PageContent>
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessageFor(failure.code)}</AlertDescription>
-                </Alert>
+                <ErrorState>{errorMessageFor(failure.code)}</ErrorState>
             </PageContent>
         </>
     )

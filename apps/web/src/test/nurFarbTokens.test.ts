@@ -1,5 +1,5 @@
 // @vitest-environment node
-/* eslint-disable design/nur-farb-tokens -- Testdaten enthalten absichtlich feste Farbklassen */
+/* eslint-disable design/nur-farb-tokens, design/schriftskala -- Testdaten enthalten absichtlich feste Farbklassen und Größen */
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 

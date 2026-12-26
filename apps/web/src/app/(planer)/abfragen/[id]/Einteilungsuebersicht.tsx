@@ -3,7 +3,7 @@
 import type { RoleModel } from '@repo/api-client'
 import { Check, MessageSquare, TriangleAlert } from 'lucide-react'
 import { useState, useTransition } from 'react'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -114,7 +114,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                 title={planning.request.title}
                 backLink={backLinkTo(overviewPages.abfragen)}
                 subtitle={
-                    <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+                    <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
                         <strong className="font-semibold">
                             {completeCount(planning)} von {personsAsked(planning).length} vollständig
                         </strong>
@@ -156,21 +156,13 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                     <span>nur Mitarbeiter mit fehlenden Antworten</span>
                 </label>
                 {errorMessage && (
-                    <Alert variant="destructive">
-                        <AlertDescription>{errorMessage}</AlertDescription>
-                    </Alert>
+                    <Notice variant="fehler">{errorMessage}</Notice>
                 )}
                 {reminderResult && !isClosed && (
-                    <Alert>
-                        <AlertDescription>{reminderResult}</AlertDescription>
-                    </Alert>
+                    <Notice role="status">{reminderResult}</Notice>
                 )}
                 {isClosed && (
-                    <Alert>
-                        <AlertDescription>
-                            Abgeschlossen. Verfügbarkeiten sind eingefroren, Diensteinteilungen bleiben änderbar. Spätere Absagen laufen über Worshiptools.
-                        </AlertDescription>
-                    </Alert>
+                    <Notice>Abgeschlossen. Verfügbarkeiten sind eingefroren, Diensteinteilungen bleiben änderbar. Spätere Absagen laufen über Worshiptools.</Notice>
                 )}
                 {focusedEvent && (
                     <Fokusleiste

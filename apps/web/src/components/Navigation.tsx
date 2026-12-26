@@ -75,7 +75,7 @@ export function Navigation({ userName, signOutAction }: Props) {
     return (
         <header className="bg-card">
             <div className="mx-auto flex max-w-(--page-width) flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
-                <Logo className="text-[28px]" />
+                <Logo className="text-logo" />
                 <MobileMenu userName={userName} signOutAction={signOutAction} />
                 <NavigationMenu aria-label="Hauptnavigation" className="hidden flex-none md:flex">
                     <NavigationMenuList className="flex-wrap gap-1">
@@ -89,7 +89,7 @@ export function Navigation({ userName, signOutAction }: Props) {
                                         render={<Link href={href} />}
                                         className={cn(
                                             navigationMenuTriggerStyle(),
-                                            'h-11 rounded-full px-4 text-[15px] aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent-foreground data-active:bg-accent data-active:hover:bg-accent data-active:focus:bg-accent'
+                                            'h-11 rounded-full px-4 text-base aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent-foreground data-active:bg-accent data-active:hover:bg-accent data-active:focus:bg-accent'
                                         )}
                                     >
                                         {label}

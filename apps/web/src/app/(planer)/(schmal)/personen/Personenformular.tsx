@@ -4,7 +4,7 @@ import type { PersonModel } from '@repo/api-client'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Field } from '@repo/ui/components/Field'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Checkbox } from '@repo/ui/components/ui/checkbox'
 import { Input } from '@repo/ui/components/ui/input'
@@ -37,9 +37,7 @@ export function Personenformular({ person, ministries }: { person?: PersonModel;
             }}
         >
             {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
+                <Notice variant="fehler">{errorMessage}</Notice>
             )}
             <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Vorname">

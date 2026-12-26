@@ -16,7 +16,7 @@ import {
 } from '@repo/ui/components/ui/alert-dialog'
 import { Field } from '@repo/ui/components/Field'
 import { DeleteWithConfirm } from '@repo/ui/components/DeleteWithConfirm'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Checkbox } from '@repo/ui/components/ui/checkbox'
 import { Input } from '@repo/ui/components/ui/input'
@@ -89,9 +89,7 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
             }}
         >
             {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
+                <Notice variant="fehler">{errorMessage}</Notice>
             )}
             {!request && (
                 <Field label="Bereich">

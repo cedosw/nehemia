@@ -3,7 +3,7 @@
 import type { AccountAccessPasswordModel, MinistryModel, PersonModel, PersonPermissionsModel, UserModel } from '@repo/api-client'
 import { useState } from 'react'
 import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Checkbox } from '@repo/ui/components/ui/checkbox'
 import { changeUserStatusAction, replacePersonPermissionsAction } from './actions'
@@ -129,14 +129,10 @@ export function Zugangsabschnitt({
                 Zugang
             </h2>
             {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
+                <Notice variant="fehler">{errorMessage}</Notice>
             )}
             {notice && (
-                <Alert>
-                    <AlertDescription>{notice}</AlertDescription>
-                </Alert>
+                <Notice role="status">{notice}</Notice>
             )}
             {user && (
                 <>

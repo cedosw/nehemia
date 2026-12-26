@@ -3,7 +3,7 @@
 import type { PersonModel } from '@repo/api-client'
 import { useState } from 'react'
 import { Field } from '@repo/ui/components/Field'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Input } from '@repo/ui/components/ui/input'
 import { pausePersonAction, resumePersonAction } from './actions'
@@ -21,9 +21,7 @@ export function Pausenabschnitt({ person: initialPerson }: { person: PersonModel
                 Mitarbeit
             </h2>
             {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
+                <Notice variant="fehler">{errorMessage}</Notice>
             )}
             {person.pause ? (
                 <div className="flex flex-wrap items-center gap-3">
