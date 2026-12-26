@@ -47,5 +47,6 @@ describe('Table', () => {
         const header = screen.getByRole('rowheader')
         expect(header.textContent).toBe('AMAnna Musteranna@example.org')
         expect(screen.getByRole('link').textContent).toBe('Anna Muster')
+        expect(screen.getByText('anna@example.org').className).toContain('hyphens-manual')
     })
 })

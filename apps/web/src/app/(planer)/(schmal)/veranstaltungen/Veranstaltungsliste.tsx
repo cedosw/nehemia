@@ -32,15 +32,15 @@ function MonthSection({ month, events, onDelete }: { month: string; events: Even
     return (
         <section className="space-y-3">
             <h2 className="text-xl">{month}</h2>
-            <Table aria-label={`Veranstaltungen ${month}`}>
+            <Table aria-label={`Veranstaltungen ${month}`} className="md:table-fixed">
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Datum</TableHead>
-                        <TableHead>Uhrzeit</TableHead>
+                        <TableHead className="md:w-32 lg:w-48">Datum</TableHead>
+                        <TableHead className="md:w-24 lg:w-28">Uhrzeit</TableHead>
                         <TableHead>Veranstaltung</TableHead>
-                        <TableHead>Art</TableHead>
+                        <TableHead className="md:w-36 lg:w-40">Art</TableHead>
                         <TableHead>Ort</TableHead>
-                        <TableHead>
+                        <TableHead className="md:w-18 lg:w-20">
                             <span className="sr-only">Löschen</span>
                         </TableHead>
                     </TableRow>

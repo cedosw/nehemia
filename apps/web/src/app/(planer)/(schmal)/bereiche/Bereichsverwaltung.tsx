@@ -6,6 +6,7 @@ import type { ActionResult } from '@/api/actionResult'
 import { Chip } from '@repo/ui/components/Chip'
 import { ChoicePill } from '@repo/ui/components/ChoicePill'
 import { EmptyState } from '@repo/ui/components/EmptyState'
+import { Field } from '@repo/ui/components/Field'
 import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
@@ -34,7 +35,7 @@ function NameForm({
     const [name, setName] = useState(initialName)
     return (
         <form
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-end gap-2"
             onSubmit={async (event) => {
                 event.preventDefault()
                 if (await onSubmit(name.trim())) {
@@ -42,7 +43,11 @@ function NameForm({
                 }
             }}
         >
-            <Input aria-label={label} value={name} onChange={(event) => setName(event.target.value)} className="w-56" required />
+            <div className="w-56">
+                <Field label={label}>
+                    <Input value={name} onChange={(event) => setName(event.target.value)} required />
+                </Field>
+            </div>
             <Button type="submit" variant="secondary">
                 {submitLabel}
             </Button>

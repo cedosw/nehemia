@@ -82,6 +82,9 @@ export function Personenliste({ persons, linkStatuses, channels }: { persons: Pe
                     <Field label="Nach Name suchen">
                         <SearchInput value={search} onChange={(event) => setSearch(event.target.value)} />
                     </Field>
+                    <p role="status" className="sr-only">
+                        {search.trim() && `${shown.length} Treffer`}
+                    </p>
                 </div>
                 {shown.length === 0 ? (
                     <EmptyState>{persons.length === 0 ? 'Noch keine Personen.' : 'Keine Personen gefunden.'}</EmptyState>
