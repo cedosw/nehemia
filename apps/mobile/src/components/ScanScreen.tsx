@@ -2,6 +2,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
+import { ErrorState } from '@/components/ErrorState'
 import { BackButton, Page, PageHeader, PageTitle } from '@/components/Page'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
@@ -35,7 +36,7 @@ export function ScanScreen() {
                     <View className="aspect-square w-full overflow-hidden rounded-xl">
                         <CameraView style={{ flex: 1 }} barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={({ data }) => handleScanned(data)} />
                     </View>
-                    {problem !== undefined && <Text variant="destructive">{problem}</Text>}
+                    {problem !== undefined && <ErrorState>{problem}</ErrorState>}
                 </>
             ) : (
                 <>

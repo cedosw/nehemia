@@ -5,16 +5,19 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { fetchAvailabilityRequest, saveAvailability, saveGeneralComment } from '@/api/availabilityApi'
 import type { ApiFailure } from '@/api/deviceApi'
-import { LoadFailure } from '@/components/LoadFailure'
+import { isConnectionFailure, messageFor } from '@/api/errorMessages'
+import { AnswerButtons } from '@/components/AnswerButtons'
+import { ErrorState } from '@/components/ErrorState'
+import { LoadingState } from '@/components/LoadingState'
 import { BackButton, PageFrame, PageHeader, PageTitle } from '@/components/Page'
 import { SaveNotice } from '@/components/SaveNotice'
+import { StatusBanner } from '@/components/StatusBanner'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Icon } from '@/components/ui/icons'
 import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
 import { useBinding } from '@/binding/BindingProvider'
-import { answerOptions, commentOrNull, eventTitle, type AvailabilityAnswer } from '@/availability/availability'
+import { commentOrNull, eventTitle, type AvailabilityAnswer } from '@/availability/availability'
 import { countOpenEvents, formatDateWithWeekday, formatTime, openEventsText } from '@repo/availability'
 import { useAutosave } from '@/availability/useAutosave'
 import { cn } from '@/lib/utils'
@@ -22,27 +25,6 @@ import { cn } from '@/lib/utils'
 type Loaded = { status: 'loading' } | { status: 'loaded'; request: MyAvailabilityRequestModel } | { status: 'failed'; failure: ApiFailure }
 
 type EventEntry = { answer: AvailabilityAnswer | null; comment: string }
-
-const answerClassNames: Record<AvailabilityAnswer, { width: string; selected: string; text: string; check: string }> = {
-    YES: {
-        width: 'flex-1',
-        selected: 'border-verfuegbar-ja-foreground bg-verfuegbar-ja',
-        text: 'text-verfuegbar-ja-foreground',
-        check: 'stroke-verfuegbar-ja-foreground',
-    },
-    IF_NEEDED: {
-        width: 'flex-[1.35]',
-        selected: 'border-verfuegbar-wenn-noetig-foreground bg-verfuegbar-wenn-noetig',
-        text: 'text-verfuegbar-wenn-noetig-foreground',
-        check: 'stroke-verfuegbar-wenn-noetig-foreground',
-    },
-    NO: {
-        width: 'flex-1',
-        selected: 'border-verfuegbar-nein-foreground bg-verfuegbar-nein',
-        text: 'text-verfuegbar-nein-foreground',
-        check: 'stroke-verfuegbar-nein-foreground',
-    },
-}
 
 export function AvailabilityRequestScreen() {
     const router = useRouter()
@@ -82,35 +64,13 @@ export function AvailabilityRequestScreen() {
                         <BackButton onPress={() => router.back()} />
                         <PageTitle>Abfrage</PageTitle>
                     </PageHeader>
-                    <View className="px-4">{loaded.status === 'failed' && <LoadFailure failure={loaded.failure} onRetry={retry} />}</View>
+                    <View className="px-4">
+                        {loaded.status === 'loading' && <LoadingState />}
+                        {loaded.status === 'failed' && <ErrorState onRetry={isConnectionFailure(loaded.failure) ? retry : undefined}>{messageFor(loaded.failure)}</ErrorState>}
+                    </View>
                 </View>
             )}
         </PageFrame>
-    )
-}
-
-function AnswerButtons({ title, answer, onAnswer }: { title: string; answer: AvailabilityAnswer | null; onAnswer: (answer: AvailabilityAnswer) => void }) {
-    return (
-        <View role="radiogroup" aria-label={`Verfügbarkeit für ${title}`} className="flex-row gap-2">
-            {answerOptions.map((option) => {
-                const isSelected = answer === option.answer
-                const classNames = answerClassNames[option.answer]
-                return (
-                    <Button
-                        key={option.answer}
-                        variant="outline"
-                        role="radio"
-                        aria-checked={isSelected}
-                        aria-label={`${option.label}, ${title}`}
-                        className={cn('h-auto min-h-12 gap-1 rounded-lg px-1 py-1', classNames.width, isSelected && cn('border-2', classNames.selected))}
-                        onPress={() => onAnswer(option.answer)}
-                    >
-                        {isSelected && <Icon name="check" size={16} className={classNames.check} />}
-                        <Text className={cn('shrink text-center text-[15px]', isSelected ? cn('font-sans-semibold', classNames.text) : 'font-sans')}>{option.label}</Text>
-                    </Button>
-                )
-            })}
-        </View>
     )
 }
 
@@ -162,12 +122,12 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
                 </PageHeader>
 
                 <View className="px-4 pt-2">
-                    <View role="status" className={cn('gap-0.5 rounded-xl px-4 py-3.5', openCount === 0 ? 'bg-verfuegbar-ja' : 'bg-primary')}>
-                        <Text className={cn('font-sans-semibold', openCount === 0 ? 'text-verfuegbar-ja-foreground' : 'text-primary-foreground')}>{openEventsText(openCount)}</Text>
-                        <Text variant="muted" className={openCount === 0 ? 'text-verfuegbar-ja-foreground' : 'text-primary-foreground'}>
+                    <StatusBanner variant={openCount === 0 ? 'erledigt' : 'offen'}>
+                        <Text className="font-sans-semibold">{openEventsText(openCount)}</Text>
+                        <Text variant="muted">
                             Jede Antwort wird sofort gespeichert. Ändern geht auch nach der Frist, bis {request.plannerName ?? 'dein Planer'} die Planung abschließt.
                         </Text>
-                    </View>
+                    </StatusBanner>
                 </View>
 
                 {nothingAnswered && (
@@ -201,7 +161,7 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
                                     <Text variant="h2">{title}</Text>
                                     {event.description ? <Text variant="muted">{event.description}</Text> : null}
                                 </View>
-                                <AnswerButtons title={title} answer={entry.answer} onAnswer={(answer) => selectAnswer(event.eventId, answer)} />
+                                <AnswerButtons title={title} value={entry.answer} onChange={(answer) => selectAnswer(event.eventId, answer)} />
                                 {isCommentOpen ? (
                                     <Input
                                         aria-label={`Anmerkung zu ${title}`}

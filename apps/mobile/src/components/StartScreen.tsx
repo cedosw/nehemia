@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
+import { Notice } from '@/components/Notice'
 import { Page, PageHeader, PageTitle } from '@/components/Page'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
 import { notALinkMessage, personalLinkToken } from '@/binding/personalLink'
@@ -36,9 +36,9 @@ export function StartScreen({ notice }: { notice?: string }) {
             }
         >
             {notice !== undefined && (
-                <Card className="border-warnung bg-warnung">
-                    <Text className="text-warnung-foreground">{notice}</Text>
-                </Card>
+                <Notice variant="warnung">
+                    <Text>{notice}</Text>
+                </Notice>
             )}
             <View className="gap-2">
                 <Button onPress={() => router.push('/scannen')}>

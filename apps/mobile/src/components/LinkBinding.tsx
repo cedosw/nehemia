@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator } from 'react-native'
 import type { MeModel } from '@repo/api-client'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { Page, PageHeader, PageTitle } from '@/components/Page'
-import { Button } from '@/components/ui/button'
+import { ErrorState } from '@/components/ErrorState'
+import { BackButton, Page, PageHeader, PageTitle } from '@/components/Page'
 import { Text } from '@/components/ui/text'
 import { useBinding } from '@/binding/BindingProvider'
 import { notificationPermission } from '@/notifications/permission'
@@ -54,6 +54,8 @@ export function LinkBinding({ linkToken }: { linkToken: string }) {
         <Page
             header={
                 <PageHeader>
+                    {/* Während des Verbindens gibt es keinen Rückweg, weil das Binden trotzdem weiterliefe */}
+                    {step.name === 'failed' && <BackButton onPress={() => router.replace('/')} />}
                     <PageTitle>Gerät verbinden</PageTitle>
                 </PageHeader>
             }
@@ -67,10 +69,7 @@ export function LinkBinding({ linkToken }: { linkToken: string }) {
             {step.name === 'failed' && (
                 <>
                     <Text variant="h2">Das Gerät ist nicht verbunden</Text>
-                    <Text>{step.message}</Text>
-                    <Button onPress={() => router.replace('/')}>
-                        <Text>Zurück</Text>
-                    </Button>
+                    <ErrorState>{step.message}</ErrorState>
                 </>
             )}
             {step.name === 'confirmingSwitch' && currentDevice !== undefined && (

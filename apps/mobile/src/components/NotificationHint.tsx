@@ -1,6 +1,6 @@
 import { Linking } from 'react-native'
+import { Notice } from '@/components/Notice'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
 import { useNotificationPermission } from '@/notifications/useNotificationPermission'
 
@@ -15,14 +15,12 @@ export function NotificationHint({ deviceToken }: { deviceToken: string }) {
             : { label: 'Systemeinstellungen öffnen', run: () => Linking.openSettings() }
 
     return (
-        <Card className="border-warnung bg-warnung">
-            <Text variant="h2" className="text-warnung-foreground">
-                Benachrichtigungen sind aus
-            </Text>
-            <Text className="text-warnung-foreground">Du wirst auf diesem Gerät nicht an Abfragen erinnert.</Text>
+        <Notice variant="warnung">
+            <Text className="font-sans-semibold">Benachrichtigungen sind aus</Text>
+            <Text>Du wirst auf diesem Gerät nicht an Abfragen erinnert.</Text>
             <Button variant="outline" onPress={() => void action.run()}>
                 <Text>{action.label}</Text>
             </Button>
-        </Card>
+        </Notice>
     )
 }

@@ -24,8 +24,8 @@ Werte werden nie kopiert, nur in `theme.css` geändert. Einzige Ausnahme sind di
 `apps/web/src/app/`, die Tests mit den Tokens vergleichen: `icon.svg`, von Hand gepflegt, und `favicon.ico`, erzeugt mit
 `pnpm --filter @repo/design-tokens favicon`.
 
-**Stand der Umsetzung:** Diese Datei beschreibt das Ziel. Die Anmeldeseite entsteht mit #176, die Angleichung der App
-mit #185. Das jeweilige Ticket streicht hier seinen Teil.
+**Stand der Umsetzung:** Diese Datei beschreibt das Ziel. Die Anmeldeseite entsteht mit #176. Das Ticket streicht hier
+seinen Teil.
 
 ## Regeln
 
@@ -62,7 +62,7 @@ mit #185. Das jeweilige Ticket streicht hier seinen Teil.
 
 Andere Größen gibt es nicht, weder eigene (`text-[15px]`) noch weitere Stufen (`text-lg`). Das Logo hat eigene Tokens:
 `text-logo` (28 px) und auf der Anmeldeseite `text-logo-lg` (48 px). Die Lint-Regel `design/schriftskala` prüft das in
-der Web-App und in `@repo/ui`, auch unter `src/components/ui/`.
+der Web-App, in der App und in `@repo/ui`, auch unter `src/components/ui/`.
 Lange Titel werden getrennt, nicht verkleinert.
 
 ## Farben
