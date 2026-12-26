@@ -66,6 +66,12 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
   den Client (`linkOptions`, `callApiWithoutSignIn`, kein Redirect bei 401) und speichert über Server Actions. Optional `APP_STORE_URL`
   und `PLAY_STORE_URL` für den App-Hinweis.
 
+## Mein Zugang
+
+`/mein-zugang` ändert Passwort und zweiten Faktor nicht selbst, sondern springt über `/anmelden?aktion=…` mit
+`kc_action` zu Keycloak (`src/auth/accountActions.ts`, feste Liste). Auth.js verwirft `kc_action_status`, deshalb reicht
+`src/auth/passOnActionStatus.ts` ihn im Callback an `/mein-zugang` weiter. Die Konto-Konsole von Keycloak ist gesperrt.
+
 ## Universal Links und App Links
 
 `/.well-known/apple-app-site-association` und `/.well-known/assetlinks.json` (Route Handler unter `src/app/.well-known/`,

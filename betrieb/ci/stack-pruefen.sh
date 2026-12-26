@@ -75,6 +75,8 @@ erwarte /api/v1/persons 401 kopf "www-authenticate: Bearer"
 erwarte /api/auth/providers 200 inhalt '"keycloak"'
 erwarte /auth/realms/nehemia/.well-known/openid-configuration 200 inhalt "https://$host/auth/realms/nehemia"
 erwarte /auth/admin/ 404
+erwarte /auth/realms/nehemia/account 404
+erwarte /auth/realms/nehemia/account/ 404
 
 anmeldung="/auth/realms/nehemia/protocol/openid-connect/auth?client_id=nehemia-web&response_type=code&scope=openid"
 anmeldung+="&redirect_uri=https%3A%2F%2F$host%2Fapi%2Fauth%2Fcallback%2Fkeycloak"

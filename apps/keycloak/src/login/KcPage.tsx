@@ -4,6 +4,7 @@ import { lazy, Suspense } from 'react'
 import { classes } from './classes'
 import { useI18n } from './i18n'
 import type { KcContext } from './KcContext'
+import DeleteCredential from './pages/DeleteCredential'
 import Error from './pages/Error'
 import Info from './pages/Info'
 import Login from './pages/Login'
@@ -44,6 +45,8 @@ export default function KcPage({ kcContext }: { kcContext: KcContext }) {
                 return <LoginOtp kcContext={kcContext} {...page} />
             case 'login-config-totp.ftl':
                 return <LoginConfigTotp kcContext={kcContext} {...page} />
+            case 'delete-credential.ftl':
+                return <DeleteCredential kcContext={kcContext} {...page} />
         }
     }
 
