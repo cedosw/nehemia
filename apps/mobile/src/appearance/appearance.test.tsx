@@ -1,4 +1,5 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library'
+import * as SecureStore from 'expo-secure-store'
 import { Appearance } from 'react-native'
 import '@/test/preloadRoutes'
 import { forgetAppOverride, setDeviceScheme } from '@/test/fakeAppearance'
@@ -75,6 +76,17 @@ describe('Darstellung', () => {
         expectChecked('System')
         setDeviceScheme('dark')
         expect(Appearance.getColorScheme()).toBe('dark')
+    })
+
+    it('wendet die Wahl auch an, wenn sie sich nicht speichern lässt', async () => {
+        await openSettings()
+        const save = jest.spyOn(SecureStore, 'setItemAsync').mockRejectedValue(new Error('SecureStore nicht verfügbar'))
+
+        await choose('Dunkel')
+
+        expectChecked('Dunkel')
+        expect(Appearance.getColorScheme()).toBe('dark')
+        save.mockRestore()
     })
 
     it('behält die Wahl nach dem Abmelden', async () => {

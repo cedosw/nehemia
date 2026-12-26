@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers'
-import { themeCookieName, themeFromCookieValue } from './theme'
+import { themeCookieName, toTheme } from './theme'
 
 export async function currentTheme() {
-    return themeFromCookieValue((await cookies()).get(themeCookieName)?.value)
+    return toTheme((await cookies()).get(themeCookieName)?.value)
 }

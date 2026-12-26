@@ -17,4 +17,4 @@ function Beispiel({ optionsClassName }: { optionsClassName?: string }) {
 
 export const Nebeneinander: StoryObj = { render: () => <Beispiel /> }
 
-export const Untereinander: StoryObj = { render: () => <Beispiel optionsClassName="flex-col items-start" /> }
+export const Untereinander: StoryObj = { render: () => <Beispiel optionsClassName="flex-col items-stretch" /> }

@@ -1,9 +1,10 @@
 import type { Theme } from '@repo/ui/components/ThemeChoice'
 
 export const themeCookieName = 'theme'
-export const longestCookieLifetimeInSeconds = 400 * 24 * 60 * 60
+// 400 Tage sind der Höchstwert der Browser
+export const themeCookieAttributes = { path: '/', maxAge: 400 * 24 * 60 * 60, sameSite: 'lax' } as const
 
-export function themeFromCookieValue(value: string | undefined): Theme {
+export function toTheme(value: string | undefined): Theme {
     return value === 'light' || value === 'dark' ? value : 'system'
 }
 
@@ -11,24 +12,27 @@ export function themeAttribute(theme: Theme) {
     return theme === 'system' ? undefined : theme
 }
 
-export function themeInBrowser(): Theme {
-    const cookie = document.cookie.split('; ').find((entry) => entry.startsWith(`${themeCookieName}=`))
-    return themeFromCookieValue(cookie?.slice(themeCookieName.length + 1))
+// Nicht aus dem Cookie, den ein anderer Tab ändern kann, ohne dass diese Seite es zeigt
+export function themeOfPage(): Theme {
+    return toTheme(document.documentElement.dataset.theme)
 }
 
 const listeners = new Set<() => void>()
 
 export function subscribeToTheme(listener: () => void) {
     listeners.add(listener)
+    const serverRenderedChanges = new MutationObserver(listener)
+    serverRenderedChanges.observe(document.documentElement, { attributeFilter: ['data-theme'] })
     return () => {
         listeners.delete(listener)
+        serverRenderedChanges.disconnect()
     }
 }
 
 export function chooseTheme(theme: Theme) {
     const attribute = themeAttribute(theme)
-    const lifetime = attribute ? longestCookieLifetimeInSeconds : 0
-    document.cookie = `${themeCookieName}=${attribute ?? ''}; Path=/; Max-Age=${lifetime}; SameSite=Lax`
+    const { path, maxAge, sameSite } = themeCookieAttributes
+    document.cookie = `${themeCookieName}=${attribute ?? ''}; Path=${path}; Max-Age=${attribute ? maxAge : 0}; SameSite=${sameSite}`
     if (attribute) {
         document.documentElement.dataset.theme = attribute
     } else {

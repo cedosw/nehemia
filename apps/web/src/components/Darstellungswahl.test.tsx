@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Theme } from '@repo/ui/components/ThemeChoice'
-import { themeInBrowser } from '@/theme/theme'
+import { themeOfPage } from '@/theme/theme'
 import { Darstellungswahl } from './Darstellungswahl'
 
 const serverCookies = { set: vi.fn(), delete: vi.fn() }
@@ -35,12 +35,12 @@ describe('Darstellungswahl', () => {
 
         expect(radio(label).checked).toBe(true)
         expect(chosenOnPage()).toBe(theme)
-        expect(themeInBrowser()).toBe(theme)
+        expect(themeOfPage()).toBe(theme)
         await waitFor(() => expect(serverCookies.set).toHaveBeenCalledWith('theme', theme, { path: '/', maxAge: 400 * 24 * 60 * 60, sameSite: 'lax' }))
     })
 
     it('zeigt nach dem Neuladen die gemerkte Wahl', () => {
-        document.cookie = 'theme=dark; Path=/'
+        document.documentElement.dataset.theme = 'dark'
 
         render(<Darstellungswahl initialTheme="dark" />)
 
@@ -57,6 +57,38 @@ describe('Darstellungswahl', () => {
         expect(chosenOnPage()).toBeUndefined()
         expect(document.cookie).not.toContain('theme=')
         await waitFor(() => expect(serverCookies.delete).toHaveBeenCalledWith('theme'))
+    })
+
+    it('richtet sich nach der Seite, wenn ein anderer Tab inzwischen anders gewählt hat', () => {
+        document.cookie = 'theme=dark; Path=/'
+        document.documentElement.dataset.theme = 'light'
+        render(<Darstellungswahl initialTheme="light" />)
+        expect(radio('Hell').checked).toBe(true)
+
+        fireEvent.click(radio('Dunkel'))
+
+        expect(chosenOnPage()).toBe('dark')
+    })
+
+    it('folgt, wenn die Seite mit einem anderen Theme neu ausgeliefert wird', async () => {
+        render(<Darstellungswahl initialTheme="system" />)
+
+        document.documentElement.dataset.theme = 'dark'
+
+        await waitFor(() => expect(radio('Dunkel').checked).toBe(true))
+    })
+
+    it('behält die Wahl, wenn der Server sie nicht merken kann', async () => {
+        serverCookies.set.mockImplementationOnce(() => {
+            throw new Error('offline')
+        })
+        render(<Darstellungswahl initialTheme="system" />)
+
+        fireEvent.click(radio('Dunkel'))
+
+        await waitFor(() => expect(serverCookies.set).toHaveBeenCalled())
+        expect(radio('Dunkel').checked).toBe(true)
+        expect(chosenOnPage()).toBe('dark')
     })
 
     it('hält zwei Stellen auf derselben Seite gleich', () => {

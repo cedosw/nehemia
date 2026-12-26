@@ -8,6 +8,8 @@ function applyTheme(theme: Theme) {
     Appearance.setColorScheme(theme === 'system' ? 'unspecified' : theme)
 }
 
+const keepChoiceUntilRestart = () => {}
+
 // Rendert erst mit gelesener Wahl, sonst erscheint die App kurz im Theme des Geräts
 export function AppearanceProvider({ children }: PropsWithChildren) {
     const [theme, setTheme] = useState<Theme>()
@@ -24,7 +26,7 @@ export function AppearanceProvider({ children }: PropsWithChildren) {
     function chooseTheme(chosen: Theme) {
         applyTheme(chosen)
         setTheme(chosen)
-        void saveStoredTheme(chosen)
+        saveStoredTheme(chosen).catch(keepChoiceUntilRestart)
     }
 
     return theme === undefined ? null : <ThemeContext.Provider value={{ theme, chooseTheme }}>{children}</ThemeContext.Provider>
