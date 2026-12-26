@@ -113,7 +113,8 @@ Der Code-Name ist in `@repo/ui` und in der App derselbe. Die App setzt nur um, w
 
 **Button** (`Button`): löst eine Aktion aus.
 - `default` (`primary`) für die Hauptaktion, `outline` (Fläche `card`, Rand `input`) für weitere Aktionen, `secondary` und
-  `ghost` für untergeordnete, `destructive` (gefüllt) nur zum Bestätigen in einer Rückfrage.
+  `ghost` für untergeordnete, `link` für eine Nebenaktion innerhalb einer Karte („＋ Anmerkung“, ohne seitlichen Abstand),
+  `destructive` (gefüllt) nur zum Bestätigen in einer Rückfrage.
 - 44 px hoch, 20 px seitlicher Abstand, 16 px. Kleinere Größen nur in der Einteilungsübersicht.
 - Nicht für Wege zu anderen Seiten im Fließtext, dafür gibt es Links in `primary`.
 
