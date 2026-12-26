@@ -20,7 +20,7 @@ export function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
 }
 
 export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
-    return <tr role="row" className={cn('flex min-h-11 flex-wrap items-center gap-x-3 border-b border-border px-4 py-1 last:border-b-0 md:table-row md:p-0', className)} {...props} />
+    return <tr role="row" className={cn('flex min-h-11 flex-wrap items-center gap-x-3 border-b border-border px-4 py-1 in-[tbody]:last:border-b-0 md:table-row md:p-0', className)} {...props} />
 }
 
 const cellClasses = 'min-w-0 max-w-full md:table-cell md:h-11 md:px-4 md:py-1 md:align-middle'

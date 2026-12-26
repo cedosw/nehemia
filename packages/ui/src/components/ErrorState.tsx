@@ -7,7 +7,7 @@ export function ErrorState({ children, onRetry }: { children: ReactNode; onRetry
         <Notice variant="fehler">
             <p>{children}</p>
             {onRetry && (
-                <Button type="button" variant="outline" onClick={onRetry}>
+                <Button type="button" variant="outline" className="text-foreground" onClick={onRetry}>
                     Erneut versuchen
                 </Button>
             )}
