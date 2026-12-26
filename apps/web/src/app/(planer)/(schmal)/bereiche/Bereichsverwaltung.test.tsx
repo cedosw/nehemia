@@ -119,6 +119,7 @@ describe('Bereichsverwaltung', () => {
 
         click(screen.getByRole('button', { name: `${subject} löschen` }))
         expect(screen.getByRole('alertdialog', { name: `${subject} löschen?` })).toBeDefined()
+        expect(deleteRequests).toBe(0)
         click(screen.getByRole('button', { name: 'Abbrechen' }))
         await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
         expect(screen.getByText(name)).toBeDefined()
