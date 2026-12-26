@@ -8,7 +8,7 @@ const meta = { title: 'Bausteine/MatrixTable', component: MatrixTable } satisfie
 
 export default meta
 
-const columns = ['So., 3. Januar', 'So., 10. Januar', 'So., 17. Januar']
+const columns = ['So., 3. Januar 2027', 'So., 10. Januar 2027', 'So., 17. Januar 2027']
 
 export const Einteilung: StoryObj = {
     render: () => (
