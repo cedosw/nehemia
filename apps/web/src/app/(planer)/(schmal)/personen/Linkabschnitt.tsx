@@ -2,7 +2,7 @@
 
 import type { PersonalLinkModel } from '@repo/api-client'
 import { QRCodeSVG } from 'qrcode.react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
 import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
@@ -19,6 +19,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
     const { errorMessage, setErrorMessage, isPending, run } = useAction()
 
     const [signsOutDevices, setSignsOutDevices] = useState(false)
+    const section = useRef<HTMLDivElement>(null)
 
     const createLink = (signOutDevices: boolean) =>
         run(
@@ -41,7 +42,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
     }
 
     return (
-        <Card role="region" aria-labelledby="link-titel" aria-busy={isPending}>
+        <Card ref={section} tabIndex={-1} role="region" aria-labelledby="link-titel" aria-busy={isPending}>
             <CardHeader>
                 <CardTitle id="link-titel">Persönlicher Link</CardTitle>
             </CardHeader>
@@ -99,6 +100,7 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
                                 description="Der Link wird ungültig. Die Person kann damit nichts mehr aufrufen."
                                 confirmLabel="Widerrufen"
                                 destructive
+                                focusAfterConfirm={section}
                                 onConfirm={() =>
                                     run(
                                         () => revokePersonalLinkAction(personId),

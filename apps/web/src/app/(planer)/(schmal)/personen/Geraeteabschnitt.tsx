@@ -1,7 +1,7 @@
 'use client'
 
 import type { BoundDeviceModel } from '@repo/api-client'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
 import { EmptyState } from '@repo/ui/components/EmptyState'
 import { Notice } from '@repo/ui/components/Notice'
@@ -19,6 +19,7 @@ function formatInstant(instant: string) {
 export function Geraeteabschnitt({ personId, initialDevices }: { personId: string; initialDevices: BoundDeviceModel[] }) {
     const [devices, setDevices] = useState(initialDevices)
     const { errorMessage, isPending, run } = useAction()
+    const section = useRef<HTMLDivElement>(null)
 
     const revoke = (device: BoundDeviceModel) =>
         run(
@@ -27,7 +28,7 @@ export function Geraeteabschnitt({ personId, initialDevices }: { personId: strin
         )
 
     return (
-        <Card role="region" aria-labelledby="geraete-titel" aria-busy={isPending}>
+        <Card ref={section} tabIndex={-1} role="region" aria-labelledby="geraete-titel" aria-busy={isPending}>
             <CardHeader>
                 <CardTitle id="geraete-titel">Geräte</CardTitle>
             </CardHeader>
@@ -54,6 +55,7 @@ export function Geraeteabschnitt({ personId, initialDevices }: { personId: strin
                                     confirmLabel="Widerrufen"
                                     destructive
                                     onConfirm={() => revoke(device)}
+                                    focusAfterConfirm={section}
                                 />
                             </li>
                         ))}

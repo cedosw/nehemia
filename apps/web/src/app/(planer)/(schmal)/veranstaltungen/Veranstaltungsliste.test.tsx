@@ -195,3 +195,26 @@ describe('Veranstaltungsliste', () => {
         expect(screen.getByText('Ostern')).toBeDefined()
     })
 })
+
+describe('Veranstaltungsliste, Tastaturfokus', () => {
+    async function deleteFirstEvent(initialEvents: ReturnType<typeof event>[]) {
+        server.use(http.delete(`${baseUrl}/events/:id`, () => new HttpResponse(null, { status: 204 })))
+        render(<Veranstaltungsliste today={today} initialEvents={initialEvents} />)
+        const rowCount = screen.getAllByRole('rowheader').length
+        fireEvent.click(screen.getAllByRole('button', { name: /löschen$/ })[0])
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Löschen' }))
+        await waitFor(() => expect(screen.queryAllByRole('rowheader')).toHaveLength(rowCount - 1))
+    }
+
+    it('geht nach dem Löschen auf die Überschrift des Monats', async () => {
+        await deleteFirstEvent([event('e1', '2026-04-05T10:00:00'), event('e2', '2026-04-12T10:00:00')])
+
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'April 2026' })))
+    })
+
+    it('geht auf die Seitenüberschrift, wenn mit der letzten Veranstaltung auch der Monat verschwindet', async () => {
+        await deleteFirstEvent([event('e1', '2026-04-05T10:00:00')])
+
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })))
+    })
+})

@@ -1,3 +1,5 @@
 export { formatDateWithWeekday, formatTime } from './formatDate'
 export { countOpenEvents, openEventsText } from './openEvents'
 export { countWaitingRequests, waitingRequestsText } from './waitingRequests'
+export { employeeErrorMessage, generalEmployeeErrorMessage } from './employeeErrorMessage'
+export { eventNameWithStart } from './eventNameWithStart'

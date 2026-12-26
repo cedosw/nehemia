@@ -163,3 +163,20 @@ describe('Abfrageformular', () => {
         await waitFor(() => expect(push).toHaveBeenCalledWith('/abfragen'))
     })
 })
+
+describe('Abfrageformular, Tastaturfokus', () => {
+    it('geht nach „Abfrage starten“ auf das Formular, weil der Knopf gesperrt ist', async () => {
+        server.use(http.post(`${baseUrl}/ministries/m1/availability-requests`, () => new Promise<never>(() => {})))
+        renderNew()
+        fillIn('Titel', 'Musik April')
+        fillIn('Frist', '2026-03-20T18:00')
+        fillIn('Zeitraum von', '2026-04-01')
+        fillIn('Zeitraum bis', '2026-05-31')
+
+        fireEvent.click(startButton())
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Abfrage starten' }))
+
+        await waitFor(() => expect(startButton().disabled).toBe(true))
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('form', { name: 'Abfrage' })))
+    })
+})

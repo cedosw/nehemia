@@ -2,7 +2,7 @@
 
 import type { AccountAccessPasswordModel, MinistryModel, PersonModel, PersonPermissionsModel, UserModel } from '@repo/api-client'
 import { Check } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Chip } from '@repo/ui/components/Chip'
 import { ChoicePill } from '@repo/ui/components/ChoicePill'
 import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
@@ -53,6 +53,7 @@ export function Zugangsabschnitt({
     const [credentials, setCredentials] = useState<AccountAccessPasswordModel>()
     const [accountState, setAccountState] = useState<'setUp' | 'missing'>()
     const { errorMessage, isPending, run } = useAction()
+    const section = useRef<HTMLDivElement>(null)
 
     const { user, isAdminBySetup, isOwnUser } = permissions
     const hasBoundAccount = accountState === 'setUp' || (accountState !== 'missing' && Boolean(user?.keycloakId))
@@ -132,7 +133,7 @@ export function Zugangsabschnitt({
     )
 
     return (
-        <Card role="region" aria-labelledby="zugang-titel" aria-busy={isPending}>
+        <Card ref={section} tabIndex={-1} role="region" aria-labelledby="zugang-titel" aria-busy={isPending}>
             <CardHeader>
                 <CardTitle id="zugang-titel">Zugang</CardTitle>
             </CardHeader>
@@ -177,6 +178,7 @@ export function Zugangsabschnitt({
                                         description={archiveDescription}
                                         confirmLabel="Archivieren"
                                         destructive
+                                        focusAfterConfirm={section}
                                         onConfirm={() => changeStatus(user, 'ARCHIVED')}
                                     />
                                 )}

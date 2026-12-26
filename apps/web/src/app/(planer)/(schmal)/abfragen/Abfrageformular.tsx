@@ -2,7 +2,7 @@
 
 import type { AvailabilityRequestModel, EventModel, MinistryModel, PersonModel } from '@repo/api-client'
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -22,6 +22,7 @@ import { Button } from '@repo/ui/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
 import { Checkbox } from '@repo/ui/components/ui/checkbox'
 import { Input } from '@repo/ui/components/ui/input'
+import { useFocusAfterConfirm } from '@repo/ui/hooks/useFocusAfterConfirm'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/components/ui/select'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { toInputValue } from '@/lib/localDateTime'
@@ -46,6 +47,8 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
     const [selectedIds, setSelectedIds] = useState<string[]>(request?.eventIds ?? [])
     const [errorMessage, setErrorMessage] = useState<string>()
     const [isPending, startTransition] = useTransition()
+    const form = useRef<HTMLFormElement>(null)
+    const { markConfirmed, focusProps } = useFocusAfterConfirm(form)
 
     const ministryNames = Object.fromEntries(ministries.map((ministry) => [ministry.id, ministry.name]))
     const shownEvents = upcomingEvents(events, today, request?.eventIds)
@@ -83,6 +86,9 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
 
     return (
         <form
+            ref={form}
+            tabIndex={-1}
+            aria-label="Abfrage"
             className="max-w-2xl space-y-6"
             aria-busy={isPending}
             onSubmit={(submitEvent) => {
@@ -162,14 +168,21 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
                 ) : (
                     <AlertDialog>
                         <AlertDialogTrigger render={<Button type="button" disabled={isPending || !isComplete} />}>Abfrage starten</AlertDialogTrigger>
-                        <AlertDialogContent>
+                        <AlertDialogContent {...focusProps}>
                             <AlertDialogHeader>
                                 <AlertDialogTitle>Abfrage starten?</AlertDialogTitle>
                                 <AlertDialogDescription>{recipientsQuestion(countRecipients(persons, ministryId))}</AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                                 <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                                <AlertDialogAction onClick={save}>Abfrage starten</AlertDialogAction>
+                                <AlertDialogAction
+                                    onClick={() => {
+                                        markConfirmed()
+                                        save()
+                                    }}
+                                >
+                                    Abfrage starten
+                                </AlertDialogAction>
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>

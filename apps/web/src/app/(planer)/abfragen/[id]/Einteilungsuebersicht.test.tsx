@@ -387,3 +387,20 @@ describe('Einteilungsübersicht', () => {
         expect(within(cell).getByText('Piano: ohne passende Rolle')).toBeTruthy()
     })
 })
+
+describe('Einteilungsübersicht, Tastaturfokus', () => {
+    it('geht nach dem Abschließen auf die Seitenüberschrift, weil der Knopf verschwindet', async () => {
+        const closed = planningOf({ request: { ...planningOf().request, closedAt: '2026-03-02T10:00:00' } })
+        server.use(
+            http.post(`${baseUrl}/availability-requests/req/close`, () => HttpResponse.json(closed.request)),
+            http.get(`${baseUrl}/availability-requests/req/planning`, () => HttpResponse.json(closed))
+        )
+        renderView(planningOf())
+
+        fireEvent.click(screen.getByRole('button', { name: 'Abfrage abschließen' }))
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Abfrage abschließen' }))
+
+        await screen.findByText(/Abgeschlossen\. Verfügbarkeiten sind eingefroren/)
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })))
+    })
+})

@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -13,6 +13,7 @@ import {
     AlertDialogTrigger,
 } from '@repo/ui/components/ui/alert-dialog'
 import { Button } from '@repo/ui/components/ui/button'
+import { useFocusAfterConfirm } from '@repo/ui/hooks/useFocusAfterConfirm'
 
 export function ConfirmDialog({
     triggerLabel,
@@ -23,6 +24,7 @@ export function ConfirmDialog({
     onConfirm,
     onOpenChange,
     open,
+    focusAfterConfirm,
 }: {
     title: string
     description: ReactNode
@@ -30,20 +32,26 @@ export function ConfirmDialog({
     destructive?: boolean
     onConfirm: () => void
     onOpenChange?: (isOpen: boolean) => void
+    focusAfterConfirm?: RefObject<HTMLElement | null>
 } & ({ triggerLabel: string; open?: never } | { triggerLabel?: never; open: boolean })) {
+    const { markConfirmed, focusProps } = useFocusAfterConfirm(focusAfterConfirm)
+    const confirm = () => {
+        markConfirmed()
+        onConfirm()
+    }
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
             {triggerLabel && (
                 <AlertDialogTrigger render={<Button variant={destructive ? 'ghost' : 'outline'} className={destructive ? 'text-destructive' : undefined} />}>{triggerLabel}</AlertDialogTrigger>
             )}
-            <AlertDialogContent>
+            <AlertDialogContent {...focusProps}>
                 <AlertDialogHeader>
                     <AlertDialogTitle>{title}</AlertDialogTitle>
                     <AlertDialogDescription>{description}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                    <AlertDialogAction variant={destructive ? 'destructive' : 'default'} onClick={onConfirm}>
+                    <AlertDialogAction variant={destructive ? 'destructive' : 'default'} onClick={confirm}>
                         {confirmLabel}
                     </AlertDialogAction>
                 </AlertDialogFooter>

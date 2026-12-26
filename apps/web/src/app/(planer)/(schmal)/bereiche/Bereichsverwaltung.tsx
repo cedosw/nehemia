@@ -1,7 +1,7 @@
 'use client'
 
 import type { MinistryModel, RoleModel } from '@repo/api-client'
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition, type RefObject } from 'react'
 import type { ActionResult } from '@/api/actionResult'
 import { Chip } from '@repo/ui/components/Chip'
 import { ChoicePill } from '@repo/ui/components/ChoicePill'
@@ -61,7 +61,19 @@ function NameForm({
     )
 }
 
-function RoleRow({ role, runAction, onChanged, onDeleted }: { role: RoleModel; runAction: RunAction; onChanged: (role: RoleModel) => void; onDeleted: () => void }) {
+function RoleRow({
+    role,
+    ministryCard,
+    runAction,
+    onChanged,
+    onDeleted,
+}: {
+    role: RoleModel
+    ministryCard: RefObject<HTMLDivElement | null>
+    runAction: RunAction
+    onChanged: (role: RoleModel) => void
+    onDeleted: () => void
+}) {
     const [isRenaming, setIsRenaming] = useState(false)
     const update = (changes: { name: string; mandatory: boolean }) =>
         runAction(updateRoleAction(role.ministryId, role.id, changes), (updated) => {
@@ -94,18 +106,31 @@ function RoleRow({ role, runAction, onChanged, onDeleted }: { role: RoleModel; r
                     <Button variant="ghost" onClick={() => setIsRenaming(true)} aria-label={`Rolle ${role.name} umbenennen`}>
                         Umbenennen
                     </Button>
-                    <DeleteWithConfirm subject={`Rolle ${role.name}`} onConfirm={() => runAction(deleteRoleAction(role.ministryId, role.id), onDeleted)} />
+                    <DeleteWithConfirm subject={`Rolle ${role.name}`} focusAfterConfirm={ministryCard} onConfirm={() => runAction(deleteRoleAction(role.ministryId, role.id), onDeleted)} />
                 </>
             )}
         </li>
     )
 }
 
-function MinistryCard({ entry, runAction, onChange, onDeleted }: { entry: MinistryWithRoles; runAction: RunAction; onChange: ChangeEntry; onDeleted: () => void }) {
+function MinistryCard({
+    entry,
+    overview,
+    runAction,
+    onChange,
+    onDeleted,
+}: {
+    entry: MinistryWithRoles
+    overview: RefObject<HTMLDivElement | null>
+    runAction: RunAction
+    onChange: ChangeEntry
+    onDeleted: () => void
+}) {
     const { ministry, roles } = entry
     const [isRenaming, setIsRenaming] = useState(false)
+    const card = useRef<HTMLDivElement>(null)
     return (
-        <Card>
+        <Card ref={card} tabIndex={-1} role="group" aria-label={`Bereich ${ministry.name}`}>
             <CardHeader className="flex flex-wrap items-center gap-3">
                 {isRenaming ? (
                     <NameForm
@@ -126,7 +151,7 @@ function MinistryCard({ entry, runAction, onChange, onDeleted }: { entry: Minist
                         <Button variant="ghost" onClick={() => setIsRenaming(true)} aria-label={`Bereich ${ministry.name} umbenennen`}>
                             Umbenennen
                         </Button>
-                        <DeleteWithConfirm subject={`Bereich ${ministry.name}`} onConfirm={() => runAction(deleteMinistryAction(ministry.id), onDeleted)} />
+                        <DeleteWithConfirm subject={`Bereich ${ministry.name}`} focusAfterConfirm={overview} onConfirm={() => runAction(deleteMinistryAction(ministry.id), onDeleted)} />
                     </>
                 )}
             </CardHeader>
@@ -136,6 +161,7 @@ function MinistryCard({ entry, runAction, onChange, onDeleted }: { entry: Minist
                         <RoleRow
                             key={role.id}
                             role={role}
+                            ministryCard={card}
                             runAction={runAction}
                             onChanged={(changed) => onChange((current) => ({ ...current, roles: current.roles.map((r) => (r.id === changed.id ? changed : r)) }))}
                             onDeleted={() => onChange((current) => ({ ...current, roles: current.roles.filter((r) => r.id !== role.id) }))}
@@ -156,6 +182,7 @@ export function Bereichsverwaltung({ initialMinistries }: { initialMinistries: M
     const [entries, setEntries] = useState(initialMinistries)
     const [errorMessage, setErrorMessage] = useState<string>()
     const [isPending, startTransition] = useTransition()
+    const overview = useRef<HTMLDivElement>(null)
 
     const runAction: RunAction = (request, onSuccess) =>
         new Promise((resolve) => {
@@ -172,7 +199,7 @@ export function Bereichsverwaltung({ initialMinistries }: { initialMinistries: M
         })
 
     return (
-        <div className="space-y-6" aria-busy={isPending}>
+        <div ref={overview} tabIndex={-1} role="region" aria-label="Bereiche" className="space-y-6" aria-busy={isPending}>
             <p className="text-sm text-muted-foreground">Fehlt eine Pflichtrolle bei einer Veranstaltung, warnt die Einteilungsübersicht.</p>
             {errorMessage && (
                 <Notice variant="fehler">{errorMessage}</Notice>
@@ -182,6 +209,7 @@ export function Bereichsverwaltung({ initialMinistries }: { initialMinistries: M
                 <MinistryCard
                     key={entry.ministry.id}
                     entry={entry}
+                    overview={overview}
                     runAction={runAction}
                     onChange={(change) => setEntries((current) => current.map((e) => (e.ministry.id === entry.ministry.id ? change(e) : e)))}
                     onDeleted={() => setEntries((current) => current.filter((e) => e.ministry.id !== entry.ministry.id))}

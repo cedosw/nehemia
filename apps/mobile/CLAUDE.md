@@ -27,7 +27,8 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
   die Meldung, weil sie den gespeicherten Token löschen würde. Nach dem Binden erklärt die Route `benachrichtigungen`,
   wozu die App fragt, die Einstellungen zeigen ohne Erlaubnis einen Hinweis.
 - `src/availability/`: UI-freie Logik der Verfügbarkeitsabfrage (`useAutosave` mit Warteschlange je Termin und
-  verzögertem Speichern von Anmerkungen). Datumsformat und Zählen offener Termine liegen im Paket `@repo/availability`,
+  verzögertem Speichern von Anmerkungen). Datumsformat, Zählen offener Termine und wartender Abfragen, Fehlertexte für Mitarbeiter und die zugänglichen
+  Namen der Veranstaltungen liegen im Paket `@repo/availability`,
   das auch die Web-Abfrageseite nutzt.
   Die Startansicht (`HomeScreen`) lädt die Abfragen bei jedem Fokus und per Ziehen, der Bildschirm `abfrage/[id]` speichert
   jede Antwort sofort.

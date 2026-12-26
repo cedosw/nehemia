@@ -215,3 +215,29 @@ describe('Bereichsverwaltung', () => {
         expect((await screen.findByRole('alert')).textContent).toBe('Dafür fehlt dir die Berechtigung.')
     })
 })
+
+describe('Bereichsverwaltung, Tastaturfokus', () => {
+    const initialMinistries = [{ ministry: ministry('m1', 'Musik'), roles: [role('r1', 'm1', 'Piano')] }]
+
+    it('geht nach dem Löschen einer Rolle auf den Bereich', async () => {
+        server.use(http.delete(`${baseUrl}/ministries/m1/roles/r1`, () => new HttpResponse(null, { status: 204 })))
+        render(<Bereichsverwaltung initialMinistries={initialMinistries} />)
+
+        click(screen.getByRole('button', { name: 'Rolle Piano löschen' }))
+        confirmDeletion()
+
+        await waitFor(() => expect(screen.queryByText('Piano')).toBeNull())
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Bereich Musik' })))
+    })
+
+    it('geht nach dem Löschen eines Bereichs auf die Übersicht der Bereiche', async () => {
+        server.use(http.delete(`${baseUrl}/ministries/m1`, () => new HttpResponse(null, { status: 204 })))
+        render(<Bereichsverwaltung initialMinistries={initialMinistries} />)
+
+        click(screen.getByRole('button', { name: 'Bereich Musik löschen' }))
+        confirmDeletion()
+
+        await screen.findByText('Noch keine Bereiche.')
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Bereiche' })))
+    })
+})

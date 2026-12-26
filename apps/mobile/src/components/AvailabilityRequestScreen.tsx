@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
 import { useBinding } from '@/binding/BindingProvider'
 import { commentOrNull, eventTitle, type AvailabilityAnswer } from '@/availability/availability'
-import { countOpenEvents, formatDateWithWeekday, formatTime, openEventsText } from '@repo/availability'
+import { countOpenEvents, eventNameWithStart, formatDateWithWeekday, formatTime, openEventsText } from '@repo/availability'
 import { useAutosave } from '@/availability/useAutosave'
 import { cn } from '@/lib/utils'
 
@@ -148,6 +148,7 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
                     {request.events.map((event) => {
                         const entry = entries[event.eventId]
                         const title = eventTitle(event)
+                        const nameWithStart = eventNameWithStart(title, event.startTime)
                         const isCommentOpen = openCommentIds.has(event.eventId)
                         return (
                             <Card key={event.eventId} className={cn(entry.answer === null && 'border-2 border-primary')}>
@@ -161,10 +162,10 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
                                     <Text variant="h2">{title}</Text>
                                     {event.description ? <Text variant="muted">{event.description}</Text> : null}
                                 </View>
-                                <AnswerButtons title={title} value={entry.answer} onChange={(answer) => selectAnswer(event.eventId, answer)} />
+                                <AnswerButtons title={nameWithStart} value={entry.answer} onChange={(answer) => selectAnswer(event.eventId, answer)} />
                                 {isCommentOpen ? (
                                     <Input
-                                        aria-label={`Anmerkung zu ${title}`}
+                                        aria-label={`Anmerkung zu ${nameWithStart}`}
                                         multiline
                                         textAlignVertical="top"
                                         className="h-auto min-h-20 py-2"
@@ -172,7 +173,11 @@ function RequestForm({ deviceToken, request, onBack }: { deviceToken: string; re
                                         onChangeText={(comment) => changeComment(event.eventId, comment)}
                                     />
                                 ) : (
-                                    <Button variant="ghost" className="-my-1 -ml-2 self-start px-2" onPress={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
+                                    <Button
+                                        variant="ghost"
+                                        aria-label={`＋ Anmerkung zu ${nameWithStart}`}
+                                        className="-my-1 -ml-2 self-start px-2"
+                                        onPress={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
                                         <Text className="text-primary">＋ Anmerkung</Text>
                                     </Button>
                                 )}

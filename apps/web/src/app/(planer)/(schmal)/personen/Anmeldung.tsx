@@ -1,7 +1,7 @@
 'use client'
 
 import type { AccountAccessPasswordModel } from '@repo/api-client'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
 import { Field } from '@repo/ui/components/Field'
 import { Notice } from '@repo/ui/components/Notice'
@@ -32,6 +32,7 @@ export function Anmeldung({
     const [notice, setNotice] = useState<string>()
     const [asksForNewPassword, setAsksForNewPassword] = useState(false)
     const { errorMessage, setErrorMessage, isPending, run } = useAction()
+    const section = useRef<HTMLDivElement>(null)
 
     // Ein schon angezeigtes Passwort kann durch den neuen Aufruf ungültig werden, auch wenn dieser scheitert.
     const requestCredentials = (request: () => ReturnType<typeof createAccountAccessAction>) => {
@@ -56,7 +57,7 @@ export function Anmeldung({
     }
 
     return (
-        <div className="space-y-3" aria-busy={isPending}>
+        <div ref={section} tabIndex={-1} role="group" aria-label="Anmeldung" className="space-y-3" aria-busy={isPending}>
             {errorMessage && (
                 <Notice variant="fehler">{errorMessage}</Notice>
             )}
@@ -82,6 +83,7 @@ export function Anmeldung({
                         title={`Neues vorläufiges Passwort für ${name}?`}
                         description="Das alte Passwort wird ungültig und die Person wird abgemeldet."
                         confirmLabel="Neues Passwort erzeugen"
+                        focusAfterConfirm={section}
                         onConfirm={() => requestCredentials(() => replaceTemporaryPasswordAction(personId))}
                     />
                 </>

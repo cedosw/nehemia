@@ -1,5 +1,5 @@
 import { ChevronLeft } from 'lucide-react'
-import { cloneElement, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, type ReactElement, type ReactNode, type Ref } from 'react'
 import { cn } from '@repo/ui/lib/utils'
 import { CityWall } from './CityWall'
 import { Logo } from './Logo'
@@ -9,6 +9,7 @@ type LinkElement = ReactElement<{ className?: string; children?: ReactNode; 'ari
 type WideProps = {
     variant?: 'wide'
     title: ReactNode
+    titleRef?: Ref<HTMLHeadingElement>
     backLink?: LinkElement
     subtitle?: ReactNode
     actions?: ReactNode
@@ -38,14 +39,16 @@ function BackLink({ link }: { link: LinkElement }) {
     })
 }
 
-function WidePageHeader({ title, backLink, subtitle, actions }: WideProps) {
+function WidePageHeader({ title, titleRef, backLink, subtitle, actions }: WideProps) {
     return (
         <div data-slot="page-header" className="relative overflow-hidden bg-saarwasser">
             <CityWall fillsHeight className="inset-y-0 right-0 hidden h-full w-[325px] opacity-90 min-[820px]:block" />
             <div className="relative mx-auto flex min-h-44 w-full max-w-(--page-width) flex-col items-start justify-center gap-4 px-4 py-7">
                 {backLink && <BackLink link={backLink} />}
                 <div className="max-w-2xl space-y-1.5 min-[820px]:max-w-[min(42rem,calc(100%-19rem))]">
-                    <h1 className="text-3xl leading-tight lg:text-4xl tracking-[-0.02em] hyphens-auto">{title}</h1>
+                    <h1 ref={titleRef} tabIndex={titleRef ? -1 : undefined} className="text-3xl leading-tight lg:text-4xl tracking-[-0.02em] hyphens-auto">
+                        {title}
+                    </h1>
                     {subtitle}
                 </div>
                 {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

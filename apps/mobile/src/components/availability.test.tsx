@@ -51,7 +51,7 @@ describe('Startansicht', () => {
     })
 
     it.each([
-        [0, undefined],
+        [0, 'Keine Abfrage wartet auf deine Antwort.'],
         [1, 'Eine Abfrage wartet auf deine Antwort.'],
         [3, 'Drei Abfragen warten auf deine Antwort.'],
     ])('nennt bei %s wartenden Abfragen den passenden Satz', async (waitingCount, sentence) => {
@@ -62,11 +62,7 @@ describe('Startansicht', () => {
         await renderApp()
         await screen.findByText('Beantwortete Abfrage')
 
-        if (sentence === undefined) {
-            expect(screen.queryByText(/auf deine Antwort/)).not.toBeOnTheScreen()
-        } else {
-            expect(screen.getByText(sentence)).toBeOnTheScreen()
-        }
+        expect(screen.getByText(sentence)).toBeOnTheScreen()
     })
 
     it('sagt, dass gerade keine Abfrage offen ist', async () => {
@@ -143,12 +139,12 @@ describe('Abfrage-Bildschirm', () => {
         await renderApp('/abfrage/r1')
         expect(await screen.findByText('Noch 2 Termine offen')).toBeOnTheScreen()
 
-        await fireEvent.press(screen.getByLabelText('Wenn nötig, Gottesdienst 3. Mai'))
+        await fireEvent.press(screen.getByLabelText('Wenn nötig, Gottesdienst 3. Mai, So., 3. Mai 2026, 10:00 Uhr'))
 
         expect(await screen.findByText('Noch 1 Termin offen')).toBeOnTheScreen()
         await waitFor(() => expect(savedAnswers()).toHaveLength(1))
         expect(savedAnswers()[0]).toMatchObject({ path: '/api/v1/me/availabilities/e1', bearerToken: 'device.anna', body: { answer: 'IF_NEEDED', comment: null } })
-        expect(screen.getByLabelText('Wenn nötig, Gottesdienst 3. Mai')).toBeChecked()
+        expect(screen.getByLabelText('Wenn nötig, Gottesdienst 3. Mai, So., 3. Mai 2026, 10:00 Uhr')).toBeChecked()
     })
 
     it('kennzeichnet einen Termin als „noch offen“, bis er beantwortet ist', async () => {
@@ -157,7 +153,7 @@ describe('Abfrage-Bildschirm', () => {
         await renderApp('/abfrage/r1')
         expect(await screen.findByText('noch offen')).toBeOnTheScreen()
 
-        await fireEvent.press(screen.getByLabelText('Ja, Gottesdienst 3. Mai'))
+        await fireEvent.press(screen.getByLabelText('Ja, Gottesdienst 3. Mai, So., 3. Mai 2026, 10:00 Uhr'))
 
         expect(screen.queryByText('noch offen')).not.toBeOnTheScreen()
     })
@@ -185,7 +181,7 @@ describe('Abfrage-Bildschirm', () => {
         await screen.findByText('Noch 1 Termin offen')
 
         await fireEvent.press(screen.getAllByText('＋ Anmerkung')[0])
-        await fireEvent.changeText(screen.getByLabelText('Anmerkung zu Gottesdienst 3. Mai'), 'komme später')
+        await fireEvent.changeText(screen.getByLabelText('Anmerkung zu Gottesdienst 3. Mai, So., 3. Mai 2026, 10:00 Uhr'), 'komme später')
 
         await waitFor(() => expect(savedAnswers()).toHaveLength(1))
         expect(savedAnswers()[0].body).toEqual({ answer: 'YES', comment: 'komme später' })
@@ -207,7 +203,7 @@ describe('Abfrage-Bildschirm', () => {
         respondTo('PUT', '/api/v1/me/availabilities/e1', problem(409, 'ABFRAGE_ABGESCHLOSSEN'))
         await renderApp('/abfrage/r1')
 
-        await fireEvent.press(await screen.findByLabelText('Ja, Gottesdienst 3. Mai'))
+        await fireEvent.press(await screen.findByLabelText('Ja, Gottesdienst 3. Mai, So., 3. Mai 2026, 10:00 Uhr'))
 
         expect(await screen.findByText(/Nicht gespeichert: Diese Abfrage ist abgeschlossen/)).toBeOnTheScreen()
         expect(screen.queryByText('Erneut versuchen')).not.toBeOnTheScreen()
@@ -228,7 +224,7 @@ describe('Abfrage-Bildschirm', () => {
         })
         await renderApp('/abfrage/r1')
 
-        await fireEvent.press(await screen.findByLabelText('Nein, Gottesdienst 3. Mai'))
+        await fireEvent.press(await screen.findByLabelText('Nein, Gottesdienst 3. Mai, So., 3. Mai 2026, 10:00 Uhr'))
         expect(await screen.findByText(/Keine Verbindung zum Server/)).toBeOnTheScreen()
 
         respondTo('PUT', '/api/v1/me/availabilities/e1', { status: 200, body: eventModel('e1', 'Gottesdienst 3. Mai', '2026-05-03T10:00:00', 'NO') })
@@ -250,5 +246,32 @@ describe('Abfrage-Bildschirm', () => {
         await fireEvent.press(screen.getByText('Erneut versuchen'))
 
         expect(await screen.findByText('Noch 2 Termine offen')).toBeOnTheScreen()
+    })
+
+    it.each([
+        ['LINK_UNGUELTIG', 'Dieser Link gilt nicht mehr. Frag den Planer nach einem neuen Link.'],
+        ['ABFRAGE_ABGESCHLOSSEN', 'Diese Abfrage ist abgeschlossen. Deine Antworten lassen sich nicht mehr ändern.'],
+        ['NUTZER_GESPERRT', 'Dein Zugang ist gesperrt. Melde dich beim Planer.'],
+        ['NICHT_GEFUNDEN', 'Das hat nicht geklappt. Versuch es später noch einmal.'],
+    ])('zeigt zu %s den gemeinsamen Text für Mitarbeiter', async (code, message) => {
+        respondTo('GET', '/api/v1/me/availability-requests/r1', problem(409, code))
+
+        await renderApp('/abfrage/r1')
+
+        expect(await screen.findByText(message)).toBeOnTheScreen()
+    })
+
+    it('unterscheidet gleichnamige Veranstaltungen in den Namen', async () => {
+        const sameName = [eventModel('e1', 'Gottesdienst', '2026-05-03T10:00:00'), eventModel('e2', 'Gottesdienst', '2026-05-10T10:00:00')]
+        respondTo('GET', '/api/v1/me/availability-requests/r1', { status: 200, body: { ...detail(), events: sameName } })
+        await renderApp('/abfrage/r1')
+        await screen.findByText('Noch 2 Termine offen')
+
+        for (const start of ['So., 3. Mai 2026, 10:00 Uhr', 'So., 10. Mai 2026, 10:00 Uhr']) {
+            expect(screen.getByLabelText(`Verfügbarkeit für Gottesdienst, ${start}`)).toBeOnTheScreen()
+            expect(screen.getByLabelText(`Ja, Gottesdienst, ${start}`)).toBeOnTheScreen()
+            await fireEvent.press(screen.getByLabelText(`＋ Anmerkung zu Gottesdienst, ${start}`))
+            expect(screen.getByLabelText(`Anmerkung zu Gottesdienst, ${start}`)).toBeOnTheScreen()
+        }
     })
 })
