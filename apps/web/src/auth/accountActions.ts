@@ -4,7 +4,9 @@ export const actionParam = 'aktion'
 
 export const actionStatusParam = 'kc_action_status'
 
-export const actionStatuses = ['success', 'cancelled', 'error']
+export const actionStatuses = ['success', 'cancelled', 'error'] as const
+
+export type ActionStatus = (typeof actionStatuses)[number]
 
 export const deleteCredential = 'delete_credential'
 

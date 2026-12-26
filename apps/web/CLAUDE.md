@@ -71,6 +71,8 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
 `/mein-zugang` ändert Passwort und zweiten Faktor nicht selbst, sondern springt über `/anmelden?aktion=…` mit
 `kc_action` zu Keycloak (`src/auth/accountActions.ts`, feste Liste). Auth.js verwirft `kc_action_status`, deshalb reicht
 `src/auth/passOnActionStatus.ts` ihn im Callback an `/mein-zugang` weiter. Die Konto-Konsole von Keycloak ist gesperrt.
+Lädt die Liste der zweiten Faktoren nicht, zeigt nur ihr Abschnitt den Fehler (`ErrorState` statt `ApiFehler`), damit „Passwort ändern“
+nutzbar bleibt.
 
 ## Universal Links und App Links
 

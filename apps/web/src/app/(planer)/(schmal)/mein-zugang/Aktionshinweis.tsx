@@ -1,7 +1,7 @@
 import { Notice } from '@repo/ui/components/Notice'
-import { type AccountActionName, deleteCredential } from '@/auth/accountActions'
+import { type AccountActionName, type ActionStatus, deleteCredential } from '@/auth/accountActions'
 
-const messages: Record<AccountActionName, { success: string; error: string }> = {
+const messages: Record<AccountActionName, Record<Exclude<ActionStatus, 'cancelled'>, string>> = {
     UPDATE_PASSWORD: { success: 'Dein Passwort wurde geändert.', error: 'Dein Passwort konnte nicht geändert werden.' },
     CONFIGURE_TOTP: { success: 'Der zweite Faktor ist eingerichtet.', error: 'Der zweite Faktor konnte nicht eingerichtet werden.' },
     [deleteCredential]: { success: 'Die Authenticator-App wurde entfernt.', error: 'Die Authenticator-App konnte nicht entfernt werden.' },
