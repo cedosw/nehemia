@@ -515,6 +515,9 @@ importers:
       shadcn:
         specifier: ^4.24.1
         version: 4.24.1(supports-color@7.2.0)
+      tailwindcss:
+        specifier: ^4
+        version: 4.3.5
       tw-animate-css:
         specifier: ^1.5.0
         version: 1.5.0
@@ -576,9 +579,6 @@ importers:
       storybook:
         specifier: ^11.1.0
         version: 11.1.0(@types/react@19.3.3)(prettier@3.10.2)(react@19.2.8)
-      tailwindcss:
-        specifier: ^4
-        version: 4.3.5
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
