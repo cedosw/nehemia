@@ -18,7 +18,7 @@ export function useFocusAfterConfirm(target: RefObject<HTMLElement | null> | und
                 const element = isConfirmed.current ? target?.current : null
                 if (!element) return true
                 // selbst fokussieren, weil Base UI bei einem Container dessen erstes antippbares Kind nimmt
-                queueMicrotask(() => element.focus())
+                queueMicrotask(() => element.focus({ preventScroll: true }))
                 return false
             },
         },

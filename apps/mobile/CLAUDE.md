@@ -29,7 +29,8 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
 - `src/availability/`: UI-freie Logik der Verfügbarkeitsabfrage (`useAutosave` mit Warteschlange je Termin und
   verzögertem Speichern von Anmerkungen). Datumsformat, Zählen offener Termine und wartender Abfragen, Fehlertexte für Mitarbeiter und die zugänglichen
   Namen der Veranstaltungen liegen im Paket `@repo/availability`,
-  das auch die Web-Abfrageseite nutzt.
+  das auch die Web-Abfrageseite nutzt. Die Texte zu `GERAET_UNGUELTIG` und zur fehlenden Verbindung gibt es nur in der
+  App, sie stehen in `src/api/errorMessages.ts`.
   Die Startansicht (`HomeScreen`) lädt die Abfragen bei jedem Fokus und per Ziehen, der Bildschirm `abfrage/[id]` speichert
   jede Antwort sofort.
 - `src/test/`: Test-Setup. `fakeApi.ts` ersetzt `fetch` (`respondTo('GET', '/api/v1/me', …)`), ein Aufruf ohne Antwort
