@@ -1,7 +1,7 @@
 import type { Theme } from '@repo/ui/components/ThemeChoice'
 
 export const themeCookieName = 'theme'
-const longestCookieLifetimeInSeconds = 400 * 24 * 60 * 60
+export const longestCookieLifetimeInSeconds = 400 * 24 * 60 * 60
 
 export function themeFromCookieValue(value: string | undefined): Theme {
     return value === 'light' || value === 'dark' ? value : 'system'

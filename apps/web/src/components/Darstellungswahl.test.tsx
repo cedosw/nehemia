@@ -1,11 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Theme } from '@repo/ui/components/ThemeChoice'
 import { themeInBrowser } from '@/theme/theme'
 import { Darstellungswahl } from './Darstellungswahl'
 
-const refresh = vi.fn()
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
+const serverCookies = { set: vi.fn(), delete: vi.fn() }
+vi.mock('next/headers', () => ({ cookies: async () => serverCookies }))
 
 const radio = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name })
 const chosenOnPage = () => document.documentElement.dataset.theme
@@ -13,7 +13,8 @@ const chosenOnPage = () => document.documentElement.dataset.theme
 afterEach(() => {
     document.cookie = 'theme=; Max-Age=0; Path=/'
     delete document.documentElement.dataset.theme
-    refresh.mockClear()
+    serverCookies.set.mockClear()
+    serverCookies.delete.mockClear()
 })
 
 describe('Darstellungswahl', () => {
@@ -27,7 +28,7 @@ describe('Darstellungswahl', () => {
     it.each<[string, Theme]>([
         ['Hell', 'light'],
         ['Dunkel', 'dark'],
-    ])('legt mit „%s“ das Theme der Seite sofort fest und merkt es sich', (label, theme) => {
+    ])('legt mit „%s“ das Theme der Seite sofort fest und merkt es sich', async (label, theme) => {
         render(<Darstellungswahl initialTheme="system" />)
 
         fireEvent.click(radio(label))
@@ -35,7 +36,7 @@ describe('Darstellungswahl', () => {
         expect(radio(label).checked).toBe(true)
         expect(chosenOnPage()).toBe(theme)
         expect(themeInBrowser()).toBe(theme)
-        expect(refresh).toHaveBeenCalled()
+        await waitFor(() => expect(serverCookies.set).toHaveBeenCalledWith('theme', theme, { path: '/', maxAge: 400 * 24 * 60 * 60, sameSite: 'lax' }))
     })
 
     it('zeigt nach dem Neuladen die gemerkte Wahl', () => {
@@ -46,7 +47,7 @@ describe('Darstellungswahl', () => {
         expect(radio('Dunkel').checked).toBe(true)
     })
 
-    it('hebt die Wahl mit „System“ wieder auf', () => {
+    it('hebt die Wahl mit „System“ wieder auf', async () => {
         render(<Darstellungswahl initialTheme="system" />)
         fireEvent.click(radio('Dunkel'))
 
@@ -55,6 +56,7 @@ describe('Darstellungswahl', () => {
         expect(radio('System').checked).toBe(true)
         expect(chosenOnPage()).toBeUndefined()
         expect(document.cookie).not.toContain('theme=')
+        await waitFor(() => expect(serverCookies.delete).toHaveBeenCalledWith('theme'))
     })
 
     it('hält zwei Stellen auf derselben Seite gleich', () => {

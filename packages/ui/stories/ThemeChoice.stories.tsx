@@ -6,15 +6,15 @@ const meta = { title: 'Bausteine/ThemeChoice', component: ThemeChoice } satisfie
 
 export default meta
 
-function Beispiel({ className }: { className?: string }) {
+function Beispiel({ optionsClassName }: { optionsClassName?: string }) {
     const [theme, setTheme] = useState<Theme>('system')
     return (
         <div className="p-4">
-            <ThemeChoice value={theme} onChange={setTheme} className={className} />
+            <ThemeChoice value={theme} onChange={setTheme} optionsClassName={optionsClassName} />
         </div>
     )
 }
 
 export const Nebeneinander: StoryObj = { render: () => <Beispiel /> }
 
-export const Untereinander: StoryObj = { render: () => <Beispiel className="flex-col items-start" /> }
+export const Untereinander: StoryObj = { render: () => <Beispiel optionsClassName="flex-col items-start" /> }

@@ -1,16 +1,13 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { AppRouterContext, type AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime'
 import { PathnameContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { Navigation } from './Navigation'
 
 function renderNavigation(pathname = '/abfragen') {
     render(
-        <AppRouterContext.Provider value={{ refresh: vi.fn() } as unknown as AppRouterInstance}>
-            <PathnameContext.Provider value={pathname}>
-                <Navigation userName="Test Planer" theme="system" signOutAction={async () => {}} />
-            </PathnameContext.Provider>
-        </AppRouterContext.Provider>
+        <PathnameContext.Provider value={pathname}>
+            <Navigation userName="Test Planer" theme="system" signOutAction={async () => {}} />
+        </PathnameContext.Provider>
     )
 }
 

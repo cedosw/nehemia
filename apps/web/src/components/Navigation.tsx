@@ -45,7 +45,7 @@ function ThemeMenu({ theme }: { theme: Theme }) {
                 <SunMoon className="size-6" aria-hidden="true" />
             </PopoverTrigger>
             <PopoverContent align="end" aria-label="Darstellung" className="w-auto">
-                <Darstellungswahl initialTheme={theme} className="flex-col items-stretch" />
+                <Darstellungswahl initialTheme={theme} optionsClassName="flex-col items-stretch" />
             </PopoverContent>
         </Popover>
     )
