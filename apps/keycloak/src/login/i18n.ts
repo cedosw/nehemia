@@ -160,7 +160,7 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             federatedIdentityUnavailableMessage: 'Der Nutzer {0} vom Anbieter {1} ist nicht vorhanden. Bitte wende dich an den Admin.',
             federatedIdentityUnmatchedEssentialClaimMessage: 'Dem Token des Anbieters fehlen nötige Angaben. Bitte wende dich an den Admin.',
             federatedIdentityConfirmLinkMessage: 'Ein Nutzer mit {0} {1} existiert bereits. Wie möchtest du fortfahren?',
-            federatedIdentityConfirmOverrideMessage: 'Du willst deine Anmeldung {0} mit der {1}-Anmeldung {2} verknüpfen. Sie ist aber schon mit der {3}-Anmeldung {4} verknüpft. Soll die bestehende Verknüpfung ersetzt werden?',
+            federatedIdentityConfirmOverrideMessage: 'Du willst deine Anmeldung {0} mit der {1}-Anmeldung {2} verknüpfen. Diese ist aber schon mit der {3}-Anmeldung {4} verknüpft. Soll die bestehende Verknüpfung ersetzt werden?',
             linkIdpMessage: 'Du musst deine E-Mail-Adresse bestätigen, um deine Anmeldung mit {0} zu verknüpfen.',
             linkIdpActionMessage: 'Möchtest du deine Anmeldung mit {0} verknüpfen?',
             identityProviderLinkSuccess: 'Du hast die Verknüpfung deiner Anmeldung mit der {0}-Anmeldung {1} bestätigt. Gehe zurück zu deinem ursprünglichen Browser und setze dort die Anmeldung fort.',
