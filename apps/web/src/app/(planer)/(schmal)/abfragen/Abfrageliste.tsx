@@ -28,15 +28,15 @@ function Answers({ progress }: { progress: RequestWithProgress['progress'] }) {
 function RequestTable({ label, entries, ministries, isRunning = false }: { label: string; entries: RequestWithProgress[]; ministries: MinistryModel[]; isRunning?: boolean }) {
     const ministryName = (id: string) => ministries.find((ministry) => ministry.id === id)?.name ?? ''
     return (
-        <Table aria-label={label}>
+        <Table aria-label={label} className="md:table-fixed">
             <TableHeader>
                 <TableRow>
-                    <TableHead>Abfrage</TableHead>
-                    <TableHead>Bereich</TableHead>
-                    <TableHead>Frist</TableHead>
+                    <TableHead className="md:w-44 lg:w-64 xl:w-96">Abfrage</TableHead>
+                    <TableHead className="md:w-28 lg:w-36">Bereich</TableHead>
+                    <TableHead className={isRunning ? 'md:w-36 lg:w-56' : undefined}>Frist</TableHead>
                     {isRunning && (
                         <>
-                            <TableHead>Antworten</TableHead>
+                            <TableHead className="md:w-40 lg:w-48">Antworten</TableHead>
                             <TableHead>
                                 <span className="sr-only">Bearbeiten</span>
                             </TableHead>
@@ -54,7 +54,7 @@ function RequestTable({ label, entries, ministries, isRunning = false }: { label
                         </TableCell>
                         {isRunning && (
                             <>
-                                <TableCell className="basis-full md:whitespace-nowrap">
+                                <TableCell label={progress ? undefined : 'Antworten'} className="basis-full md:whitespace-nowrap">
                                     <Answers progress={progress} />
                                 </TableCell>
                                 <TableCell className="ml-auto md:text-right">

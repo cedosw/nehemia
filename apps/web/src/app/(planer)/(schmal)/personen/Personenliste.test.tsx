@@ -98,6 +98,22 @@ describe('Personenliste', () => {
         expect(screen.getByText('Keine Personen gefunden.')).toBeTruthy()
     })
 
+    it('meldet beim Suchen die Zahl der Treffer als Status', () => {
+        renderList([anna, ben])
+        const status = screen.getByRole('status')
+        expect(status.textContent).toBe('')
+
+        for (const [search, message] of [
+            ['bei', '1 Treffer'],
+            ['e', '2 Treffer'],
+            ['xyz', '0 Treffer'],
+            ['', ''],
+        ]) {
+            fireEvent.change(screen.getByLabelText('Nach Name suchen'), { target: { value: search } })
+            expect(status.textContent).toBe(message)
+        }
+    })
+
     it('zeigt ohne Personen den leeren Zustand', () => {
         renderList([])
 

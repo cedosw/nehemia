@@ -37,6 +37,7 @@ describe('Abfrageliste', () => {
         expect(ministry.textContent).toBe('Musik')
         expect(deadline.textContent).toContain('Fr., 20. März 2026, 20:00 Uhr')
         expect(within(answers).getByText('3 von 8 vollständig')).toBeTruthy()
+        expect(answers.textContent).not.toContain('Antworten')
         expect(within(edit).getByRole('button', { name: 'Musik April bearbeiten' }).getAttribute('href')).toBe('/abfragen/q1/bearbeiten')
 
         const closed = screen.getByRole('table', { name: 'Abgeschlossene Abfragen' })
@@ -50,7 +51,7 @@ describe('Abfrageliste', () => {
     it('nennt den Stand der Antworten unbekannt, wenn er nicht geladen werden konnte', () => {
         render(<Abfrageliste ministries={[music]} requests={[{ request: request('q1', 'Musik April', '2026-03-20T20:00:00') }]} />)
 
-        expect(screen.getByRole('cell', { name: /Unbekannt/ })).toBeTruthy()
+        expect(screen.getByRole('cell', { name: 'Unbekannt' }).textContent).toBe('Antworten: Unbekannt')
     })
 
     it('zeigt ohne Abfragen zwei leere Zustände', () => {

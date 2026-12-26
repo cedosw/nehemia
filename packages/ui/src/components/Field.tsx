@@ -7,7 +7,7 @@ export function Field({ label, error, children }: { label: string; error?: React
     return (
         <FieldPrimitive.Root invalid={Boolean(error)} className="space-y-1">
             <label className="block space-y-1 text-sm font-medium">
-                <span>{label}</span>
+                <span className="block">{label}</span>
                 {children}
             </label>
             <FieldPrimitive.Error match={Boolean(error)} className="text-sm text-destructive">

@@ -97,6 +97,17 @@ describe('Bereichsverwaltung', () => {
         await waitFor(() => expect(screen.queryByText('Technik')).toBeNull())
     })
 
+    it('beschriftet jedes Feld sichtbar', () => {
+        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Musik'), roles: [role('r1', 'm1', 'Piano')] }]} />)
+
+        expect(screen.getByText('Neue Rolle in Musik')).toBeDefined()
+        expect(screen.getByText('Name des neuen Bereichs')).toBeDefined()
+        click(screen.getByRole('button', { name: 'Rolle Piano umbenennen' }))
+        expect(screen.getByText('Neuer Name für Rolle Piano')).toBeDefined()
+        click(screen.getByRole('button', { name: 'Bereich Musik umbenennen' }))
+        expect(screen.getByText('Neuer Name für Bereich Musik')).toBeDefined()
+    })
+
     it('zeigt ohne Bereiche den leeren Zustand', () => {
         render(<Bereichsverwaltung initialMinistries={[]} />)
 
