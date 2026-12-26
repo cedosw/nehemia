@@ -47,7 +47,7 @@ export default function Template({
                 <p className="text-muted-foreground">FeG Saarbrücken</p>
             </header>
             <div className="mt-5 space-y-4">
-                <h1 className="text-3xl leading-tight tracking-[-0.02em] hyphens-auto lg:text-4xl">{headerNode}</h1>
+                <h1 className="text-center text-3xl leading-tight tracking-[-0.02em] text-balance hyphens-auto lg:text-4xl">{headerNode}</h1>
                 {showsAttemptedUser && (
                     <p className="text-sm text-muted-foreground">
                         {msg('attemptedUser')} <strong>{auth.attemptedUsername}</strong>.{' '}
