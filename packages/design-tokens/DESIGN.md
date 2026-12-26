@@ -124,6 +124,8 @@ Der Code-Name ist in `@repo/ui` und in der App derselbe. Die App setzt nur um, w
 
 **Karte** (`Card`): fasst Zusammengehöriges.
 - `card` mit `border`, `rounded-xl`, innen 16 px, ab `md` 24 px. Titel als `h2`.
+- `highlighted` hebt eine Karte hervor, die noch etwas verlangt, mit 2 px Rand in `primary`, z. B. ein offener Termin. Dazu
+  immer ein Text wie „noch offen“.
 - Keine Karte in einer Karte.
 
 **Tabelle** (`Table`): vergleichbare Einträge mit mehreren Angaben, für Planer.

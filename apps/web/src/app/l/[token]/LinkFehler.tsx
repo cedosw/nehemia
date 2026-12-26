@@ -9,9 +9,15 @@ const codesRejectingTheLink = ['LINK_UNGUELTIG', 'NUTZER_GESPERRT']
 
 export function LinkFehler({ failure, homeHref }: { failure: ApiFailure; homeHref?: string }) {
     const isLinkRejected = codesRejectingTheLink.includes(failure.code ?? '')
+    const wayBack = isLinkRejected ? undefined : homeHref
     return (
         <>
-            <PageHeader variant="compact" title="Deine Verfügbarkeit" homeLink={!isLinkRejected && homeHref ? <Link href={homeHref} /> : undefined} />
+            <PageHeader
+                variant="compact"
+                title="Deine Verfügbarkeit"
+                homeLink={wayBack ? <Link href={wayBack} /> : undefined}
+                backLink={wayBack ? <Link href={wayBack}>Zurück</Link> : undefined}
+            />
             <PageContent>
                 <ErrorState>{errorMessageFor(failure.code)}</ErrorState>
             </PageContent>

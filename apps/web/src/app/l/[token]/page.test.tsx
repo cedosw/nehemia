@@ -50,6 +50,32 @@ describe('Übersicht der Abfragen', () => {
         expect(screen.getByText('Gerade keine offene Abfrage. Du bekommst Bescheid, sobald es eine neue gibt.')).toBeTruthy()
     })
 
+    it.each([
+        [[], 'Keine Abfrage wartet auf deine Antwort.'],
+        [[4], 'Eine Abfrage wartet auf deine Antwort.'],
+        [[4, 0, 6], 'Zwei Abfragen warten auf deine Antwort.'],
+    ])('nennt im Seitenkopf, wie viele Abfragen bei Antwortstand %j warten', async (answeredCounts, sentence) => {
+        server.use(
+            http.get(`${baseUrl}/me`, () => HttpResponse.json({ firstName: 'Maria', lastName: 'Muster' })),
+            http.get(`${baseUrl}/me/availability-requests`, () =>
+                HttpResponse.json(
+                    answeredCounts.map((answeredEventCount, index) => ({
+                        id: `a${index}`,
+                        title: `Abfrage ${index}`,
+                        ministryName: 'Musik',
+                        deadline: '2026-12-20T20:00:00',
+                        eventCount: 6,
+                        answeredEventCount,
+                    })),
+                ),
+            ),
+        )
+
+        await renderPage()
+
+        expect(screen.getByText(sentence)).toBeTruthy()
+    })
+
     it('zeigt bei ungültigem Link die Meldung zu LINK_UNGUELTIG', async () => {
         server.use(http.get(`${baseUrl}/me`, () => problem(401, 'LINK_UNGUELTIG')), http.get(`${baseUrl}/me/availability-requests`, () => problem(401, 'LINK_UNGUELTIG')))
 

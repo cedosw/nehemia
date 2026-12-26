@@ -19,3 +19,13 @@ export const Standard: StoryObj<typeof meta> = {
         </div>
     ),
 }
+
+export const Hervorgehoben: StoryObj<typeof meta> = {
+    render: () => (
+        <div className="max-w-md p-4">
+            <Card highlighted>
+                <CardContent>So., 3. Mai 2026, noch offen</CardContent>
+            </Card>
+        </div>
+    ),
+}

@@ -93,6 +93,35 @@ describe('Abfrage beantworten', () => {
         expect(answerButton('4. Advent', 'Wenn nötig').getAttribute('aria-pressed')).toBe('true')
     })
 
+    it('führt mit „Zurück“ zur Übersicht', async () => {
+        stubRequest(requestBody(twoEvents))
+
+        await renderPage()
+
+        expect(screen.getByRole('link', { name: 'Zurück' }).getAttribute('href')).toBe('/l/geheim')
+    })
+
+    it('bietet auf der Fehlerseite einen Rückweg, solange der Link selbst gilt', async () => {
+        server.use(http.get(`${baseUrl}/me/availability-requests/a1`, () => problem(404, 'NICHT_GEFUNDEN')))
+
+        await renderPage()
+
+        expect(screen.getByRole('link', { name: 'Zurück' }).getAttribute('href')).toBe('/l/geheim')
+    })
+
+    it('markiert offene Termine mit „noch offen“, bis sie beantwortet sind', async () => {
+        stubRequest(requestBody(twoEvents))
+        recordAvailabilitySaves([])
+        await renderPage()
+        expect(screen.getAllByText('noch offen')).toHaveLength(2)
+
+        fireEvent.click(answerButton('4. Advent', 'Ja'))
+
+        await waitFor(() => expect(screen.getAllByText('noch offen')).toHaveLength(1))
+        fireEvent.click(answerButton('Heiligabend', 'Nein'))
+        await waitFor(() => expect(screen.queryByText('noch offen')).toBeNull())
+    })
+
     it('setzt mit „Alle auf Ja“ alle Termine, danach verschwindet die Abkürzung', async () => {
         stubRequest(requestBody(twoEvents))
         const saved: SavedAvailability[] = []
@@ -171,5 +200,6 @@ describe('Abfrage beantworten', () => {
         await renderPage()
 
         expect(screen.getByText('Dieser Link ist nicht mehr gültig. Frag bei deinem Planer nach einem neuen.')).toBeTruthy()
+        expect(screen.queryByRole('link', { name: 'Zurück' })).toBeNull()
     })
 })

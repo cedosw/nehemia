@@ -2,29 +2,20 @@
 
 import Link from 'next/link'
 import type { MyAvailabilityEventModel, MyAvailabilityRequestModel } from '@repo/api-client'
-import { Check } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@repo/ui/components/ui/button'
-import { Card } from '@repo/ui/components/ui/card'
+import { Card, CardContent, CardTitle } from '@repo/ui/components/ui/card'
+import { AnswerButtons } from '@repo/ui/components/AnswerButtons'
+import { ErrorState } from '@repo/ui/components/ErrorState'
+import { Field } from '@repo/ui/components/Field'
+import { StatusBanner } from '@repo/ui/components/StatusBanner'
 import { Textarea } from '@repo/ui/components/ui/textarea'
-import { cn } from '@repo/ui/lib/utils'
 import { countOpenEvents, formatDateWithWeekday, formatTime, openEventsText } from '@repo/availability'
 import { saveAvailabilityAction, saveGeneralCommentAction, type AvailabilityAnswer, type SaveResult } from '../../actions'
 import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
 
 const commentSaveDelayMs = 600
-
-const answerOptions: { answer: AvailabilityAnswer; label: string; className: string; selectedClassName: string }[] = [
-    { answer: 'YES', label: 'Ja', className: 'text-verfuegbar-ja-foreground', selectedClassName: 'border-verfuegbar-ja-foreground bg-verfuegbar-ja text-verfuegbar-ja-foreground' },
-    {
-        answer: 'IF_NEEDED',
-        label: 'Wenn nötig',
-        className: 'text-verfuegbar-wenn-noetig-foreground',
-        selectedClassName: 'border-verfuegbar-wenn-noetig-foreground bg-verfuegbar-wenn-noetig text-verfuegbar-wenn-noetig-foreground',
-    },
-    { answer: 'NO', label: 'Nein', className: 'text-verfuegbar-nein-foreground', selectedClassName: 'border-verfuegbar-nein-foreground bg-verfuegbar-nein text-verfuegbar-nein-foreground' },
-]
 
 type EventEntry = { answer: AvailabilityAnswer | null; comment: string }
 
@@ -47,37 +38,7 @@ function SaveNotice({ status }: { status: SaveStatus | undefined }) {
     if (status?.state !== 'failed') {
         return null
     }
-    return (
-        <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
-            <span>Nicht gespeichert: {status.message}</span>
-            <Button type="button" variant="outline" onClick={status.retry}>
-                Erneut versuchen
-            </Button>
-        </div>
-    )
-}
-
-function AnswerButtons({ event, answer, onAnswer }: { event: MyAvailabilityEventModel; answer: AvailabilityAnswer | null; onAnswer: (answer: AvailabilityAnswer) => void }) {
-    return (
-        <div role="group" aria-label={`Verfügbarkeit für ${eventTitle(event)}`} className="flex gap-2">
-            {answerOptions.map((option) => {
-                const isSelected = answer === option.answer
-                return (
-                    <Button
-                        key={option.answer}
-                        type="button"
-                        variant="outline"
-                        aria-pressed={isSelected}
-                        className={cn('flex-1 rounded-lg px-1 text-base', option.className, isSelected && option.selectedClassName)}
-                        onClick={() => onAnswer(option.answer)}
-                    >
-                        {isSelected && <Check aria-hidden />}
-                        {option.label}
-                    </Button>
-                )
-            })}
-        </div>
-    )
+    return <ErrorState onRetry={status.retry}>Nicht gespeichert: {status.message}</ErrorState>
 }
 
 export function Abfrage({ token, request, children }: { token: string; request: MyAvailabilityRequestModel; children?: ReactNode }) {
@@ -174,9 +135,11 @@ export function Abfrage({ token, request, children }: { token: string; request: 
 
     return (
         <>
-            <PageHeader variant="compact"
+            <PageHeader
+                variant="compact"
                 title={request.title}
                 homeLink={<Link href={`/l/${token}`} />}
+                backLink={<Link href={`/l/${token}`}>Zurück</Link>}
                 subtitle={
                     <p>
                         Wann kannst du im Bereich {request.ministryName} dabei sein? Frage von {plannerAsDativeObject}, bitte bis {formatDateWithWeekday(request.deadline)}.
@@ -184,13 +147,10 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                 }
             />
             <PageContent className="space-y-4">
-                <div
-                    className={cn('sticky top-0 z-10 -mx-4 space-y-1 px-4 py-3', openCount === 0 ? 'bg-verfuegbar-ja text-verfuegbar-ja-foreground' : 'bg-primary text-primary-foreground')}
-                    role="status"
-                >
-                    <p className="font-medium">{openEventsText(openCount)}</p>
+                <StatusBanner variant={openCount === 0 ? 'erledigt' : 'offen'} className="sticky top-0 z-10">
+                    <p className="font-semibold">{openEventsText(openCount)}</p>
                     <p className="text-sm">Jede Antwort wird sofort gespeichert. Ändern geht auch nach der Frist, bis {plannerAsSubject} die Planung abschließt.</p>
-                </div>
+                </StatusBanner>
 
                 {nothingAnswered && (
                     <div className="space-y-2">
@@ -210,30 +170,40 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                     {request.events.map((event) => {
                         const entry = entries[event.eventId]
                         const isCommentOpen = openCommentIds.has(event.eventId)
+                        const isUnanswered = entry.answer === null
                         return (
                             <li key={event.eventId}>
-                                <Card className={cn('gap-3 p-4', entry.answer === null && 'border-2 border-primary')}>
-                                    <div>
-                                        <p className="text-sm text-muted-foreground">
-                                            {formatDateWithWeekday(event.startTime)}, {formatTime(event.startTime)}
-                                        </p>
-                                        <h2 className="text-xl">{eventTitle(event)}</h2>
-                                        {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
-                                    </div>
-                                    <AnswerButtons event={event} answer={entry.answer} onAnswer={(selected) => selectAnswer(event.eventId, selected)} />
-                                    {isCommentOpen ? (
-                                        <Textarea
-                                            aria-label={`Anmerkung zu ${eventTitle(event)}`}
-                                            value={entry.comment}
-                                            onChange={(changeEvent) => changeComment(event.eventId, changeEvent.target.value)}
+                                <Card highlighted={isUnanswered}>
+                                    <CardContent className="space-y-3">
+                                        <div>
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                                                <p className="text-muted-foreground">
+                                                    {formatDateWithWeekday(event.startTime)}, {formatTime(event.startTime)}
+                                                </p>
+                                                {isUnanswered && <p className="ml-auto font-semibold text-akzent">noch offen</p>}
+                                            </div>
+                                            <CardTitle className="hyphens-auto">{eventTitle(event)}</CardTitle>
+                                            {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
+                                        </div>
+                                        <AnswerButtons
+                                            aria-label={`Verfügbarkeit für ${eventTitle(event)}`}
+                                            value={entry.answer}
+                                            onChange={(selected) => selectAnswer(event.eventId, selected)}
                                         />
-                                    ) : (
-                                        <Button type="button" variant="ghost" className="-mx-3 justify-start px-3" onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
-                                            ＋ Anmerkung
-                                        </Button>
-                                    )}
-                                    {isCommentOpen && entry.answer === null && entry.comment !== '' && <p className="text-sm text-muted-foreground">Wird gespeichert, sobald du eine Antwort wählst.</p>}
-                                    <SaveNotice status={statuses[event.eventId]} />
+                                        {isCommentOpen ? (
+                                            <Textarea
+                                                aria-label={`Anmerkung zu ${eventTitle(event)}`}
+                                                value={entry.comment}
+                                                onChange={(changeEvent) => changeComment(event.eventId, changeEvent.target.value)}
+                                            />
+                                        ) : (
+                                            <Button type="button" variant="ghost" className="-mx-3 justify-start px-3" onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
+                                                ＋ Anmerkung
+                                            </Button>
+                                        )}
+                                        {isCommentOpen && isUnanswered && entry.comment !== '' && <p className="text-sm text-muted-foreground">Wird gespeichert, sobald du eine Antwort wählst.</p>}
+                                        <SaveNotice status={statuses[event.eventId]} />
+                                    </CardContent>
                                 </Card>
                             </li>
                         )
@@ -241,10 +211,9 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                 </ul>
 
                 <div className="space-y-2">
-                    <label htmlFor="allgemeiner-kommentar" className="font-medium">
-                        Noch etwas für {plannerAsObject}? (freiwillig)
-                    </label>
-                    <Textarea id="allgemeiner-kommentar" value={generalComment} onChange={(changeEvent) => changeGeneralComment(changeEvent.target.value)} />
+                    <Field label={`Noch etwas für ${plannerAsObject}? (freiwillig)`}>
+                        <Textarea value={generalComment} onChange={(changeEvent) => changeGeneralComment(changeEvent.target.value)} />
+                    </Field>
                     <SaveNotice status={statuses.general} />
                 </div>
                 {children}
