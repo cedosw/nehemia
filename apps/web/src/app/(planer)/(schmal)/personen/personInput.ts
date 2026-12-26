@@ -1,4 +1,5 @@
 import type { PersonModel } from '@repo/api-client'
+import { groupBy } from '@/lib/groupBy'
 
 export type PersonFormValues = {
     firstName: string
@@ -55,11 +56,7 @@ export function fullName(person: Pick<PersonModel, 'firstName' | 'lastName'>) {
 }
 
 export function rolesByMinistry(person: PersonModel) {
-    const rolesOfMinistry = new Map<string, string[]>()
-    for (const role of person.roles) {
-        rolesOfMinistry.set(role.ministry.name, [...(rolesOfMinistry.get(role.ministry.name) ?? []), role.name])
-    }
-    return [...rolesOfMinistry]
+    return groupBy(person.roles, (role) => role.ministry.name).map(([ministry, roles]) => [ministry, roles.map((role) => role.name)] as const)
 }
 
 export function rolesByMinistryText(person: PersonModel) {

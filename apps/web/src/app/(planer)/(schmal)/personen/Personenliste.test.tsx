@@ -62,7 +62,7 @@ describe('Personenliste', () => {
     it('markiert pausierte Personen mit Datum und ohne', () => {
         renderList([ben, clara])
 
-        expect(within(cellsOf('Ben Beispiel').roles).getByText('pausiert bis 24.12.2026')).toBeTruthy()
+        expect(within(cellsOf('Ben Beispiel').roles).getByText('pausiert bis Do., 24. Dezember 2026')).toBeTruthy()
         expect(within(cellsOf('Clara Probe').roles).getByText('pausiert')).toBeTruthy()
     })
 
