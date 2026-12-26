@@ -207,10 +207,16 @@ Berechtigungen.
 - Reihenfolge: Rückweg, Titel als einzige `h1`, Unterzeile, Aktionen.
 - `wide` für Planer unter der Kopfleiste. `compact` für Mitarbeiter in Web und App, mit Logo oben, unten 28 px gerundet.
 
-**Torrahmen** (`GateFrame`): der Rahmen jeder Seite der Anmeldung.
+**Torrahmen** (`GateFrame`): der Rahmen der Seiten, mit denen man hineingeht, also Anmelden und Einmalcode.
 - Hintergrund `saarwasser` mit Mauer über die ganze Seite, in der Mitte ein Torbogen aus Steinen mit Schlussstein, darin
   der Inhalt auf `card`. Die Fugen zwischen Karte und Steinen sind `saarwasser`.
 - Nur für die Anmeldeseite, Seiten der Web-App beginnen mit dem Seitenkopf.
+
+**Boxrahmen** (`BoxFrame`): der Rahmen aller anderen Seiten der Anmeldung.
+- Dieselbe Mauer auf `saarwasser` wie beim Torrahmen (`WallBackdrop`), darauf eine Karte (`Card`), waagerecht und
+  senkrecht mittig. Ist der Inhalt höher als das Fenster, wächst sie nach unten und die Seite scrollt.
+- Der Inhalt ist so breit wie im Tor.
+- Nur für die Anmeldeseite.
 
 **Listenkarte** (`ListCard`): ein Eintrag, der zu einer Unterseite führt, für Mitarbeiter.
 - Titel als `h2`, Nebentext, rechts ein Pfeil in `primary`. Die ganze Karte ist der Link.
@@ -225,23 +231,26 @@ Berechtigungen.
 
 Die Geometrie steht einmal als Daten in `drawings.json` (`@repo/design-tokens/drawings`): `gate` (das Logo), `gateSmall`
 (alleinstehende Icons von 16 bis 32 px, z. B. Favicon), `cityWall` sowie für die Anmeldeseite `wallStone` (Stein der
-Mauer über die ganze Seite) und `gateArch` (Torbogen und Pfeiler um die Karte, breit und schmal). Im Schriftzug steht auch klein das neunteilige `gate`. Farben sind dort Token-Namen, keine Werte. Die Steine der Mauer werden
+Mauer über die ganze Seite, in Tor- und Boxrahmen) und `gateArch` (Torbogen und Pfeiler um die Karte, breit und schmal). Im Schriftzug steht auch klein das neunteilige `gate`. Farben sind dort Token-Namen, keine Werte. Die Steine der Mauer werden
 nach links unten durchsichtig, rechts oben sind sie deckend. In der Aussparung (`gateOpening`) steht das Tor, seine
 Steine in `tor` statt `primary`, der Schlussstein bleibt `schlussstein`. Die Mauer ist Schmuck und für Screenreader
 verborgen.
 
 ## Anmeldeseite
 
-Die Anmeldeseite zeigt Keycloak (ADR 0004), sie gehört trotzdem zum Designsystem: Jede Seite steht im Torrahmen, darin
+Die Anmeldeseite zeigt Keycloak (ADR 0004), sie gehört trotzdem zum Designsystem: Jede Seite steht auf der Mauer, darin
 die Wortmarke in `text-logo-lg`, „FeG Saarbrücken“, der Titel als `h1` und der Inhalt. Auf der Anmeldung steht unter dem
 Formular der Hinweis zum persönlichen Link. Sie folgt der Geräteeinstellung, einen Schalter für das Theme gibt es nicht.
+
+Das Tor ist das Eingangstor und steht nur für das Hineingehen: Anmelden (auch mit Fehler oder Passkeys) und der
+Einmalcode beim Anmelden stehen im Torrahmen. Alle anderen Seiten, auch die von Keycloakify, stehen im Boxrahmen.
 
 Wortmarke, „FeG Saarbrücken“ und Titel stehen zentriert, mehrzeilige Titel brechen ausgewogen um (`text-balance`).
 Beschriftungen, Felder, Fehler am Feld und der Text in Hinweisen bleiben linksbündig. Das geht dem Mockup `G-Login` vor.
 
 Das Login-Theme liegt in `apps/keycloak` und nutzt `@repo/ui`. Anmelden, Passwort vergessen, neues Passwort, Hinweis,
 Fehler, Sitzung abgelaufen, Abmelden sowie zweiter Faktor und dessen Einrichtung sind eigene Seiten. Alle übrigen kommen
-von Keycloakify und bekommen denselben Rahmen und die Klassen aus `src/login/classes.ts`. Das gilt auch für die
+von Keycloakify und bekommen ihren Rahmen und die Klassen aus `src/login/classes.ts`. Das gilt auch für die
 Anmeldung mit Passkeys (`enableWebAuthnConditionalUI`). Alle Texte mit „du“ stehen in
 `src/login/i18n.ts`. Die Seite lädt nichts von fremden Servern.
 
