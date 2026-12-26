@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { Field } from '@repo/ui/components/Field'
 import { DeleteWithConfirm } from '@repo/ui/components/DeleteWithConfirm'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Input } from '@repo/ui/components/ui/input'
 import { Textarea } from '@repo/ui/components/ui/textarea'
@@ -68,9 +68,7 @@ export function Veranstaltungsformular({ event }: { event?: EventModel }) {
             }}
         >
             {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
+                <Notice variant="fehler">{errorMessage}</Notice>
             )}
             <Field label="Titel">
                 <Input value={values.name} onChange={change('name')} placeholder="z. B. Christi Himmelfahrt" />

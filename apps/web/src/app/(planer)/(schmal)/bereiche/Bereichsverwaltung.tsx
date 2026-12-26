@@ -3,7 +3,7 @@
 import type { MinistryModel, RoleModel } from '@repo/api-client'
 import { useState, useTransition } from 'react'
 import type { ActionResult } from '@/api/actionResult'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
 import { Checkbox } from '@repo/ui/components/ui/checkbox'
@@ -115,7 +115,7 @@ function MinistryCard({ entry, runAction, onChange, onDeleted }: { entry: Minist
                     />
                 ) : (
                     <>
-                        <CardTitle className="text-lg">{ministry.name}</CardTitle>
+                        <CardTitle>{ministry.name}</CardTitle>
                         <Button variant="ghost" onClick={() => setIsRenaming(true)} aria-label={`Bereich ${ministry.name} umbenennen`}>
                             Umbenennen
                         </Button>
@@ -175,9 +175,7 @@ export function Bereichsverwaltung({ initialMinistries }: { initialMinistries: M
         <div className="space-y-4" aria-busy={isPending}>
             <p className="text-sm text-muted-foreground">Fehlt eine Pflichtrolle bei einer Veranstaltung, warnt die Einteilungsübersicht.</p>
             {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
+                <Notice variant="fehler">{errorMessage}</Notice>
             )}
             {entries.map((entry) => (
                 <MinistryCard

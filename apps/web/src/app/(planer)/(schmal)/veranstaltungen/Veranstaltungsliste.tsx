@@ -3,7 +3,7 @@
 import type { EventModel } from '@repo/api-client'
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { deleteEventAction } from './actions'
@@ -68,9 +68,7 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
             <PageContent className="space-y-4" aria-busy={isPending}>
                 <SonntageAnlegen onCreated={(created) => setEvents((current) => [...current, ...created])} />
                 {errorMessage && (
-                    <Alert variant="destructive">
-                        <AlertDescription>{errorMessage}</AlertDescription>
-                    </Alert>
+                    <Notice variant="fehler">{errorMessage}</Notice>
                 )}
                 <Button variant="ghost" onClick={() => setShowPast((current) => !current)}>
                     {showPast ? 'Kommende anzeigen' : 'Vergangene anzeigen'}

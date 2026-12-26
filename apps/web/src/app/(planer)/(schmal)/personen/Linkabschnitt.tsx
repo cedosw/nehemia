@@ -4,7 +4,7 @@ import type { PersonalLinkModel } from '@repo/api-client'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Checkbox } from '@repo/ui/components/ui/checkbox'
 import { Input } from '@repo/ui/components/ui/input'
@@ -45,14 +45,10 @@ export function Linkabschnitt({ personId, hasEmailAddress, initialLink }: { pers
                 Persönlicher Link
             </h2>
             {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
+                <Notice variant="fehler">{errorMessage}</Notice>
             )}
             {notice && (
-                <Alert>
-                    <AlertDescription>{notice}</AlertDescription>
-                </Alert>
+                <Notice role="status">{notice}</Notice>
             )}
             {link === undefined ? (
                 <Button onClick={() => createLink(false)}>Link erzeugen</Button>

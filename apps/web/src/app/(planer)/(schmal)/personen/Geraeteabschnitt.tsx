@@ -3,7 +3,7 @@
 import type { BoundDeviceModel } from '@repo/api-client'
 import { useState } from 'react'
 import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { berlinLocalDateTime } from '@/lib/berlinLocalDateTime'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { revokePersonDeviceAction } from './actions'
@@ -30,9 +30,7 @@ export function Geraeteabschnitt({ personId, initialDevices }: { personId: strin
                 Geräte
             </h2>
             {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
+                <Notice variant="fehler">{errorMessage}</Notice>
             )}
             {devices.length === 0 ? (
                 <p className="text-muted-foreground">Noch keine App verbunden.</p>

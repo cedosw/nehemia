@@ -3,7 +3,7 @@
 import type { AccountAccessPasswordModel } from '@repo/api-client'
 import { useState } from 'react'
 import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Input } from '@repo/ui/components/ui/input'
 import { createAccountAccessAction, replaceTemporaryPasswordAction } from './actions'
@@ -57,14 +57,10 @@ export function Anmeldung({
     return (
         <div className="space-y-3" aria-busy={isPending}>
             {errorMessage && (
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
+                <Notice variant="fehler">{errorMessage}</Notice>
             )}
             {notice && (
-                <Alert>
-                    <AlertDescription>{notice}</AlertDescription>
-                </Alert>
+                <Notice role="status">{notice}</Notice>
             )}
             {offersSetup && (
                 <>

@@ -20,3 +20,16 @@ export const Wide: StoryObj = {
 export const Compact: StoryObj = {
     render: () => <PageHeader variant="compact" title="Hallo Anna" homeLink={<a href="#" />} subtitle={<p>Deine Verfügbarkeit</p>} />,
 }
+
+export const CompactMitRueckweg: StoryObj = {
+    render: () => <PageHeader variant="compact" title="Musik im Mai" homeLink={<a href="#" />} backLink={<a href="#">Zurück</a>} />,
+}
+
+export const LangerTitel: StoryObj = {
+    render: () => (
+        <>
+            <PageHeader title="Verfügbarkeitsabfragen" backLink={<a href="#">Personen</a>} />
+            <PageHeader variant="compact" title="Verfügbarkeitsabfragen" />
+        </>
+    ),
+}

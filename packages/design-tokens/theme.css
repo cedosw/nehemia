@@ -43,6 +43,8 @@
     --mauer: light-dark(#ffffff, #365860);
     --tor: light-dark(#ffffff, #5c8891);
 
+    --erfolg: light-dark(#e3f0e4, #1f3b28);
+    --erfolg-foreground: light-dark(#2e6b3f, #a2dbaf);
     --verfuegbar-ja: light-dark(#e3f0e4, #1f3b28);
     --verfuegbar-ja-foreground: light-dark(#2e6b3f, #a2dbaf);
     --verfuegbar-wenn-noetig: var(--warnung);
@@ -104,6 +106,12 @@
     --color-verfuegbar-nein-foreground: var(--verfuegbar-nein-foreground);
     --color-warnung: var(--warnung);
     --color-warnung-foreground: var(--warnung-foreground);
+    --color-erfolg: var(--erfolg);
+    --color-erfolg-foreground: var(--erfolg-foreground);
+    --text-logo: 1.75rem;
+    --text-logo--line-height: 1;
+    --text-logo-lg: 3rem;
+    --text-logo-lg--line-height: 1;
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ApiFailure } from '@/api/callApi'
 import { errorMessageFor } from '@/api/errorMessages'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { ErrorState } from '@repo/ui/components/ErrorState'
 import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
 
@@ -13,9 +13,7 @@ export function LinkFehler({ failure, homeHref }: { failure: ApiFailure; homeHre
         <>
             <PageHeader variant="compact" title="Deine Verfügbarkeit" homeLink={!isLinkRejected && homeHref ? <Link href={homeHref} /> : undefined} />
             <PageContent>
-                <Alert variant="destructive">
-                    <AlertDescription>{errorMessageFor(failure.code)}</AlertDescription>
-                </Alert>
+                <ErrorState>{errorMessageFor(failure.code)}</ErrorState>
             </PageContent>
         </>
     )

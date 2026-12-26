@@ -8,8 +8,8 @@ export default meta
 export const Groessen: StoryObj<typeof meta> = {
     render: () => (
         <div className="space-y-4 p-4">
-            <Logo className="block text-[26px]" />
-            <Logo className="block text-[28px]" />
+            <Logo className="block text-logo" />
+            <Logo className="block text-logo-lg" />
         </div>
     ),
 }

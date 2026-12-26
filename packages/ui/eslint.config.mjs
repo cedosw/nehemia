@@ -18,5 +18,10 @@ export default defineConfig([
     plugins: { design: designTokens },
     rules: { "design/nur-farb-tokens": "error" },
   },
+  {
+    files: ["src/**/*.{ts,tsx}", "stories/**/*.{ts,tsx}"],
+    plugins: { design: designTokens },
+    rules: { "design/schriftskala": "error" },
+  },
   globalIgnores(["storybook-static/**"]),
 ]);

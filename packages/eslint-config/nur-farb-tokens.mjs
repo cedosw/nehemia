@@ -1,3 +1,6 @@
+import { schriftskala } from "./schriftskala.mjs";
+import { ohneVariantenUndImportant, schluesselName } from "./klassen.mjs";
+
 const MELDUNG =
   "Nur Farb-Tokens aus @repo/design-tokens verwenden (bg-primary, text-muted-foreground …), siehe packages/design-tokens/DESIGN.md";
 
@@ -15,17 +18,6 @@ const STANDARDPALETTE_KLASSE = new RegExp(
 const FARBEIGENSCHAFT_IN_STYLE =
   /^(?:color|background|fill|stroke|.*Color)$/;
 
-function ohneVariantenUndImportant(klasse) {
-  let tiefe = 0;
-  let start = 0;
-  for (let i = 0; i < klasse.length; i++) {
-    if (klasse[i] === "[") tiefe++;
-    else if (klasse[i] === "]") tiefe--;
-    else if (klasse[i] === ":" && tiefe === 0) start = i + 1;
-  }
-  return klasse.slice(start).replace(/^!/, "").replace(/!$/, "");
-}
-
 function istFesteFarbklasse(klasse) {
   const utility = ohneVariantenUndImportant(klasse);
   return FESTER_FARBWERT_IN_KLAMMERN.test(utility) || STANDARDPALETTE_KLASSE.test(utility);
@@ -33,13 +25,6 @@ function istFesteFarbklasse(klasse) {
 
 function enthaeltFesteFarbklasse(text) {
   return text.split(/\s+/).some((klasse) => klasse !== "" && istFesteFarbklasse(klasse));
-}
-
-function schluesselName(property) {
-  if (property.type !== "Property") return undefined;
-  if (property.key.type === "Identifier" && !property.computed) return property.key.name;
-  if (property.key.type === "Literal") return String(property.key.value);
-  return undefined;
 }
 
 export const nurFarbTokens = {
@@ -77,7 +62,7 @@ export const nurFarbTokens = {
 };
 
 const designTokens = {
-  rules: { "nur-farb-tokens": nurFarbTokens },
+  rules: { "nur-farb-tokens": nurFarbTokens, schriftskala },
 };
 
 export default designTokens;

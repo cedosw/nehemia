@@ -2,7 +2,7 @@
 
 import type { EventModel } from '@repo/api-client'
 import { useState, useTransition } from 'react'
-import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@repo/ui/components/ui/dialog'
 import { Input } from '@repo/ui/components/ui/input'
@@ -32,9 +32,7 @@ export function SonntageAnlegen({ onCreated }: { onCreated: (created: EventModel
     return (
         <div className="space-y-2">
             {resultMessage && (
-                <Alert role="status">
-                    <AlertDescription>{resultMessage}</AlertDescription>
-                </Alert>
+                <Notice role="status">{resultMessage}</Notice>
             )}
             <Dialog
                 open={isOpen}
@@ -69,9 +67,7 @@ export function SonntageAnlegen({ onCreated }: { onCreated: (created: EventModel
                         }}
                     >
                         {errorMessage && (
-                            <Alert variant="destructive">
-                                <AlertDescription>{errorMessage}</AlertDescription>
-                            </Alert>
+                            <Notice variant="fehler">{errorMessage}</Notice>
                         )}
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field label="Von">
