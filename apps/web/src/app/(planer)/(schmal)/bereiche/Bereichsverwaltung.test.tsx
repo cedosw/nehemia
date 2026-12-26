@@ -32,6 +32,10 @@ function click(element: HTMLElement) {
     fireEvent.click(element)
 }
 
+function confirmDeletion() {
+    click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Löschen' }))
+}
+
 describe('Bereichsverwaltung', () => {
     it('legt den Bereich Musik mit den Rollen Leitung, Piano, Gesang an und markiert Leitung als Pflichtrolle', async () => {
         let leitungRequest: unknown
@@ -73,6 +77,7 @@ describe('Bereichsverwaltung', () => {
         render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Musik'), roles: [role('r1', 'm1', 'Leitung', true)] }]} />)
 
         click(screen.getByRole('button', { name: 'Bereich Musik löschen' }))
+        confirmDeletion()
 
         expect((await screen.findByRole('alert')).textContent).toBe('Der Bereich hat noch Rollen.')
         expect(screen.getByText('Musik')).toBeDefined()
@@ -83,6 +88,7 @@ describe('Bereichsverwaltung', () => {
         render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Musik'), roles: [role('r1', 'm1', 'Leitung')] }]} />)
 
         click(screen.getByRole('button', { name: 'Rolle Leitung löschen' }))
+        confirmDeletion()
 
         expect((await screen.findByRole('alert')).textContent).toBe('Die Rolle ist Personen oder Diensteinteilungen zugeordnet.')
         expect(screen.getByText('Leitung')).toBeDefined()
@@ -93,8 +99,36 @@ describe('Bereichsverwaltung', () => {
         render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Technik'), roles: [] }]} />)
 
         click(screen.getByRole('button', { name: 'Bereich Technik löschen' }))
+        confirmDeletion()
 
         await waitFor(() => expect(screen.queryByText('Technik')).toBeNull())
+    })
+
+    it.each([
+        { subject: 'Bereich Musik', path: 'ministries/m1', roles: [], name: 'Musik' },
+        { subject: 'Rolle Piano', path: 'ministries/m1/roles/r1', roles: [role('r1', 'm1', 'Piano')], name: 'Piano' },
+    ])('fragt vor dem Löschen nach und löscht $subject erst nach dem Bestätigen', async ({ subject, path, roles, name }) => {
+        let deleteRequests = 0
+        server.use(
+            http.delete(`${baseUrl}/${path}`, () => {
+                deleteRequests += 1
+                return HttpResponse.json({ isDeleted: true })
+            })
+        )
+        render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Musik'), roles }]} />)
+
+        click(screen.getByRole('button', { name: `${subject} löschen` }))
+        expect(screen.getByRole('alertdialog', { name: `${subject} löschen?` })).toBeDefined()
+        click(screen.getByRole('button', { name: 'Abbrechen' }))
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+        expect(screen.getByText(name)).toBeDefined()
+        expect(deleteRequests).toBe(0)
+
+        click(screen.getByRole('button', { name: `${subject} löschen` }))
+        confirmDeletion()
+
+        await waitFor(() => expect(screen.queryByText(name)).toBeNull())
+        expect(deleteRequests).toBe(1)
     })
 
     it('beschriftet jedes Feld sichtbar', () => {
@@ -172,6 +206,7 @@ describe('Bereichsverwaltung', () => {
         render(<Bereichsverwaltung initialMinistries={[{ ministry: ministry('m1', 'Technik'), roles: [role('r1', 'm1', 'Ton')] }]} />)
 
         click(screen.getByRole('button', { name: 'Rolle Ton löschen' }))
+        confirmDeletion()
 
         expect((await screen.findByRole('alert')).textContent).toBe('Dafür fehlt dir die Berechtigung.')
     })
