@@ -123,14 +123,14 @@ _Avoid_: Zusage, Abwesenheit
 ### Räume und Heizung
 
 **Raum**:
-Ein beheizbarer Raum im Gemeindehaus. Wird in der OpenCCU angelegt und von dort übernommen, in Nehemia kommen nur die Heizangaben dazu.
+Ein beheizbarer Raum im Gemeindehaus. Wird mit seinen Heizangaben in Nehemia gepflegt.
 _Im Code_: `Room`
 _Avoid_: Ort (nur für Veranstaltungen außer Haus)
 
-**Heizgruppe**:
-Die Thermostate eines Raums, die gemeinsam gesteuert werden. Wird in der OpenCCU eingerichtet und enthält nur Geräte einer Generation.
-_Im Code_: `HeatingGroup`
-_Avoid_: Bereich, Heizkreis
+**Thermostat**:
+Ein Gerät am Heizkörper, das die Temperatur regelt. Wird in der OpenCCU angelernt und in Nehemia einem Raum zugeordnet. Nehemia steuert jeden Thermostat einzeln.
+_Im Code_: `Thermostat`
+_Avoid_: Heizgruppe, Heizkreis
 
 ### Benachrichtigungen
 
@@ -187,6 +187,6 @@ _Avoid_: Asset
 - Eine **Verfügbarkeit** gilt für eine **Person** und eine **Veranstaltung**, nicht für eine Rolle. Zusätzlich kann eine Person pro **Verfügbarkeitsabfrage** einen allgemeinen Kommentar abgeben.
 - Eine **Person** ist für eine **Verfügbarkeitsabfrage** offen, solange ihr zu mindestens einer Veranstaltung der Abfrage eine Verfügbarkeit fehlt. Erinnerungen gehen nur an Personen, die offen sind.
 - Die **Frist** steuert nur die Erinnerungen. Eine Verfügbarkeit lässt sich angeben und ändern, solange mindestens eine nicht abgeschlossene **Verfügbarkeitsabfrage** ihre Veranstaltung enthält. Spätere Absagen laufen außerhalb von Nehemia.
-- Eine **Veranstaltung** hat beliebig viele **Räume**, ein **Raum** hat genau eine **Heizgruppe**.
+- Eine **Veranstaltung** hat beliebig viele **Räume**, ein **Raum** hat beliebig viele **Thermostate**. Ein **Thermostat** gehört zu höchstens einem **Raum**.
 - Der **Raum** wird geheizt, solange ihn mindestens eine **Veranstaltung** braucht. Überschneiden sich Veranstaltungen im selben Raum, heizt er durchgehend. Ob eine Doppelbelegung erlaubt ist, gehört zur Planung der Veranstaltungen.
 - Ein **Lied** hat beliebig viele **Liedanhänge**, aus einem PDF-Liedanhang kann eine **Notenerkennung** einen weiteren Liedanhang erzeugen.
