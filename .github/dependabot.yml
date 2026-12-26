@@ -12,8 +12,6 @@ updates:
     groups:
       postgres:
         patterns: ["postgres"]
-      keycloak:
-        patterns: ["keycloak/keycloak"]
   - package-ecosystem: docker
     directories: [/api, /apps/web]
     schedule:
@@ -25,6 +23,17 @@ updates:
     groups:
       basis-images:
         patterns: ["*"]
+  # Ein neues Keycloak braucht Handarbeit: Die Prüfung von betrieb bleibt rot, bis der Tag in betrieb/compose.yml
+  # dieselbe Version nennt (README.md, Abschnitt „Keycloak anheben“).
+  - package-ecosystem: docker
+    directory: /apps/keycloak
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      - dependency-name: maven
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

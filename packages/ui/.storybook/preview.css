@@ -3,6 +3,7 @@
 @import "@fontsource-variable/bricolage-grotesque";
 
 @source "../stories";
+@source "../../../apps/keycloak/src";
 
 :root {
     --font-sans: "Inter Variable", sans-serif;

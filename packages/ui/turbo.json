@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build-storybook": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/keycloak/src/**", "$TURBO_ROOT$/apps/keycloak/stories/**"],
+      "outputs": ["storybook-static/**"]
+    }
+  }
+}

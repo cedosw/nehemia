@@ -6,7 +6,17 @@
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": true,
+  "loginTheme": "nehemia",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["de"],
+  "defaultLocale": "de",
   "sslRequired": "none",
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "nehemia@nehemia.local",
+    "fromDisplayName": "Nehemia"
+  },
   "clients": [
     {
       "clientId": "nehemia-web",

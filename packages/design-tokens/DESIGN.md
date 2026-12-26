@@ -24,14 +24,11 @@ Werte werden nie kopiert, nur in `theme.css` geändert. Einzige Ausnahme sind di
 `apps/web/src/app/`, die Tests mit den Tokens vergleichen: `icon.svg`, von Hand gepflegt, und `favicon.ico`, erzeugt mit
 `pnpm --filter @repo/design-tokens favicon`.
 
-**Stand der Umsetzung:** Diese Datei beschreibt das Ziel. Die Anmeldeseite entsteht mit #176. Das Ticket streicht hier
-seinen Teil.
-
 ## Regeln
 
 - **Nur Tokens, keine festen Farben.** Klassen wie `bg-primary`, `text-muted-foreground`, `border-border`,
   `bg-verfuegbar-ja`, nie `bg-[#…]`, `text-blue-600` oder Ähnliches. Die Lint-Regel `design/nur-farb-tokens`
-  (`@repo/eslint-config/design-tokens`) prüft das in beiden Apps und in `@repo/ui`, ausgenommen
+  (`@repo/eslint-config/design-tokens`) prüft das in den Apps und in `@repo/ui`, ausgenommen
   `src/components/ui/`.
 - **Saar tief (`primary`) ist die einzige Aktionsfarbe**: Hauptbuttons, Links, Fokus. Pro Ansicht höchstens ein
   Hauptbutton, alles andere `outline`, `secondary` oder `ghost`.
@@ -62,7 +59,7 @@ seinen Teil.
 
 Andere Größen gibt es nicht, weder eigene (`text-[15px]`) noch weitere Stufen (`text-lg`). Das Logo hat eigene Tokens:
 `text-logo` (28 px) und auf der Anmeldeseite `text-logo-lg` (48 px). Die Lint-Regel `design/schriftskala` prüft das in
-der Web-App, in der App und in `@repo/ui`, auch unter `src/components/ui/`.
+der Web-App, in der App, der Anmeldeseite und in `@repo/ui`, auch unter `src/components/ui/`.
 Lange Titel werden getrennt, nicht verkleinert.
 
 ## Farben
@@ -85,6 +82,7 @@ Lange Titel werden getrennt, nicht verkleinert.
 | `ocker` | `#F3E4C2` | `#453A20` | Fläche, Text darauf `foreground` |
 | `akzent` | `#9C4A32` | `#E89E85` | Text „noch offen“, „unvollständig“ |
 | `schlussstein` | `#9C4A32` | `#D07A5C` | Schlussstein in Logo und Mauer |
+| `bogenstein` / `bogenstein-wechsel` | `#86ABB1` / `#A3C1C5` | `#54808A` / `#406770` | Torsteine der Anmeldeseite, im Wechsel |
 | `mauer` / `tor` | `#FFFFFF` | `#365860` / `#5C8891` | Steine der Stadtmauer und des Tors darin |
 
 Von diesen abgeleitet sind `accent-foreground` (`primary`), `chart-1` bis `chart-5` (`primary`, `linde-foreground`,
@@ -209,6 +207,11 @@ Berechtigungen.
 - Reihenfolge: Rückweg, Titel als einzige `h1`, Unterzeile, Aktionen.
 - `wide` für Planer unter der Kopfleiste. `compact` für Mitarbeiter in Web und App, mit Logo oben, unten 28 px gerundet.
 
+**Torrahmen** (`GateFrame`): der Rahmen jeder Seite der Anmeldung.
+- Hintergrund `saarwasser` mit Mauer über die ganze Seite, in der Mitte ein Torbogen aus Steinen mit Schlussstein, darin
+  der Inhalt auf `card`. Die Fugen zwischen Karte und Steinen sind `saarwasser`.
+- Nur für die Anmeldeseite, Seiten der Web-App beginnen mit dem Seitenkopf.
+
 **Listenkarte** (`ListCard`): ein Eintrag, der zu einer Unterseite führt, für Mitarbeiter.
 - Titel als `h2`, Nebentext, rechts ein Pfeil in `primary`. Die ganze Karte ist der Link.
 
@@ -221,10 +224,22 @@ Berechtigungen.
 ## Logo und Stadtmauer
 
 Die Geometrie steht einmal als Daten in `drawings.json` (`@repo/design-tokens/drawings`): `gate` (das Logo), `gateSmall`
-(alleinstehende Icons von 16 bis 32 px, z. B. Favicon) und `cityWall`. Im Schriftzug steht auch klein das neunteilige `gate`. Farben sind dort Token-Namen, keine Werte. Die Steine der Mauer werden
+(alleinstehende Icons von 16 bis 32 px, z. B. Favicon), `cityWall` sowie für die Anmeldeseite `wallStone` (Stein der
+Mauer über die ganze Seite) und `gateArch` (Torbogen und Pfeiler um die Karte, breit und schmal). Im Schriftzug steht auch klein das neunteilige `gate`. Farben sind dort Token-Namen, keine Werte. Die Steine der Mauer werden
 nach links unten durchsichtig, rechts oben sind sie deckend. In der Aussparung (`gateOpening`) steht das Tor, seine
 Steine in `tor` statt `primary`, der Schlussstein bleibt `schlussstein`. Die Mauer ist Schmuck und für Screenreader
 verborgen.
+
+## Anmeldeseite
+
+Die Anmeldeseite zeigt Keycloak (ADR 0004), sie gehört trotzdem zum Designsystem: Jede Seite steht im Torrahmen, darin
+die Wortmarke in `text-logo-lg`, „FeG Saarbrücken“, der Titel als `h1` und der Inhalt. Auf der Anmeldung steht unter dem
+Formular der Hinweis zum persönlichen Link. Sie folgt der Geräteeinstellung, einen Schalter für das Theme gibt es nicht.
+
+Das Login-Theme liegt in `apps/keycloak` und nutzt `@repo/ui`. Anmelden, Passwort vergessen, neues Passwort, Hinweis,
+Fehler, Sitzung abgelaufen, Abmelden sowie zweiter Faktor und dessen Einrichtung sind eigene Seiten. Alle übrigen kommen
+von Keycloakify und bekommen denselben Rahmen und die Klassen aus `src/login/classes.ts`. Alle Texte mit „du“ stehen in
+`src/login/i18n.ts`. Die Seite lädt nichts von fremden Servern.
 
 ## Texte
 

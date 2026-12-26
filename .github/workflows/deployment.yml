@@ -34,6 +34,9 @@ jobs:
           - teil: betrieb
             kontext: betrieb
             dockerfile: betrieb/Dockerfile
+          - teil: keycloak
+            kontext: .
+            dockerfile: apps/keycloak/Dockerfile
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -42,12 +45,21 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
+      # Der Tag von Keycloak beginnt mit dessen Version, so wie ihn betrieb/compose.yml erwartet.
+      - name: Tag bestimmen
+        id: tag
+        run: |
+          praefix=""
+          if [[ ${{ matrix.teil }} == keycloak ]]; then
+            praefix=$(sed -n 's|^FROM quay.io/keycloak/keycloak:\([^ ]*\)$|\1-|p' apps/keycloak/Dockerfile)
+          fi
+          echo "tag=$praefix$VERSION" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.kontext }}
           file: ${{ matrix.dockerfile }}
           push: true
-          tags: ghcr.io/cedosw/nehemia-${{ matrix.teil }}:${{ env.VERSION }}
+          tags: ghcr.io/cedosw/nehemia-${{ matrix.teil }}:${{ steps.tag.outputs.tag }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.teil }}
           cache-to: type=gha,scope=${{ matrix.teil }},mode=max
