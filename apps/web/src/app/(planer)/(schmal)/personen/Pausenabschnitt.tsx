@@ -8,8 +8,8 @@ import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Input } from '@repo/ui/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
+import { formatDateWithWeekday } from '@/lib/formatDate'
 import { pausePersonAction, resumePersonAction } from './actions'
-import { formatGermanDate } from './formatGermanDate'
 import { useAction } from './useAction'
 
 export function Pausenabschnitt({ person: initialPerson }: { person: PersonModel }) {
@@ -28,7 +28,7 @@ export function Pausenabschnitt({ person: initialPerson }: { person: PersonModel
                 )}
                 {person.pause ? (
                     <div className="flex flex-wrap items-center gap-3">
-                        <Chip variant="warnung">{person.pause.until ? `Pausiert bis ${formatGermanDate(person.pause.until)}` : 'Pausiert'}</Chip>
+                        <Chip variant="warnung">{person.pause.until ? `Pausiert bis ${formatDateWithWeekday(`${person.pause.until}T00:00`)}` : 'Pausiert'}</Chip>
                         <Button variant="outline" onClick={() => run(() => resumePersonAction(person.id), setPerson)}>
                             Pause beenden
                         </Button>

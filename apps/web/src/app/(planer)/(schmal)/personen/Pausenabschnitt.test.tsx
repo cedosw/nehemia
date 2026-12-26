@@ -25,7 +25,7 @@ describe('Pausenabschnitt', () => {
         fireEvent.change(screen.getByLabelText('Pausiert bis (optional)'), { target: { value: '2026-12-24' } })
         fireEvent.click(screen.getByRole('button', { name: 'Pausieren' }))
 
-        expect(await screen.findByText('Pausiert bis 24.12.2026')).toBeTruthy()
+        expect(await screen.findByText('Pausiert bis Do., 24. Dezember 2026')).toBeTruthy()
         expect(pauseRequest).toEqual({ until: '2026-12-24' })
     })
 

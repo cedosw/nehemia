@@ -196,8 +196,8 @@ export function Zugangsabschnitt({
                         >
                             Nehemia verwalten
                         </ChoicePill>
-                        {isAdminBySetup && <p className="text-muted-foreground">Bei der Einrichtung von Nehemia als Admin festgelegt, hier nicht änderbar.</p>}
-                        {!isAdminBySetup && keepsOwnAdministration && <p className="text-muted-foreground">Dir selbst kannst du „Nehemia verwalten“ nicht entziehen.</p>}
+                        {isAdminBySetup && <p className="text-sm text-muted-foreground">Bei der Einrichtung von Nehemia als Admin festgelegt, hier nicht änderbar.</p>}
+                        {!isAdminBySetup && keepsOwnAdministration && <p className="text-sm text-muted-foreground">Dir selbst kannst du „Nehemia verwalten“ nicht entziehen.</p>}
                         {ministries.map((ministry) => (
                             <ChoicePill
                                 key={ministry.id}

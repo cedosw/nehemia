@@ -80,6 +80,10 @@ describe('Veranstaltungsformular', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Veranstaltung speichern' }))
 
         expect(screen.getByRole('alert').textContent).toBe('Das Ende muss nach dem Beginn liegen.')
+        const end = screen.getByLabelText('Ende', { exact: false })
+        expect(end.getAttribute('aria-invalid')).toBe('true')
+        const descriptionIds = end.getAttribute('aria-describedby')?.split(' ') ?? []
+        expect(descriptionIds.map((id) => document.getElementById(id)?.textContent)).toContain('Das Ende muss nach dem Beginn liegen.')
         expect(push).not.toHaveBeenCalled()
     })
 
