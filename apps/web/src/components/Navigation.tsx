@@ -1,6 +1,6 @@
 'use client'
 
-import { Menu, X } from 'lucide-react'
+import { Menu, SunMoon, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
@@ -15,11 +15,13 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components/ui/popover'
 import { cn } from '@repo/ui/lib/utils'
 import { Logo } from '@repo/ui/components/Logo'
+import type { Theme } from '@repo/ui/components/ThemeChoice'
+import { Darstellungswahl } from './Darstellungswahl'
 import { overviewPages } from './overviewPages'
 
 const links = Object.values(overviewPages)
 
-type Props = { userName: string; signOutAction: () => Promise<void> }
+type Props = { userName: string; theme: Theme; signOutAction: () => Promise<void> }
 
 function useIsCurrentPage() {
     const pathname = usePathname()
@@ -36,7 +38,20 @@ function SignOutButton({ signOutAction, className }: { signOutAction: () => Prom
     )
 }
 
-function MobileMenu({ userName, signOutAction }: Props) {
+function ThemeMenu({ theme }: { theme: Theme }) {
+    return (
+        <Popover>
+            <PopoverTrigger render={<Button variant="ghost" className="size-11" aria-label="Darstellung" />}>
+                <SunMoon className="size-6" aria-hidden="true" />
+            </PopoverTrigger>
+            <PopoverContent align="end" aria-label="Darstellung" className="w-auto">
+                <Darstellungswahl initialTheme={theme} className="flex-col items-stretch" />
+            </PopoverContent>
+        </Popover>
+    )
+}
+
+function MobileMenu({ userName, theme, signOutAction }: Props) {
     const [isOpen, setIsOpen] = useState(false)
     const isCurrentPage = useIsCurrentPage()
     return (
@@ -61,6 +76,9 @@ function MobileMenu({ userName, signOutAction }: Props) {
                         ))}
                     </ul>
                 </nav>
+                <div className="border-t border-border px-3 pt-2">
+                    <Darstellungswahl initialTheme={theme} />
+                </div>
                 <div className="space-y-2 border-t border-border pt-2">
                     <p className="px-3 text-muted-foreground">{userName}</p>
                     <SignOutButton signOutAction={signOutAction} className="h-11 w-full" />
@@ -70,13 +88,13 @@ function MobileMenu({ userName, signOutAction }: Props) {
     )
 }
 
-export function Navigation({ userName, signOutAction }: Props) {
+export function Navigation({ userName, theme, signOutAction }: Props) {
     const isCurrentPage = useIsCurrentPage()
     return (
         <header className="bg-card">
             <div className="mx-auto flex max-w-(--page-width) flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
                 <Logo className="text-logo" />
-                <MobileMenu userName={userName} signOutAction={signOutAction} />
+                <MobileMenu userName={userName} theme={theme} signOutAction={signOutAction} />
                 <NavigationMenu aria-label="Hauptnavigation" className="hidden flex-none md:flex">
                     <NavigationMenuList className="flex-wrap gap-1">
                         {links.map(({ href, label }) => {
@@ -101,6 +119,7 @@ export function Navigation({ userName, signOutAction }: Props) {
                 </NavigationMenu>
                 <div className="ml-auto hidden items-center gap-3 md:flex">
                     <span className="text-sm text-muted-foreground">{userName}</span>
+                    <ThemeMenu theme={theme} />
                     <SignOutButton signOutAction={signOutAction} />
                 </div>
             </div>

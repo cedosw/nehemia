@@ -4,6 +4,8 @@ import { callApiWithoutSignIn } from '@/api/callApi'
 import { EmptyState } from '@repo/ui/components/EmptyState'
 import { ListCard } from '@repo/ui/components/ListCard'
 import { ProgressBar } from '@repo/ui/components/ProgressBar'
+import { Darstellungswahl } from '@/components/Darstellungswahl'
+import { currentTheme } from '@/theme/currentTheme'
 import { countWaitingRequests, formatDateWithWeekday, waitingRequestsText } from '@repo/availability'
 import { AppHinweis } from './AppHinweis'
 import { LinkFehler } from './LinkFehler'
@@ -45,6 +47,7 @@ export default async function UebersichtPage({ params }: PageProps<'/l/[token]'>
                     </ul>
                 )}
                 <AppHinweis />
+                <Darstellungswahl initialTheme={await currentTheme()} />
             </PageContent>
         </>
     )

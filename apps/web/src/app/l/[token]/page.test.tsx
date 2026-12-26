@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
 import UebersichtPage from './page'
 
+vi.mock('next/headers', () => ({ cookies: async () => new Map() }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.stubEnv('API_URL', 'http://api.test')
 
 const baseUrl = 'http://api.test/api/v1'
