@@ -7,7 +7,7 @@ export default function Error({ kcContext, i18n, Template }: PageProps<'error.ft
 
     return (
         <Template kcContext={kcContext} i18n={i18n} doUseDefaultCss={false} displayMessage={false} headerNode={msg('errorTitle')}>
-            <Notice variant="fehler" className="text-base">
+            <Notice variant="fehler">
                 <KeycloakText html={message.summary} />
             </Notice>
             {!skipLink && client?.baseUrl && <MainLink href={client.baseUrl}>{msg('backToApplication')}</MainLink>}

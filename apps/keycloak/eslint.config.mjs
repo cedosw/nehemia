@@ -15,12 +15,7 @@ export default defineConfig([
   {
     files: ["src/**/*.{ts,tsx}", "stories/**/*.{ts,tsx}"],
     plugins: { design: designTokens },
-    rules: { "design/nur-farb-tokens": "error" },
-  },
-  {
-    files: ["src/**/*.{ts,tsx}", "stories/**/*.{ts,tsx}"],
-    plugins: { design: designTokens },
-    rules: { "design/schriftskala": "error" },
+    rules: { "design/nur-farb-tokens": "error", "design/schriftskala": "error" },
   },
   globalIgnores(["dist/**", "dist_keycloak/**", "public/keycloakify-dev-resources/**", "src/kc.gen.tsx"]),
 ]);

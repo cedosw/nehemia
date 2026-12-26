@@ -56,7 +56,7 @@ export default function Template({
                     </p>
                 )}
                 {showsMessage && (
-                    <Notice variant={noticeVariants[message.type]} className="text-base">
+                    <Notice variant={noticeVariants[message.type]}>
                         <span dangerouslySetInnerHTML={{ __html: kcSanitize(message.summary) }} />
                     </Notice>
                 )}
