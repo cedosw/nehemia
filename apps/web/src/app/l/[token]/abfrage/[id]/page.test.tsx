@@ -114,6 +114,7 @@ describe('Abfrage beantworten', () => {
         recordAvailabilitySaves([])
         await renderPage()
         expect(screen.getAllByText('noch offen')).toHaveLength(2)
+        expect(screen.getByRole('status').textContent).toContain('Noch 2 Termine offen')
         expect(screen.getByRole('status').getAttribute('data-variant')).toBe('offen')
 
         fireEvent.click(answerButton('4. Advent', 'Ja'))
@@ -121,6 +122,7 @@ describe('Abfrage beantworten', () => {
         await waitFor(() => expect(screen.getAllByText('noch offen')).toHaveLength(1))
         fireEvent.click(answerButton('Heiligabend', 'Nein'))
         await waitFor(() => expect(screen.queryByText('noch offen')).toBeNull())
+        expect(screen.getByRole('status').textContent).toContain('Fertig, alles beantwortet')
         expect(screen.getByRole('status').getAttribute('data-variant')).toBe('erledigt')
     })
 
