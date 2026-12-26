@@ -61,7 +61,7 @@ const textOnSurface: [surface: string, texts: string[]][] = [
     ['linde', ['linde-foreground', 'foreground']],
     ['erfolg', ['erfolg-foreground']],
     ['sandstein', ['foreground']],
-    ['ocker', ['foreground']],
+    ['ocker', ['foreground', 'primary']],
     ['verfuegbar-ja', ['verfuegbar-ja-foreground']],
     ['verfuegbar-wenn-noetig', ['verfuegbar-wenn-noetig-foreground']],
     ['verfuegbar-nein', ['verfuegbar-nein-foreground']],

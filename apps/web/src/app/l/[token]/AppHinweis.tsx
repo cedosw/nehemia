@@ -1,3 +1,5 @@
+import { Notice } from '@repo/ui/components/Notice'
+
 function storeLinks() {
     return [
         { label: 'App Store', url: process.env.APP_STORE_URL },
@@ -11,16 +13,15 @@ export function AppHinweis() {
         return null
     }
     return (
-        <p className="mt-8 text-sm text-muted-foreground">
-            Mit der Nehemia-App bekommst du Bescheid, sobald es eine neue Abfrage gibt. Danach diesen Link einmal in der App öffnen.{' '}
-            {links.map((link, index) => (
-                <span key={link.label}>
-                    {index > 0 && ' · '}
-                    <a href={link.url} className="text-primary underline-offset-4 hover:underline">
+        <Notice variant="info">
+            <p>Mit der Nehemia-App bekommst du Bescheid, sobald es eine neue Abfrage gibt. Danach diesen Link einmal in der App öffnen.</p>
+            <p className="flex flex-wrap gap-x-5">
+                {links.map((link) => (
+                    <a key={link.label} href={link.url} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">
                         {link.label}
                     </a>
-                </span>
-            ))}
-        </p>
+                ))}
+            </p>
+        </Notice>
     )
 }

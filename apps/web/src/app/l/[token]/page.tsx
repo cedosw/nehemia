@@ -1,8 +1,10 @@
 import { getMe, listMyAvailabilityRequests } from '@repo/api-client'
 import Link from 'next/link'
 import { callApiWithoutSignIn } from '@/api/callApi'
-import { Card } from '@repo/ui/components/ui/card'
-import { formatDateWithWeekday } from '@repo/availability'
+import { EmptyState } from '@repo/ui/components/EmptyState'
+import { ListCard } from '@repo/ui/components/ListCard'
+import { ProgressBar } from '@repo/ui/components/ProgressBar'
+import { countRequestsWithOpenAnswers, formatDateWithWeekday, openRequestsText } from '@repo/availability'
 import { AppHinweis } from './AppHinweis'
 import { LinkFehler } from './LinkFehler'
 import { linkOptions } from './linkOptions'
@@ -21,23 +23,23 @@ export default async function UebersichtPage({ params }: PageProps<'/l/[token]'>
     }
     return (
         <>
-            <PageHeader variant="compact" title={`Hallo ${me.data.firstName}`} />
+            <PageHeader variant="compact" title={`Hallo ${me.data.firstName}`} subtitle={<p>{openRequestsText(countRequestsWithOpenAnswers(requests.data))}</p>} />
             <PageContent className="space-y-6">
                 {requests.data.length === 0 ? (
-                    <p>Gerade keine offene Abfrage. Du bekommst Bescheid, sobald es eine neue gibt.</p>
+                    <EmptyState>Gerade keine offene Abfrage. Du bekommst Bescheid, sobald es eine neue gibt.</EmptyState>
                 ) : (
                     <ul className="space-y-3">
                         {requests.data.map((request) => (
                             <li key={request.id}>
-                                <Link href={`/l/${token}/abfrage/${request.id}`} className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-                                    <Card className="gap-1 p-4">
-                                        <span className="font-heading text-xl font-semibold hyphens-auto">{request.title}</span>
-                                        <span className="text-sm text-muted-foreground">bitte bis {formatDateWithWeekday(request.deadline)}</span>
-                                        <span className="text-sm">
-                                            {request.answeredEventCount} von {request.eventCount} beantwortet
-                                        </span>
-                                    </Card>
-                                </Link>
+                                <ListCard link={<Link href={`/l/${token}/abfrage/${request.id}`} />} title={request.title}>
+                                    <p>bitte bis {formatDateWithWeekday(request.deadline)}</p>
+                                    <ProgressBar
+                                        className="pt-2"
+                                        value={request.answeredEventCount}
+                                        max={request.eventCount}
+                                        label={`${request.answeredEventCount} von ${request.eventCount} beantwortet`}
+                                    />
+                                </ListCard>
                             </li>
                         ))}
                     </ul>
