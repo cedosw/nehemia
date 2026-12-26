@@ -18,7 +18,7 @@ import EinteilungPage from './(planer)/abfragen/[id]/page'
 import BeantwortenPage from './l/[token]/abfrage/[id]/page'
 import UebersichtPage from './l/[token]/page'
 
-vi.mock('next/navigation', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/navigation')>()), useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }))
+vi.mock('next/navigation', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/navigation')>()), useRouter: () => ({ push: vi.fn() }) }))
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers(), cookies: async () => new Map() }))
 

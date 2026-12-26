@@ -10,14 +10,14 @@ const options: { theme: Theme; label: string }[] = [
     { theme: 'dark', label: 'Dunkel' },
 ]
 
-type Props = { value: Theme; onChange: (theme: Theme) => void; className?: string }
+type Props = { value: Theme; onChange: (theme: Theme) => void; optionsClassName?: string }
 
-export function ThemeChoice({ value, onChange, className }: Props) {
+export function ThemeChoice({ value, onChange, optionsClassName }: Props) {
     const name = useId()
     return (
         <fieldset data-slot="theme-choice">
             <legend className="mb-2 text-sm text-muted-foreground">Darstellung</legend>
-            <div className={cn('flex flex-wrap gap-2', className)}>
+            <div className={cn('flex flex-wrap gap-2', optionsClassName)}>
                 {options.map(({ theme, label }) => (
                     <ChoicePill key={theme} type="radio" name={name} checked={value === theme} onChange={() => onChange(theme)}>
                         {label}
