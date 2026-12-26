@@ -15,7 +15,9 @@ export default async function PersonAnlegenPage() {
         <>
             <PageHeader title="Person anlegen" backLink={backLinkTo(overviewPages.personen)} />
             <PageContent>
-                <Personenformular ministries={outcome.data} />
+                <div className="max-w-2xl">
+                    <Personenformular ministries={outcome.data} />
+                </div>
             </PageContent>
         </>
     )

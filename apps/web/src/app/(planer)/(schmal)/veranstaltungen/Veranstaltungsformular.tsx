@@ -9,6 +9,7 @@ import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Input } from '@repo/ui/components/ui/input'
 import { Textarea } from '@repo/ui/components/ui/textarea'
+import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
 import { toInputValue } from '@/lib/localDateTime'
 import { createEventAction, deleteEventAction, updateEventAction } from './actions'
 import { defaultEventType, eventTypeSuggestions, type EventFormValues } from './eventInput'
@@ -29,6 +30,7 @@ export function Veranstaltungsformular({ event }: { event?: EventModel }) {
     const router = useRouter()
     const [values, setValues] = useState(() => initialValues(event))
     const [errorMessage, setErrorMessage] = useState<string>()
+    const [endError, setEndError] = useState<string>()
     const [isPending, startTransition] = useTransition()
 
     const change = (field: keyof EventFormValues) => (changeEvent: { target: { value: string } }) => setValues((current) => ({ ...current, [field]: changeEvent.target.value }))
@@ -43,9 +45,11 @@ export function Veranstaltungsformular({ event }: { event?: EventModel }) {
 
     const save = () => {
         if (values.endTime <= values.startTime) {
-            setErrorMessage('Das Ende muss nach dem Beginn liegen.')
+            setErrorMessage(undefined)
+            setEndError('Das Ende muss nach dem Beginn liegen.')
             return
         }
+        setEndError(undefined)
         startTransition(async () => {
             const result = event ? await updateEventAction(event, values) : await createEventAction(values)
             finish(result.ok ? undefined : result.message)
@@ -60,7 +64,7 @@ export function Veranstaltungsformular({ event }: { event?: EventModel }) {
 
     return (
         <form
-            className="max-w-xl space-y-4"
+            className="max-w-2xl space-y-6"
             aria-busy={isPending}
             onSubmit={(submitEvent) => {
                 submitEvent.preventDefault()
@@ -70,31 +74,38 @@ export function Veranstaltungsformular({ event }: { event?: EventModel }) {
             {errorMessage && (
                 <Notice variant="fehler">{errorMessage}</Notice>
             )}
-            <Field label="Titel">
-                <Input value={values.name} onChange={change('name')} placeholder="z. B. Christi Himmelfahrt" />
-            </Field>
-            <Field label="Art">
-                <Input value={values.type} onChange={change('type')} list="veranstaltungsarten" required />
-                <datalist id="veranstaltungsarten">
-                    {eventTypeSuggestions.map((suggestion) => (
-                        <option key={suggestion} value={suggestion} />
-                    ))}
-                </datalist>
-            </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Beginn">
-                    <Input type="datetime-local" value={values.startTime} onChange={change('startTime')} required />
-                </Field>
-                <Field label="Ende">
-                    <Input type="datetime-local" value={values.endTime} onChange={change('endTime')} required />
-                </Field>
-            </div>
-            <Field label="Ort">
-                <Input value={values.location} onChange={change('location')} />
-            </Field>
-            <Field label="Beschreibung">
-                <Textarea value={values.description} onChange={change('description')} />
-            </Field>
+            <Card role="region" aria-labelledby="angaben-titel">
+                <CardHeader>
+                    <CardTitle id="angaben-titel">Angaben</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <Field label="Titel">
+                        <Input value={values.name} onChange={change('name')} placeholder="z. B. Christi Himmelfahrt" />
+                    </Field>
+                    <Field label="Art">
+                        <Input value={values.type} onChange={change('type')} list="veranstaltungsarten" required />
+                        <datalist id="veranstaltungsarten">
+                            {eventTypeSuggestions.map((suggestion) => (
+                                <option key={suggestion} value={suggestion} />
+                            ))}
+                        </datalist>
+                    </Field>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Beginn">
+                            <Input type="datetime-local" value={values.startTime} onChange={change('startTime')} required />
+                        </Field>
+                        <Field label="Ende" error={endError && <span role="alert">{endError}</span>}>
+                            <Input type="datetime-local" value={values.endTime} onChange={change('endTime')} required />
+                        </Field>
+                    </div>
+                    <Field label="Ort">
+                        <Input value={values.location} onChange={change('location')} />
+                    </Field>
+                    <Field label="Beschreibung">
+                        <Textarea value={values.description} onChange={change('description')} />
+                    </Field>
+                </CardContent>
+            </Card>
             <div className="flex flex-wrap items-center gap-2">
                 <Button type="submit" disabled={isPending}>
                     Veranstaltung speichern

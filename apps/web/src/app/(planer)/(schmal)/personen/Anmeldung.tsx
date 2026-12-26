@@ -3,6 +3,7 @@
 import type { AccountAccessPasswordModel } from '@repo/api-client'
 import { useState } from 'react'
 import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
+import { Field } from '@repo/ui/components/Field'
 import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Input } from '@repo/ui/components/ui/input'
@@ -89,16 +90,14 @@ export function Anmeldung({
                 </>
             )}
             {credentials && (
-                <div className="space-y-2 rounded-lg border p-4">
-                    <label className="block space-y-1 text-sm">
-                        Anmelde-Adresse
+                <div className="space-y-4">
+                    <Field label="Anmelde-Adresse">
                         <Input readOnly value={credentials.signInEmail} />
-                    </label>
-                    <label className="block space-y-1 text-sm">
-                        Vorläufiges Passwort
+                    </Field>
+                    <Field label="Vorläufiges Passwort">
                         <Input readOnly value={credentials.temporaryPassword} className="font-mono" />
-                    </label>
-                    <p className="text-sm text-muted-foreground">Das Passwort ist nur jetzt sichtbar. Bei der ersten Anmeldung vergibt {name} ein eigenes.</p>
+                    </Field>
+                    <Notice>Das Passwort ist nur jetzt sichtbar. Bei der ersten Anmeldung vergibt {name} ein eigenes.</Notice>
                     <Button variant="outline" onClick={() => copy(credentials)}>
                         Kopieren
                     </Button>
