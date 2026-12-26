@@ -90,7 +90,10 @@ describe('Anmelden', () => {
         await userEvent.type(screen.getByLabelText('E-Mail-Adresse'), 'planer@nehemia.local')
         await userEvent.type(screen.getByLabelText('Passwort'), 'geheim')
 
-        const data = new FormData(container.querySelector('form')!)
+        const form = container.querySelector('form')!
+        expect(form.getAttribute('method')).toBe('post')
+        expect(form.getAttribute('action')).toBe(mockContext('login.ftl').url.loginAction)
+        const data = new FormData(form)
         expect(data.get('username')).toBe('planer@nehemia.local')
         expect(data.get('password')).toBe('geheim')
     })
@@ -110,6 +113,48 @@ describe('Fehlermeldungen', () => {
         const input = screen.getByLabelText(label)
         await waitFor(() => expect(describedText(input)).toContain('Stimmt nicht.'))
         expect(input.getAttribute('aria-invalid')).toBe('true')
+    })
+})
+
+describe('Fokus', () => {
+    it.each<[PageId, string[], string]>([
+        ['login-update-password.ftl', [], 'Neues Passwort'],
+        ['login-update-password.ftl', ['password'], 'Neues Passwort'],
+        ['login-update-password.ftl', ['password-confirm'], 'Passwort bestätigen'],
+        ['login-update-password.ftl', ['password', 'password-confirm'], 'Neues Passwort'],
+        ['login-config-totp.ftl', ['totp'], 'Einmalcode'],
+        ['login-config-totp.ftl', ['userLabel'], 'Gerätename'],
+        ['login-config-totp.ftl', ['totp', 'userLabel'], 'Einmalcode'],
+    ])('%s setzt bei Fehlern an %j den Fokus auf „%s“', async (pageId, fields, label) => {
+        const errors = Object.fromEntries(fields.map((field) => [field, 'Stimmt nicht.']))
+
+        await show(pageId, { messagesPerField: fieldErrors(errors) })
+
+        expect(document.activeElement).toBe(screen.getByLabelText(label))
+    })
+
+    it('lässt ihn beim Einrichten des zweiten Faktors ohne Fehler oben bei der Anleitung', async () => {
+        await show('login-config-totp.ftl', { messagesPerField: fieldErrors({}) })
+
+        expect(document.activeElement).toBe(document.body)
+    })
+})
+
+describe('Passwort vergessen', () => {
+    it('sagt am Button, dass eine E-Mail angefordert wird', async () => {
+        await show('login-reset-password.ftl')
+
+        expect(screen.getByRole('button', { name: 'E-Mail anfordern' }).getAttribute('type')).toBe('submit')
+    })
+})
+
+describe('Anderes Verfahren', () => {
+    it('schickt die Wahl an Keycloak', async () => {
+        await show('login-otp.ftl', { auth: { showTryAnotherWayLink: true } })
+
+        const button = screen.getByRole('button', { name: 'Einen anderen Weg versuchen' })
+        expect(button.getAttribute('type')).toBe('submit')
+        expect(button.getAttribute('name')).toBe('tryAnotherWay')
     })
 })
 

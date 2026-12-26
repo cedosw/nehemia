@@ -5,6 +5,7 @@ import { CancelButton, fieldError, LogoutOtherSessions, type PageProps, SubmitBu
 export default function LoginUpdatePassword({ kcContext, i18n, Template }: PageProps<'login-update-password.ftl'>) {
     const { url, messagesPerField, isAppInitiatedAction } = kcContext
     const { msg, msgStr } = i18n
+    const focusesConfirmation = !messagesPerField.existsError('password') && messagesPerField.existsError('password-confirm')
 
     return (
         <Template
@@ -16,10 +17,10 @@ export default function LoginUpdatePassword({ kcContext, i18n, Template }: PageP
         >
             <form action={url.loginAction} method="post" noValidate className="space-y-4">
                 <Field label={msgStr('passwordNew')} error={fieldError(messagesPerField.get('password'))}>
-                    <Input name="password-new" type="password" autoComplete="new-password" autoFocus />
+                    <Input name="password-new" type="password" autoComplete="new-password" autoFocus={!focusesConfirmation} />
                 </Field>
                 <Field label={msgStr('passwordConfirm')} error={fieldError(messagesPerField.get('password-confirm'))}>
-                    <Input name="password-confirm" type="password" autoComplete="new-password" />
+                    <Input name="password-confirm" type="password" autoComplete="new-password" autoFocus={focusesConfirmation} />
                 </Field>
                 <LogoutOtherSessions label={msg('logoutOtherSessions')} />
                 <div className="space-y-2">

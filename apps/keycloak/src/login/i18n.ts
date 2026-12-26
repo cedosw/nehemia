@@ -14,6 +14,7 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             doRestartLogin: 'Anmeldung neu starten',
             doContinueLogin: 'Anmeldung fortsetzen',
             doSavePassword: 'Passwort speichern',
+            doRequestEmail: 'E-Mail anfordern',
             attemptedUser: 'Anmeldung als',
             errorTitle: 'Das hat nicht geklappt',
             authenticatorCode: 'Einmalcode',

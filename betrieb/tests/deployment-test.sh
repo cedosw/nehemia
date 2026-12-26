@@ -259,6 +259,18 @@ pruefe "samt Konfiguration" grep -qF "$(version 2)" "$NEHEMIA_DATENVERZEICHNIS/s
 pruefe "die Caddy geladen hat" \
     test "$(docker exec "${NEHEMIA_PROJEKT}-caddy-1" wget -qO- http://127.0.0.1:80)" = "$(version 2)"
 
+echo "== Ohne Versionsnummer im Image der gesunden Version bleibt alles, wie es ist"
+gesunde_konfiguration=$NEHEMIA_DATENVERZEICHNIS/gesund/compose.yml
+cp "$gesunde_konfiguration" "$tmp/gesund-compose.yml"
+sed -i 's|nehemia-keycloak:1-|nehemia-keycloak:ohne-|' "$gesunde_konfiguration"
+sicherungen_vorher=$(anzahl_sicherungen)
+version_bauen "$(version 15)" gesund
+pruefe "das Deployment bricht ab" scheitert deployen "$(version 15)"
+pruefe "und nennt den Grund" ausgabe_enthaelt "Keine Versionsnummer im Image"
+pruefe "die laufende Version bleibt" test "$(laufende_version)" = "$(version 2)"
+pruefe "es entsteht keine Sicherung" test "$(anzahl_sicherungen)" -eq "$sicherungen_vorher"
+cp "$tmp/gesund-compose.yml" "$gesunde_konfiguration"
+
 echo "== Fünf Dumps nach sechs Deployments"
 rm -rf "${NEHEMIA_SICHERUNGSVERZEICHNIS:?}"
 mkdir -p "$NEHEMIA_SICHERUNGSVERZEICHNIS/20000101T000000.000000000Z.unvollstaendig"

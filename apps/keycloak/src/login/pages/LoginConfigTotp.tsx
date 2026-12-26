@@ -6,6 +6,9 @@ import { CancelButton, fieldError, LogoutOtherSessions, type PageProps, SubmitBu
 export default function LoginConfigTotp({ kcContext, i18n, Template }: PageProps<'login-config-totp.ftl'>) {
     const { url, isAppInitiatedAction, totp, mode, messagesPerField } = kcContext
     const { msg, msgStr, advancedMsg } = i18n
+    // Ohne Fehler bleibt der Fokus oben, sonst spränge die Seite an der Anleitung vorbei.
+    const focusesCode = messagesPerField.existsError('totp')
+    const focusesDeviceName = !focusesCode && messagesPerField.existsError('userLabel')
 
     return (
         <Template
@@ -68,10 +71,16 @@ export default function LoginConfigTotp({ kcContext, i18n, Template }: PageProps
             </ol>
             <form action={url.loginAction} method="post" noValidate className="space-y-4">
                 <Field label={msgStr('authenticatorCode')} error={fieldError(messagesPerField.get('totp'))}>
-                    <Input name="totp" type="text" inputMode="numeric" autoComplete="one-time-code" />
+                    <Input name="totp" type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus={focusesCode} />
                 </Field>
                 <Field label={msgStr('loginTotpDeviceName')} error={fieldError(messagesPerField.get('userLabel'))}>
-                    <Input name="userLabel" type="text" autoComplete="off" required={totp.otpCredentials.length >= 1} />
+                    <Input
+                        name="userLabel"
+                        type="text"
+                        autoComplete="off"
+                        required={totp.otpCredentials.length >= 1}
+                        autoFocus={focusesDeviceName}
+                    />
                 </Field>
                 <input type="hidden" name="totpSecret" value={totp.totpSecret} />
                 {mode && <input type="hidden" name="mode" value={mode} />}

@@ -22,6 +22,8 @@ services:
     build:
       context: .
       dockerfile: apps/keycloak/Dockerfile
+      # Mit dem Standardnetz lösen Builds nicht auf jedem Entwicklungsrechner Namen auf.
+      network: host
     command: start-dev --import-realm
     ports:
       - "8180:8080"

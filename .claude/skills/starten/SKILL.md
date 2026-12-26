@@ -29,7 +29,8 @@ danach nur über diesen Host, nicht zusätzlich über `localhost`.
    - schreibt `apps/web/.env.local`. Die Secrets liegen dauerhaft unter `~/.local/state/nehemia-lauf/`, damit
      Sitzungen und persönliche Links einen Neustart überstehen,
    - startet Postgres, Mailpit und Keycloak mit `docker compose`, wenn sie nicht schon laufen,
-   - trägt `http://<host>:3000` in Keycloak beim Client `nehemia-web` als erlaubte Weiterleitung ein,
+   - trägt `http://<host>:3000` in Keycloak beim Client `nehemia-web` als erlaubte Weiterleitung und als Ziel von
+     „Zurück zu Nehemia“ ein,
    - legt in einem schon vorhandenen Realm den Client `nehemia-api` samt Rechten an, mit dem die API Konten einrichtet,
    - trägt in einem schon vorhandenen Realm Theme und Sprache der Anmeldeseite und, falls keiner eingestellt ist, den
      Mailserver (Mailpit) ein,
