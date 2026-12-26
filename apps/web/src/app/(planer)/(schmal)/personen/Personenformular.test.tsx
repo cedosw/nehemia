@@ -89,6 +89,28 @@ describe('Personenformular', () => {
         expect(rolesRequest).toEqual({ roleIds: ['r-piano'] })
     })
 
+    it('bietet jede Rolle und die Mitgliedschaft als Kontrollkästchen mit Namen an', async () => {
+        let createRequest: unknown
+        server.use(
+            http.post(`${baseUrl}/persons`, async ({ request }) => {
+                createRequest = await request.json()
+                return HttpResponse.json(person('p1', 'Anna', 'Muster'))
+            }),
+            http.put(`${baseUrl}/persons/p1/roles`, () => HttpResponse.json([]))
+        )
+        render(<Personenformular ministries={[musik]} />)
+
+        const names = screen.getAllByRole('checkbox').map((checkbox) => checkbox.getAttribute('aria-label') ?? checkbox.closest('label')?.textContent)
+        expect(names).toEqual(['Mitglied der Gemeinde', 'Musik: Piano', 'Musik: Gesang', 'Musik: Leitung'])
+        fillIn('Vorname', 'Anna')
+        fillIn('Nachname', 'Muster')
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Mitglied der Gemeinde' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Person speichern' }))
+
+        await waitFor(() => expect(push).toHaveBeenCalledWith('/personen'))
+        expect(createRequest).toMatchObject({ isMember: true })
+    })
+
     it('zeigt Fehler der API', async () => {
         server.use(http.post(`${baseUrl}/persons`, () => problem(400, 'UNGUELTIGE_ANFRAGE')))
         render(<Personenformular ministries={[musik]} />)

@@ -57,14 +57,16 @@ export default async function PersonBearbeitenPage({ params }: PageProps<'/perso
     return (
         <>
             <PageHeader title={fullName(person)} backLink={backLinkTo(overviewPages.personen)} subtitle={person.roles.length > 0 && <p>{rolesByMinistryText(person)}</p>} />
-            <PageContent className="space-y-8">
+            <PageContent className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)] lg:items-start">
                 <Personenformular person={person} ministries={ministriesOutcome.data} />
-                <Pausenabschnitt person={person} />
-                <Linkabschnitt key={linkStateKey} personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />
-                <Geraeteabschnitt key={devicesStateKey} personId={person.id} initialDevices={devicesOutcome.data} />
-                {permissionsOutcome.data && (
-                    <Zugangsabschnitt key={permissionsOutcome.data.user?.id ?? 'ohne-nutzer'} person={person} ministries={ministriesOutcome.data.map(({ ministry }) => ministry)} initialPermissions={permissionsOutcome.data} />
-                )}
+                <div className="space-y-6">
+                    <Pausenabschnitt person={person} />
+                    <Linkabschnitt key={linkStateKey} personId={person.id} hasEmailAddress={person.emailAddresses.length > 0} initialLink={linkOutcome.ok ? linkOutcome.data : undefined} />
+                    <Geraeteabschnitt key={devicesStateKey} personId={person.id} initialDevices={devicesOutcome.data} />
+                    {permissionsOutcome.data && (
+                        <Zugangsabschnitt key={permissionsOutcome.data.user?.id ?? 'ohne-nutzer'} person={person} ministries={ministriesOutcome.data.map(({ ministry }) => ministry)} initialPermissions={permissionsOutcome.data} />
+                    )}
+                </div>
             </PageContent>
         </>
     )

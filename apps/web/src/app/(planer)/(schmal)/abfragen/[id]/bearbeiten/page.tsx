@@ -6,6 +6,7 @@ import { todayInBerlin } from '@/lib/todayInBerlin'
 import { Abfrageformular } from '../../Abfrageformular'
 import { backLinkTo } from '@/components/backLinkTo'
 import { overviewPages } from '@/components/overviewPages'
+import { Notice } from '@repo/ui/components/Notice'
 import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
 
@@ -24,7 +25,7 @@ export default async function AbfrageBearbeitenPage({ params }: PageProps<'/abfr
             <>
                 <PageHeader title={request.data.title} backLink={backLinkTo(overviewPages.abfragen)} />
                 <PageContent>
-                    <p className="text-muted-foreground">Diese Abfrage ist abgeschlossen und lässt sich nicht mehr bearbeiten.</p>
+                    <Notice>Diese Abfrage ist abgeschlossen und lässt sich nicht mehr bearbeiten.</Notice>
                 </PageContent>
             </>
         )

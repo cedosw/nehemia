@@ -18,6 +18,7 @@ import { Field } from '@repo/ui/components/Field'
 import { DeleteWithConfirm } from '@repo/ui/components/DeleteWithConfirm'
 import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
 import { Checkbox } from '@repo/ui/components/ui/checkbox'
 import { Input } from '@repo/ui/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/components/ui/select'
@@ -81,7 +82,7 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
 
     return (
         <form
-            className="max-w-2xl space-y-4"
+            className="max-w-2xl space-y-6"
             aria-busy={isPending}
             onSubmit={(submitEvent) => {
                 submitEvent.preventDefault()
@@ -91,56 +92,67 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
             {errorMessage && (
                 <Notice variant="fehler">{errorMessage}</Notice>
             )}
-            {!request && (
-                <Field label="Bereich">
-                    <Select items={ministryNames} value={ministryId} onValueChange={(value) => setMinistryId(value ?? '')}>
-                        <SelectTrigger className="w-full" aria-label="Bereich">
-                            <SelectValue placeholder="Bereich wählen" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {ministries.map((ministry) => (
-                                <SelectItem key={ministry.id} value={ministry.id}>
-                                    {ministry.name}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </Field>
-            )}
-            <Field label="Titel">
-                <Input value={title} onChange={(changeEvent) => setTitle(changeEvent.target.value)} placeholder="z. B. Musik April bis Mai" required />
-            </Field>
-            <Field label="Frist">
-                <Input type="datetime-local" value={deadline} onChange={(changeEvent) => setDeadline(changeEvent.target.value)} required />
-            </Field>
-            <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">Veranstaltungen</legend>
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Zeitraum von">
-                        <Input type="date" value={from} onChange={(changeEvent) => changePeriod(changeEvent.target.value, to)} />
+            <Card role="region" aria-labelledby="angaben-titel">
+                <CardHeader>
+                    <CardTitle id="angaben-titel">Angaben</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {!request && (
+                        <Field label="Bereich">
+                            <Select items={ministryNames} value={ministryId} onValueChange={(value) => setMinistryId(value ?? '')}>
+                                <SelectTrigger className="w-full" aria-label="Bereich">
+                                    <SelectValue placeholder="Bereich wählen" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {ministries.map((ministry) => (
+                                        <SelectItem key={ministry.id} value={ministry.id}>
+                                            {ministry.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </Field>
+                    )}
+                    <Field label="Titel">
+                        <Input value={title} onChange={(changeEvent) => setTitle(changeEvent.target.value)} placeholder="z. B. Musik April bis Mai" required />
                     </Field>
-                    <Field label="Zeitraum bis">
-                        <Input type="date" value={to} onChange={(changeEvent) => changePeriod(from, changeEvent.target.value)} />
+                    <Field label="Frist">
+                        <Input type="datetime-local" value={deadline} onChange={(changeEvent) => setDeadline(changeEvent.target.value)} required />
                     </Field>
-                </div>
-                {shownEvents.length === 0 ? (
-                    <p className="text-muted-foreground">Keine kommenden Veranstaltungen.</p>
-                ) : (
-                    <ul className="divide-y divide-border rounded-lg border border-border bg-card px-4" aria-label="Veranstaltungen zur Auswahl">
-                        {shownEvents.map((event) => {
-                            const label = `${formatDateWithWeekday(event.startTime)}, ${formatTime(event.startTime)}, ${event.name ?? event.type}`
-                            return (
-                                <li key={event.id} className="py-2">
-                                    <label className="flex items-center gap-3 text-sm">
-                                        <Checkbox checked={selectedIds.includes(event.id)} onCheckedChange={(isChecked) => toggle(event.id, isChecked)} aria-label={label} />
-                                        <span>{label}</span>
-                                    </label>
-                                </li>
-                            )
-                        })}
-                    </ul>
-                )}
-            </fieldset>
+                </CardContent>
+            </Card>
+            <Card role="group" aria-labelledby="veranstaltungen-titel">
+                <CardHeader>
+                    <CardTitle id="veranstaltungen-titel">Veranstaltungen</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Zeitraum von">
+                            <Input type="date" value={from} onChange={(changeEvent) => changePeriod(changeEvent.target.value, to)} />
+                        </Field>
+                        <Field label="Zeitraum bis">
+                            <Input type="date" value={to} onChange={(changeEvent) => changePeriod(from, changeEvent.target.value)} />
+                        </Field>
+                    </div>
+                    {shownEvents.length === 0 ? (
+                        <p className="text-muted-foreground">Keine kommenden Veranstaltungen.</p>
+                    ) : (
+                        <ul className="divide-y divide-border" aria-label="Veranstaltungen zur Auswahl">
+                            {shownEvents.map((event) => {
+                                const label = `${formatDateWithWeekday(event.startTime)}, ${formatTime(event.startTime)}, ${event.name ?? event.type}`
+                                return (
+                                    <li key={event.id}>
+                                        <label className="flex min-h-11 items-center gap-3 py-2">
+                                            <Checkbox checked={selectedIds.includes(event.id)} onCheckedChange={(isChecked) => toggle(event.id, isChecked)} aria-label={label} />
+                                            <span>{label}</span>
+                                        </label>
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                    )}
+                </CardContent>
+            </Card>
             <div className="flex flex-wrap items-center gap-2">
                 {request ? (
                     <Button type="submit" disabled={isPending || !isComplete}>
