@@ -1,5 +1,5 @@
 import type { SecondFactorModel } from '@repo/api-client'
-import { Notice } from '@repo/ui/components/Notice'
+import { ErrorState } from '@repo/ui/components/ErrorState'
 import { buttonVariants } from '@repo/ui/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
 import { cn } from '@repo/ui/lib/utils'
@@ -11,7 +11,7 @@ import { formatDateWithWeekday } from '@/lib/formatDate'
 
 const nameOf = ({ label }: SecondFactorModel) => label ?? 'Authenticator-App'
 
-function Einrichten({ label, variant }: { label: string; variant: 'default' | 'outline' }) {
+function EinrichtenLink({ label, variant }: { label: string; variant: 'default' | 'outline' }) {
     return (
         <a href={signInForActionUrl('CONFIGURE_TOTP')} className={cn(buttonVariants({ variant }))}>
             {label}
@@ -19,12 +19,12 @@ function Einrichten({ label, variant }: { label: string; variant: 'default' | 'o
     )
 }
 
-function Apps({ secondFactors }: { secondFactors: SecondFactorModel[] }) {
+function ZweiterFaktorInhalt({ secondFactors }: { secondFactors: SecondFactorModel[] }) {
     if (secondFactors.length === 0) {
         return (
             <>
                 <p>Mit einem zweiten Faktor genügt dein Passwort allein nicht zum Anmelden. Du gibst zusätzlich einen Einmalcode aus einer App auf deinem Handy ein.</p>
-                <Einrichten label="Zweiten Faktor einrichten" variant="default" />
+                <EinrichtenLink label="Zweiten Faktor einrichten" variant="default" />
             </>
         )
     }
@@ -48,7 +48,7 @@ function Apps({ secondFactors }: { secondFactors: SecondFactorModel[] }) {
                 ))}
             </ul>
             <p className="text-sm text-muted-foreground">Neues Handy? Richte erst das neue Gerät ein und entferne danach das alte.</p>
-            <Einrichten label="Weiteres Gerät einrichten" variant="outline" />
+            <EinrichtenLink label="Weiteres Gerät einrichten" variant="outline" />
         </>
     )
 }
@@ -60,7 +60,7 @@ export function ZweiterFaktor({ outcome }: { outcome: ApiOutcome<SecondFactorMod
                 <CardTitle id="zweiter-faktor-titel">Zweiter Faktor</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col items-start gap-4 *:data-[slot=notice]:self-stretch [&>ul]:self-stretch">
-                {outcome.ok ? <Apps secondFactors={outcome.data} /> : <Notice variant="fehler">{errorMessageFor(outcome.failure.code)}</Notice>}
+                {outcome.ok ? <ZweiterFaktorInhalt secondFactors={outcome.data} /> : <ErrorState>{errorMessageFor(outcome.failure.code)}</ErrorState>}
             </CardContent>
         </Card>
     )

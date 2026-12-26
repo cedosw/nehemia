@@ -52,9 +52,22 @@ function ThemeMenu({ theme }: { theme: Theme }) {
     )
 }
 
+function MobileMenuLink({ href, label, onSelect }: { href: string; label: string; onSelect: () => void }) {
+    const isCurrentPage = useIsCurrentPage()
+    return (
+        <Link
+            href={href}
+            aria-current={isCurrentPage(href) ? 'page' : undefined}
+            className="flex h-11 items-center rounded-full px-4 font-medium hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+            onClick={onSelect}
+        >
+            {label}
+        </Link>
+    )
+}
+
 function MobileMenu({ userName, theme, signOutAction }: Props) {
     const [isOpen, setIsOpen] = useState(false)
-    const isCurrentPage = useIsCurrentPage()
     return (
         <Popover open={isOpen} onOpenChange={setIsOpen}>
             <PopoverTrigger render={<Button variant="ghost" className="ml-auto size-11 md:hidden" aria-label="Menü" />}>
@@ -65,14 +78,7 @@ function MobileMenu({ userName, theme, signOutAction }: Props) {
                     <ul>
                         {links.map(({ href, label }) => (
                             <li key={href}>
-                                <Link
-                                    href={href}
-                                    aria-current={isCurrentPage(href) ? 'page' : undefined}
-                                    className="flex h-11 items-center rounded-full px-4 font-medium hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
-                                    onClick={() => setIsOpen(false)}
-                                >
-                                    {label}
-                                </Link>
+                                <MobileMenuLink href={href} label={label} onSelect={() => setIsOpen(false)} />
                             </li>
                         ))}
                     </ul>
@@ -82,14 +88,7 @@ function MobileMenu({ userName, theme, signOutAction }: Props) {
                 </div>
                 <div className="space-y-2 border-t border-border pt-2">
                     <p className="px-3 text-muted-foreground">{userName}</p>
-                    <Link
-                        href={accountPagePath}
-                        aria-current={isCurrentPage(accountPagePath) ? 'page' : undefined}
-                        className="flex h-11 items-center rounded-full px-4 font-medium hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
-                        onClick={() => setIsOpen(false)}
-                    >
-                        Mein Zugang
-                    </Link>
+                    <MobileMenuLink href={accountPagePath} label="Mein Zugang" onSelect={() => setIsOpen(false)} />
                     <SignOutButton signOutAction={signOutAction} className="h-11 w-full" />
                 </div>
             </PopoverContent>

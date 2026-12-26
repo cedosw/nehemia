@@ -97,7 +97,6 @@ class KeycloakSession(
         requireAccepted(client.send(json("$realmUrl/users/$accountId/reset-password", "PUT", credential)))
     }
 
-    /** Nur Authenticator-Apps. Alles, was Keycloak sonst zu ihnen speichert, bleibt hier. */
     fun findSecondFactors(accountId: Uuid): List<SecondFactorModel> {
         val response = client.send(authorized("$realmUrl/users/$accountId/credentials").GET())
         requireStatus(response, OK)

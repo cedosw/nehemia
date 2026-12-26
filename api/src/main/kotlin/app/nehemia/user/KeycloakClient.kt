@@ -4,6 +4,9 @@ package app.nehemia.user
 
 import app.nehemia.core.ProblemCode
 import app.nehemia.core.ProblemException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -18,6 +21,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 private const val SUCCESS_STATUS_CODE = 200
 
@@ -25,7 +29,10 @@ private const val SUCCESS_STATUS_CODE = 200
  * Zugang zur Admin-API von Keycloak mit dem Service-Account der API. Weder Anfragen noch Antworten werden geloggt oder
  * in Fehlermeldungen übernommen, weil sie das Secret und Passwörter enthalten.
  */
-class KeycloakClient(private val settings: KeycloakSettings) {
+class KeycloakClient(
+    private val settings: KeycloakSettings,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+) {
     private val logger = LoggerFactory.getLogger(KeycloakClient::class.java)
     private val client = HttpClient.newBuilder().connectTimeout(settings.timeout).build()
     private val baseUrl = settings.url.trimEnd('/')
@@ -50,6 +57,9 @@ class KeycloakClient(private val settings: KeycloakSettings) {
         }
         return KeycloakSession(this, "$baseUrl/admin/realms/${settings.realm}", accessToken)
     }
+
+    suspend fun findSecondFactors(accountId: Uuid): List<SecondFactorModel> =
+        withContext(dispatcher) { signIn().findSecondFactors(accountId) }
 
     fun request(url: String): HttpRequest.Builder = HttpRequest.newBuilder(URI.create(url))
 

@@ -72,7 +72,6 @@ import io.ktor.server.config.*
 import kotlinx.coroutines.cancel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
-import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import org.koin.ktor.plugin.Koin
@@ -181,7 +180,7 @@ val appModule = module {
         )
     }
     singleOf(::PersonalLinkController) { bind<Controller>() }
-    single { CurrentUserController(keycloakClient = get()) } bind Controller::class
+    singleOf(::CurrentUserController) { bind<Controller>() }
     singleOf(::MeController) { bind<Controller>() }
     singleOf(::BoundDeviceRepository)
     singleOf(::BoundDevicePushRepository)
