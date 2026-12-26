@@ -217,7 +217,7 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                                         <p className="text-sm text-muted-foreground">
                                             {formatDateWithWeekday(event.startTime)}, {formatTime(event.startTime)}
                                         </p>
-                                        <h2 className="text-xl">{eventTitle(event)}</h2>
+                                        <h2 className="text-xl hyphens-auto">{eventTitle(event)}</h2>
                                         {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
                                     </div>
                                     <AnswerButtons event={event} answer={entry.answer} onAnswer={(selected) => selectAnswer(event.eventId, selected)} />

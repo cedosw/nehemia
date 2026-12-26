@@ -31,7 +31,7 @@ export default async function UebersichtPage({ params }: PageProps<'/l/[token]'>
                             <li key={request.id}>
                                 <Link href={`/l/${token}/abfrage/${request.id}`} className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                                     <Card className="gap-1 p-4">
-                                        <span className="font-heading text-xl font-semibold">{request.title}</span>
+                                        <span className="font-heading text-xl font-semibold hyphens-auto">{request.title}</span>
                                         <span className="text-sm text-muted-foreground">bitte bis {formatDateWithWeekday(request.deadline)}</span>
                                         <span className="text-sm">
                                             {request.answeredEventCount} von {request.eventCount} beantwortet

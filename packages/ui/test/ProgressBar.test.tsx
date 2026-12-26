@@ -10,4 +10,14 @@ describe('ProgressBar', () => {
         expect(bar.closest('[aria-hidden="true"]')).not.toBeNull()
         expect(screen.getByText('4 von 6 beantwortet').closest('[aria-hidden="true"]')).toBeNull()
     })
+
+    it.each([
+        [3, 6, '50%'],
+        [0, 0, '0%'],
+        [8, 6, '100%'],
+    ])('füllt bei %i von %i den Balken zu %s', (value, max, width) => {
+        const { container } = render(<ProgressBar value={value} max={max} label="Stand" />)
+
+        expect(container.querySelector<HTMLElement>('[style*="width"]')!.style.width).toBe(width)
+    })
 })
