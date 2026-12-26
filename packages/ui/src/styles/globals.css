@@ -45,6 +45,6 @@
     @apply font-heading font-extrabold;
     }
   h2 {
-    @apply font-heading font-semibold;
+    @apply font-heading font-semibold hyphens-auto;
     }
 }

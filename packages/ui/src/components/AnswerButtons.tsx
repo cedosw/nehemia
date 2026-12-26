@@ -29,6 +29,7 @@ export function AnswerButtons({ value, onChange, className, 'aria-label': ariaLa
             {answerOptions.map((option) => {
                 const isSelected = value === option.answer
                 return (
+                    // Ohne Haken gleicht das größere Padding dessen Breite aus, damit die Knöpfe beim Wählen nicht springen.
                     <Button
                         key={option.answer}
                         type="button"
