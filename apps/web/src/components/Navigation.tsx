@@ -4,6 +4,7 @@ import { Menu, SunMoon, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
+import { accountPagePath } from '@/auth/accountActions'
 import { Button } from '@repo/ui/components/ui/button'
 import {
     NavigationMenu,
@@ -81,6 +82,14 @@ function MobileMenu({ userName, theme, signOutAction }: Props) {
                 </div>
                 <div className="space-y-2 border-t border-border pt-2">
                     <p className="px-3 text-muted-foreground">{userName}</p>
+                    <Link
+                        href={accountPagePath}
+                        aria-current={isCurrentPage(accountPagePath) ? 'page' : undefined}
+                        className="flex h-11 items-center rounded-full px-4 font-medium hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+                        onClick={() => setIsOpen(false)}
+                    >
+                        Mein Zugang
+                    </Link>
                     <SignOutButton signOutAction={signOutAction} className="h-11 w-full" />
                 </div>
             </PopoverContent>
@@ -118,7 +127,14 @@ export function Navigation({ userName, theme, signOutAction }: Props) {
                     </NavigationMenuList>
                 </NavigationMenu>
                 <div className="ml-auto hidden items-center gap-3 md:flex">
-                    <span className="text-sm text-muted-foreground">{userName}</span>
+                    <Link
+                        href={accountPagePath}
+                        aria-label={`${userName}, Mein Zugang`}
+                        aria-current={isCurrentPage(accountPagePath) ? 'page' : undefined}
+                        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline aria-[current=page]:underline"
+                    >
+                        {userName}
+                    </Link>
                     <ThemeMenu theme={theme} />
                     <SignOutButton signOutAction={signOutAction} />
                 </div>

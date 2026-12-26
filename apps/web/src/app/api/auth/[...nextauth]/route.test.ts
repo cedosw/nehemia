@@ -32,4 +32,41 @@ describe('Auth-Route', () => {
 
         expect(response.status).toBe(404)
     })
+
+    describe('Status einer Aktion', () => {
+        const callback = (status: string) => new NextRequest(`http://devbox:3000/api/auth/callback/keycloak?code=abc&kc_action_status=${status}`)
+
+        function redirectsTo(location: string) {
+            const headers = new Headers({ location })
+            headers.append('set-cookie', 'authjs.session-token=neu; Path=/; HttpOnly')
+            headers.append('set-cookie', 'authjs.pkce.code_verifier=; Max-Age=0; Path=/')
+            handlers.GET.mockReturnValueOnce(new Response(null, { status: 302, headers }))
+        }
+
+        it.each(['success', 'cancelled', 'error'])('reicht %s an „Mein Zugang“ weiter und behält alle Cookies', async (status) => {
+            redirectsTo('http://devbox:3000/mein-zugang?aktion=UPDATE_PASSWORD')
+
+            const response = await GET(callback(status))
+
+            expect(response.status).toBe(302)
+            expect(response.headers.get('location')).toBe(`http://devbox:3000/mein-zugang?aktion=UPDATE_PASSWORD&kc_action_status=${status}`)
+            expect(response.headers.getSetCookie()).toEqual([
+                'authjs.session-token=neu; Path=/; HttpOnly',
+                'authjs.pkce.code_verifier=; Max-Age=0; Path=/',
+            ])
+        })
+
+        it.each([
+            ['unbekannte Werte', 'boese', 'http://devbox:3000/mein-zugang'],
+            ['andere Seiten', 'success', 'http://devbox:3000/personen'],
+            ['Seiten darunter', 'success', 'http://devbox:3000/mein-zugang/x'],
+            ['fremde Hosts', 'success', 'http://boese.example/mein-zugang'],
+        ])('lässt die Weiterleitung für %s unverändert', async (_case, status, location) => {
+            redirectsTo(location)
+
+            const response = await GET(callback(status))
+
+            expect(response.headers.get('location')).toBe(location)
+        })
+    })
 })

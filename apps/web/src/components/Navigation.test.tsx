@@ -31,6 +31,12 @@ describe('Navigation', () => {
         expect(screen.getByText('Test Planer')).toBeDefined()
     })
 
+    it('führt mit dem Namen in der Kopfleiste zu „Mein Zugang“', () => {
+        renderNavigation()
+
+        expect(screen.getByRole('link', { name: 'Test Planer, Mein Zugang' }).getAttribute('href')).toBe('/mein-zugang')
+    })
+
     it('verlinkt die Planer-Seiten', () => {
         renderNavigation()
 
@@ -41,6 +47,7 @@ describe('Navigation', () => {
             ['Veranstaltungen', '/veranstaltungen'],
             ['Personen', '/personen'],
             ['Bereiche', '/bereiche'],
+            ['Test Planer', '/mein-zugang'],
         ])
     })
 
@@ -71,6 +78,7 @@ describe('Navigation', () => {
             ['Veranstaltungen', '/veranstaltungen'],
             ['Personen', '/personen'],
             ['Bereiche', '/bereiche'],
+            ['Mein Zugang', '/mein-zugang'],
         ])
         expect(menu.getByText('Test Planer')).toBeDefined()
         expect(menu.getByRole('button', { name: 'Abmelden' })).toBeDefined()
