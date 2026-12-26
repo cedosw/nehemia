@@ -80,7 +80,7 @@ export function Personenformular({ person, ministries }: { person?: PersonModel;
                 <CardContent className="space-y-4">
                     {ministries.map(({ ministry, roles }) => (
                         <div key={ministry.id} role="group" aria-label={ministry.name} className="space-y-2">
-                            <p className="text-muted-foreground">{ministry.name}</p>
+                            <p className="text-sm text-muted-foreground">{ministry.name}</p>
                             <div className="flex flex-wrap gap-2">
                                 {roles.map((role) => (
                                     <ChoicePill

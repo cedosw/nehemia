@@ -95,6 +95,12 @@ describe('Zugangsabschnitt', () => {
         expect(requests).toEqual([{ managesNehemia: false, plannableMinistryIds: ['m1'] }])
     })
 
+    it('nennt Screenreadern vor dem Status, was er bedeutet', () => {
+        renderSection({ user: boundUser })
+
+        expect(screen.getByText('Aktiv').closest('p')?.textContent).toBe('Status: Aktiv')
+    })
+
     it('entzieht Berechtigungen', async () => {
         const requests = answerPermissionChanges()
         renderSection({ managesNehemia: true, plannableMinistryIds: ['m1', 'm2'], user: boundUser })
