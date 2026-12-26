@@ -145,16 +145,17 @@ Diese Bausteine stehen nur in der Einteilungsübersicht der Web-App.
   waagerecht, die erste Spalte mit den Namen bleibt fest und deckend stehen.
 - Der Spaltenkopf darf ein Knopf sein (`MatrixColumnButton`, `ghost`, `rounded-lg`).
 
-**Verfügbarkeitsfeld** (`AvailabilityTile`): die Antwort einer Person zu einem Termin als gerundete Fläche in der
+**Verfügbarkeitsfeld** (`AvailabilityTile`): die Antwort einer Person zu einer Veranstaltung als gerundete Fläche in der
 jeweiligen `verfuegbar-*`-Farbe, immer mit Text. „Offen“ ist ein gestrichelter Rahmen in `input` ohne Füllung.
 `AvailabilityTag` ist die kleine Form für Überschriften, `WarningSign` das Warnzeichen im Feld mit Text für
 Screenreader.
 
 **Einteilungs-Pille** (`AssignmentPill`): eine eingeteilte Rolle, `primary`, voll gerundet, 12 px, auf Wunsch mit
-`AssignmentRemoveButton`.
+`AssignmentRemoveButton`. Sie baut auf
+dem kleinen `Chip` auf, anklickbar ist nur der Entfernen-Knopf darin.
 
 **Rollenknopf** (`RoleToggle`): Person in einer Rolle einteilen oder die Einteilung entfernen. Kleiner `Button`,
-eingeteilt `default`, sonst `outline`, Rollen, die die Person nicht hat, mit Text in `muted-foreground`. Gedrückte
+eingeteilt `default` (`rounded-lg`, weil lange Namen umbrechen), sonst `outline`, Rollen, die die Person nicht hat, mit Text in `muted-foreground`. Gedrückte
 Rollenknöpfe zählen nicht als Hauptbutton.
 
 ### Status

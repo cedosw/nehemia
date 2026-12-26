@@ -13,7 +13,7 @@ export function RoleToggle({ pressed, subdued, className, ...props }: Props) {
             type="button"
             size="sm"
             variant={pressed ? 'default' : 'outline'}
-            className={cn('h-auto min-h-7 max-w-full whitespace-normal', subdued && !pressed && 'text-muted-foreground', className)}
+            className={cn('h-auto min-h-7 max-w-full rounded-lg whitespace-normal', subdued && !pressed && 'text-muted-foreground', className)}
             aria-pressed={pressed}
             {...props}
         />

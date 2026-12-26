@@ -27,7 +27,7 @@ export function MatrixCorner({ className, ...props }: ComponentProps<'th'>) {
 export function MatrixRowName({ className, children, ...props }: ComponentProps<'th'>) {
     return (
         <th scope="row" className={cn(stickyColumn, 'px-3 py-1 font-normal', className)} {...props}>
-            <div className="flex min-h-18 w-32 flex-col justify-center overflow-hidden max-md:wrap-anywhere md:h-18 md:w-auto">{children}</div>
+            <div className="flex min-h-18 w-32 flex-col justify-center-safe overflow-hidden max-md:wrap-anywhere md:h-18 md:w-auto">{children}</div>
         </th>
     )
 }
@@ -37,7 +37,7 @@ export function MatrixColumnHead({ className, ...props }: ComponentProps<'th'>) 
 }
 
 export function MatrixColumnButton({ className, ...props }: ComponentProps<typeof Button>) {
-    return <Button type="button" variant="ghost" className={cn('h-auto w-full flex-col items-start gap-1 rounded-lg px-2 py-2 text-left text-sm whitespace-normal', className)} {...props} />
+    return <Button type="button" variant="ghost" className={cn('h-auto w-full flex-col items-start gap-1 rounded-lg px-2 py-2 text-left text-sm whitespace-normal [&_[data-slot=chip]_svg]:size-3!', className)} {...props} />
 }
 
 export function MatrixCell({ className, ...props }: ComponentProps<'td'>) {
