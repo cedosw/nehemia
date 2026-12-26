@@ -1,14 +1,32 @@
 # Designsystem „Saarufer Pastell“
 
-Gemeinsame Regeln für Web-App (`apps/web`) und native App (`apps/mobile`): gedeckte Farben vom Saarufer, runde Formen,
-ein Tor aus Steinen als Logo und eine Stadtmauer als Schmuck, hell und dunkel. Entscheidung in
-`docs/adr/0006-designsystem-shadcn.md`.
+Gemeinsame Regeln für alle Oberflächen von Nehemia: Web-App (`apps/web`), native App (`apps/mobile`) und Anmeldeseite von
+Keycloak (`apps/keycloak`). Gedeckte Farben vom Saarufer, runde Formen, ein Tor aus Steinen als Logo und eine Stadtmauer
+als Schmuck, hell und dunkel.
 
-Die Werte stehen in `theme.css` in diesem Paket, **einzige Quelle** für beide Apps (Tailwind 4, in der App über
-NativeWind). Werte werden nie kopiert, nur hier geändert. Einzige Ausnahme sind die Favicons der Web-App unter
+**Gleich sind überall** Tokens, Bausteine, Namen, Schriftgrößen und Texte. **Verschieden sein dürfen** Aufbau und
+Bedienung einer Ansicht, passend zum Gerät.
+
+| Was | Wo |
+| --- | --- |
+| Werte der Tokens, einzige Quelle | `theme.css` in diesem Paket |
+| Geometrie von Logo und Stadtmauer | `drawings.json` in diesem Paket |
+| Regeln und Katalog der Bausteine | diese Datei |
+| Umsetzung für Web-App und Anmeldeseite | `packages/ui` (`@repo/ui`) |
+| Umsetzung für die App | `apps/mobile/src/components/` |
+| Besonderheiten einer Plattform | `apps/web/DESIGN.md`, `apps/mobile/DESIGN.md` |
+| Mockups und ihre Kennungen | `docs/ui/README.md` |
+| Begründungen | ADR 0006 (Theme), ADR 0007 (Bausteine) |
+
+Bei Widerspruch gilt: Ticket, dann diese Datei, dann Mockup.
+
+Werte werden nie kopiert, nur in `theme.css` geändert. Einzige Ausnahme sind die Favicons der Web-App unter
 `apps/web/src/app/`, die Tests mit den Tokens vergleichen: `icon.svg`, von Hand gepflegt, und `favicon.ico`, erzeugt mit
-`pnpm --filter @repo/design-tokens favicon`. Was nur eine Plattform betrifft (Komponenten, Abstände,
-Bedienung), steht in `apps/web/DESIGN.md` bzw. `apps/mobile/DESIGN.md`.
+`pnpm --filter @repo/design-tokens favicon`.
+
+**Stand der Umsetzung:** Diese Datei beschreibt das Ziel. `@repo/ui` entsteht mit #183, fehlende Bausteine, `erfolg` und
+die Lint-Regel zur Schriftskala mit #184, die Anmeldeseite mit #176, die Angleichung der App mit #185. Das jeweilige
+Ticket streicht hier seinen Teil.
 
 ## Regeln
 
@@ -17,17 +35,34 @@ Bedienung), steht in `apps/web/DESIGN.md` bzw. `apps/mobile/DESIGN.md`.
   (`@repo/eslint-config/design-tokens`) prüft das in beiden Apps, ausgenommen `src/components/ui/`.
 - **Saar tief (`primary`) ist die einzige Aktionsfarbe**: Hauptbuttons, Links, Fokus. Pro Ansicht höchstens ein
   Hauptbutton, alles andere `outline`, `secondary` oder `ghost`.
+- **Bausteine statt Eigenbau.** Was im Katalog unten steht, wird nie in einer Ansicht nachgebaut oder dort mit eigenen
+  Farben, Größen oder Rundungen überschrieben. Fehlt etwas, kommt es zuerst in den Katalog.
 - **Schrift:** Inter (`font-sans`) für alles, womit gearbeitet wird. Bricolage Grotesque (`font-heading`) für
   Überschriften: Gewicht 800 für `h1`, 600 für `h2` und Kartentitel, nie für Tabellen, Formulare oder Buttons.
 - **Flächen:** Hintergrund `bg-background`, Inhalte auf Karten (`bg-card`) mit `border-border`, Seitenköpfe auf
   `bg-saarwasser`.
-- **Formen:** Buttons sind voll gerundet. Eingabefelder, Auswahlfelder, die Antworten „Ja“, „Wenn nötig“, „Nein“ und
+- **Formen:** Buttons, Chips und Auswahl-Pillen sind voll gerundet. Eingabefelder, Auswahlfelder, die Antworten „Ja“, „Wenn nötig“, „Nein“ und
   mehrzeilige Knöpfe haben `rounded-lg` (13 px), Karten `rounded-xl` (18 px).
-- **Tippflächen** auf Ansichten, die Mitarbeiter am Handy nutzen (Verfügbarkeiten angeben, die ganze App), sind
-  mindestens 44 px hoch (`h-11`).
+- **Tippflächen** sind mindestens 44 px hoch (`h-11`). Kleiner nur in der Einteilungsübersicht.
+- **Rückweg:** Jede Unterseite hat im Seitenkopf über dem Titel einen sichtbaren Rückweg, für Planer mit dem Namen der
+  übergeordneten Seite („Personen“), für Mitarbeiter mit „Zurück“.
 - **Kontrast** für Text mindestens 4,5:1 in beiden Themes, ein Test prüft die Paare aus Fläche und Text
   (`apps/web/src/test/themeTokens.test.ts`). Ein neues Paar wird dort ergänzt. Status nie nur über Farbe zeigen, immer
   mit Text.
+
+## Schriftskala
+
+| Klasse | Größe | Verwendung |
+| --- | --- | --- |
+| `text-3xl`, ab `lg` `text-4xl` | 30 px, 36 px | `h1`, einmal je Seite |
+| `text-xl` | 20 px | `h2`, Titel von Karten und Rückfragen |
+| `text-base` | 16 px | Text, Eingabefelder, Buttons |
+| `text-sm` | 14 px | Nebentext, Feldbeschriftungen, Chips, Tabellen |
+| `text-xs` | 12 px | nur in der Einteilungsübersicht |
+
+Andere Größen gibt es nicht, weder eigene (`text-[15px]`) noch weitere Stufen (`text-lg`). Das Logo hat eigene Tokens:
+`text-logo` (28 px) und auf der Anmeldeseite `text-logo-lg` (48 px). Die Lint-Regel `design/schriftskala` prüft das.
+Lange Titel werden getrennt, nicht verkleinert.
 
 ## Farben
 
@@ -58,12 +93,96 @@ Von diesen abgeleitet sind `accent-foreground` (`primary`), `chart-1` bis `chart
 
 | Token | Hell (Fläche / Text) | Dunkel (Fläche / Text) | Verwendung |
 | --- | --- | --- | --- |
+| `erfolg` | `#E3F0E4` / `#2E6B3F` | `#1F3B28` / `#A2DBAF` | gültig, aktiv, besetzt, alles beantwortet |
 | `verfuegbar-ja` | `#E3F0E4` / `#2E6B3F` | `#1F3B28` / `#A2DBAF` | Verfügbarkeit „ja“ |
 | `verfuegbar-wenn-noetig` | `#FCEFD8` / `#8A5100` | `#45341A` / `#F2C682` | Verfügbarkeit „wenn nötig“ |
 | `verfuegbar-nein` | `#E9EAF0` / `#3C4050` | `#343744` / `#C9CDDB` | Verfügbarkeit „nein“ |
 | `warnung` | `#FCEFD8` / `#8A5100` | `#45341A` / `#F2C682` | Warnungen, z. B. fehlende Pflichtrolle |
 
 Fläche und Text gehören zusammen: `bg-verfuegbar-ja text-verfuegbar-ja-foreground`.
+
+**`verfuegbar-*` steht nur für Verfügbarkeiten**, nie für einen anderen Status. `erfolg` hat zunächst dieselben Werte wie
+`verfuegbar-ja`, bedeutet aber etwas anderes und kann sich unabhängig davon ändern.
+
+## Bausteine
+
+Der Code-Name ist in `@repo/ui` und in der App derselbe. Die App setzt nur um, was sie braucht.
+
+### Grundbausteine
+
+**Button** (`Button`): löst eine Aktion aus.
+- `default` (`primary`) für die Hauptaktion, `outline` (Fläche `card`, Rand `input`) für weitere Aktionen, `secondary` und
+  `ghost` für untergeordnete, `destructive` (gefüllt) nur zum Bestätigen in einer Rückfrage.
+- 44 px hoch, 20 px seitlicher Abstand, 16 px. Kleinere Größen nur in der Einteilungsübersicht.
+- Nicht für Wege zu anderen Seiten im Fließtext, dafür gibt es Links in `primary`.
+
+**Eingabefeld** (`Field` mit `Input`, `Textarea` oder `Select`): Beschriftung, Feld und Fehlermeldung.
+- Beschriftung 14 px darüber, nie nur als Platzhalter. Feld 44 px hoch auf `card`, Rand `input`, `rounded-lg`, 16 px.
+- Fehlermeldung darunter in `destructive`, mit dem Feld verknüpft.
+- Auch Suchfelder sehen so aus, mit Lupe im Feld.
+
+**Karte** (`Card`): fasst Zusammengehöriges.
+- `card` mit `border`, `rounded-xl`, innen 16 px, ab `md` 24 px. Titel als `h2`.
+- Keine Karte in einer Karte.
+
+**Tabelle** (`Table`): vergleichbare Einträge mit mehreren Angaben, für Planer.
+- In einer Karte ohne Innenabstand, Spaltenköpfe in `muted-foreground`, 14 px, Zeilen mindestens 44 px hoch. Der Name der
+  Zeile ist der Link.
+- Am Handy bricht jede Zeile um, die Seite scrollt nie waagerecht.
+- Nicht für Mitarbeiter am Handy, dafür gibt es die Listenkarte.
+
+**Rückfrage** (`ConfirmDialog`): vor allem, was sich nicht zurücknehmen lässt.
+- Titel als Frage, ein Satz zur Folge, Button mit dem Namen der Aktion, daneben „Abbrechen“.
+- Nicht für Meldungen ohne Entscheidung, dafür gibt es den Hinweis.
+
+### Status
+
+**Chip** (`Chip`): kurzer Status oder Merkmal, 28 px hoch, 14 px, auf Wunsch mit Symbol. Nicht anklickbar.
+
+| Variante | Farbe | Beispiele |
+| --- | --- | --- |
+| `erfolg` | `erfolg` | Link „Gültig“, Nutzer „Aktiv“, Termin „besetzt“ |
+| `neutral` | `muted`, Text `foreground` | „Kein Link“, „Unbekannt“, „eingeladen“, „archiviert“ |
+| `warnung` | `warnung` | „pausiert bis …“, „ohne Leitung“, „gesperrt“ |
+| `rolle` | `linde` | Rollen, Art einer Veranstaltung |
+
+**Fortschrittsbalken** (`ProgressBar`): Anteil erledigter Antworten.
+- 8 px hoch, `primary` auf `saarwasser`, immer mit Text daneben („4 von 6 beantwortet“). Der Balken ist Schmuck und für
+  Screenreader verborgen.
+
+**Statusfläche** (`StatusBanner`): der eine Stand der ganzen Ansicht, z. B. „Noch 2 Termine offen“.
+- Offen in `primary`, erledigt in `erfolg`, `rounded-xl`, höchstens eine je Ansicht.
+
+**Hinweis** (`Notice`): Erklärung oder Meldung im Inhalt, mit Symbol.
+- `info` auf `ocker`, `warnung` auf `warnung`, `fehler` auf `card` mit Rand und Text in `destructive` und Rolle `alert`.
+
+### Auswahl
+
+**Auswahl-Pille** (`ChoicePill`): Kontrollkästchen (mehrere) oder Optionsfeld (eines) in einer Pille, z. B. Rollen oder
+Berechtigungen.
+- 44 px hoch, Rand `input` auf `card`, gewählt Fläche `linde` mit Rand `primary`. Kästchen oder Punkt bleibt sichtbar, die
+  ganze Pille ist klickbar.
+- Nicht zum Auslösen einer Aktion.
+
+**Antwortknöpfe** (`AnswerButtons`): „Ja“, „Wenn nötig“, „Nein“ zu einem Termin.
+- Mindestens 44 px hoch, `rounded-lg`, ungewählt wie `outline`. Gewählt mit Haken, Fläche und Rand in der jeweiligen
+  `verfuegbar-*`-Farbe.
+- Nur für Verfügbarkeiten.
+
+### Aufbau
+
+**Seitenkopf** (`PageHeader`): beginnt jede Seite, auch Fehlerseiten, auf `saarwasser` mit Stadtmauer.
+- Reihenfolge: Rückweg, Titel als einzige `h1`, Unterzeile, Aktionen.
+- `wide` für Planer unter der Kopfleiste. `compact` für Mitarbeiter in Web und App, mit Logo oben, unten 28 px gerundet.
+
+**Listenkarte** (`ListCard`): ein Eintrag, der zu einer Unterseite führt, für Mitarbeiter.
+- Titel als `h2`, Nebentext, rechts ein Pfeil in `primary`. Die ganze Karte ist der Link.
+
+**Leerer Zustand** (`EmptyState`): ein Satz, warum hier nichts steht, und wenn möglich die nächste Aktion.
+
+**Ladezustand** (`LoadingState`): als Text für Screenreader vorhanden, ohne dass die Seite beim Laden springt.
+
+**Fehlerzustand** (`ErrorState`): Hinweis `fehler` mit dem Grund, dazu „Erneut versuchen“, wenn das helfen kann.
 
 ## Logo und Stadtmauer
 
@@ -82,7 +201,7 @@ verborgen.
 - **Buttons sagen, was passiert**: „Verfügbarkeit speichern“, „Abfrage starten“, nicht „OK“ oder „Absenden“.
 - **Keine Gender-Sonderzeichen** (siehe `CLAUDE.md` im Repo-Root).
 
-Die Regeln gelten für Web, App und E-Mails.
+Die Regeln gelten für Web-App, App, Anmeldeseite und E-Mails.
 
 ## Dunkles Theme
 
@@ -90,3 +209,13 @@ Jeder Farb-Token hat einen hellen und einen dunklen Wert (`light-dark()` in `the
 Geräteeinstellung. Oberflächen brauchen deshalb keine eigenen `dark:`-Klassen, sie nutzen nur Tokens. Eine Ausnahme ist
 nötig, wo etwas in beiden Themes hell oder abgedunkelt bleiben muss, z. B. der QR-Code oder der Schleier hinter einem
 Dialog der App. Wie die Wahl technisch wirkt, steht in ADR 0006.
+
+## Was wie geprüft wird
+
+| Regel | Prüfung |
+| --- | --- |
+| nur Farb-Tokens | Lint `design/nur-farb-tokens` |
+| Schriftskala | Lint `design/schriftskala` |
+| Kontrast der Paare aus Fläche und Text | Test `themeTokens.test.ts` |
+| Bausteine sehen hell und dunkel richtig aus | Storybook von `@repo/ui`, für die App Bildschirmfotos im PR |
+| Baustein nicht nachgebaut, richtige Variante, ein Hauptbutton, Texte | Review gegen diese Datei |

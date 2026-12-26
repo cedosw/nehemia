@@ -8,7 +8,8 @@ Akkorden (inklusive Notenerkennung) und Mediendateien. Backend in Kotlin/Ktor un
 Verbindliche Begriffe: `CONTEXT.md`. Entscheidungen: `docs/adr/`.
 Bei Widerspruch zwischen Code-Kommentaren, Tickets und CONTEXT.md gewinnt CONTEXT.md.
 Vor Änderungen an `api/` zuerst `api/CLAUDE.md` lesen, vor Änderungen an `apps/web/` zuerst `apps/web/CLAUDE.md`, vor
-Änderungen an `apps/mobile/` zuerst `apps/mobile/CLAUDE.md`. Designregeln und Tokens für Web und App: `packages/design-tokens/DESIGN.md`.
+Änderungen an `apps/mobile/` zuerst `apps/mobile/CLAUDE.md`. Designregeln, Bausteine und Tokens für alle
+Oberflächen: `packages/design-tokens/DESIGN.md`, Mockups: `docs/ui/README.md`.
 
 **Bis zum Livegang gibt es keine Bestandsdaten.** Es existiert keine Produktivdatenbank, lokale Daten sind Testdaten.
 Deshalb gibt es keine Datenmigration oder Zuordnung vorhandener Daten, keine Logik, die vorhandene Einträge nachträglich
