@@ -236,9 +236,13 @@ Die Anmeldeseite zeigt Keycloak (ADR 0004), sie gehört trotzdem zum Designsyste
 die Wortmarke in `text-logo-lg`, „FeG Saarbrücken“, der Titel als `h1` und der Inhalt. Auf der Anmeldung steht unter dem
 Formular der Hinweis zum persönlichen Link. Sie folgt der Geräteeinstellung, einen Schalter für das Theme gibt es nicht.
 
+Wortmarke, „FeG Saarbrücken“ und Titel stehen zentriert, mehrzeilige Titel brechen ausgewogen um (`text-balance`).
+Beschriftungen, Felder, Fehler am Feld und der Text in Hinweisen bleiben linksbündig. Das geht dem Mockup `G-Login` vor.
+
 Das Login-Theme liegt in `apps/keycloak` und nutzt `@repo/ui`. Anmelden, Passwort vergessen, neues Passwort, Hinweis,
 Fehler, Sitzung abgelaufen, Abmelden sowie zweiter Faktor und dessen Einrichtung sind eigene Seiten. Alle übrigen kommen
-von Keycloakify und bekommen denselben Rahmen und die Klassen aus `src/login/classes.ts`. Alle Texte mit „du“ stehen in
+von Keycloakify und bekommen denselben Rahmen und die Klassen aus `src/login/classes.ts`. Das gilt auch für die
+Anmeldung mit Passkeys (`enableWebAuthnConditionalUI`). Alle Texte mit „du“ stehen in
 `src/login/i18n.ts`. Die Seite lädt nichts von fremden Servern.
 
 ## Texte
