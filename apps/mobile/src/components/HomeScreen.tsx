@@ -49,6 +49,11 @@ export function HomeScreen({ device }: { device: StoredDevice }) {
         setIsRefreshing(false)
     }
 
+    function retry() {
+        setRequests({ status: 'loading' })
+        void load()
+    }
+
     const waitingText = requests.status === 'loaded' ? waitingRequestsText(requests.requests) : undefined
 
     return (
@@ -64,7 +69,7 @@ export function HomeScreen({ device }: { device: StoredDevice }) {
             }
         >
             {requests.status === 'loading' && <LoadingState />}
-            {requests.status === 'failed' && <ErrorState onRetry={isConnectionFailure(requests.failure) ? () => void load() : undefined}>{messageFor(requests.failure)}</ErrorState>}
+            {requests.status === 'failed' && <ErrorState onRetry={isConnectionFailure(requests.failure) ? retry : undefined}>{messageFor(requests.failure)}</ErrorState>}
             {requests.status === 'loaded' && requests.requests.length === 0 && <EmptyState>Gerade keine offene Abfrage. Du bekommst Bescheid, sobald es eine neue gibt.</EmptyState>}
             {requests.status === 'loaded' &&
                 requests.requests.map((request) => (
