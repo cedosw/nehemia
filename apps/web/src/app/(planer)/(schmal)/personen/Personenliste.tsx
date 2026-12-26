@@ -35,8 +35,8 @@ function ChannelText({ channel }: { channel: Personenkanal | undefined }) {
     }
     const { Icon, label } = personenkanalAnzeige[channel]
     return (
-        <span className="inline-flex items-center gap-2 align-middle">
-            <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+        <span className="whitespace-nowrap">
+            <Icon aria-hidden="true" className="mr-2 inline size-4 align-text-bottom text-primary" />
             {label}
         </span>
     )
@@ -109,7 +109,7 @@ export function Personenliste({ persons, linkStatuses, channels }: { persons: Pe
                                     <TableCell label="Kanal">
                                         <ChannelText channel={channels[person.id]} />
                                     </TableCell>
-                                    <TableCell label="Link">
+                                    <TableCell label="Link" className="md:whitespace-nowrap">
                                         <LinkChip status={linkStatuses[person.id] ?? 'unbekannt'} />
                                     </TableCell>
                                 </TableRow>

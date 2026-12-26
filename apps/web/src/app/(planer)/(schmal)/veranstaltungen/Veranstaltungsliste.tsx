@@ -52,7 +52,7 @@ function MonthSection({ month, events, onDelete }: { month: string; events: Even
                 <TableBody>
                     {events.map((event) => (
                         <TableRow key={event.id}>
-                            <TableCell className="font-medium md:whitespace-nowrap">{formatDateWithWeekday(event.startTime)}</TableCell>
+                            <TableCell className="font-medium md:hyphens-manual lg:whitespace-nowrap">{formatDateWithWeekday(event.startTime)}</TableCell>
                             <TableCell className="md:whitespace-nowrap">{formatTime(event.startTime)}</TableCell>
                             <TableRowName link={<Link href={`/veranstaltungen/${event.id}`}>{event.name ?? event.type}</Link>} />
                             <TableCell>

@@ -49,12 +49,12 @@ function RequestTable({ label, entries, ministries, isRunning = false }: { label
                     <TableRow key={request.id}>
                         <TableRowName link={<Link href={`/abfragen/${request.id}`}>{request.title}</Link>} />
                         <TableCell>{ministryName(request.ministryId)}</TableCell>
-                        <TableCell label="Frist">
+                        <TableCell label="Frist" className="md:hyphens-manual">
                             {formatDateWithWeekday(request.deadline)}, {formatTime(request.deadline)}
                         </TableCell>
                         {isRunning && (
                             <>
-                                <TableCell className="basis-full">
+                                <TableCell className="basis-full md:whitespace-nowrap">
                                     <Answers progress={progress} />
                                 </TableCell>
                                 <TableCell className="ml-auto md:text-right">
