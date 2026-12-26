@@ -3,10 +3,12 @@
 import type { MinistryModel, RoleModel } from '@repo/api-client'
 import { useState, useTransition } from 'react'
 import type { ActionResult } from '@/api/actionResult'
+import { Chip } from '@repo/ui/components/Chip'
+import { ChoicePill } from '@repo/ui/components/ChoicePill'
+import { EmptyState } from '@repo/ui/components/EmptyState'
 import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
-import { Checkbox } from '@repo/ui/components/ui/checkbox'
 import { Input } from '@repo/ui/components/ui/input'
 import { createMinistryAction, createRoleAction, deleteMinistryAction, deleteRoleAction, renameMinistryAction, updateRoleAction } from './actions'
 
@@ -72,11 +74,17 @@ function RoleRow({ role, runAction, onChanged, onDeleted }: { role: RoleModel; r
                 />
             ) : (
                 <>
-                    <span className="min-w-32 font-medium">{role.name}</span>
-                    <label className="flex items-center gap-2 text-sm">
-                        <Checkbox aria-label={`${role.name} ist Pflichtrolle`} checked={role.mandatory} onCheckedChange={(mandatory) => update({ name: role.name, mandatory })} />
+                    <div className="min-w-32">
+                        <Chip variant="rolle">{role.name}</Chip>
+                    </div>
+                    <ChoicePill
+                        type="checkbox"
+                        aria-label={`${role.name} ist Pflichtrolle`}
+                        checked={role.mandatory}
+                        onChange={(event) => update({ name: role.name, mandatory: event.target.checked })}
+                    >
                         Pflichtrolle
-                    </label>
+                    </ChoicePill>
                     <Button variant="ghost" onClick={() => setIsRenaming(true)} aria-label={`Rolle ${role.name} umbenennen`}>
                         Umbenennen
                     </Button>
@@ -172,11 +180,12 @@ export function Bereichsverwaltung({ initialMinistries }: { initialMinistries: M
         })
 
     return (
-        <div className="space-y-4" aria-busy={isPending}>
+        <div className="space-y-6" aria-busy={isPending}>
             <p className="text-sm text-muted-foreground">Fehlt eine Pflichtrolle bei einer Veranstaltung, warnt die Einteilungsübersicht.</p>
             {errorMessage && (
                 <Notice variant="fehler">{errorMessage}</Notice>
             )}
+            {entries.length === 0 && <EmptyState>Noch keine Bereiche.</EmptyState>}
             {entries.map((entry) => (
                 <MinistryCard
                     key={entry.ministry.id}

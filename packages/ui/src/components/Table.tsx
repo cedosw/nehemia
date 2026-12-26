@@ -29,10 +29,27 @@ export function TableHead({ className, ...props }: ComponentProps<'th'>) {
     return <th role="columnheader" scope="col" className={cn(cellClasses, 'font-medium text-muted-foreground', className)} {...props} />
 }
 
-export function TableRowName({ link, className, ...props }: Omit<ComponentProps<'th'>, 'children'> & { link: ReactElement<{ className?: string }> }) {
+type TableRowNameProps = Omit<ComponentProps<'th'>, 'children'> & {
+    link: ReactElement<{ className?: string }>
+    media?: ReactNode
+    description?: ReactNode
+}
+
+export function TableRowName({ link, media, description, className, ...props }: TableRowNameProps) {
+    const name = cloneElement(link, { className: cn('inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline', link.props.className) })
     return (
         <th role="rowheader" scope="row" className={cn(cellClasses, 'basis-full font-medium', className)} {...props}>
-            {cloneElement(link, { className: cn('inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline', link.props.className) })}
+            {media || description ? (
+                <div className="flex items-center gap-3">
+                    {media}
+                    <div className="min-w-0">
+                        {name}
+                        {description && <div className="font-normal text-muted-foreground">{description}</div>}
+                    </div>
+                </div>
+            ) : (
+                name
+            )}
         </th>
     )
 }

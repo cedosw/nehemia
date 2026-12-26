@@ -120,7 +120,7 @@ Der Code-Name ist in `@repo/ui` und in der App derselbe. Die App setzt nur um, w
 **Eingabefeld** (`Field` mit `Input`, `Textarea` oder `Select`): Beschriftung, Feld und Fehlermeldung.
 - Beschriftung 14 px darüber, nie nur als Platzhalter. Feld 44 px hoch auf `card`, Rand `input`, `rounded-lg`, 16 px.
 - Fehlermeldung darunter in `destructive`, mit dem Feld verknüpft.
-- Auch Suchfelder sehen so aus, mit Lupe im Feld.
+- Auch Suchfelder sehen so aus, mit Lupe im Feld (`SearchInput`).
 
 **Karte** (`Card`): fasst Zusammengehöriges.
 - `card` mit `border`, `rounded-xl`, innen 16 px, ab `md` 24 px. Titel als `h2`.
@@ -128,13 +128,18 @@ Der Code-Name ist in `@repo/ui` und in der App derselbe. Die App setzt nur um, w
 
 **Tabelle** (`Table`): vergleichbare Einträge mit mehreren Angaben, für Planer.
 - In einer Karte ohne Innenabstand, Spaltenköpfe in `muted-foreground`, 14 px, Zeilen mindestens 44 px hoch. Der Name der
-  Zeile ist der Link.
+  Zeile ist der Link, auf Wunsch mit Initialen davor und einer Nebenzeile darunter.
 - Am Handy bricht jede Zeile um, die Seite scrollt nie waagerecht.
 - Nicht für Mitarbeiter am Handy, dafür gibt es die Listenkarte.
+
+**Initialen** (`Initials`): Kreis mit den Anfangsbuchstaben vor dem Namen einer Person.
+- 40 px, 14 px, Fläche `sandstein`, `ocker` oder `linde`, je Person fest.
+- Nur Schmuck, für Screenreader verborgen. Der Name steht immer daneben.
 
 **Rückfrage** (`ConfirmDialog`): vor allem, was sich nicht zurücknehmen lässt.
 - Titel als Frage, ein Satz zur Folge, Button mit dem Namen der Aktion, daneben „Abbrechen“.
 - Nicht für Meldungen ohne Entscheidung, dafür gibt es den Hinweis.
+- Löschen mit Rückfrage ist `DeleteWithConfirm`, in Tabellenzeilen als Symbolknopf (`iconOnly`) mit zugänglichem Namen.
 
 ### Einteilungsübersicht
 

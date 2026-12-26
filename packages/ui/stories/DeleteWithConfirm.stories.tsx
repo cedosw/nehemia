@@ -12,3 +12,11 @@ export const Ausloeser: StoryObj = {
         </div>
     ),
 }
+
+export const Symbolknopf: StoryObj = {
+    render: () => (
+        <div className="p-4">
+            <DeleteWithConfirm subject="Gottesdienst" iconOnly onConfirm={() => {}} />
+        </div>
+    ),
+}

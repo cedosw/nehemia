@@ -24,6 +24,13 @@ function sundaysBetween(from: string, to: string) {
     return sundays
 }
 
+function monthsWithEvents() {
+    return screen.getAllByRole('heading', { level: 2 }).map((heading) => {
+        const table = screen.getByRole('table', { name: `Veranstaltungen ${heading.textContent}` })
+        return [heading.textContent, within(table).getAllByRole('rowheader').map((header) => header.textContent)]
+    })
+}
+
 async function submitSundays(from: string, to: string) {
     fireEvent.click(screen.getByRole('button', { name: 'Sonntage anlegen' }))
     fillIn('Von', from)
@@ -38,24 +45,75 @@ describe('Veranstaltungsliste', () => {
             <Veranstaltungsliste
                 today={today}
                 initialEvents={[
-                    event('e2', '2026-05-14T10:00:00', { name: 'Himmelfahrt', location: 'Gemeindehaus', type: 'Feiertag' }),
+                    event('e2', '2026-04-14T10:00:00', { name: 'Himmelfahrt', location: 'Gemeindehaus', type: 'Feiertag' }),
                     event('e1', '2026-04-05T10:00:00'),
                     event('e0', '2026-02-01T10:00:00', { name: 'Alt' }),
                 ]}
             />
         )
 
-        const rows = within(screen.getByRole('list', { name: 'Veranstaltungen' })).getAllByRole('listitem')
-        expect(rows.map((row) => row.textContent)).toEqual([
-            expect.stringContaining('So., 5. April 202610:00 UhrGottesdienstGottesdienst'),
-            expect.stringContaining('Do., 14. Mai 202610:00 UhrHimmelfahrtFeiertagGemeindehaus'),
-        ])
+        const table = screen.getByRole('table', { name: 'Veranstaltungen April 2026' })
+        expect(within(table).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Datum', 'Uhrzeit', 'Veranstaltung', 'Art', 'Ort', 'Löschen'])
+        const [first, second] = within(table).getAllByRole('row').slice(1)
+        expect(within(first).getByRole('rowheader').textContent).toBe('Gottesdienst')
+        const [date, time, type, location] = within(second).getAllByRole('cell')
+        expect(date.textContent).toBe('Di., 14. April 2026')
+        expect(time.textContent).toBe('10:00 Uhr')
+        expect(within(second).getByRole('link', { name: 'Himmelfahrt' }).getAttribute('href')).toBe('/veranstaltungen/e2')
+        expect(type.textContent).toBe('Feiertag')
+        expect(location.textContent).toBe('Gemeindehaus')
 
         fireEvent.click(screen.getByRole('button', { name: 'Vergangene anzeigen' }))
 
-        const pastRows = within(screen.getByRole('list', { name: 'Veranstaltungen' })).getAllByRole('listitem')
-        expect(pastRows).toHaveLength(1)
-        expect(pastRows[0].textContent).toContain('Alt')
+        expect(screen.getAllByRole('rowheader').map((header) => header.textContent)).toEqual(['Alt'])
+    })
+
+    it('gruppiert kommende Veranstaltungen nach Monat, auch über den Jahreswechsel', () => {
+        render(
+            <Veranstaltungsliste
+                today="2026-12-01"
+                initialEvents={[
+                    event('e3', '2027-01-03T10:00:00', { name: 'Neujahr' }),
+                    event('e1', '2026-12-06T10:00:00', { name: 'Advent' }),
+                    event('e2', '2026-12-24T16:00:00', { name: 'Heiligabend' }),
+                    event('e4', '2027-12-05T10:00:00', { name: 'Advent im Folgejahr' }),
+                ]}
+            />
+        )
+
+        expect(monthsWithEvents()).toEqual([
+            ['Dezember 2026', ['Advent', 'Heiligabend']],
+            ['Januar 2027', ['Neujahr']],
+            ['Dezember 2027', ['Advent im Folgejahr']],
+        ])
+    })
+
+    it('gruppiert vergangene Veranstaltungen ebenso, neueste zuerst', () => {
+        render(
+            <Veranstaltungsliste
+                today="2027-02-01"
+                initialEvents={[
+                    event('e1', '2026-12-06T10:00:00', { name: 'Advent' }),
+                    event('e3', '2027-01-03T10:00:00', { name: 'Neujahr' }),
+                    event('e2', '2026-12-24T16:00:00', { name: 'Heiligabend' }),
+                ]}
+            />
+        )
+
+        fireEvent.click(screen.getByRole('button', { name: 'Vergangene anzeigen' }))
+
+        expect(monthsWithEvents()).toEqual([
+            ['Januar 2027', ['Neujahr']],
+            ['Dezember 2026', ['Heiligabend', 'Advent']],
+        ])
+    })
+
+    it('zeigt ohne Veranstaltungen den leeren Zustand', () => {
+        render(<Veranstaltungsliste today={today} initialEvents={[]} />)
+
+        expect(screen.getByText('Keine kommenden Veranstaltungen.')).toBeDefined()
+        fireEvent.click(screen.getByRole('button', { name: 'Vergangene anzeigen' }))
+        expect(screen.getByText('Keine vergangenen Veranstaltungen.')).toBeDefined()
     })
 
     it('legt Sonntage vom 1.4. bis 31.5. an und zeigt danach 9 Sonntage in der Liste', async () => {
@@ -72,7 +130,7 @@ describe('Veranstaltungsliste', () => {
         await submitSundays('2026-04-01', '2026-05-31')
 
         await screen.findByRole('status')
-        expect(within(screen.getByRole('list', { name: 'Veranstaltungen' })).getAllByRole('listitem')).toHaveLength(9)
+        expect(screen.getAllByRole('rowheader')).toHaveLength(9)
         expect(seriesRequest).toEqual({
             from: '2026-04-01',
             to: '2026-05-31',

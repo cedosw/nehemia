@@ -62,10 +62,10 @@ describe('Bereichsverwaltung', () => {
         }
         click(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' }))
 
-        await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'true'))
+        await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' })).toHaveProperty('checked', true))
         expect(leitungRequest).toEqual({ name: 'Leitung', mandatory: true })
-        expect(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'false')
-        expect(screen.getByRole('checkbox', { name: 'Gesang ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'false')
+        expect(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' })).toHaveProperty('checked', false)
+        expect(screen.getByRole('checkbox', { name: 'Gesang ist Pflichtrolle' })).toHaveProperty('checked', false)
     })
 
     it('zeigt beim Löschen eines Bereichs mit Rollen die Meldung zu BEREICH_HAT_ROLLEN', async () => {
@@ -95,6 +95,12 @@ describe('Bereichsverwaltung', () => {
         click(screen.getByRole('button', { name: 'Bereich Technik löschen' }))
 
         await waitFor(() => expect(screen.queryByText('Technik')).toBeNull())
+    })
+
+    it('zeigt ohne Bereiche den leeren Zustand', () => {
+        render(<Bereichsverwaltung initialMinistries={[]} />)
+
+        expect(screen.getByText('Noch keine Bereiche.')).toBeDefined()
     })
 
     it('zeigt den neuen Namen einer umbenannten Rolle sofort in der Liste', async () => {
@@ -143,11 +149,11 @@ describe('Bereichsverwaltung', () => {
         click(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' }))
         await waitFor(() => expect(Object.keys(answers)).toHaveLength(2))
         answers.r2()
-        await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'true'))
+        await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' })).toHaveProperty('checked', true))
         answers.r1()
 
-        await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'true'))
-        expect(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' })).toHaveProperty('ariaChecked', 'true')
+        await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' })).toHaveProperty('checked', true))
+        expect(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' })).toHaveProperty('checked', true)
     })
 
     it('zeigt bei fehlender Berechtigung für den Bereich eine klare Meldung statt der allgemeinen', async () => {

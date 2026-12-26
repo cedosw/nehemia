@@ -1,9 +1,13 @@
 'use client'
 
 import type { EventModel } from '@repo/api-client'
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
+import { Chip } from '@repo/ui/components/Chip'
+import { EmptyState } from '@repo/ui/components/EmptyState'
 import { Notice } from '@repo/ui/components/Notice'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowName } from '@repo/ui/components/Table'
 import { Button } from '@repo/ui/components/ui/button'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { deleteEventAction } from './actions'
@@ -17,21 +21,52 @@ function byStartTime(first: EventModel, second: EventModel) {
     return first.startTime.localeCompare(second.startTime)
 }
 
-function EventRow({ event, onDelete }: { event: EventModel; onDelete: () => void }) {
-    const title = event.name ?? event.type
+const monthFormat = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+function groupByMonth(events: EventModel[]) {
+    const eventsOfMonth = new Map<string, EventModel[]>()
+    for (const event of events) {
+        const month = monthFormat.format(new Date(`${event.startTime.slice(0, 10)}T00:00:00Z`))
+        eventsOfMonth.set(month, [...(eventsOfMonth.get(month) ?? []), event])
+    }
+    return [...eventsOfMonth]
+}
+
+function MonthSection({ month, events, onDelete }: { month: string; events: EventModel[]; onDelete: (id: string) => void }) {
     return (
-        <li className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-            <span className="min-w-44 font-medium">{formatDateWithWeekday(event.startTime)}</span>
-            <span className="min-w-20">{formatTime(event.startTime)}</span>
-            <Link href={`/veranstaltungen/${event.id}`} className="min-w-40 font-medium text-primary underline-offset-4 hover:underline">
-                {title}
-            </Link>
-            <span className="min-w-28 text-sm text-muted-foreground">{event.type}</span>
-            <span className="text-sm text-muted-foreground">{event.location}</span>
-            <span className="ml-auto">
-                <DeleteWithConfirm subject={eventSubject(event)} onConfirm={onDelete} />
-            </span>
-        </li>
+        <section className="space-y-3">
+            <h2 className="text-xl">{month}</h2>
+            <Table aria-label={`Veranstaltungen ${month}`}>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Datum</TableHead>
+                        <TableHead>Uhrzeit</TableHead>
+                        <TableHead>Veranstaltung</TableHead>
+                        <TableHead>Art</TableHead>
+                        <TableHead>Ort</TableHead>
+                        <TableHead>
+                            <span className="sr-only">Löschen</span>
+                        </TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {events.map((event) => (
+                        <TableRow key={event.id}>
+                            <TableCell className="font-medium md:whitespace-nowrap">{formatDateWithWeekday(event.startTime)}</TableCell>
+                            <TableCell className="md:whitespace-nowrap">{formatTime(event.startTime)}</TableCell>
+                            <TableRowName link={<Link href={`/veranstaltungen/${event.id}`}>{event.name ?? event.type}</Link>} />
+                            <TableCell>
+                                <Chip variant="rolle">{event.type}</Chip>
+                            </TableCell>
+                            <TableCell className="text-muted-foreground">{event.location}</TableCell>
+                            <TableCell className="ml-auto md:text-right">
+                                <DeleteWithConfirm subject={eventSubject(event)} iconOnly onConfirm={() => onDelete(event.id)} />
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </section>
     )
 }
 
@@ -61,26 +96,22 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
                 title={showPast ? 'Vergangene Veranstaltungen' : 'Kommende Veranstaltungen'}
                 actions={
                     <Button nativeButton={false} render={<Link href="/veranstaltungen/neu" />}>
+                        <Plus aria-hidden="true" data-icon="inline-start" />
                         Veranstaltung anlegen
                     </Button>
                 }
             />
-            <PageContent className="space-y-4" aria-busy={isPending}>
-                <SonntageAnlegen onCreated={(created) => setEvents((current) => [...current, ...created])} />
-                {errorMessage && (
-                    <Notice variant="fehler">{errorMessage}</Notice>
-                )}
-                <Button variant="ghost" onClick={() => setShowPast((current) => !current)}>
-                    {showPast ? 'Kommende anzeigen' : 'Vergangene anzeigen'}
-                </Button>
+            <PageContent className="space-y-6" aria-busy={isPending}>
+                <SonntageAnlegen onCreated={(created) => setEvents((current) => [...current, ...created])}>
+                    <Button variant="ghost" onClick={() => setShowPast((current) => !current)}>
+                        {showPast ? 'Kommende anzeigen' : 'Vergangene anzeigen'}
+                    </Button>
+                </SonntageAnlegen>
+                {errorMessage && <Notice variant="fehler">{errorMessage}</Notice>}
                 {shown.length === 0 ? (
-                    <p className="text-muted-foreground">{showPast ? 'Keine vergangenen Veranstaltungen.' : 'Keine kommenden Veranstaltungen.'}</p>
+                    <EmptyState>{showPast ? 'Keine vergangenen Veranstaltungen.' : 'Keine kommenden Veranstaltungen.'}</EmptyState>
                 ) : (
-                    <ul className="divide-y divide-border rounded-lg border border-border bg-card px-4" aria-label="Veranstaltungen">
-                        {shown.map((event) => (
-                            <EventRow key={event.id} event={event} onDelete={() => remove(event.id)} />
-                        ))}
-                    </ul>
+                    groupByMonth(shown).map(([month, eventsOfMonth]) => <MonthSection key={month} month={month} events={eventsOfMonth} onDelete={remove} />)
                 )}
             </PageContent>
         </>

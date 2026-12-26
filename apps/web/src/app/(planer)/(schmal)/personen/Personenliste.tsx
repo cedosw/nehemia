@@ -1,34 +1,62 @@
 'use client'
 
 import type { PersonModel } from '@repo/api-client'
+import { Check, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
-import { Button } from '@repo/ui/components/ui/button'
-import { Input } from '@repo/ui/components/ui/input'
-import { formatGermanDate } from './formatGermanDate'
-import { fullName, rolesByMinistryText } from './personInput'
-import { personenkanalAnzeige, type LinkStatus, type Personenkanal } from './personenkanal'
+import { Chip } from '@repo/ui/components/Chip'
+import { EmptyState } from '@repo/ui/components/EmptyState'
+import { Field } from '@repo/ui/components/Field'
+import { Initials } from '@repo/ui/components/Initials'
 import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
+import { SearchInput } from '@repo/ui/components/SearchInput'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowName } from '@repo/ui/components/Table'
+import { Button } from '@repo/ui/components/ui/button'
+import { formatGermanDate } from './formatGermanDate'
+import { fullName, rolesByMinistry } from './personInput'
+import { personenkanalAnzeige, type LinkStatus, type Personenkanal } from './personenkanal'
 
-const linkStatusLabels: Record<LinkStatus, string> = { gueltig: 'Link gültig', keiner: 'Kein Link', unbekannt: 'Link unbekannt' }
-
-function pauseLabel(person: PersonModel) {
-    if (!person.pause) {
-        return undefined
+function LinkChip({ status }: { status: LinkStatus }) {
+    if (status === 'gueltig') {
+        return (
+            <Chip variant="erfolg">
+                <Check aria-hidden="true" />
+                Gültig
+            </Chip>
+        )
     }
-    return person.pause.until ? `pausiert bis ${formatGermanDate(person.pause.until)}` : 'pausiert'
+    return <Chip>{status === 'keiner' ? 'Kein Link' : 'Unbekannt'}</Chip>
 }
 
-function ChannelMark({ channel }: { channel: Personenkanal | undefined }) {
+function ChannelText({ channel }: { channel: Personenkanal | undefined }) {
     if (channel === undefined) {
-        return null
+        return <span className="text-muted-foreground">Unbekannt</span>
     }
-    const { symbol, label } = personenkanalAnzeige[channel]
+    const { Icon, label } = personenkanalAnzeige[channel]
     return (
-        <span role="img" aria-label={label} title={label}>
-            {symbol}
+        <span className="inline-flex items-center gap-2 align-middle">
+            <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+            {label}
         </span>
+    )
+}
+
+function RolesAndPause({ person }: { person: PersonModel }) {
+    return (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {rolesByMinistry(person).map(([ministry, roles]) => (
+                <div key={ministry} className="flex flex-wrap items-center gap-1">
+                    <span className="text-muted-foreground">{ministry}</span>
+                    {roles.map((role) => (
+                        <Chip key={role} variant="rolle">
+                            {role}
+                        </Chip>
+                    ))}
+                </div>
+            ))}
+            {person.pause && <Chip variant="warnung">{person.pause.until ? `pausiert bis ${formatGermanDate(person.pause.until)}` : 'pausiert'}</Chip>}
+        </div>
     )
 }
 
@@ -44,29 +72,50 @@ export function Personenliste({ persons, linkStatuses, channels }: { persons: Pe
                 title="Personen"
                 actions={
                     <Button nativeButton={false} render={<Link href="/personen/neu" />}>
+                        <Plus aria-hidden="true" data-icon="inline-start" />
                         Person anlegen
                     </Button>
                 }
             />
             <PageContent className="space-y-4">
-                <Input aria-label="Nach Name suchen" placeholder="Nach Name suchen" value={search} onChange={(event) => setSearch(event.target.value)} className="max-w-sm" />
+                <div className="max-w-sm">
+                    <Field label="Nach Name suchen">
+                        <SearchInput value={search} onChange={(event) => setSearch(event.target.value)} />
+                    </Field>
+                </div>
                 {shown.length === 0 ? (
-                    <p className="text-muted-foreground">Keine Personen gefunden.</p>
+                    <EmptyState>{persons.length === 0 ? 'Noch keine Personen.' : 'Keine Personen gefunden.'}</EmptyState>
                 ) : (
-                    <ul className="divide-y divide-border rounded-lg border border-border bg-card px-4" aria-label="Personen">
-                        {shown.map((person) => (
-                            <li key={person.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-                                <Link href={`/personen/${person.id}`} className="min-w-44 font-medium text-primary underline-offset-4 hover:underline">
-                                    {fullName(person)}
-                                </Link>
-                                <span className="min-w-48 text-sm text-muted-foreground">{person.emailAddresses[0]}</span>
-                                <span className="text-sm">{rolesByMinistryText(person)}</span>
-                                {pauseLabel(person) && <span className="text-sm font-medium text-muted-foreground">{pauseLabel(person)}</span>}
-                                <ChannelMark channel={channels[person.id]} />
-                                <span className="ml-auto text-sm text-muted-foreground">{linkStatusLabels[linkStatuses[person.id] ?? 'unbekannt']}</span>
-                            </li>
-                        ))}
-                    </ul>
+                    <Table aria-label="Personen">
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Bereiche und Rollen</TableHead>
+                                <TableHead>Kanal</TableHead>
+                                <TableHead>Persönlicher Link</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {shown.map((person) => (
+                                <TableRow key={person.id}>
+                                    <TableRowName
+                                        link={<Link href={`/personen/${person.id}`}>{fullName(person)}</Link>}
+                                        media={<Initials firstName={person.firstName} lastName={person.lastName} seed={person.id} />}
+                                        description={person.emailAddresses[0] ?? 'keine E-Mail-Adresse'}
+                                    />
+                                    <TableCell className="basis-full">
+                                        <RolesAndPause person={person} />
+                                    </TableCell>
+                                    <TableCell label="Kanal">
+                                        <ChannelText channel={channels[person.id]} />
+                                    </TableCell>
+                                    <TableCell label="Link">
+                                        <LinkChip status={linkStatuses[person.id] ?? 'unbekannt'} />
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                 )}
             </PageContent>
         </>
