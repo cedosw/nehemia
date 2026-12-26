@@ -141,6 +141,7 @@ Der Code-Name ist in `@repo/ui` und in der App derselbe. Die App setzt nur um, w
 - Titel als Frage, ein Satz zur Folge, Button mit dem Namen der Aktion, daneben „Abbrechen“.
 - Nicht für Meldungen ohne Entscheidung, dafür gibt es den Hinweis.
 - Löschen mit Rückfrage ist `DeleteWithConfirm`, in Tabellenzeilen als Symbolknopf (`iconOnly`) mit zugänglichem Namen.
+- Sperrt oder entfernt das Bestätigen den auslösenden Knopf, geht der Fokus auf den Abschnitt oder die Überschrift dazu.
 
 ### Einteilungsübersicht
 

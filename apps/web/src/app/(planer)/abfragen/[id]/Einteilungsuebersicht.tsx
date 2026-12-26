@@ -85,7 +85,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
     const [cellTarget, setCellTarget] = useState<CellTarget>()
     const [isPending, startTransition] = useTransition()
     const pageHeading = useRef<HTMLHeadingElement>(null)
-    const { markConfirmed, focusProps } = useFocusAfterConfirm(pageHeading)
+    const { confirmWith, focusProps } = useFocusAfterConfirm(pageHeading)
 
     const events = eventsByStart(planning)
     const persons = personsByName(planning).filter((person) => !onlyMissing || isMissingAnswer(person))
@@ -155,10 +155,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                         <AlertDialogCancel>Abbrechen</AlertDialogCancel>
                                         <AlertDialogAction
                                             disabled={isPending}
-                                            onClick={() => {
-                                                markConfirmed()
-                                                apply(() => closeRequestAction(planning.request.id))
-                                            }}
+                                            onClick={confirmWith(() => apply(() => closeRequestAction(planning.request.id)))}
                                         >
                                             Abfrage abschließen
                                         </AlertDialogAction>
