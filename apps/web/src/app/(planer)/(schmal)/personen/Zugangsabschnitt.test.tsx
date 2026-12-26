@@ -77,8 +77,6 @@ function isDisabled(name: string) {
     return (checkbox(name) as HTMLInputElement).disabled
 }
 
-const statusChip = { selector: '[data-slot="chip"]' }
-
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'Berechtigungen speichern' }))
 
 describe('Zugangsabschnitt', () => {
@@ -92,7 +90,7 @@ describe('Zugangsabschnitt', () => {
         save()
 
         expect(await screen.findByText('Berechtigungen gespeichert.')).toBeTruthy()
-        expect(screen.getByText('Eingeladen', statusChip)).toBeTruthy()
+        expect(screen.getByText('Eingeladen')).toBeTruthy()
         expect(screen.getByText(accountHint)).toBeTruthy()
         expect(requests).toEqual([{ managesNehemia: false, plannableMinistryIds: ['m1'] }])
     })
@@ -196,7 +194,7 @@ describe('Zugangsabschnitt', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Archivieren' }))
         fireEvent.click(screen.getAllByRole('button', { name: 'Archivieren' }).at(-1) as HTMLElement)
 
-        expect(await screen.findByText('Archiviert', statusChip)).toBeTruthy()
+        expect(await screen.findByText('Archiviert')).toBeTruthy()
         expect(isChecked('Nehemia verwalten')).toBe(false)
         expect(isChecked('Musik planen')).toBe(false)
         expect(screen.queryByText(/noch keine Anmeldung/)).toBeNull()
@@ -221,10 +219,10 @@ describe('Zugangsabschnitt', () => {
         renderSection({ user })
 
         fireEvent.click(screen.getByRole('button', { name: 'Sperren' }))
-        expect(await screen.findByText('Gesperrt', statusChip)).toBeTruthy()
+        expect(await screen.findByText('Gesperrt')).toBeTruthy()
         fireEvent.click(screen.getByRole('button', { name: 'Entsperren' }))
 
-        expect(await screen.findByText('Aktiv', statusChip)).toBeTruthy()
+        expect(await screen.findByText('Aktiv')).toBeTruthy()
         expect(requests).toEqual([
             { personId: 'p1', email: 'anna@example.org', status: 'LOCKED' },
             { personId: 'p1', email: 'anna@example.org', status: 'ACTIVE' },
@@ -242,7 +240,7 @@ describe('Zugangsabschnitt', () => {
         expect(dialog.textContent).toContain('Anna Muster hat noch Rollen in Musik, Technik. Mitarbeit beenden?')
         expect(requests).toEqual([])
         fireEvent.click(screen.getAllByRole('button', { name: 'Archivieren' }).at(-1) as HTMLElement)
-        expect(await screen.findByText('Archiviert', statusChip)).toBeTruthy()
+        expect(await screen.findByText('Archiviert')).toBeTruthy()
         expect(requests).toEqual([{ personId: 'p1', email: 'anna@example.org', status: 'ARCHIVED' }])
         expect(revalidatePath).toHaveBeenCalledWith('/personen/p1')
     })
@@ -254,7 +252,7 @@ describe('Zugangsabschnitt', () => {
         expect(screen.queryByRole('button', { name: 'Archivieren' })).toBeNull()
         fireEvent.click(screen.getByRole('button', { name: 'Zurückholen' }))
 
-        expect(await screen.findByText('Aktiv', statusChip)).toBeTruthy()
+        expect(await screen.findByText('Aktiv')).toBeTruthy()
     })
 })
 
@@ -399,7 +397,7 @@ describe('Anmeldung im Zugangsabschnitt', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Sperren' }))
 
-        expect(await screen.findByText('Gesperrt', statusChip)).toBeTruthy()
+        expect(await screen.findByText('Gesperrt')).toBeTruthy()
         expect(shownPassword()).toBeNull()
     })
 

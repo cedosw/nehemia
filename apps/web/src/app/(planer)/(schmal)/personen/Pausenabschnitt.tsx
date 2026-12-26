@@ -2,6 +2,7 @@
 
 import type { PersonModel } from '@repo/api-client'
 import { useState } from 'react'
+import { Chip } from '@repo/ui/components/Chip'
 import { Field } from '@repo/ui/components/Field'
 import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
@@ -27,18 +28,16 @@ export function Pausenabschnitt({ person: initialPerson }: { person: PersonModel
                 )}
                 {person.pause ? (
                     <div className="flex flex-wrap items-center gap-3">
-                        <p>{person.pause.until ? `Pausiert bis ${formatGermanDate(person.pause.until)}` : 'Pausiert'}</p>
+                        <Chip variant="warnung">{person.pause.until ? `Pausiert bis ${formatGermanDate(person.pause.until)}` : 'Pausiert'}</Chip>
                         <Button variant="outline" onClick={() => run(() => resumePersonAction(person.id), setPerson)}>
                             Pause beenden
                         </Button>
                     </div>
                 ) : (
-                    <div className="flex flex-wrap items-end gap-3">
-                        <div className="w-full sm:w-auto">
-                            <Field label="Pausiert bis (optional)">
-                                <Input type="date" value={until} onChange={(event) => setUntil(event.target.value)} />
-                            </Field>
-                        </div>
+                    <div className="space-y-4">
+                        <Field label="Pausiert bis (optional)">
+                            <Input type="date" value={until} onChange={(event) => setUntil(event.target.value)} />
+                        </Field>
                         <Button variant="outline" onClick={() => run(() => pausePersonAction(person.id, until), setPerson)}>
                             Pausieren
                         </Button>

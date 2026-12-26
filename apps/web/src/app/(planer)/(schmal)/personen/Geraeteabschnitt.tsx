@@ -3,6 +3,7 @@
 import type { BoundDeviceModel } from '@repo/api-client'
 import { useState } from 'react'
 import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
+import { EmptyState } from '@repo/ui/components/EmptyState'
 import { Notice } from '@repo/ui/components/Notice'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
 import { berlinLocalDateTime } from '@/lib/berlinLocalDateTime'
@@ -35,7 +36,7 @@ export function Geraeteabschnitt({ personId, initialDevices }: { personId: strin
                     <Notice variant="fehler">{errorMessage}</Notice>
                 )}
                 {devices.length === 0 ? (
-                    <p className="text-muted-foreground">Noch keine App verbunden.</p>
+                    <EmptyState>Noch keine App verbunden.</EmptyState>
                 ) : (
                     <ul className="divide-y divide-border" aria-label="Geräte">
                         {devices.map((device) => (

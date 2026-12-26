@@ -16,6 +16,7 @@ import {
 } from '@repo/ui/components/ui/alert-dialog'
 import { Field } from '@repo/ui/components/Field'
 import { DeleteWithConfirm } from '@repo/ui/components/DeleteWithConfirm'
+import { EmptyState } from '@repo/ui/components/EmptyState'
 import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
@@ -135,7 +136,7 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
                         </Field>
                     </div>
                     {shownEvents.length === 0 ? (
-                        <p className="text-muted-foreground">Keine kommenden Veranstaltungen.</p>
+                        <EmptyState>Keine kommenden Veranstaltungen.</EmptyState>
                     ) : (
                         <ul className="divide-y divide-border" aria-label="Veranstaltungen zur Auswahl">
                             {shownEvents.map((event) => {
