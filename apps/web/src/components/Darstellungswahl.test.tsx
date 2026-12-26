@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Theme } from '@repo/ui/components/ThemeChoice'
-import { themeOfPage } from '@/theme/theme'
 import { Darstellungswahl } from './Darstellungswahl'
 
 const serverCookies = { set: vi.fn(), delete: vi.fn() }
@@ -35,7 +34,7 @@ describe('Darstellungswahl', () => {
 
         expect(radio(label).checked).toBe(true)
         expect(chosenOnPage()).toBe(theme)
-        expect(themeOfPage()).toBe(theme)
+        expect(document.cookie).toContain(`theme=${theme}`)
         await waitFor(() => expect(serverCookies.set).toHaveBeenCalledWith('theme', theme, { path: '/', maxAge: 400 * 24 * 60 * 60, sameSite: 'lax' }))
     })
 

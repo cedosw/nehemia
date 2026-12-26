@@ -20,12 +20,13 @@ export function themeOfPage(): Theme {
 const listeners = new Set<() => void>()
 
 export function subscribeToTheme(listener: () => void) {
+    // Zusätzlich zum Observer, weil er asynchron meldet und das angeklickte Optionsfeld bis dahin zurückspringt
     listeners.add(listener)
-    const serverRenderedChanges = new MutationObserver(listener)
-    serverRenderedChanges.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+    const themeAttributeObserver = new MutationObserver(listener)
+    themeAttributeObserver.observe(document.documentElement, { attributeFilter: ['data-theme'] })
     return () => {
         listeners.delete(listener)
-        serverRenderedChanges.disconnect()
+        themeAttributeObserver.disconnect()
     }
 }
 
