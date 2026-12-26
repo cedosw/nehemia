@@ -54,10 +54,11 @@ versionsnummer_des_images() {
 }
 
 # Gleiche Versionsnummern heißt: An den Daten war kein anderes Keycloak und Postgres. Das Theme darf sich unterscheiden.
+# Läuft in $(…), darin wirkt `set -e` nicht, deshalb `|| return 1`.
 versionsnummern_mit_daten() {
     local konfiguration=$1 keycloak db
-    keycloak=$(versionsnummer_des_images "$konfiguration" keycloak)
-    db=$(versionsnummer_des_images "$konfiguration" db)
+    keycloak=$(versionsnummer_des_images "$konfiguration" keycloak) || return 1
+    db=$(versionsnummer_des_images "$konfiguration" db) || return 1
     echo "keycloak $keycloak, db $db"
 }
 

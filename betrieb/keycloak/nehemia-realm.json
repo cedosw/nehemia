@@ -19,6 +19,7 @@
     {
       "clientId": "nehemia-web",
       "name": "Nehemia Web-App",
+      "baseUrl": "https://${NEHEMIA_HOST}",
       "enabled": true,
       "publicClient": true,
       "standardFlowEnabled": true,

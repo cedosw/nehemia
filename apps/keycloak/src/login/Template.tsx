@@ -1,6 +1,7 @@
 import { GateFrame } from '@repo/ui/components/GateFrame'
 import { Logo } from '@repo/ui/components/Logo'
 import { Notice } from '@repo/ui/components/Notice'
+import { Button } from '@repo/ui/components/ui/button'
 import { kcSanitize } from 'keycloakify/lib/kcSanitize'
 import { useInitialize } from 'keycloakify/login/Template.useInitialize'
 import type { TemplateProps } from 'keycloakify/login/TemplateProps'
@@ -63,9 +64,9 @@ export default function Template({
                 {children}
                 {auth?.showTryAnotherWayLink && (
                     <form action={url.loginAction} method="post">
-                        <button type="submit" name="tryAnotherWay" value="on" className={linkClassName}>
+                        <Button type="submit" variant="link" name="tryAnotherWay" value="on" className="px-0">
                             {msg('doTryAnotherWay')}
-                        </button>
+                        </Button>
                     </form>
                 )}
                 {socialProvidersNode}

@@ -81,7 +81,7 @@ allow_host_in_keycloak() {
     local host=$1 client_id client
     client_id=$(keycloak_client_id nehemia-web)
     client=$(keycloak_request GET "clients/$client_id" |
-        jq --arg web "http://$host:3000" '.redirectUris = (.redirectUris + [$web + "/*"] | unique) | .webOrigins = (.webOrigins + [$web] | unique)')
+        jq --arg web "http://$host:3000" '.baseUrl = $web | .redirectUris = (.redirectUris + [$web + "/*"] | unique) | .webOrigins = (.webOrigins + [$web] | unique)')
     keycloak_request PUT "clients/$client_id" --data "$client"
     echo "Keycloak erlaubt http://$host:3000"
 }

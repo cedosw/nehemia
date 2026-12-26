@@ -21,7 +21,7 @@ export default function LoginResetPassword({ kcContext, i18n, Template }: PagePr
                 <Field label={usernameLabel(realm, msgStr)} error={fieldError(error)}>
                     <Input name="username" type="text" autoComplete="username" autoFocus defaultValue={auth.attemptedUsername ?? ''} />
                 </Field>
-                <SubmitButton>{msg('doSubmit')}</SubmitButton>
+                <SubmitButton>{msg('doRequestEmail')}</SubmitButton>
             </form>
             <div className="text-center">
                 <a className={linkClassName} href={url.loginUrl}>

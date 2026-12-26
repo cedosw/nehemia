@@ -447,7 +447,9 @@ installieren“).
 2. Unter „Realm settings“, Reiter „Themes“, bei „Login theme“ `nehemia` wählen und speichern.
 3. Reiter „Localization“: „Internationalization“ einschalten, als unterstützte Sprache nur „Deutsch“ und als
    Standardsprache „Deutsch“ wählen, speichern.
-4. Unter `https://<hostname>` anmelden: Die Seite ist auf Deutsch und zeigt das Tor.
+4. Unter „Clients“ `nehemia-web` öffnen, bei „Home URL“ `https://<hostname>` eintragen und speichern. Ohne sie fehlt
+   auf der Fehlerseite der Link „Zurück zu Nehemia“.
+5. Unter `https://<hostname>` anmelden: Die Seite ist auf Deutsch und zeigt das Tor.
 
 Nach dem Rückweg auf eine Version ohne Theme bleibt die Einstellung im Realm stehen: Keycloak zeigt dann seine
 mitgelieferte Anmeldeseite und vermerkt das fehlende Theme im Log. Die Anmeldung funktioniert weiter.
