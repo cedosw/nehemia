@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
@@ -56,8 +56,10 @@ async function renderPage() {
     render(await AbfragePage({ params: Promise.resolve({ token: 'geheim', id: 'a1' }) } as Parameters<typeof AbfragePage>[0]))
 }
 
+const startOfFourthAdvent = 'So., 20. Dezember 2026, 10:00 Uhr'
+
 function answerButton(eventName: string, label: string) {
-    return within(screen.getByRole('group', { name: `Verfügbarkeit für ${eventName}` })).getByRole('button', { name: label })
+    return within(screen.getByRole('group', { name: new RegExp(`^Verfügbarkeit für ${eventName}, `) })).getByRole('button', { name: label })
 }
 
 const twoEvents = [event('e1', '4. Advent', '2026-12-20T10:00:00'), event('e2', 'Heiligabend', '2026-12-24T17:00:00', { description: 'Feiertag' })]
@@ -146,8 +148,8 @@ describe('Abfrage beantworten', () => {
         recordAvailabilitySaves(saved)
         await renderPage()
 
-        fireEvent.click(screen.getByRole('button', { name: '＋ Anmerkung' }))
-        fireEvent.change(screen.getByRole('textbox', { name: 'Anmerkung zu 4. Advent' }), { target: { value: 'Bin erst ab 10:30 da' } })
+        fireEvent.click(screen.getByRole('button', { name: `＋ Anmerkung zu 4. Advent, ${startOfFourthAdvent}` }))
+        fireEvent.change(screen.getByRole('textbox', { name: `Anmerkung zu 4. Advent, ${startOfFourthAdvent}` }), { target: { value: 'Bin erst ab 10:30 da' } })
 
         expect(saved).toEqual([])
         await waitFor(() => expect(saved).toEqual([{ eventId: 'e1', body: { answer: 'YES', comment: 'Bin erst ab 10:30 da' } }]), { timeout: 3000 })
@@ -195,7 +197,7 @@ describe('Abfrage beantworten', () => {
         fireEvent.click(answerButton('4. Advent', 'Ja'))
 
         const alert = await screen.findByRole('alert')
-        expect(alert.textContent).toContain('Diese Abfrage ist abgeschlossen.')
+        expect(alert.textContent).toContain('Nicht gespeichert: Diese Abfrage ist abgeschlossen. Deine Antworten lassen sich nicht mehr ändern.')
     })
 
     it('zeigt bei ungültigem Link die Meldung zu LINK_UNGUELTIG', async () => {
@@ -203,7 +205,115 @@ describe('Abfrage beantworten', () => {
 
         await renderPage()
 
-        expect(screen.getByText('Dieser Link ist nicht mehr gültig. Frag bei deinem Planer nach einem neuen.')).toBeTruthy()
+        expect(screen.getByText('Dieser Link gilt nicht mehr. Frag den Planer nach einem neuen Link.')).toBeTruthy()
         expect(screen.queryByRole('link', { name: 'Zurück' })).toBeNull()
+    })
+
+    it.each([
+        ['NUTZER_GESPERRT', 'Dein Zugang ist gesperrt. Melde dich beim Planer.'],
+        ['NICHT_GEFUNDEN', 'Das hat nicht geklappt. Versuch es später noch einmal.'],
+        ['ABFRAGE_ABGESCHLOSSEN', 'Diese Abfrage ist abgeschlossen. Deine Antworten lassen sich nicht mehr ändern.'],
+    ])('zeigt beim Öffnen und Speichern zu %s den Text für Mitarbeiter', async (code, message) => {
+        server.use(http.get(`${baseUrl}/me/availability-requests/a1`, () => problem(409, code)))
+
+        await renderPage()
+
+        expect(screen.getByRole('alert').textContent).toBe(message)
+        cleanup()
+
+        stubRequest(requestBody(twoEvents))
+        recordAvailabilitySaves([], () => problem(409, code))
+        await renderPage()
+        fireEvent.click(answerButton('4. Advent', 'Ja'))
+
+        expect((await screen.findByRole('alert')).textContent).toContain(`Nicht gespeichert: ${message}`)
+    })
+})
+
+describe('Gleichnamige Veranstaltungen', () => {
+    it('haben unterscheidbare Namen für Antwortknöpfe, „＋ Anmerkung“ und Anmerkungsfeld', async () => {
+        stubRequest(requestBody([event('e1', 'Gottesdienst', '2026-12-20T10:00:00'), event('e2', 'Gottesdienst', '2026-12-27T10:00:00')]))
+
+        await renderPage()
+
+        for (const start of [startOfFourthAdvent, 'So., 27. Dezember 2026, 10:00 Uhr']) {
+            expect(screen.getByRole('group', { name: `Verfügbarkeit für Gottesdienst, ${start}` })).toBeTruthy()
+            fireEvent.click(screen.getByRole('button', { name: `＋ Anmerkung zu Gottesdienst, ${start}` }))
+            expect(screen.getByRole('textbox', { name: `Anmerkung zu Gottesdienst, ${start}` })).toBeTruthy()
+        }
+    })
+})
+
+describe('Tastaturfokus', () => {
+    const cardName = `4. Advent, ${startOfFourthAdvent}`
+
+    it('lässt den Fokus beim Laden mit schon geöffneter Anmerkung, wo er ist', async () => {
+        stubRequest(requestBody([event('e1', '4. Advent', '2026-12-20T10:00:00', { comment: 'Komme später' })]))
+
+        await renderPage()
+
+        expect(screen.getByRole('textbox', { name: `Anmerkung zu ${cardName}` })).toBeTruthy()
+        expect(document.activeElement).toBe(document.body)
+    })
+
+    it('geht nach „＋ Anmerkung“ in das geöffnete Feld', async () => {
+        stubRequest(requestBody(twoEvents))
+        await renderPage()
+
+        fireEvent.click(screen.getByRole('button', { name: `＋ Anmerkung zu ${cardName}` }))
+
+        expect(document.activeElement).toBe(screen.getByRole('textbox', { name: `Anmerkung zu ${cardName}` }))
+    })
+
+    it.each(['Alle auf Ja', 'Alle auf Nein'])('geht nach „%s“ auf die Statusleiste', async (label) => {
+        stubRequest(requestBody(twoEvents))
+        recordAvailabilitySaves([])
+        await renderPage()
+
+        fireEvent.click(screen.getByRole('button', { name: label }))
+
+        expect(screen.queryByRole('button', { name: label })).toBeNull()
+        expect(document.activeElement).toBe(screen.getByRole('status'))
+    })
+
+    it.each([
+        ['gelingt', false],
+        ['wieder scheitert', true],
+    ])('bleibt bei der Karte, wenn der erneute Versuch %s', async (_, failsAgain) => {
+        stubRequest(requestBody(twoEvents))
+        const saved: SavedAvailability[] = []
+        let fails = true
+        recordAvailabilitySaves(saved, () => (fails ? problem(500, 'INTERNAL') : HttpResponse.json({})))
+        await renderPage()
+        fireEvent.click(answerButton('4. Advent', 'Nein'))
+        const alert = await screen.findByRole('alert')
+
+        fails = failsAgain
+        fireEvent.click(within(alert).getByRole('button', { name: 'Erneut versuchen' }))
+
+        await waitFor(() => expect(saved).toHaveLength(2))
+        if (failsAgain) {
+            await screen.findByRole('alert')
+        } else {
+            await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+        }
+        expect(document.activeElement).toBe(screen.getByRole('group', { name: cardName }))
+    })
+
+    it('bleibt beim allgemeinen Kommentar, wenn dort erneut gespeichert wird', async () => {
+        stubRequest(requestBody(twoEvents))
+        let fails = true
+        server.use(http.put(`${baseUrl}/me/availability-requests/a1/comment`, () => (fails ? problem(500, 'INTERNAL') : HttpResponse.json(requestBody(twoEvents)))))
+        await renderPage()
+        const field = screen.getByLabelText('Noch etwas für Anna? (freiwillig)')
+        fireEvent.change(field, { target: { value: 'Urlaub' } })
+        const alert = await screen.findByRole('alert', {}, { timeout: 3000 })
+
+        fails = false
+        fireEvent.click(within(alert).getByRole('button', { name: 'Erneut versuchen' }))
+
+        expect(document.activeElement).toBe(field)
+        await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+        expect(document.activeElement).toBe(field)
     })
 })

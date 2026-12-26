@@ -2,7 +2,7 @@
 
 import type { RoleModel } from '@repo/api-client'
 import { Check, MessageSquare, TriangleAlert } from 'lucide-react'
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { Chip } from '@repo/ui/components/Chip'
 import {
     MatrixCell,
@@ -31,6 +31,7 @@ import {
 import { Button } from '@repo/ui/components/ui/button'
 import { Checkbox } from '@repo/ui/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@repo/ui/components/ui/dialog'
+import { useFocusAfterConfirm } from '@repo/ui/hooks/useFocusAfterConfirm'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { assignAction, closeRequestAction, remindAction, unassignAction } from './actions'
 import { Fokusleiste } from './Fokusleiste'
@@ -83,6 +84,8 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
     const [focusedEventId, setFocusedEventId] = useState<string>()
     const [cellTarget, setCellTarget] = useState<CellTarget>()
     const [isPending, startTransition] = useTransition()
+    const pageHeading = useRef<HTMLHeadingElement>(null)
+    const { markConfirmed, focusProps } = useFocusAfterConfirm(pageHeading)
 
     const events = eventsByStart(planning)
     const persons = personsByName(planning).filter((person) => !onlyMissing || isMissingAnswer(person))
@@ -123,6 +126,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
     return (
         <>
             <PageHeader
+                titleRef={pageHeading}
                 title={planning.request.title}
                 backLink={backLinkTo(overviewPages.abfragen)}
                 subtitle={
@@ -140,7 +144,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                         <>
                             <AlertDialog>
                                 <AlertDialogTrigger render={<Button type="button" disabled={isPending} />}>Abfrage abschließen</AlertDialogTrigger>
-                                <AlertDialogContent>
+                                <AlertDialogContent {...focusProps}>
                                     <AlertDialogHeader>
                                         <AlertDialogTitle>Abfrage abschließen?</AlertDialogTitle>
                                         <AlertDialogDescription>
@@ -149,7 +153,13 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
                                         <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                                        <AlertDialogAction disabled={isPending} onClick={() => apply(() => closeRequestAction(planning.request.id))}>
+                                        <AlertDialogAction
+                                            disabled={isPending}
+                                            onClick={() => {
+                                                markConfirmed()
+                                                apply(() => closeRequestAction(planning.request.id))
+                                            }}
+                                        >
                                             Abfrage abschließen
                                         </AlertDialogAction>
                                     </AlertDialogFooter>

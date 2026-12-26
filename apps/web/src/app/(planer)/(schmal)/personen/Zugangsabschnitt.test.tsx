@@ -1,5 +1,5 @@
 import type { PersonModel, PersonPermissionsModel, UserModel } from '@repo/api-client'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { baseUrl, person, problem } from '@/test/apiFixtures'
@@ -437,5 +437,28 @@ describe('Anmeldung im Zugangsabschnitt', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Neues Passwort erzeugen' }))
 
         expect(await screen.findByText(message)).toBeTruthy()
+    })
+})
+
+describe('Zugang, Tastaturfokus', () => {
+    it('geht nach dem Archivieren auf den Abschnitt „Zugang“, weil der Knopf verschwindet', async () => {
+        answerStatusChanges()
+        renderSection({ user })
+
+        fireEvent.click(screen.getByRole('button', { name: 'Archivieren' }))
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Archivieren' }))
+
+        await screen.findByRole('button', { name: 'Zurückholen' })
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Zugang' })))
+    })
+
+    it('geht nach dem neuen vorläufigen Passwort auf die Anmeldung, weil der Knopf gesperrt ist', async () => {
+        server.use(http.post(`${baseUrl}/persons/p1/account-access/temporary-password`, () => HttpResponse.json({ signInEmail: 'anna@example.org', temporaryPassword: 'geheim-123' })))
+        renderSection({ user: boundUser, plannableMinistryIds: ['m1'] })
+
+        fireEvent.click(screen.getByRole('button', { name: 'Neues vorläufiges Passwort' }))
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Neues Passwort erzeugen' }))
+
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Anmeldung' })))
     })
 })

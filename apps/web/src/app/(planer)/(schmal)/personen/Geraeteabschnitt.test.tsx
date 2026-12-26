@@ -61,3 +61,27 @@ describe('Geraeteabschnitt', () => {
         expect(screen.getByText('Pixel 9')).toBeTruthy()
     })
 })
+
+describe('Geraeteabschnitt, Tastaturfokus', () => {
+    it('geht nach dem Widerrufen auf den Abschnitt „Geräte“, weil der Knopf verschwindet', async () => {
+        server.use(http.delete(`${baseUrl}/persons/p1/devices/d1`, () => HttpResponse.json({ isRevoked: true })))
+        render(<Geraeteabschnitt personId="p1" initialDevices={[pixel]} />)
+
+        fireEvent.click(screen.getByRole('button', { name: 'Widerrufen' }))
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Widerrufen' }))
+
+        await vi.waitFor(() => expect(screen.queryByText('Pixel 9')).toBeNull())
+        await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Geräte' })))
+    })
+
+    it('geht nach dem Abbrechen zurück auf den Knopf', async () => {
+        render(<Geraeteabschnitt personId="p1" initialDevices={[pixel]} />)
+        const trigger = screen.getByRole('button', { name: 'Widerrufen' })
+        trigger.focus()
+
+        fireEvent.click(trigger)
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Abbrechen' }))
+
+        await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
+    })
+})

@@ -1,6 +1,6 @@
+import { employeeErrorMessage } from '@repo/availability'
 import Link from 'next/link'
 import type { ApiFailure } from '@/api/callApi'
-import { errorMessageFor } from '@/api/errorMessages'
 import { ErrorState } from '@repo/ui/components/ErrorState'
 import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
@@ -19,7 +19,7 @@ export function LinkFehler({ failure, homeHref }: { failure: ApiFailure; homeHre
                 backLink={wayBack ? <Link href={wayBack}>Zurück</Link> : undefined}
             />
             <PageContent>
-                <ErrorState>{errorMessageFor(failure.code)}</ErrorState>
+                <ErrorState>{employeeErrorMessage(failure.code)}</ErrorState>
             </PageContent>
         </>
     )

@@ -82,7 +82,7 @@ describe('Übersicht der Abfragen', () => {
 
         await renderPage()
 
-        expect(screen.getByText('Dieser Link ist nicht mehr gültig. Frag bei deinem Planer nach einem neuen.')).toBeTruthy()
+        expect(screen.getByText('Dieser Link gilt nicht mehr. Frag den Planer nach einem neuen Link.')).toBeTruthy()
     })
 
     it('blendet den App-Hinweis aus, solange keine Store-Links konfiguriert sind, und zeigt sie sonst', async () => {

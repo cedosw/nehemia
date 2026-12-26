@@ -54,6 +54,11 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
   `{ ok, data }` oder `{ ok: false, failure }`. Bei einem Fehler rendert die Seite `<ApiFehler failure={…} />`
   (403 `KEINE_BERECHTIGUNG` als Seite „Keine Berechtigung“, sonst der Text aus `src/api/errorMessages.ts`, ohne
   eigenen Text eine allgemeine Meldung). Neue Fehlercodes mit eigenem Text kommen in `errorMessages.ts`. Server Actions zeigen den Text aus `errorMessages.ts` auch bei `KEINE_BERECHTIGUNG` („Dafür fehlt dir die Berechtigung.“), weil die Seite selbst geladen ist.
+- Unter `/l/[token]` kommen die Fehlertexte nicht aus `errorMessages.ts`, sondern aus `employeeErrorMessage`
+  (`@repo/availability`), damit Web und App gleich lauten.
+- Sperrt oder entfernt das Bestätigen einer Rückfrage den auslösenden Knopf, bekommt `ConfirmDialog` bzw.
+  `DeleteWithConfirm` mit `focusAfterConfirm` den Abschnitt oder die Überschrift (`tabIndex={-1}`), bei einem eigenen
+  `AlertDialog` über `useFocusAfterConfirm` (`@repo/ui/hooks/useFocusAfterConfirm`).
 - Das Access-Token wird im Proxy und in Server Components erneuert. Das setzt nicht rotierende Refresh-Tokens voraus:
   Im Keycloak-Realm ist `revokeRefreshToken` aus.
 - Seiten der Planer liegen in `src/app/(planer)/` und bekommen die Navigation. Die meisten liegen in der Untergruppe `(schmal)`, deren Layout sie mit `data-narrow-page` markiert. Das Layout von `(planer)` setzt dann die Seitenbreite `--page-width` für Kopfleiste, Seitenkopf und Inhalt. Seiten mit breiten Tabellen (`abfragen/[id]`) liegen direkt in `(planer)`, ohne `--page-width`, und nutzen die volle Fensterbreite. Sonst liegen direkt unter `(planer)/` nur `layout.tsx` und `abmelden.ts`, neue Seiten gehören nach `(schmal)`.

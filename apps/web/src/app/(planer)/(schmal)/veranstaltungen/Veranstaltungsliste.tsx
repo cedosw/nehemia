@@ -3,7 +3,7 @@
 import type { EventModel } from '@repo/api-client'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition, type RefObject } from 'react'
 import { Chip } from '@repo/ui/components/Chip'
 import { EmptyState } from '@repo/ui/components/EmptyState'
 import { Notice } from '@repo/ui/components/Notice'
@@ -28,10 +28,24 @@ function monthOf(event: EventModel) {
     return monthFormat.format(new Date(`${event.startTime.slice(0, 10)}T00:00:00Z`))
 }
 
-function MonthSection({ month, events, onDelete }: { month: string; events: EventModel[]; onDelete: (id: string) => void }) {
+function MonthSection({
+    month,
+    events,
+    pageHeading,
+    onDelete,
+}: {
+    month: string
+    events: EventModel[]
+    pageHeading: RefObject<HTMLHeadingElement | null>
+    onDelete: (id: string) => void
+}) {
+    const monthHeading = useRef<HTMLHeadingElement>(null)
+    const headingThatSurvivesDeletion = events.length > 1 ? monthHeading : pageHeading
     return (
         <section className="space-y-3">
-            <h2 className="text-xl">{month}</h2>
+            <h2 ref={monthHeading} tabIndex={-1} className="text-xl">
+                {month}
+            </h2>
             <Table aria-label={`Veranstaltungen ${month}`} className="md:table-fixed">
                 <TableHeader>
                     <TableRow>
@@ -56,7 +70,7 @@ function MonthSection({ month, events, onDelete }: { month: string; events: Even
                             </TableCell>
                             <TableCell className="text-muted-foreground">{event.location}</TableCell>
                             <TableCell className="ml-auto md:text-right">
-                                <DeleteWithConfirm subject={eventSubject(event)} iconOnly onConfirm={() => onDelete(event.id)} />
+                                <DeleteWithConfirm subject={eventSubject(event)} iconOnly focusAfterConfirm={headingThatSurvivesDeletion} onConfirm={() => onDelete(event.id)} />
                             </TableCell>
                         </TableRow>
                     ))}
@@ -71,6 +85,7 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
     const [showPast, setShowPast] = useState(false)
     const [errorMessage, setErrorMessage] = useState<string>()
     const [isPending, startTransition] = useTransition()
+    const pageHeading = useRef<HTMLHeadingElement>(null)
 
     const isUpcoming = (event: EventModel) => event.startTime.slice(0, 10) >= today
     const shown = showPast ? events.filter((event) => !isUpcoming(event)).sort((a, b) => byStartTime(b, a)) : events.filter(isUpcoming).sort(byStartTime)
@@ -89,6 +104,7 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
     return (
         <>
             <PageHeader
+                titleRef={pageHeading}
                 title={showPast ? 'Vergangene Veranstaltungen' : 'Kommende Veranstaltungen'}
                 actions={
                     <Button nativeButton={false} render={<Link href="/veranstaltungen/neu" />}>
@@ -107,7 +123,7 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
                 {shown.length === 0 ? (
                     <EmptyState>{showPast ? 'Keine vergangenen Veranstaltungen.' : 'Keine kommenden Veranstaltungen.'}</EmptyState>
                 ) : (
-                    groupBy(shown, monthOf).map(([month, eventsOfMonth]) => <MonthSection key={month} month={month} events={eventsOfMonth} onDelete={remove} />)
+                    groupBy(shown, monthOf).map(([month, eventsOfMonth]) => <MonthSection key={month} month={month} events={eventsOfMonth} pageHeading={pageHeading} onDelete={remove} />)
                 )}
             </PageContent>
         </>

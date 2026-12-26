@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QRCodeSVG } from 'qrcode.react'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -170,5 +170,31 @@ describe('Linkabschnitt', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Link erzeugen' }))
 
         expect((await screen.findByRole('alert')).textContent).toBe('Der Eintrag wurde nicht gefunden.')
+    })
+})
+
+describe('Linkabschnitt, Tastaturfokus', () => {
+    it('geht nach dem Widerrufen auf den Abschnitt, weil der Knopf verschwindet', async () => {
+        server.use(http.delete(`${baseUrl}/persons/p1/personal-link`, () => HttpResponse.json({ isRevoked: true })))
+        render(<Linkabschnitt personId="p1" hasEmailAddress initialLink={link} />)
+
+        fireEvent.click(screen.getByRole('button', { name: 'Widerrufen' }))
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Widerrufen' }))
+
+        await screen.findByRole('button', { name: 'Link erzeugen' })
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Persönlicher Link' })))
+    })
+
+    it('bleibt nach „Neuer Link“ beim Knopf', async () => {
+        server.use(http.post(`${baseUrl}/persons/p1/personal-link`, () => HttpResponse.json({ ...link, url: 'https://nehemia.test/l/neu' })))
+        render(<Linkabschnitt personId="p1" hasEmailAddress initialLink={link} />)
+        const trigger = screen.getByRole('button', { name: 'Neuer Link' })
+        trigger.focus()
+
+        fireEvent.click(trigger)
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Neuer Link' }))
+
+        await screen.findByDisplayValue('https://nehemia.test/l/neu')
+        await waitFor(() => expect(document.activeElement).toBe(trigger))
     })
 })

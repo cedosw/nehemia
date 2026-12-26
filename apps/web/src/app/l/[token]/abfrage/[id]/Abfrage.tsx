@@ -10,7 +10,7 @@ import { ErrorState } from '@repo/ui/components/ErrorState'
 import { Field } from '@repo/ui/components/Field'
 import { StatusBanner } from '@repo/ui/components/StatusBanner'
 import { Textarea } from '@repo/ui/components/ui/textarea'
-import { countOpenEvents, formatDateWithWeekday, formatTime, openEventsText } from '@repo/availability'
+import { countOpenEvents, eventNameWithStart, formatDateWithWeekday, formatTime, generalEmployeeErrorMessage, openEventsText } from '@repo/availability'
 import { saveAvailabilityAction, saveGeneralCommentAction, type AvailabilityAnswer, type SaveResult } from '../../actions'
 import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
@@ -34,11 +34,15 @@ function eventTitle(event: MyAvailabilityEventModel) {
     return event.name ?? event.type
 }
 
-function SaveNotice({ status }: { status: SaveStatus | undefined }) {
+function SaveNotice({ status, onRetry }: { status: SaveStatus | undefined; onRetry: () => void }) {
     if (status?.state !== 'failed') {
         return null
     }
-    return <ErrorState onRetry={status.retry}>Nicht gespeichert: {status.message}</ErrorState>
+    const retry = () => {
+        onRetry()
+        status.retry()
+    }
+    return <ErrorState onRetry={retry}>Nicht gespeichert: {status.message}</ErrorState>
 }
 
 export function Abfrage({ token, request, children }: { token: string; request: MyAvailabilityRequestModel; children?: ReactNode }) {
@@ -49,6 +53,9 @@ export function Abfrage({ token, request, children }: { token: string; request: 
     const saveQueues = useRef(new Map<string, Promise<unknown>>())
     const saveVersions = useRef(new Map<string, number>())
     const pendingCommentSaves = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; saveNow: () => void }>())
+    const statusBanner = useRef<HTMLDivElement>(null)
+    const eventCards = useRef(new Map<string, HTMLDivElement>())
+    const generalCommentField = useRef<HTMLTextAreaElement>(null)
 
     useEffect(() => {
         const pending = pendingCommentSaves.current
@@ -85,7 +92,7 @@ export function Abfrage({ token, request, children }: { token: string; request: 
             const finished = previous
                 .then(send)
                 .then((result) => setStatusIfLatest(result.ok ? undefined : { state: 'failed', message: result.message, retry: attempt }))
-                .catch(() => setStatusIfLatest({ state: 'failed', message: 'Das hat nicht geklappt. Bitte später erneut versuchen.', retry: attempt }))
+                .catch(() => setStatusIfLatest({ state: 'failed', message: generalEmployeeErrorMessage, retry: attempt }))
             saveQueues.current.set(key, finished)
         }
         attempt()
@@ -116,6 +123,7 @@ export function Abfrage({ token, request, children }: { token: string; request: 
     }
 
     function answerAll(answerForAll: AvailabilityAnswer) {
+        statusBanner.current?.focus()
         request.events.forEach((event) => selectAnswer(event.eventId, answerForAll))
     }
 
@@ -147,7 +155,7 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                 }
             />
             <PageContent className="space-y-4">
-                <StatusBanner variant={openCount === 0 ? 'erledigt' : 'offen'} className="sticky top-0 z-10">
+                <StatusBanner ref={statusBanner} tabIndex={-1} variant={openCount === 0 ? 'erledigt' : 'offen'} className="sticky top-0 z-10">
                     <p className="font-semibold">{openEventsText(openCount)}</p>
                     <p className="text-sm">Jede Antwort wird sofort gespeichert. Ändern geht auch nach der Frist, bis {plannerAsSubject} die Planung abschließt.</p>
                 </StatusBanner>
@@ -169,11 +177,20 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                 <ul className="space-y-3">
                     {request.events.map((event) => {
                         const entry = entries[event.eventId]
+                        const nameWithStart = eventNameWithStart(eventTitle(event), event.startTime)
                         const isCommentOpen = openCommentIds.has(event.eventId)
                         const isUnanswered = entry.answer === null
                         return (
                             <li key={event.eventId}>
-                                <Card highlighted={isUnanswered}>
+                                <Card
+                                    ref={(card) => {
+                                        if (card) eventCards.current.set(event.eventId, card)
+                                    }}
+                                    role="group"
+                                    aria-label={nameWithStart}
+                                    tabIndex={-1}
+                                    highlighted={isUnanswered}
+                                >
                                     <CardContent className="space-y-3">
                                         <div>
                                             <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
@@ -186,23 +203,30 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                                             {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
                                         </div>
                                         <AnswerButtons
-                                            aria-label={`Verfügbarkeit für ${eventTitle(event)}`}
+                                            aria-label={`Verfügbarkeit für ${nameWithStart}`}
                                             value={entry.answer}
                                             onChange={(selected) => selectAnswer(event.eventId, selected)}
                                         />
                                         {isCommentOpen ? (
                                             <Textarea
-                                                aria-label={`Anmerkung zu ${eventTitle(event)}`}
+                                                aria-label={`Anmerkung zu ${nameWithStart}`}
+                                                autoFocus={!event.comment}
                                                 value={entry.comment}
                                                 onChange={(changeEvent) => changeComment(event.eventId, changeEvent.target.value)}
                                             />
                                         ) : (
-                                            <Button type="button" variant="link" className="px-0" onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}>
+                                            <Button
+                                                type="button"
+                                                variant="link"
+                                                className="px-0"
+                                                aria-label={`＋ Anmerkung zu ${nameWithStart}`}
+                                                onClick={() => setOpenCommentIds((current) => new Set(current).add(event.eventId))}
+                                            >
                                                 ＋ Anmerkung
                                             </Button>
                                         )}
                                         {isCommentOpen && isUnanswered && entry.comment !== '' && <p className="text-sm text-muted-foreground">Wird gespeichert, sobald du eine Antwort wählst.</p>}
-                                        <SaveNotice status={statuses[event.eventId]} />
+                                        <SaveNotice status={statuses[event.eventId]} onRetry={() => eventCards.current.get(event.eventId)?.focus()} />
                                     </CardContent>
                                 </Card>
                             </li>
@@ -212,9 +236,9 @@ export function Abfrage({ token, request, children }: { token: string; request: 
 
                 <div className="space-y-2">
                     <Field label={`Noch etwas für ${plannerAsObject}? (freiwillig)`}>
-                        <Textarea value={generalComment} onChange={(changeEvent) => changeGeneralComment(changeEvent.target.value)} />
+                        <Textarea ref={generalCommentField} value={generalComment} onChange={(changeEvent) => changeGeneralComment(changeEvent.target.value)} />
                     </Field>
-                    <SaveNotice status={statuses.general} />
+                    <SaveNotice status={statuses.general} onRetry={() => generalCommentField.current?.focus()} />
                 </div>
                 {children}
             </PageContent>

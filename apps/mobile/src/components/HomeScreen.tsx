@@ -14,18 +14,9 @@ import { ProgressBar } from '@/components/ProgressBar'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import type { StoredDevice } from '@/binding/storedDevice'
-import { formatDateWithWeekday } from '@repo/availability'
+import { countWaitingRequests, formatDateWithWeekday, waitingRequestsText } from '@repo/availability'
 
 type Requests = { status: 'loading' } | { status: 'loaded'; requests: MyAvailabilityRequestSummaryModel[] } | { status: 'failed'; failure: ApiFailure }
-
-const countWords = ['Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn', 'Elf', 'Zwölf']
-
-function waitingRequestsText(requests: MyAvailabilityRequestSummaryModel[]) {
-    const waiting = requests.filter((request) => request.answeredEventCount < request.eventCount).length
-    if (waiting === 0) return undefined
-    if (waiting === 1) return 'Eine Abfrage wartet auf deine Antwort.'
-    return `${countWords[waiting - 2] ?? waiting} Abfragen warten auf deine Antwort.`
-}
 
 export function HomeScreen({ device }: { device: StoredDevice }) {
     const router = useRouter()
@@ -54,7 +45,7 @@ export function HomeScreen({ device }: { device: StoredDevice }) {
         void load()
     }
 
-    const waitingText = requests.status === 'loaded' ? waitingRequestsText(requests.requests) : undefined
+    const waitingText = requests.status === 'loaded' ? waitingRequestsText(countWaitingRequests(requests.requests)) : undefined
 
     return (
         <Page
