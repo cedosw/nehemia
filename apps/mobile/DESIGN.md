@@ -36,7 +36,8 @@ Native), der Portierung von shadcn. Entscheidung in `docs/adr/0006-designsystem-
 - **Maße:** Ein `rem` ist wie im Web 16 px (`inlineRem` in `metro.config.js`), `h-11` sind also 44 px und `text-base`
   16 px.
 - **Navigation** ohne native Kopfzeile (`headerShown: false`), damit Farben nur aus Tokens kommen. Die Ansichten bauen auf
-  `components/Page` auf: Seitenkopf auf `saarwasser` mit Logo, Stadtmauer, Titel und auf Unterseiten dem „Zurück“-Button über dem Titel. Die Fläche
+  `components/Page` auf: Seitenkopf auf `saarwasser` mit Logo, Stadtmauer, Titel und auf Unterseiten dem „Zurück“-Button über dem Titel. Ausnahme: Während „Gerät verbinden“ läuft,
+  gibt es keinen, weil das Binden trotzdem weiterliefe. Die Fläche
   reicht bis unter die Statusleiste, deren Streifen beim Scrollen stehen bleibt.
 - **Zeichnungen** (Logo, Mauer, Symbole) entstehen mit `react-native-svg`. Ihre Farben kommen über Klassen wie
   `fill-primary` und `stroke-primary` aus `components/ui/tokenSvg.tsx`.

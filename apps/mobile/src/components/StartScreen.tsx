@@ -50,6 +50,7 @@ export function StartScreen({ notice }: { notice?: string }) {
             </View>
             {isPasting && (
                 <View className="gap-2">
+                    <Text className="font-sans-medium text-sm">Persönlicher Link</Text>
                     <Input
                         value={pastedLink}
                         onChangeText={(text) => {
