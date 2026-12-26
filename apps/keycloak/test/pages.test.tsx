@@ -46,20 +46,43 @@ const pagesFromKeycloakify: PageId[] = [
     'terms.ftl',
 ]
 
+const frameOf = (container: HTMLElement) => container.querySelector('[data-slot$="-frame"]')?.getAttribute('data-slot')
+
+const pagesInGate: [PageId, object][] = [
+    ['login.ftl', {}],
+    ['login.ftl', { messagesPerField: fieldErrors({ username: 'E-Mail-Adresse oder Passwort ist falsch.' }) }],
+    ['login.ftl', { enableWebAuthnConditionalUI: true, authenticators: { authenticators: [] } }],
+    ['login-otp.ftl', {}],
+]
+
 describe('Rahmen', () => {
-    it.each(ownPages)('%s steht mit Wortmarke im Tor und heißt „%s“', async (pageId, title) => {
-        const { container } = await show(pageId)
+    it.each(ownPages)('%s steht mit Wortmarke im Rahmen und heißt „%s“', async (pageId, title) => {
+        await show(pageId)
 
         expect(heading()).toBe(title)
-        expect(container.querySelector('[data-slot="gate-frame"]')).not.toBeNull()
         expect(screen.getByRole('img', { name: 'nehemia' })).toBeDefined()
         expect(screen.getByText('FeG Saarbrücken')).toBeDefined()
     })
 
-    it.each(pagesFromKeycloakify)('%s steht ohne Aussehen von Keycloak im selben Rahmen', async (pageId) => {
+    it.each(pagesInGate)('%s steht beim Hineingehen im Tor (%j)', async (pageId, overrides) => {
+        const { container } = await show(pageId, overrides)
+
+        expect(frameOf(container)).toBe('gate-frame')
+    })
+
+    it.each(ownPages.map(([pageId]) => pageId).filter((pageId) => !pagesInGate.some(([inGate]) => inGate === pageId)))(
+        '%s steht in der Box auf der Mauer',
+        async (pageId) => {
+            const { container } = await show(pageId)
+
+            expect(frameOf(container)).toBe('box-frame')
+        }
+    )
+
+    it.each(pagesFromKeycloakify)('%s steht ohne Aussehen von Keycloak in derselben Box', async (pageId) => {
         const { container } = await show(pageId)
 
-        expect(container.querySelector('[data-slot="gate-frame"]')).not.toBeNull()
+        expect(frameOf(container)).toBe('box-frame')
         expect(document.querySelector('link[rel="stylesheet"]')).toBeNull()
     })
 })

@@ -1,3 +1,4 @@
+import { BoxFrame } from '@repo/ui/components/BoxFrame'
 import { GateFrame } from '@repo/ui/components/GateFrame'
 import { Logo } from '@repo/ui/components/Logo'
 import { Notice } from '@repo/ui/components/Notice'
@@ -12,6 +13,9 @@ import type { KcContext } from './KcContext'
 import { linkClassName } from './classes'
 
 const noticeVariants = { error: 'fehler', warning: 'warnung', info: 'info', success: 'info' } as const
+
+/** Das Tor steht für das Hineingehen, alle anderen Seiten stehen in der Box auf der Mauer. */
+const pagesInGate: KcContext['pageId'][] = ['login.ftl', 'login-otp.ftl']
 
 /** Die Seitenskripte von Keycloak (Passkeys, Sitzungsabfrage) brauchen weiterhin die Vorlage, ihr Aussehen nicht. */
 export default function Template({
@@ -39,8 +43,10 @@ export default function Template({
     const showsAttemptedUser = auth?.showUsername && !auth.showResetCredentials
     const showsMessage = displayMessage && message !== undefined && (message.type !== 'warning' || !isAppInitiatedAction)
 
+    const Frame = pagesInGate.includes(kcContext.pageId) ? GateFrame : BoxFrame
+
     return (
-        <GateFrame>
+        <Frame>
             <link rel="icon" href={faviconUrl} />
             <header className="flex flex-col items-center gap-2.5 text-center">
                 <Logo className="text-logo-lg" />
@@ -75,6 +81,6 @@ export default function Template({
                     <p className="border-t border-border pt-3.5 text-sm text-muted-foreground">{msg('hinweisPersoenlicherLink')}</p>
                 )}
             </div>
-        </GateFrame>
+        </Frame>
     )
 }

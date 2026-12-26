@@ -1,14 +1,14 @@
 import drawings from '@repo/design-tokens/drawings'
-import { type CSSProperties, type ReactNode, useId } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { type DrawingToken, drawingFillClass } from '@repo/ui/lib/drawingFillClass'
 import { cn } from '@repo/ui/lib/utils'
+import { WallBackdrop } from './WallBackdrop'
 
-const { wallStone, gateArch } = drawings
+const { gateArch } = drawings
 const colors = gateArch.colors as Record<keyof typeof gateArch.colors, DrawingToken>
 
 type Gate = typeof gateArch.wide
 
-const narrowWallScale = 0.576
 const narrowViewportMargin = 16
 const wideViewportMargin = 32
 const pillarStonesPerSide = 60
@@ -27,28 +27,6 @@ const measures = {
     '--rand-anteil-schmal': rounded((outerToCard(gateArch.narrow) - 1) / 2),
     '--rand-anteil-breit': rounded((outerToCard(gateArch.wide) - 1) / 2),
 } as CSSProperties
-
-function Wall({ scale, className }: { scale: number; className: string }) {
-    const patternId = useId()
-    const width = wallStone.width * scale
-    const height = wallStone.height * scale
-    const pitch = { x: width + wallStone.gap * scale, y: height + wallStone.gap * scale }
-    const stones = [
-        [0, 0],
-        [pitch.x / 2, pitch.y],
-        [-pitch.x / 2, pitch.y],
-    ]
-    return (
-        <svg aria-hidden="true" focusable="false" className={cn('pointer-events-none absolute inset-0 -z-10 h-full w-full', className)}>
-            <pattern id={patternId} patternUnits="userSpaceOnUse" x="50%" y="100%" width={pitch.x} height={2 * pitch.y}>
-                {stones.map(([x, y]) => (
-                    <rect key={`${x} ${y}`} x={x} y={y} width={width} height={height} rx={wallStone.radius} className="fill-mauer" />
-                ))}
-            </pattern>
-            <rect width="100%" height="100%" fill={`url(#${patternId})`} />
-        </svg>
-    )
-}
 
 function voussoirPath({ innerRadius, outerRadius, voussoirs }: Gate, index: number) {
     const point = (radius: number, degrees: number) => {
@@ -121,9 +99,7 @@ function Arch({ gate, className }: { gate: Gate; className: string }) {
 
 export function GateFrame({ children }: { children: ReactNode }) {
     return (
-        <div data-slot="gate-frame" className="relative isolate flex min-h-dvh flex-col items-center justify-end overflow-hidden bg-saarwasser">
-            <Wall scale={narrowWallScale} className="[mask-image:radial-gradient(ellipse_540px_1000px_at_50%_100%,black_37%,transparent)] sm:hidden" />
-            <Wall scale={1} className="[mask-image:radial-gradient(ellipse_870px_1100px_at_50%_100%,black_36%,transparent)] max-sm:hidden" />
+        <WallBackdrop data-slot="gate-frame" className="justify-end">
             <div
                 style={measures}
                 className="relative mt-[calc(var(--rand)+24px)] w-(--karte) [--karte:var(--karte-schmal)] [--rand:calc(var(--karte)*var(--rand-anteil-schmal))] sm:[--karte:var(--karte-breit)] sm:[--rand:calc(var(--karte)*var(--rand-anteil-breit))]"
@@ -134,6 +110,6 @@ export function GateFrame({ children }: { children: ReactNode }) {
                     {children}
                 </main>
             </div>
-        </div>
+        </WallBackdrop>
     )
 }
