@@ -34,12 +34,12 @@ function eventTitle(event: MyAvailabilityEventModel) {
     return event.name ?? event.type
 }
 
-function SaveNotice({ status, onRetry }: { status: SaveStatus | undefined; onRetry: () => void }) {
+function SaveNotice({ status, focusBeforeRetry }: { status: SaveStatus | undefined; focusBeforeRetry: () => void }) {
     if (status?.state !== 'failed') {
         return null
     }
     const retry = () => {
-        onRetry()
+        focusBeforeRetry()
         status.retry()
     }
     return <ErrorState onRetry={retry}>Nicht gespeichert: {status.message}</ErrorState>
@@ -226,7 +226,7 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                                             </Button>
                                         )}
                                         {isCommentOpen && isUnanswered && entry.comment !== '' && <p className="text-sm text-muted-foreground">Wird gespeichert, sobald du eine Antwort wählst.</p>}
-                                        <SaveNotice status={statuses[event.eventId]} onRetry={() => eventCards.current.get(event.eventId)?.focus()} />
+                                        <SaveNotice status={statuses[event.eventId]} focusBeforeRetry={() => eventCards.current.get(event.eventId)?.focus({ preventScroll: true })} />
                                     </CardContent>
                                 </Card>
                             </li>
@@ -238,7 +238,7 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                     <Field label={`Noch etwas für ${plannerAsObject}? (freiwillig)`}>
                         <Textarea ref={generalCommentField} value={generalComment} onChange={(changeEvent) => changeGeneralComment(changeEvent.target.value)} />
                     </Field>
-                    <SaveNotice status={statuses.general} onRetry={() => generalCommentField.current?.focus()} />
+                    <SaveNotice status={statuses.general} focusBeforeRetry={() => generalCommentField.current?.focus({ preventScroll: true })} />
                 </div>
                 {children}
             </PageContent>

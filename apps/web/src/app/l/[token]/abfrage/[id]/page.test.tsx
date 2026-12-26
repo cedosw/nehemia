@@ -287,10 +287,12 @@ describe('Tastaturfokus', () => {
         await renderPage()
         fireEvent.click(answerButton('4. Advent', 'Nein'))
         const alert = await screen.findByRole('alert')
+        const focusCard = vi.spyOn(screen.getByRole('group', { name: cardName }), 'focus')
 
         fails = failsAgain
         fireEvent.click(within(alert).getByRole('button', { name: 'Erneut versuchen' }))
 
+        expect(focusCard.mock.calls).toEqual([[{ preventScroll: true }]])
         await waitFor(() => expect(saved).toHaveLength(2))
         if (failsAgain) {
             await screen.findByRole('alert')
@@ -300,20 +302,35 @@ describe('Tastaturfokus', () => {
         expect(document.activeElement).toBe(screen.getByRole('group', { name: cardName }))
     })
 
-    it('bleibt beim allgemeinen Kommentar, wenn dort erneut gespeichert wird', async () => {
+    it.each([
+        ['gelingt', false],
+        ['wieder scheitert', true],
+    ])('bleibt beim allgemeinen Kommentar, wenn der erneute Versuch %s', async (_, failsAgain) => {
         stubRequest(requestBody(twoEvents))
         let fails = true
-        server.use(http.put(`${baseUrl}/me/availability-requests/a1/comment`, () => (fails ? problem(500, 'INTERNAL') : HttpResponse.json(requestBody(twoEvents)))))
+        let attempts = 0
+        server.use(
+            http.put(`${baseUrl}/me/availability-requests/a1/comment`, () => {
+                attempts += 1
+                return fails ? problem(500, 'INTERNAL') : HttpResponse.json(requestBody(twoEvents))
+            }),
+        )
         await renderPage()
         const field = screen.getByLabelText('Noch etwas für Anna? (freiwillig)')
         fireEvent.change(field, { target: { value: 'Urlaub' } })
         const alert = await screen.findByRole('alert', {}, { timeout: 3000 })
+        const focusField = vi.spyOn(field, 'focus')
 
-        fails = false
+        fails = failsAgain
         fireEvent.click(within(alert).getByRole('button', { name: 'Erneut versuchen' }))
 
-        expect(document.activeElement).toBe(field)
-        await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+        expect(focusField.mock.calls).toEqual([[{ preventScroll: true }]])
+        await waitFor(() => expect(attempts).toBe(2))
+        if (failsAgain) {
+            await screen.findByRole('alert')
+        } else {
+            await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+        }
         expect(document.activeElement).toBe(field)
     })
 })
