@@ -187,7 +187,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                         onToggle={(personId, role, isAssigned) => toggleAssignment(focusedEvent.id, personId, role, isAssigned)}
                     />
                 )}
-                <MatrixTable>
+                <MatrixTable aria-label="Einteilung">
                     <thead>
                         <MatrixHeadRow>
                             <MatrixCorner>Mitarbeiter</MatrixCorner>
@@ -236,7 +236,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                                                         .filter(Boolean)
                                                         .join(', ')}
                                                 </div>
-                                                <div className={cn('max-w-56 truncate text-xs', isMissingAnswer(person) ? 'font-medium text-akzent' : 'text-muted-foreground')}>
+                                                <div className={cn('max-w-56 text-xs', isMissingAnswer(person) ? 'font-medium text-akzent' : 'text-muted-foreground')}>
                                                     {pause ?? responseStatusLabels[person.responseStatus]}
                                                     {pause && `, ${responseStatusLabels[person.responseStatus]}`}
                                                 </div>

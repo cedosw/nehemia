@@ -71,7 +71,7 @@ export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onTogg
                                     const pause = pauseText(person)
                                     return (
                                         <li key={person.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-                                            <span className="flex min-w-40 flex-col items-start gap-1">
+                                            <span className="flex min-w-40 flex-col items-start gap-1 wrap-anywhere md:w-56 md:shrink-0">
                                                 <span className="font-medium">{personName(person)}</span>
                                                 {pause && <span className="text-xs text-muted-foreground">{pause}</span>}
                                                 {warningTextsForCell(planning, event.id, person.id, roleNames).map((warning) => (
@@ -82,18 +82,20 @@ export function Fokusleiste({ planning, event, roles, ownRoleIdsByPerson, onTogg
                                                 ))}
                                             </span>
                                             <span className="min-w-24 text-xs text-muted-foreground">{person.assignmentCount} Einsätze</span>
-                                            <RollenKnoepfe
-                                                roles={roles}
-                                                ownRoleIds={ownRoleIds}
-                                                assignedRoleIds={assignedRoleIds(planning, event.id, person.id)}
-                                                labelFor={(role) =>
-                                                    isAssigned(planning, event.id, person.id, role.id)
-                                                        ? `Einteilung von ${personName(person)} als ${role.name} entfernen`
-                                                        : `${personName(person)} als ${role.name} einteilen`
-                                                }
-                                                onToggle={(role, assigned) => onToggle(person.id, role, assigned)}
-                                                disabled={disabled}
-                                            />
+                                            <div className="md:min-w-0 md:flex-1">
+                                                <RollenKnoepfe
+                                                    roles={roles}
+                                                    ownRoleIds={ownRoleIds}
+                                                    assignedRoleIds={assignedRoleIds(planning, event.id, person.id)}
+                                                    labelFor={(role) =>
+                                                        isAssigned(planning, event.id, person.id, role.id)
+                                                            ? `Einteilung von ${personName(person)} als ${role.name} entfernen`
+                                                            : `${personName(person)} als ${role.name} einteilen`
+                                                    }
+                                                    onToggle={(role, assigned) => onToggle(person.id, role, assigned)}
+                                                    disabled={disabled}
+                                                />
+                                            </div>
                                         </li>
                                     )
                                 })}

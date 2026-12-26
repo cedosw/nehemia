@@ -25,25 +25,27 @@ export function Zelle({ person, event, answer, hasComment, warnings, assignedRol
     const visibleRoles = assignedRoles.slice(0, maxVisibleRoles)
     const hiddenRoles = assignedRoles.slice(maxVisibleRoles)
     const warningText = warnings.join('; ')
-    const accessibleName = `${personName(person)}, ${formatDateWithWeekday(event.startTime)}: ${option.label}${warnings.length > 0 ? `. Warnung: ${warningText}` : ''}${directRole ? `. Als ${directRole.name} einteilen` : ''}`
+    const accessibleName = `${personName(person)}, ${formatDateWithWeekday(event.startTime)}: ${option.label}${warnings.length > 0 ? `. Warnung: ${warningText}` : ''}${directRole ? `. Als ${directRole.name} einteilen` : ''}${hasComment ? '. Mit Kommentar' : ''}`
     return (
         <AvailabilityTile tone={option.tone}>
             <button
                 type="button"
-                className="flex min-h-0 flex-1 items-start gap-1 text-left text-xs font-medium"
+                className="flex min-h-0 flex-1 items-start gap-1 text-left text-xs font-medium focus-visible:outline-hidden"
                 aria-label={accessibleName}
                 disabled={Boolean(directRole) && disabled}
                 onClick={onOpen}
             >
                 <span className="px-1">{option.label}</span>
-                {hasComment && <MessageSquare className="mt-0.5 size-3 shrink-0" aria-label="Kommentar" />}
+                {hasComment && <MessageSquare className="mt-0.5 size-3 shrink-0" aria-hidden="true" />}
                 {warnings.length > 0 && <WarningSign text={warningText} className="ml-auto" />}
             </button>
             <ul className="flex h-6 flex-nowrap items-center gap-1 overflow-hidden px-0.5">
                 {visibleRoles.map(({ role, abbreviation }) => (
-                    <AssignmentPill key={role.id}>
+                    <AssignmentPill
+                        key={role.id}
+                        removeButton={<AssignmentRemoveButton aria-label={`Einteilung ${personName(person)} als ${role.name} entfernen`} disabled={disabled} onClick={() => onRemove(role)} />}
+                    >
                         {abbreviation}
-                        <AssignmentRemoveButton aria-label={`Einteilung ${personName(person)} als ${role.name} entfernen`} disabled={disabled} onClick={() => onRemove(role)} />
                     </AssignmentPill>
                 ))}
                 {hiddenRoles.length > 0 && <AssignmentPill title={hiddenRoles.map(({ role }) => role.name).join(', ')}>+{hiddenRoles.length}</AssignmentPill>}

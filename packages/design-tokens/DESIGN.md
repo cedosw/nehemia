@@ -142,17 +142,19 @@ Diese Bausteine stehen nur in der Einteilungsübersicht der Web-App.
 
 **Kreuztabelle** (`MatrixTable`): Zeilen und Spalten sind beide Einträge, z. B. Mitarbeiter und Veranstaltungen.
 - Karte ohne Innenabstand, `rounded-xl`. Anders als die Tabelle bricht sie am Handy nicht um: Nur sie scrollt
-  waagerecht, die erste Spalte mit den Namen bleibt fest und deckend stehen.
+  waagerecht, die erste Spalte mit den Namen bleibt fest und deckend stehen. Braucht ein Eintrag dort mehr Höhe, wächst die
+  Zeile.
 - Der Spaltenkopf darf ein Knopf sein (`MatrixColumnButton`, `ghost`, `rounded-lg`).
 
 **Verfügbarkeitsfeld** (`AvailabilityTile`): die Antwort einer Person zu einer Veranstaltung als gerundete Fläche in der
 jeweiligen `verfuegbar-*`-Farbe, immer mit Text. „Offen“ ist ein gestrichelter Rahmen in `input` ohne Füllung.
 `AvailabilityTag` ist die kleine Form für Überschriften, `WarningSign` das Warnzeichen im Feld mit Text für
-Screenreader.
+Screenreader. Liegt der Tastaturfokus auf dem Knopf im Feld, bekommt das ganze Feld einen Rahmen in `ring`.
 
 **Einteilungs-Pille** (`AssignmentPill`): eine eingeteilte Rolle, `primary`, voll gerundet, 12 px, auf Wunsch mit
 `AssignmentRemoveButton`. Sie baut auf
-dem kleinen `Chip` auf, anklickbar ist nur der Entfernen-Knopf darin.
+dem kleinen `Chip` auf, anklickbar ist nur der Entfernen-Knopf darin. Die Pille ist symmetrisch: Mit Maus liegt der Knopf
+beim Überfahren und bei Tastaturfokus deckend über ihrem rechten Rand, ohne Hover steht er dauerhaft daneben.
 
 **Rollenknopf** (`RoleToggle`): Person in einer Rolle einteilen oder die Einteilung entfernen. Kleiner `Button`,
 eingeteilt `default` (`rounded-lg`, weil lange Namen umbrechen), sonst `outline`, Rollen, die die Person nicht hat, mit Text in `muted-foreground`. Gedrückte
