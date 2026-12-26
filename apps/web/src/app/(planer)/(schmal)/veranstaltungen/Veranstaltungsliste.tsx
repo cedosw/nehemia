@@ -10,6 +10,7 @@ import { Notice } from '@repo/ui/components/Notice'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowName } from '@repo/ui/components/Table'
 import { Button } from '@repo/ui/components/ui/button'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
+import { groupBy } from '@/lib/groupBy'
 import { deleteEventAction } from './actions'
 import { eventSubject } from './eventSubject'
 import { DeleteWithConfirm } from '@repo/ui/components/DeleteWithConfirm'
@@ -23,13 +24,8 @@ function byStartTime(first: EventModel, second: EventModel) {
 
 const monthFormat = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-function groupByMonth(events: EventModel[]) {
-    const eventsOfMonth = new Map<string, EventModel[]>()
-    for (const event of events) {
-        const month = monthFormat.format(new Date(`${event.startTime.slice(0, 10)}T00:00:00Z`))
-        eventsOfMonth.set(month, [...(eventsOfMonth.get(month) ?? []), event])
-    }
-    return [...eventsOfMonth]
+function monthOf(event: EventModel) {
+    return monthFormat.format(new Date(`${event.startTime.slice(0, 10)}T00:00:00Z`))
 }
 
 function MonthSection({ month, events, onDelete }: { month: string; events: EventModel[]; onDelete: (id: string) => void }) {
@@ -111,7 +107,7 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
                 {shown.length === 0 ? (
                     <EmptyState>{showPast ? 'Keine vergangenen Veranstaltungen.' : 'Keine kommenden Veranstaltungen.'}</EmptyState>
                 ) : (
-                    groupByMonth(shown).map(([month, eventsOfMonth]) => <MonthSection key={month} month={month} events={eventsOfMonth} onDelete={remove} />)
+                    groupBy(shown, monthOf).map(([month, eventsOfMonth]) => <MonthSection key={month} month={month} events={eventsOfMonth} onDelete={remove} />)
                 )}
             </PageContent>
         </>

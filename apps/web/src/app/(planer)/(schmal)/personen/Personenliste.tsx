@@ -13,7 +13,7 @@ import { PageHeader } from '@repo/ui/components/PageHeader'
 import { SearchInput } from '@repo/ui/components/SearchInput'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowName } from '@repo/ui/components/Table'
 import { Button } from '@repo/ui/components/ui/button'
-import { formatGermanDate } from './formatGermanDate'
+import { formatDateWithWeekday } from '@/lib/formatDate'
 import { fullName, rolesByMinistry } from './personInput'
 import { personenkanalAnzeige, type LinkStatus, type Personenkanal } from './personenkanal'
 
@@ -55,7 +55,7 @@ function RolesAndPause({ person }: { person: PersonModel }) {
                     ))}
                 </div>
             ))}
-            {person.pause && <Chip variant="warnung">{person.pause.until ? `pausiert bis ${formatGermanDate(person.pause.until)}` : 'pausiert'}</Chip>}
+            {person.pause && <Chip variant="warnung">{person.pause.until ? `pausiert bis ${formatDateWithWeekday(`${person.pause.until}T00:00`)}` : 'pausiert'}</Chip>}
         </div>
     )
 }
