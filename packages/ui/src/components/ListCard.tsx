@@ -17,7 +17,7 @@ export function ListCard({ link, title, children }: Props) {
         children: (
             <>
                 <div className="min-w-0 flex-1 space-y-1">
-                    <h2 className="text-xl hyphens-auto">{title}</h2>
+                    <h2 className="text-xl">{title}</h2>
                     {children && <div className="text-sm text-muted-foreground">{children}</div>}
                 </div>
                 <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-primary" />
