@@ -19,7 +19,12 @@ Native), der Portierung von shadcn. Entscheidung in `docs/adr/0006-designsystem-
   mit `pnpm dlx @react-native-reusables/cli@latest add <name>` (im Ordner `apps/mobile`) ergänzt, nicht nachgebaut.
   Fachliche Komponenten liegen in `src/components/` und setzen sich aus diesen zusammen.
 - **Gemeinsame Bausteine** heißen wie im Katalog in `packages/design-tokens/DESIGN.md` und halten sich an dessen Varianten,
-  Tokens und Maße. Komponenten aus `@repo/ui` laufen hier nicht, sie sind für den Browser (ADR 0007).
+  Tokens und Maße. Komponenten aus `@repo/ui` laufen hier nicht, sie sind für den Browser (ADR 0007). Die App hat
+  `Button`, `Input` und `Card` unter `src/components/ui/` und `PageHeader` (in `Page`), `ConfirmDialog`, `ListCard`,
+  `ProgressBar`, `StatusBanner`, `AnswerButtons`, `Notice`, `EmptyState`, `LoadingState` und `ErrorState` unter
+  `src/components/`.
+- **Schriftgrößen** nur aus der Schriftskala, geprüft von `pnpm turbo run lint` (Regel `design/schriftskala`, auch unter
+  `src/components/ui/`). Eine neue eigene Größe wie `text-logo` wird auch in `src/lib/utils.ts` eingetragen.
 - **Farben nur über Tokens**, geprüft von `pnpm turbo run lint` (Regel `design/nur-farb-tokens`, Ausnahme
   `src/components/ui/`). Farben, die nur als Prop statt als Klasse gesetzt werden können (z. B. Header-Farben), gehören
   in eine Komponente unter `src/components/ui/`.
@@ -31,7 +36,7 @@ Native), der Portierung von shadcn. Entscheidung in `docs/adr/0006-designsystem-
 - **Maße:** Ein `rem` ist wie im Web 16 px (`inlineRem` in `metro.config.js`), `h-11` sind also 44 px und `text-base`
   16 px.
 - **Navigation** ohne native Kopfzeile (`headerShown: false`), damit Farben nur aus Tokens kommen. Die Ansichten bauen auf
-  `components/Page` auf: Seitenkopf auf `saarwasser` mit Logo, Stadtmauer, Titel und bei Bedarf „Zurück“-Button. Die Fläche
+  `components/Page` auf: Seitenkopf auf `saarwasser` mit Logo, Stadtmauer, Titel und auf Unterseiten dem „Zurück“-Button über dem Titel. Die Fläche
   reicht bis unter die Statusleiste, deren Streifen beim Scrollen stehen bleibt.
 - **Zeichnungen** (Logo, Mauer, Symbole) entstehen mit `react-native-svg`. Ihre Farben kommen über Klassen wie
   `fill-primary` und `stroke-primary` aus `components/ui/tokenSvg.tsx`.

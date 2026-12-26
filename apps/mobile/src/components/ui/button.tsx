@@ -13,7 +13,7 @@ const buttonVariants = cva('shrink-0 flex-row items-center justify-center gap-2 
             ghost: 'active:bg-accent',
         },
         size: {
-            default: 'h-11 px-4',
+            default: 'h-11 px-5',
             lg: 'h-12 px-6',
         },
     },

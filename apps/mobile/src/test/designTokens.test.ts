@@ -3,14 +3,14 @@
  */
 import { spawnSync } from 'node:child_process'
 
-function ruleMessages(code: string, filePath: string) {
+function ruleMessages(code: string, filePath: string, ruleId = 'design/nur-farb-tokens') {
     const { stdout } = spawnSync('pnpm', ['exec', 'eslint', '--stdin', '--stdin-filename', filePath, '--format', 'json'], {
         cwd: process.cwd(),
         input: code,
         encoding: 'utf8',
     })
     const [result] = JSON.parse(stdout) as { messages: { ruleId: string | null; severity: number }[] }[]
-    return result.messages.filter((message) => message.ruleId === 'design/nur-farb-tokens')
+    return result.messages.filter((message) => message.ruleId === ruleId)
 }
 
 const festeFarbe = `export const A = () => <View className="bg-[#ff0000]" />`
@@ -30,5 +30,16 @@ describe('Lint-Regel für Designtokens in der App', () => {
 
     it('nimmt src/components/ui aus', () => {
         expect(ruleMessages(festeFarbe, 'src/components/ui/beispiel.tsx')).toEqual([])
+    })
+})
+
+describe('Lint-Regel für die Schriftskala in der App', () => {
+    it.each(['src/components/Beispiel.tsx', 'src/components/ui/beispiel.tsx'])('meldet eine eigene Größe in %s', (filePath) => {
+        expect(ruleMessages(`export const A = () => <Text className="text-[15px]" />`, filePath, 'design/schriftskala')).toEqual([expect.objectContaining({ severity: 2 })])
+    })
+
+    it('lässt die Schriftskala zu', () => {
+        const code = `export const A = () => <Text className="text-sm text-logo" />`
+        expect(ruleMessages(code, 'src/components/Beispiel.tsx', 'design/schriftskala')).toEqual([])
     })
 })

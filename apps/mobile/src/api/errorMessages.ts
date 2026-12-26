@@ -10,7 +10,11 @@ const messagesByCode: Record<string, string> = {
 export const noConnectionMessage = 'Keine Verbindung zum Server. Prüfe dein Netz und versuch es noch einmal.'
 export const generalMessage = 'Das hat nicht geklappt. Versuch es später noch einmal.'
 
+export function isConnectionFailure(failure: ApiFailure) {
+    return failure.status === 0
+}
+
 export function messageFor(failure: ApiFailure) {
-    if (failure.status === 0) return noConnectionMessage
+    if (isConnectionFailure(failure)) return noConnectionMessage
     return (failure.code !== undefined ? messagesByCode[failure.code] : undefined) ?? generalMessage
 }

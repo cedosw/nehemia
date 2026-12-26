@@ -47,8 +47,8 @@ export function PageTitle({ children, className }: { children: ReactNode; classN
 export function BackButton({ onPress }: { onPress: () => void }) {
     return (
         <Button variant="ghost" className="-ml-3 self-start px-3" onPress={onPress}>
-            <Icon name="chevronLeft" size={18} className="stroke-foreground" />
-            <Text>Zurück</Text>
+            <Icon name="chevronLeft" size={18} className="stroke-primary" />
+            <Text className="text-primary">Zurück</Text>
         </Button>
     )
 }
