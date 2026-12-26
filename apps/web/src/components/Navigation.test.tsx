@@ -1,13 +1,16 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { AppRouterContext, type AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime'
 import { PathnameContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Navigation } from './Navigation'
 
 function renderNavigation(pathname = '/abfragen') {
     render(
-        <PathnameContext.Provider value={pathname}>
-            <Navigation userName="Test Planer" signOutAction={async () => {}} />
-        </PathnameContext.Provider>
+        <AppRouterContext.Provider value={{ refresh: vi.fn() } as unknown as AppRouterInstance}>
+            <PathnameContext.Provider value={pathname}>
+                <Navigation userName="Test Planer" theme="system" signOutAction={async () => {}} />
+            </PathnameContext.Provider>
+        </AppRouterContext.Provider>
     )
 }
 
@@ -74,6 +77,18 @@ describe('Navigation', () => {
         ])
         expect(menu.getByText('Test Planer')).toBeDefined()
         expect(menu.getByRole('button', { name: 'Abmelden' })).toBeDefined()
+    })
+
+    it('bietet die Darstellung in der Kopfleiste und im Menü an', async () => {
+        renderNavigation()
+
+        fireEvent.click(screen.getByRole('button', { name: 'Darstellung' }))
+        const themeMenu = within(await screen.findByRole('dialog', { name: 'Darstellung' }))
+        expect(themeMenu.getByRole('group', { name: 'Darstellung' })).toBeDefined()
+        fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+        expect(within(await openMenu()).getByRole('group', { name: 'Darstellung' })).toBeDefined()
     })
 
     it('markiert im Menü die aktuelle Seite', async () => {
