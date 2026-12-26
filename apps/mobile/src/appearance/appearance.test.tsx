@@ -80,13 +80,12 @@ describe('Darstellung', () => {
 
     it('wendet die Wahl auch an, wenn sie sich nicht speichern lässt', async () => {
         await openSettings()
-        const save = jest.spyOn(SecureStore, 'setItemAsync').mockRejectedValue(new Error('SecureStore nicht verfügbar'))
+        jest.spyOn(SecureStore, 'setItemAsync').mockRejectedValueOnce(new Error('SecureStore nicht verfügbar'))
 
         await choose('Dunkel')
 
         expectChecked('Dunkel')
         expect(Appearance.getColorScheme()).toBe('dark')
-        save.mockRestore()
     })
 
     it('behält die Wahl nach dem Abmelden', async () => {
