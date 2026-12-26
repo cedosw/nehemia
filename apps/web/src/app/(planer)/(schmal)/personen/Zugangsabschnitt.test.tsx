@@ -381,6 +381,7 @@ describe('Anmeldung im Zugangsabschnitt', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Neues Passwort erzeugen' }))
         expect(await screen.findByText(/keine Anmeldung mehr/)).toBeTruthy()
         expect(newPasswordButton()).toBeNull()
+        await waitFor(() => expect(setupButton()).toHaveProperty('disabled', false))
         fireEvent.click(setupButton() as HTMLElement)
 
         expect(await screen.findByDisplayValue(credentials.temporaryPassword)).toBeTruthy()
