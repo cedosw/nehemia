@@ -25,6 +25,8 @@ describe("Lint-Regel schriftskala", () => {
     "text-[0.8rem]",
     "text-[length:12px]",
     "md:text-[15px]/6",
+    "text-[larger]",
+    "[font-size:15px]",
   ])("meldet die eigene Größe %s als Fehler", async (className) => {
     const treffer = await meldungen(komponente(className));
 
@@ -41,6 +43,10 @@ describe("Lint-Regel schriftskala", () => {
 
   it("meldet eine Schriftgröße in style", async () => {
     expect(await meldungen(`export const A = () => <div style={{ fontSize: 15 }} />;`)).toHaveLength(1);
+  });
+
+  it("meldet eine Schriftgröße als SVG-Attribut", async () => {
+    expect(await meldungen(`export const A = () => <text fontSize="12" />;`)).toHaveLength(1);
   });
 
   it.each([
