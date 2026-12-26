@@ -34,7 +34,7 @@ export function AnswerButtons({ value, onChange, className, 'aria-label': ariaLa
                         type="button"
                         variant="outline"
                         aria-pressed={isSelected}
-                        className={cn('h-auto min-h-11 min-w-0 flex-1 rounded-lg px-1 py-1 whitespace-normal', isSelected && option.selectedClassName)}
+                        className={cn('h-auto min-h-11 min-w-0 flex-auto rounded-lg px-1 py-1 whitespace-normal', isSelected && option.selectedClassName)}
                         onClick={() => onChange(option.answer)}
                     >
                         {isSelected && <Check aria-hidden="true" />}
