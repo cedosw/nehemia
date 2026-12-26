@@ -39,4 +39,4 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm turbo run check-types lint test --continue
+      - run: pnpm turbo run check-types lint test build-storybook --continue
