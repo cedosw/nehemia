@@ -1,4 +1,5 @@
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library'
+import { AccessibilityInfo } from 'react-native'
 import '@/test/preloadRoutes'
 import { problem, requests, respondTo } from '@/test/fakeApi'
 import { saveStoredDevice } from '@/binding/storedDevice'
@@ -102,6 +103,20 @@ describe('Startansicht', () => {
         await fireEvent.press(screen.getByText('Erneut versuchen'))
 
         expect(await screen.findByText('Gottesdienste im Mai')).toBeOnTheScreen()
+    })
+
+    it('sagt den Fehler erneut an, wenn auch der neue Versuch scheitert', async () => {
+        respondTo('GET', '/api/v1/me/availability-requests', () => {
+            throw new TypeError('Network request failed')
+        })
+        const announce = jest.mocked(AccessibilityInfo.announceForAccessibility)
+        announce.mockClear()
+        await renderApp()
+        await waitFor(() => expect(announce).toHaveBeenCalledTimes(1))
+
+        await fireEvent.press(screen.getByText('Erneut versuchen'))
+
+        await waitFor(() => expect(announce).toHaveBeenCalledTimes(2))
     })
 })
 
