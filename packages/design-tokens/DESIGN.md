@@ -196,6 +196,12 @@ Berechtigungen.
   ganze Pille ist klickbar.
 - Nicht zum Auslösen einer Aktion.
 
+**Darstellungswahl** (`ThemeChoice`): „System“, „Hell“ oder „Dunkel“ als Auswahl-Pillen mit Optionsfeld unter der
+Beschriftung „Darstellung“.
+- Standard ist „System“. Die Wahl gilt sofort, je Browser bzw. Gerät.
+- Planer im Web: hinter dem Knopf „Darstellung“ in der Kopfleiste, am Handy im Menü. Mitarbeiter: im Web unten auf der
+  Übersicht, in der App in den Einstellungen.
+
 **Antwortknöpfe** (`AnswerButtons`): „Ja“, „Wenn nötig“, „Nein“ zu einem Termin.
 - Mindestens 44 px hoch, `rounded-lg`, ungewählt wie `outline` in normaler Stärke. Gewählt halbfett mit Haken, Fläche
   und 2 px Rand in der jeweiligen `verfuegbar-*`-Farbe, ohne dass die Knöpfe beim Wählen springen.
@@ -270,7 +276,7 @@ Die Regeln gelten für Web-App, App, Anmeldeseite und E-Mails.
 ## Dunkles Theme
 
 Jeder Farb-Token hat einen hellen und einen dunklen Wert (`light-dark()` in `theme.css`). Ohne Wahl gilt die
-Geräteeinstellung. Oberflächen brauchen deshalb keine eigenen `dark:`-Klassen, sie nutzen nur Tokens. Eine Ausnahme ist
+Geräteeinstellung, mit der Darstellungswahl (`ThemeChoice`) das gewählte Theme. Oberflächen brauchen deshalb keine eigenen `dark:`-Klassen, sie nutzen nur Tokens. Eine Ausnahme ist
 nötig, wo etwas in beiden Themes hell oder abgedunkelt bleiben muss, z. B. der QR-Code oder der Schleier hinter einem
 Dialog der App. Wie die Wahl technisch wirkt, steht in ADR 0006.
 

@@ -21,8 +21,10 @@ Native), der Portierung von shadcn. Entscheidung in `docs/adr/0006-designsystem-
 - **Gemeinsame Bausteine** heißen wie im Katalog in `packages/design-tokens/DESIGN.md` und halten sich an dessen Varianten,
   Tokens und Maße. Komponenten aus `@repo/ui` laufen hier nicht, sie sind für den Browser (ADR 0007). Die App hat
   `Button`, `Input` und `Card` unter `src/components/ui/` und `PageHeader` (in `Page`), `ConfirmDialog`, `ListCard`,
-  `ProgressBar`, `StatusBanner`, `AnswerButtons`, `Notice`, `EmptyState`, `LoadingState` und `ErrorState` unter
+  `ProgressBar`, `StatusBanner`, `AnswerButtons`, `ChoicePill` (nur als Optionsfeld), `ThemeChoice`, `Notice`, `EmptyState`, `LoadingState` und `ErrorState` unter
   `src/components/`.
+- **Darstellung:** `src/appearance/AppearanceProvider.tsx` setzt die gemerkte Wahl mit `Appearance.setColorScheme()`.
+  Klassen und `useColorScheme` folgen von selbst.
 - **Fehlermeldungen** sagt `ErrorState` selbst an (`AccessibilityInfo.announceForAccessibility`, Android und iOS).
   Ansichten setzen dafür weder eigene Ansagen noch Live-Regionen, sonst ist die Meldung doppelt zu hören.
 - **Schriftgrößen** nur aus der Schriftskala, geprüft von `pnpm turbo run lint` (Regel `design/schriftskala`, auch unter
