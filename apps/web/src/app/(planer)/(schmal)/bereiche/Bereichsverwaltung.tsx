@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import type { ActionResult } from '@/api/actionResult'
 import { Chip } from '@repo/ui/components/Chip'
 import { ChoicePill } from '@repo/ui/components/ChoicePill'
+import { DeleteWithConfirm } from '@repo/ui/components/DeleteWithConfirm'
 import { EmptyState } from '@repo/ui/components/EmptyState'
 import { Field } from '@repo/ui/components/Field'
 import { Notice } from '@repo/ui/components/Notice'
@@ -60,6 +61,21 @@ function NameForm({
     )
 }
 
+function DeleteClosingOnConfirm({ subject, onConfirm }: { subject: string; onConfirm: () => void }) {
+    const [confirmationCount, setConfirmationCount] = useState(0)
+    return (
+        <DeleteWithConfirm
+            // DeleteWithConfirm bleibt nach dem Bestätigen offen und würde die Meldung einer Ablehnung verdecken, ein neuer key schließt es.
+            key={confirmationCount}
+            subject={subject}
+            onConfirm={() => {
+                setConfirmationCount((count) => count + 1)
+                onConfirm()
+            }}
+        />
+    )
+}
+
 function RoleRow({ role, runAction, onChanged, onDeleted }: { role: RoleModel; runAction: RunAction; onChanged: (role: RoleModel) => void; onDeleted: () => void }) {
     const [isRenaming, setIsRenaming] = useState(false)
     const update = (changes: { name: string; mandatory: boolean }) =>
@@ -93,14 +109,7 @@ function RoleRow({ role, runAction, onChanged, onDeleted }: { role: RoleModel; r
                     <Button variant="ghost" onClick={() => setIsRenaming(true)} aria-label={`Rolle ${role.name} umbenennen`}>
                         Umbenennen
                     </Button>
-                    <Button
-                        variant="ghost"
-                        className="text-destructive"
-                        aria-label={`Rolle ${role.name} löschen`}
-                        onClick={() => runAction(deleteRoleAction(role.ministryId, role.id), onDeleted)}
-                    >
-                        Löschen
-                    </Button>
+                    <DeleteClosingOnConfirm subject={`Rolle ${role.name}`} onConfirm={() => runAction(deleteRoleAction(role.ministryId, role.id), onDeleted)} />
                 </>
             )}
         </li>
@@ -132,14 +141,7 @@ function MinistryCard({ entry, runAction, onChange, onDeleted }: { entry: Minist
                         <Button variant="ghost" onClick={() => setIsRenaming(true)} aria-label={`Bereich ${ministry.name} umbenennen`}>
                             Umbenennen
                         </Button>
-                        <Button
-                            variant="ghost"
-                            className="text-destructive"
-                            aria-label={`Bereich ${ministry.name} löschen`}
-                            onClick={() => runAction(deleteMinistryAction(ministry.id), onDeleted)}
-                        >
-                            Löschen
-                        </Button>
+                        <DeleteClosingOnConfirm subject={`Bereich ${ministry.name}`} onConfirm={() => runAction(deleteMinistryAction(ministry.id), onDeleted)} />
                     </>
                 )}
             </CardHeader>
