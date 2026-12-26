@@ -1,16 +1,17 @@
 'use client'
 
+import Link from 'next/link'
 import type { MyAvailabilityEventModel, MyAvailabilityRequestModel } from '@repo/api-client'
 import { Check } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Textarea } from '@/components/ui/textarea'
-import { cn } from '@/lib/utils'
+import { Button } from '@repo/ui/components/ui/button'
+import { Card } from '@repo/ui/components/ui/card'
+import { Textarea } from '@repo/ui/components/ui/textarea'
+import { cn } from '@repo/ui/lib/utils'
 import { countOpenEvents, formatDateWithWeekday, formatTime, openEventsText } from '@repo/availability'
 import { saveAvailabilityAction, saveGeneralCommentAction, type AvailabilityAnswer, type SaveResult } from '../../actions'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { LinkSeitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 const commentSaveDelayMs = 600
 
@@ -173,16 +174,16 @@ export function Abfrage({ token, request, children }: { token: string; request: 
 
     return (
         <>
-            <LinkSeitenkopf
+            <PageHeader variant="compact"
                 title={request.title}
-                homeHref={`/l/${token}`}
+                homeLink={<Link href={`/l/${token}`} />}
                 subtitle={
                     <p>
                         Wann kannst du im Bereich {request.ministryName} dabei sein? Frage von {plannerAsDativeObject}, bitte bis {formatDateWithWeekday(request.deadline)}.
                     </p>
                 }
             />
-            <Seiteninhalt className="space-y-4">
+            <PageContent className="space-y-4">
                 <div
                     className={cn('sticky top-0 z-10 -mx-4 space-y-1 px-4 py-3', openCount === 0 ? 'bg-verfuegbar-ja text-verfuegbar-ja-foreground' : 'bg-primary text-primary-foreground')}
                     role="status"
@@ -247,7 +248,7 @@ export function Abfrage({ token, request, children }: { token: string; request: 
                     <SaveNotice status={statuses.general} />
                 </div>
                 {children}
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

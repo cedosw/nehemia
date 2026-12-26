@@ -13,14 +13,14 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
-import { Feld } from '@/components/Feld'
-import { LoeschenMitRueckfrage } from '@/components/LoeschenMitRueckfrage'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+} from '@repo/ui/components/ui/alert-dialog'
+import { Field } from '@repo/ui/components/Field'
+import { DeleteWithConfirm } from '@repo/ui/components/DeleteWithConfirm'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Button } from '@repo/ui/components/ui/button'
+import { Checkbox } from '@repo/ui/components/ui/checkbox'
+import { Input } from '@repo/ui/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/components/ui/select'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { toInputValue } from '@/lib/localDateTime'
 import { deleteRequestAction, startRequestAction, updateRequestAction } from './actions'
@@ -94,7 +94,7 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
                 </Alert>
             )}
             {!request && (
-                <Feld label="Bereich">
+                <Field label="Bereich">
                     <Select items={ministryNames} value={ministryId} onValueChange={(value) => setMinistryId(value ?? '')}>
                         <SelectTrigger className="w-full" aria-label="Bereich">
                             <SelectValue placeholder="Bereich wählen" />
@@ -107,23 +107,23 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
                             ))}
                         </SelectContent>
                     </Select>
-                </Feld>
+                </Field>
             )}
-            <Feld label="Titel">
+            <Field label="Titel">
                 <Input value={title} onChange={(changeEvent) => setTitle(changeEvent.target.value)} placeholder="z. B. Musik April bis Mai" required />
-            </Feld>
-            <Feld label="Frist">
+            </Field>
+            <Field label="Frist">
                 <Input type="datetime-local" value={deadline} onChange={(changeEvent) => setDeadline(changeEvent.target.value)} required />
-            </Feld>
+            </Field>
             <fieldset className="space-y-2">
                 <legend className="text-sm font-medium">Veranstaltungen</legend>
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <Feld label="Zeitraum von">
+                    <Field label="Zeitraum von">
                         <Input type="date" value={from} onChange={(changeEvent) => changePeriod(changeEvent.target.value, to)} />
-                    </Feld>
-                    <Feld label="Zeitraum bis">
+                    </Field>
+                    <Field label="Zeitraum bis">
                         <Input type="date" value={to} onChange={(changeEvent) => changePeriod(from, changeEvent.target.value)} />
-                    </Feld>
+                    </Field>
                 </div>
                 {shownEvents.length === 0 ? (
                     <p className="text-muted-foreground">Keine kommenden Veranstaltungen.</p>
@@ -166,7 +166,7 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
                 <Button type="button" variant="ghost" onClick={() => router.push('/abfragen')}>
                     Abbrechen
                 </Button>
-                {request && <LoeschenMitRueckfrage subject={`Abfrage ${request.title}`} onConfirm={() => remove(request.id)} />}
+                {request && <DeleteWithConfirm subject={`Abfrage ${request.title}`} onConfirm={() => remove(request.id)} />}
             </div>
             {!isComplete && !request && <p className="text-sm text-muted-foreground">Zum Starten fehlen Bereich, Titel, Frist oder mindestens eine Veranstaltung.</p>}
         </form>

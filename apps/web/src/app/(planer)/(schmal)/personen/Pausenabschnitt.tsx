@@ -2,10 +2,10 @@
 
 import type { PersonModel } from '@repo/api-client'
 import { useState } from 'react'
-import { Feld } from '@/components/Feld'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Field } from '@repo/ui/components/Field'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Button } from '@repo/ui/components/ui/button'
+import { Input } from '@repo/ui/components/ui/input'
 import { pausePersonAction, resumePersonAction } from './actions'
 import { formatGermanDate } from './formatGermanDate'
 import { useAction } from './useAction'
@@ -35,9 +35,9 @@ export function Pausenabschnitt({ person: initialPerson }: { person: PersonModel
             ) : (
                 <div className="flex flex-wrap items-end gap-3">
                     <div className="w-full sm:w-auto">
-                        <Feld label="Pausiert bis (optional)">
+                        <Field label="Pausiert bis (optional)">
                             <Input type="date" value={until} onChange={(event) => setUntil(event.target.value)} />
-                        </Feld>
+                        </Field>
                     </div>
                     <Button variant="outline" onClick={() => run(() => pausePersonAction(person.id, until), setPerson)}>
                         Pausieren

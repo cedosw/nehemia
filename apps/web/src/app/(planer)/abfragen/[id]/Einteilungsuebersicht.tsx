@@ -3,7 +3,7 @@
 import type { RoleModel } from '@repo/api-client'
 import { Check, MessageSquare, TriangleAlert } from 'lucide-react'
 import { useState, useTransition } from 'react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -14,10 +14,10 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+} from '@repo/ui/components/ui/alert-dialog'
+import { Button } from '@repo/ui/components/ui/button'
+import { Checkbox } from '@repo/ui/components/ui/checkbox'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@repo/ui/components/ui/dialog'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { assignAction, closeRequestAction, remindAction, unassignAction } from './actions'
 import { Fokusleiste } from './Fokusleiste'
@@ -48,9 +48,10 @@ import {
     type Planning,
 } from './planungsansicht'
 import type { ActionResult } from '@/api/actionResult'
+import { backLinkTo } from '@/components/backLinkTo'
 import { overviewPages } from '@/components/overviewPages'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { Seitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 type Props = {
     initialPlanning: Planning
@@ -109,9 +110,9 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
 
     return (
         <>
-            <Seitenkopf
+            <PageHeader
                 title={planning.request.title}
-                backLink={overviewPages.abfragen}
+                backLink={backLinkTo(overviewPages.abfragen)}
                 subtitle={
                     <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
                         <strong className="font-semibold">
@@ -149,7 +150,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                     )
                 }
             />
-            <Seiteninhalt className="space-y-4" aria-busy={isPending}>
+            <PageContent className="space-y-4" aria-busy={isPending}>
                 <label className="flex min-h-11 items-center gap-2 text-sm">
                     <Checkbox checked={onlyMissing} onCheckedChange={(isChecked) => setOnlyMissing(isChecked === true)} aria-label="nur Mitarbeiter mit fehlenden Antworten" />
                     <span>nur Mitarbeiter mit fehlenden Antworten</span>
@@ -320,7 +321,7 @@ export function Einteilungsuebersicht({ initialPlanning, roles, ownRoleIdsByPers
                         )}
                     </DialogContent>
                 </Dialog>
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

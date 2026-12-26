@@ -1,13 +1,13 @@
 import { getMe, listMyAvailabilityRequests } from '@repo/api-client'
 import Link from 'next/link'
 import { callApiWithoutSignIn } from '@/api/callApi'
-import { Card } from '@/components/ui/card'
+import { Card } from '@repo/ui/components/ui/card'
 import { formatDateWithWeekday } from '@repo/availability'
 import { AppHinweis } from './AppHinweis'
 import { LinkFehler } from './LinkFehler'
 import { linkOptions } from './linkOptions'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { LinkSeitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 export default async function UebersichtPage({ params }: PageProps<'/l/[token]'>) {
     const { token } = await params
@@ -21,8 +21,8 @@ export default async function UebersichtPage({ params }: PageProps<'/l/[token]'>
     }
     return (
         <>
-            <LinkSeitenkopf title={`Hallo ${me.data.firstName}`} />
-            <Seiteninhalt className="space-y-6">
+            <PageHeader variant="compact" title={`Hallo ${me.data.firstName}`} />
+            <PageContent className="space-y-6">
                 {requests.data.length === 0 ? (
                     <p>Gerade keine offene Abfrage. Du bekommst Bescheid, sobald es eine neue gibt.</p>
                 ) : (
@@ -43,7 +43,7 @@ export default async function UebersichtPage({ params }: PageProps<'/l/[token]'>
                     </ul>
                 )}
                 <AppHinweis />
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

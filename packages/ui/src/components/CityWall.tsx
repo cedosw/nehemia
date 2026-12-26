@@ -1,8 +1,8 @@
 import drawings from '@repo/design-tokens/drawings'
 import { useId } from 'react'
-import { cn } from '@/lib/utils'
-import { type DrawingToken, drawingFillClass } from './drawingFillClass'
-import { Torsteine } from './Torsteine'
+import { cn } from '@repo/ui/lib/utils'
+import { type DrawingToken, drawingFillClass } from '@repo/ui/lib/drawingFillClass'
+import { GateStones } from './GateStones'
 
 const { viewBox, stone, stones, gateOpening, gate } = drawings.cityWall
 
@@ -16,7 +16,7 @@ const stonesAbove = Array.from({ length: repetitionsAbove }, (_, index) =>
     topRows.map((placed) => ({ ...placed, y: placed.y - repeatingRowsHeight * (index + 1) }))
 ).flat()
 
-export function Stadtmauer({ className, fillsHeight = false }: { className?: string; fillsHeight?: boolean }) {
+export function CityWall({ className, fillsHeight = false }: { className?: string; fillsHeight?: boolean }) {
     const maskId = useId()
     const top = fillsHeight ? -heightAbove : 0
     const height = viewBoxHeight - top
@@ -38,7 +38,7 @@ export function Stadtmauer({ className, fillsHeight = false }: { className?: str
                 ))}
             </g>
             <g transform={gate.transform} fillOpacity={gate.opacity}>
-                <Torsteine drawing={drawings.gate} primaryStoneToken={gate.color as DrawingToken} />
+                <GateStones drawing={drawings.gate} primaryStoneToken={gate.color as DrawingToken} />
             </g>
         </svg>
     )

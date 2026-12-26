@@ -1,9 +1,9 @@
 import type { AvailabilityRequestModel, MinistryModel } from '@repo/api-client'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { Button } from '@repo/ui/components/ui/button'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { Seitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 export type RequestWithProgress = {
     request: AvailabilityRequestModel
@@ -55,7 +55,7 @@ export function Abfrageliste({ requests, ministries }: { requests: RequestWithPr
     const closed = requests.filter((entry) => entry.request.closedAt).sort((first, second) => byDeadline(second, first))
     return (
         <>
-            <Seitenkopf
+            <PageHeader
                 title="Verfügbarkeitsabfragen"
                 actions={
                     <Button nativeButton={false} render={<Link href="/abfragen/neu" />}>
@@ -63,7 +63,7 @@ export function Abfrageliste({ requests, ministries }: { requests: RequestWithPr
                     </Button>
                 }
             />
-            <Seiteninhalt className="space-y-6">
+            <PageContent className="space-y-6">
                 <section className="space-y-2">
                     <h2 className="text-xl">Laufend</h2>
                     {running.length === 0 ? <p className="text-muted-foreground">Keine laufenden Abfragen.</p> : <RequestList label="Laufende Abfragen" entries={running} ministries={ministries} />}
@@ -72,7 +72,7 @@ export function Abfrageliste({ requests, ministries }: { requests: RequestWithPr
                     <h2 className="text-xl">Abgeschlossen</h2>
                     {closed.length === 0 ? <p className="text-muted-foreground">Keine abgeschlossenen Abfragen.</p> : <RequestList label="Abgeschlossene Abfragen" entries={closed} ministries={ministries} />}
                 </section>
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

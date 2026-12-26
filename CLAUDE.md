@@ -24,7 +24,8 @@ API-Änderungen bleiben abwärtskompatibel.
 - `apps/mobile/`: Expo-App (React Native) für Mitarbeiter
 - `packages/`: geteilte TypeScript-Konfiguration (`typescript-config`, `eslint-config` mit der Lint-Regel für
   Designtokens), `design-tokens` (Farben und Designregeln für Web und App) und `api-client`, der TypeScript-Client, der
-  aus `api/openapi.json` generiert wird, und `availability` (UI-freie Logik der Verfügbarkeitsabfrage für Web und App)
+  aus `api/openapi.json` generiert wird, `availability` (UI-freie Logik der Verfügbarkeitsabfrage für Web und App) und `ui`
+  (`@repo/ui`, die Web-Komponenten ohne fachliche Logik mit Storybook, ADR 0007)
 - `docker-compose.yml`: Postgres, Keycloak und Mailpit für die lokale Entwicklung
 - TypeScript-Teil: pnpm-Workspace mit Turborepo, `pnpm turbo run check-types lint test`
 

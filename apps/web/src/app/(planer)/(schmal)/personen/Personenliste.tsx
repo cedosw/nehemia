@@ -3,13 +3,13 @@
 import type { PersonModel } from '@repo/api-client'
 import Link from 'next/link'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Button } from '@repo/ui/components/ui/button'
+import { Input } from '@repo/ui/components/ui/input'
 import { formatGermanDate } from './formatGermanDate'
 import { fullName, rolesByMinistryText } from './personInput'
 import { personenkanalAnzeige, type LinkStatus, type Personenkanal } from './personenkanal'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { Seitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 const linkStatusLabels: Record<LinkStatus, string> = { gueltig: 'Link gültig', keiner: 'Kein Link', unbekannt: 'Link unbekannt' }
 
@@ -40,7 +40,7 @@ export function Personenliste({ persons, linkStatuses, channels }: { persons: Pe
 
     return (
         <>
-            <Seitenkopf
+            <PageHeader
                 title="Personen"
                 actions={
                     <Button nativeButton={false} render={<Link href="/personen/neu" />}>
@@ -48,7 +48,7 @@ export function Personenliste({ persons, linkStatuses, channels }: { persons: Pe
                     </Button>
                 }
             />
-            <Seiteninhalt className="space-y-4">
+            <PageContent className="space-y-4">
                 <Input aria-label="Nach Name suchen" placeholder="Nach Name suchen" value={search} onChange={(event) => setSearch(event.target.value)} className="max-w-sm" />
                 {shown.length === 0 ? (
                     <p className="text-muted-foreground">Keine Personen gefunden.</p>
@@ -68,7 +68,7 @@ export function Personenliste({ persons, linkStatuses, channels }: { persons: Pe
                         ))}
                     </ul>
                 )}
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

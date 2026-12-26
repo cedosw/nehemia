@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, "../.."),
   reactCompiler: true,
   allowedDevOrigins: ["devbox"],
-  transpilePackages: ["@repo/api-client", "@repo/availability"],
+  transpilePackages: ["@repo/api-client", "@repo/availability", "@repo/ui"],
 };
 
 export default nextConfig;

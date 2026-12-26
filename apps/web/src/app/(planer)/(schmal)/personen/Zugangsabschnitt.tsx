@@ -2,10 +2,10 @@
 
 import type { AccountAccessPasswordModel, MinistryModel, PersonModel, PersonPermissionsModel, UserModel } from '@repo/api-client'
 import { useState } from 'react'
-import { Rueckfrage } from '@/components/Rueckfrage'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { ConfirmDialog } from '@repo/ui/components/ConfirmDialog'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Button } from '@repo/ui/components/ui/button'
+import { Checkbox } from '@repo/ui/components/ui/checkbox'
 import { changeUserStatusAction, replacePersonPermissionsAction } from './actions'
 import { Anmeldung } from './Anmeldung'
 import { fullName } from './personInput'
@@ -160,7 +160,7 @@ export function Zugangsabschnitt({
                                     Zurückholen
                                 </Button>
                             ) : (
-                                <Rueckfrage
+                                <ConfirmDialog
                                     triggerLabel="Archivieren"
                                     title={`${fullName(person)} archivieren?`}
                                     description={archiveDescription}
@@ -220,7 +220,7 @@ export function Zugangsabschnitt({
                     hasUnsavedPermissions={!isSameSelection(selection, selectionOf(permissions))}
                 />
             )}
-            <Rueckfrage
+            <ConfirmDialog
                 open={asksToGrantAdministration}
                 onOpenChange={setAsksToGrantAdministration}
                 title={`${fullName(person)} Nehemia verwalten lassen?`}

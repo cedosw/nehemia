@@ -24,7 +24,7 @@ Werte werden nie kopiert, nur in `theme.css` geändert. Einzige Ausnahme sind di
 `apps/web/src/app/`, die Tests mit den Tokens vergleichen: `icon.svg`, von Hand gepflegt, und `favicon.ico`, erzeugt mit
 `pnpm --filter @repo/design-tokens favicon`.
 
-**Stand der Umsetzung:** Diese Datei beschreibt das Ziel. `@repo/ui` entsteht mit #183, fehlende Bausteine, `erfolg` und
+**Stand der Umsetzung:** Diese Datei beschreibt das Ziel. Fehlende Bausteine, `erfolg` und
 die Lint-Regel zur Schriftskala mit #184, die Anmeldeseite mit #176, die Angleichung der App mit #185. Das jeweilige
 Ticket streicht hier seinen Teil.
 
@@ -32,7 +32,8 @@ Ticket streicht hier seinen Teil.
 
 - **Nur Tokens, keine festen Farben.** Klassen wie `bg-primary`, `text-muted-foreground`, `border-border`,
   `bg-verfuegbar-ja`, nie `bg-[#…]`, `text-blue-600` oder Ähnliches. Die Lint-Regel `design/nur-farb-tokens`
-  (`@repo/eslint-config/design-tokens`) prüft das in beiden Apps, ausgenommen `src/components/ui/`.
+  (`@repo/eslint-config/design-tokens`) prüft das in beiden Apps und in `@repo/ui`, ausgenommen
+  `src/components/ui/`.
 - **Saar tief (`primary`) ist die einzige Aktionsfarbe**: Hauptbuttons, Links, Fokus. Pro Ansicht höchstens ein
   Hauptbutton, alles andere `outline`, `secondary` oder `ghost`.
 - **Bausteine statt Eigenbau.** Was im Katalog unten steht, wird nie in einer Ansicht nachgebaut oder dort mit eigenen

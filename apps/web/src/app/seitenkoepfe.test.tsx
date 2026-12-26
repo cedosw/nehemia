@@ -101,7 +101,7 @@ describe('Seitenköpfe', () => {
         render(await page())
 
         expect(headingTexts()).toEqual([title])
-        expect(headings()[0].closest('[data-slot="seitenkopf"]')).not.toBeNull()
+        expect(headings()[0].closest('[data-slot="page-header"]')).not.toBeNull()
         if (backLink) {
             const [name, href] = backLink
             expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href)

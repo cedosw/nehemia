@@ -8,7 +8,6 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/components/ui/**"],
     plugins: { design: designTokens },
     rules: { "design/nur-farb-tokens": "error" },
   },

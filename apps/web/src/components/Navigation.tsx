@@ -4,17 +4,17 @@ import { Menu, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { Button } from '@repo/ui/components/ui/button'
 import {
     NavigationMenu,
     NavigationMenuItem,
     NavigationMenuLink,
     NavigationMenuList,
     navigationMenuTriggerStyle,
-} from '@/components/ui/navigation-menu'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { cn } from '@/lib/utils'
-import { Logo } from './Logo'
+} from '@repo/ui/components/ui/navigation-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components/ui/popover'
+import { cn } from '@repo/ui/lib/utils'
+import { Logo } from '@repo/ui/components/Logo'
 import { overviewPages } from './overviewPages'
 
 const links = Object.values(overviewPages)

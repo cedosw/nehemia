@@ -3,15 +3,15 @@
 import type { EventModel } from '@repo/api-client'
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Button } from '@repo/ui/components/ui/button'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { deleteEventAction } from './actions'
 import { eventSubject } from './eventSubject'
-import { LoeschenMitRueckfrage } from '@/components/LoeschenMitRueckfrage'
+import { DeleteWithConfirm } from '@repo/ui/components/DeleteWithConfirm'
 import { SonntageAnlegen } from './SonntageAnlegen'
-import { Seiteninhalt } from '@/components/Seiteninhalt'
-import { Seitenkopf } from '@/components/Seitenkopf'
+import { PageContent } from '@repo/ui/components/PageContent'
+import { PageHeader } from '@repo/ui/components/PageHeader'
 
 function byStartTime(first: EventModel, second: EventModel) {
     return first.startTime.localeCompare(second.startTime)
@@ -29,7 +29,7 @@ function EventRow({ event, onDelete }: { event: EventModel; onDelete: () => void
             <span className="min-w-28 text-sm text-muted-foreground">{event.type}</span>
             <span className="text-sm text-muted-foreground">{event.location}</span>
             <span className="ml-auto">
-                <LoeschenMitRueckfrage subject={eventSubject(event)} onConfirm={onDelete} />
+                <DeleteWithConfirm subject={eventSubject(event)} onConfirm={onDelete} />
             </span>
         </li>
     )
@@ -57,7 +57,7 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
 
     return (
         <>
-            <Seitenkopf
+            <PageHeader
                 title={showPast ? 'Vergangene Veranstaltungen' : 'Kommende Veranstaltungen'}
                 actions={
                     <Button nativeButton={false} render={<Link href="/veranstaltungen/neu" />}>
@@ -65,7 +65,7 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
                     </Button>
                 }
             />
-            <Seiteninhalt className="space-y-4" aria-busy={isPending}>
+            <PageContent className="space-y-4" aria-busy={isPending}>
                 <SonntageAnlegen onCreated={(created) => setEvents((current) => [...current, ...created])} />
                 {errorMessage && (
                     <Alert variant="destructive">
@@ -84,7 +84,7 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
                         ))}
                     </ul>
                 )}
-            </Seiteninhalt>
+            </PageContent>
         </>
     )
 }

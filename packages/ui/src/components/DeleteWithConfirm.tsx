@@ -10,10 +10,10 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
+} from '@repo/ui/components/ui/alert-dialog'
+import { Button } from '@repo/ui/components/ui/button'
 
-export function LoeschenMitRueckfrage({ subject, onConfirm }: { subject: string; onConfirm: () => void }) {
+export function DeleteWithConfirm({ subject, onConfirm }: { subject: string; onConfirm: () => void }) {
     return (
         <AlertDialog>
             <AlertDialogTrigger render={<Button variant="ghost" className="text-destructive" aria-label={`${subject} löschen`} />}>Löschen</AlertDialogTrigger>

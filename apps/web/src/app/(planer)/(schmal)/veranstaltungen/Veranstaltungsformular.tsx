@@ -3,12 +3,12 @@
 import type { EventModel } from '@repo/api-client'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { Feld } from '@/components/Feld'
-import { LoeschenMitRueckfrage } from '@/components/LoeschenMitRueckfrage'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+import { Field } from '@repo/ui/components/Field'
+import { DeleteWithConfirm } from '@repo/ui/components/DeleteWithConfirm'
+import { Alert, AlertDescription } from '@repo/ui/components/ui/alert'
+import { Button } from '@repo/ui/components/ui/button'
+import { Input } from '@repo/ui/components/ui/input'
+import { Textarea } from '@repo/ui/components/ui/textarea'
 import { toInputValue } from '@/lib/localDateTime'
 import { createEventAction, deleteEventAction, updateEventAction } from './actions'
 import { defaultEventType, eventTypeSuggestions, type EventFormValues } from './eventInput'
@@ -72,31 +72,31 @@ export function Veranstaltungsformular({ event }: { event?: EventModel }) {
                     <AlertDescription>{errorMessage}</AlertDescription>
                 </Alert>
             )}
-            <Feld label="Titel">
+            <Field label="Titel">
                 <Input value={values.name} onChange={change('name')} placeholder="z. B. Christi Himmelfahrt" />
-            </Feld>
-            <Feld label="Art">
+            </Field>
+            <Field label="Art">
                 <Input value={values.type} onChange={change('type')} list="veranstaltungsarten" required />
                 <datalist id="veranstaltungsarten">
                     {eventTypeSuggestions.map((suggestion) => (
                         <option key={suggestion} value={suggestion} />
                     ))}
                 </datalist>
-            </Feld>
+            </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-                <Feld label="Beginn">
+                <Field label="Beginn">
                     <Input type="datetime-local" value={values.startTime} onChange={change('startTime')} required />
-                </Feld>
-                <Feld label="Ende">
+                </Field>
+                <Field label="Ende">
                     <Input type="datetime-local" value={values.endTime} onChange={change('endTime')} required />
-                </Feld>
+                </Field>
             </div>
-            <Feld label="Ort">
+            <Field label="Ort">
                 <Input value={values.location} onChange={change('location')} />
-            </Feld>
-            <Feld label="Beschreibung">
+            </Field>
+            <Field label="Beschreibung">
                 <Textarea value={values.description} onChange={change('description')} />
-            </Feld>
+            </Field>
             <div className="flex flex-wrap items-center gap-2">
                 <Button type="submit" disabled={isPending}>
                     Veranstaltung speichern
@@ -104,7 +104,7 @@ export function Veranstaltungsformular({ event }: { event?: EventModel }) {
                 <Button type="button" variant="ghost" onClick={() => router.push('/veranstaltungen')}>
                     Abbrechen
                 </Button>
-                {event && <LoeschenMitRueckfrage subject={eventSubject(event)} onConfirm={() => remove(event.id)} />}
+                {event && <DeleteWithConfirm subject={eventSubject(event)} onConfirm={() => remove(event.id)} />}
             </div>
         </form>
     )

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import drawings from '@repo/design-tokens/drawings'
 import { describe, expect, it } from 'vitest'
-import { type DrawingToken, drawingFillClass } from '@/components/drawingFillClass'
+import { type DrawingToken, drawingFillClass } from '@repo/ui/lib/drawingFillClass'
 
 const themeCss = readFileSync(createRequire(import.meta.url).resolve('@repo/design-tokens/theme.css'), 'utf8')
 const rootBlock = /:root \{([^}]*)\}/.exec(themeCss)![1]
