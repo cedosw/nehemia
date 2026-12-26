@@ -195,6 +195,11 @@ Weicht das installierte `nehemia-deploy` von der Fassung der deployten Version a
 deployt trotzdem. Beim Deployment einer älteren Version kann die Warnung auch heißen, dass das installierte Skript neuer
 ist, dann ist nichts zu tun.
 
+**Mit dem Login-Theme von Keycloak neu installieren, am besten vor dessen Merge.** Ein älteres `nehemia-deploy` kennt das
+eigene Image von Keycloak nicht: Nach einer gescheiterten Version geht es nicht mehr von selbst zurück, alte Images von
+Keycloak räumt es nicht auf, und scheitert beim ersten Versuch erst der Abruf dieses Images, meldet sich die
+Wiederholung nicht mehr an der Registry an.
+
 ### 6. Umgebungsdatei
 
 Nur beim ersten Mal, sonst sind die eingetragenen Werte weg: die noch leere Vorlage auf den Server
@@ -435,9 +440,8 @@ Entwicklung, gehört sie ebenso in `keycloak/nehemia-realm.json`.
 ## Anmeldeseite auf einem vorhandenen Server einschalten
 
 Einmalig nötig, wenn der Realm `nehemia` schon vor dem Login-Theme importiert war, weil der Import ihn nicht ändert. Das
-Theme selbst kommt mit dem Deployment. Vorher die Skripte neu installieren (Abschnitt „Skripte installieren“): Ein
-älteres `nehemia-deploy` geht nach einer gescheiterten Version nicht mehr von selbst zurück und räumt alte Images von
-Keycloak nicht auf.
+Theme selbst kommt mit dem Deployment, die Skripte dafür sind vorher neu zu installieren (Abschnitt „Skripte
+installieren“).
 
 1. SSH-Tunnel wie unter „Erstes Konto in Keycloak“, in der Admin-Konsole den Realm `nehemia` wählen.
 2. Unter „Realm settings“, Reiter „Themes“, bei „Login theme“ `nehemia` wählen und speichern.

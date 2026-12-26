@@ -10,7 +10,7 @@ export default function LoginPageExpired({ kcContext, i18n, Template }: PageProp
         <Template kcContext={kcContext} i18n={i18n} doUseDefaultCss={false} headerNode={msg('pageExpiredTitle')}>
             <div className="space-y-2">
                 <MainLink href={url.loginRestartFlowUrl}>{msg('doRestartLogin')}</MainLink>
-                <a href={url.loginAction} className={cn(buttonVariants({ variant: 'outline' }), 'h-auto min-h-11 w-full text-center whitespace-normal')}>
+                <a href={url.loginAction} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
                     {msg('doContinueLogin')}
                 </a>
             </div>

@@ -18,7 +18,7 @@ export function fieldError(message: string) {
 }
 
 export function SubmitButton({ className, ...props }: ComponentProps<typeof Button>) {
-    return <Button type="submit" className={cn('h-auto min-h-12 w-full whitespace-normal', className)} {...props} />
+    return <Button type="submit" className={cn('w-full', className)} {...props} />
 }
 
 export function CancelButton({ children }: { children: ReactNode }) {
@@ -31,17 +31,29 @@ export function CancelButton({ children }: { children: ReactNode }) {
 
 export function MainLink({ href, children }: { href: string; children: ReactNode }) {
     return (
-        <a href={href} className={cn(buttonVariants(), 'h-auto min-h-12 w-full text-center whitespace-normal')}>
+        <a href={href} className={cn(buttonVariants(), 'w-full')}>
             {children}
         </a>
     )
 }
 
-export function LogoutOtherSessions({ label }: { label: ReactNode }) {
+export function CheckboxRow({ label, ...props }: ComponentProps<'input'> & { label: ReactNode }) {
     return (
         <label className="flex min-h-11 items-center gap-2">
-            <input type="checkbox" name="logout-sessions" value="on" className="size-4 shrink-0 accent-primary" />
+            <input type="checkbox" className="size-4 shrink-0 accent-primary" {...props} />
             <span>{label}</span>
         </label>
     )
+}
+
+export function LogoutOtherSessions({ label }: { label: ReactNode }) {
+    return <CheckboxRow name="logout-sessions" value="on" label={label} />
+}
+
+export function usernameLabel(
+    realm: { loginWithEmailAllowed: boolean; registrationEmailAsUsername: boolean },
+    msgStr: I18n['msgStr']
+) {
+    if (!realm.loginWithEmailAllowed) return msgStr('username')
+    return msgStr(realm.registrationEmailAsUsername ? 'email' : 'usernameOrEmail')
 }

@@ -104,9 +104,13 @@ add_api_client_to_keycloak() {
     keycloak_request POST "clients/$client_id/scope-mappings/clients/$management_id" --data "[$role]"
 }
 
+# Leer bei einem Stand, der noch kein eigenes Login-Theme hat.
+expected_login_theme() { jq -r '.loginTheme // empty' "$worktree/keycloak/nehemia-realm.json"; }
+
 # Der Import ändert einen vorhandenen Realm nicht, deshalb werden Theme, Sprache und Mailserver nachgetragen.
 apply_login_page_settings() {
     local realm settings
+    [ -n "$(expected_login_theme)" ] || return 0
     realm=$(curl -sf -H "Authorization: Bearer $keycloak_token" http://localhost:8180/admin/realms/nehemia)
     settings=$(jq --argjson realm "$realm" '{
             loginTheme,
@@ -162,12 +166,16 @@ check() {
     sign_in=$(curl -s -c "$cookies" -b "$cookies" -o /dev/null -w '%{redirect_url}' "http://$host:3000/anmelden?callbackUrl=%2Fveranstaltungen")
     case $sign_in in "$(issuer "$host")"/*) ;; *) fail "Anmeldung leitet nicht auf $(issuer "$host") weiter, sondern auf '$sign_in'" ;; esac
     login_page=$(curl -s -c "$keycloak_cookies" -b "$keycloak_cookies" "$sign_in")
-    if [[ $login_page != *'kcContext.themeName = "nehemia"'* ]]; then
-        compose_directory=$(docker ps --filter publish=8180 --format '{{.Label "com.docker.compose.project.working_dir"}}') || true
-        fail "Die Anmeldeseite hat nicht das Theme nehemia. Der Container muss neu angelegt werden: in ${compose_directory:-$worktree} 'docker compose up -d --build keycloak' ausführen"
+    if [ -z "$(expected_login_theme)" ]; then
+        form=$(grep -o 'action="[^"]*"' <<<"$login_page" | head -1 | sed 's/^action="//; s/"$//; s/&amp;/\&/g')
+    else
+        if [[ $login_page != *'kcContext.themeName = "nehemia"'* ]]; then
+            compose_directory=$(docker ps --filter publish=8180 --format '{{.Label "com.docker.compose.project.working_dir"}}') || true
+            fail "Die Anmeldeseite hat nicht das Theme nehemia. Der Container muss neu angelegt werden: in ${compose_directory:-$worktree} 'docker compose up -d --build keycloak' ausführen"
+        fi
+        # Das Formular entsteht erst im Browser, sein Ziel steht in den Daten der Seite.
+        form=$(grep -o '"loginAction": "[^"]*"' <<<"$login_page" | head -1 | sed 's/^"loginAction": "//; s/"$//; s|\\/|/|g')
     fi
-    # Das Formular entsteht erst im Browser, sein Ziel steht in den Daten der Seite.
-    form=$(grep -o '"loginAction": "[^"]*"' <<<"$login_page" | head -1 | sed 's/^"loginAction": "//; s/"$//; s|\\/|/|g')
     callback=$(curl -s -c "$keycloak_cookies" -b "$keycloak_cookies" -o /dev/null -w '%{redirect_url}' \
         --data-urlencode username=planer@nehemia.local --data-urlencode password=planer "$form")
     [ "$(curl -s -c "$cookies" -b "$cookies" -o /dev/null -w '%{redirect_url}' "$callback")" = "http://$host:3000/veranstaltungen" ] ||

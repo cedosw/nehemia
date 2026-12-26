@@ -268,6 +268,8 @@ for nummer in 4 5 6 7 8 9; do
 done
 pruefe "von Keycloak bleiben nur die Images der letzten beiden Versionen" \
     test "$(docker image ls --format '{{.Tag}}' ghcr.io/cedosw/nehemia-keycloak | sed 's/.*-//' | grep -cxF -e "$(version 4)" -e "$(version 7)")" -eq 0
+pruefe "die der laufenden und der vorigen Version bleiben" \
+    test "$(docker image ls --format '{{.Tag}}' ghcr.io/cedosw/nehemia-keycloak | sed 's/.*-//' | grep -cxF -e "$(version 8)" -e "$(version 9)")" -eq 2
 pruefe "die abgebrochene Sicherung ist weg" \
     test -z "$(find "$NEHEMIA_SICHERUNGSVERZEICHNIS" -name '*.unvollstaendig')"
 pruefe "es liegen fünf Sicherungen da" test "$(anzahl_sicherungen)" -eq 5

@@ -4,7 +4,8 @@ import german from 'keycloakify/login/i18n/messages_defaultSet/de'
 import { describe, expect, it } from 'vitest'
 
 const i18nSource = readFileSync(new URL('../src/login/i18n.ts', import.meta.url), 'utf8')
-const overridden = new Set([...i18nSource.matchAll(/^ {12}'?([\w.-]+)'?:/gm)].map(([, key]) => key))
+const ownTexts = [...i18nSource.matchAll(/^ +'?([\w.-]+)'?: ['"](.*)['"],$/gm)]
+const overridden = new Set(ownTexts.map(([, key]) => key))
 
 const formalAddress = /\b(Sie|Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihnen)\b/
 
@@ -18,6 +19,7 @@ describe('Texte', () => {
     })
 
     it('siezt in den eigenen Texten nicht', () => {
-        expect(i18nSource.split('\n').filter((line) => /^ {12}/.test(line) && formalAddress.test(line))).toEqual([])
+        expect(overridden).toContain('hinweisPersoenlicherLink')
+        expect(ownTexts.filter(([, , text]) => formalAddress.test(text)).map(([line]) => line)).toEqual([])
     })
 })

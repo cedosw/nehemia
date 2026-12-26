@@ -12,7 +12,8 @@ export default function LoginOtp({ kcContext, i18n, Template }: PageProps<'login
         <Template kcContext={kcContext} i18n={i18n} doUseDefaultCss={false} displayMessage={!error} headerNode={msg('loginAccountTitle')}>
             <form action={url.loginAction} method="post" noValidate className="space-y-4">
                 {otpLogin.userOtpCredentials.length > 1 && (
-                    <div className="flex flex-wrap gap-2">
+                    <fieldset className="flex flex-wrap gap-2">
+                        <legend className="mb-1 text-sm font-medium">{msg('loginTotpDeviceName')}</legend>
                         {otpLogin.userOtpCredentials.map((credential) => (
                             <ChoicePill
                                 key={credential.id}
@@ -24,7 +25,7 @@ export default function LoginOtp({ kcContext, i18n, Template }: PageProps<'login
                                 {credential.userLabel}
                             </ChoicePill>
                         ))}
-                    </div>
+                    </fieldset>
                 )}
                 <Field label={msgStr('loginOtpOneTime')} error={fieldError(error)}>
                     <Input name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus />
