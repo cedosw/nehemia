@@ -136,6 +136,27 @@ Der Code-Name ist in `@repo/ui` und in der App derselbe. Die App setzt nur um, w
 - Titel als Frage, ein Satz zur Folge, Button mit dem Namen der Aktion, daneben „Abbrechen“.
 - Nicht für Meldungen ohne Entscheidung, dafür gibt es den Hinweis.
 
+### Einteilungsübersicht
+
+Diese Bausteine stehen nur in der Einteilungsübersicht der Web-App.
+
+**Kreuztabelle** (`MatrixTable`): Zeilen und Spalten sind beide Einträge, z. B. Mitarbeiter und Veranstaltungen.
+- Karte ohne Innenabstand, `rounded-xl`. Anders als die Tabelle bricht sie am Handy nicht um: Nur sie scrollt
+  waagerecht, die erste Spalte mit den Namen bleibt fest und deckend stehen.
+- Der Spaltenkopf darf ein Knopf sein (`MatrixColumnButton`, `ghost`, `rounded-lg`).
+
+**Verfügbarkeitsfeld** (`AvailabilityTile`): die Antwort einer Person zu einem Termin als gerundete Fläche in der
+jeweiligen `verfuegbar-*`-Farbe, immer mit Text. „Offen“ ist ein gestrichelter Rahmen in `input` ohne Füllung.
+`AvailabilityTag` ist die kleine Form für Überschriften, `WarningSign` das Warnzeichen im Feld mit Text für
+Screenreader.
+
+**Einteilungs-Pille** (`AssignmentPill`): eine eingeteilte Rolle, `primary`, voll gerundet, 12 px, auf Wunsch mit
+`AssignmentRemoveButton`.
+
+**Rollenknopf** (`RoleToggle`): Person in einer Rolle einteilen oder die Einteilung entfernen. Kleiner `Button`,
+eingeteilt `default`, sonst `outline`, Rollen, die die Person nicht hat, mit Text in `muted-foreground`. Gedrückte
+Rollenknöpfe zählen nicht als Hauptbutton.
+
 ### Status
 
 **Chip** (`Chip`): kurzer Status oder Merkmal, 28 px hoch, 14 px, auf Wunsch mit Symbol. Nicht anklickbar.
