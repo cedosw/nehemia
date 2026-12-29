@@ -70,6 +70,16 @@ Drei Arten von Sessions, jede mit eigenem, kurzem Kontext:
 
 **Worktree freigeben** Agenten am Ende jedes Laufs mit `.claude/scripts/release-ticket-worktree.sh <nr>`, ebenfalls allein stehend. Das Skript entfernt `.claude/worktrees/ticket-<nr>` nur, wenn er sauber ist und der Branch dem Stand auf origin entspricht. Der Branch bleibt und lässt sich danach im Haupt-Checkout auschecken, etwa für die Prüfung im Browser. Der nächste Lauf legt den Worktree neu an. Ist der Branch dann noch im Haupt-Checkout ausgecheckt, hört der Agent auf und meldet das.
 
+## Pflichtprüfungen auf main
+
+Das Ruleset `main` verlangt für jeden PR die Prüfungen `api`, `ts`, `betrieb` und `betrieb-stack`. Es wird vom
+Repo-Admin im Browser gepflegt, die Namen sind die der Jobs unter `.github/workflows/`.
+
+Eine Pflichtprüfung, die nie startet, blockiert den PR für immer. Ein Workflow für PRs läuft deshalb bei jedem
+`pull_request` ohne `paths:`-Filter: Sein Job `<workflow>-pfade` stellt mit `betrieb/ci/pfade-betroffen.sh` fest, ob der PR
+die unter `on.push.paths` genannten Pfade ändert, und sonst wird die Prüfung per `if:` übersprungen, was GitHub als
+bestanden wertet. Neue Workflows für PRs folgen demselben Muster, mit über alle Workflows eindeutigen Jobnamen.
+
 ## Tickets für Agenten
 
 - **Labels nur, wenn sie etwas steuern oder einen Fehler kennzeichnen:** `agent:sonnet` (ein Agent setzt es um), `needs-decision` (setzt nur `/ticket` bei einer blockierenden Frage), `wayfinder:map` (Map-Issue) und `bug` für echte Fehler. Keine weiteren Labels, auch keine Art oder keinen Bereich. Den Bereich zeigen Titel und Branch-Präfix.
