@@ -107,3 +107,11 @@ TOKEN=$(curl -s http://localhost:8180/realms/nehemia/protocol/openid-connect/tok
   -d username=planer@nehemia.local -d password=planer | jq -r .access_token)
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8000/api/v1/persons
 ```
+
+## Lizenz
+
+Copyright (C) 2026 Cedric Oswald und Christian Oswald
+
+Nehemia ist freie Software unter der GNU Affero General Public License, Version 3 oder einer späteren Version
+(`AGPL-3.0-or-later`), siehe [`LICENSE`](LICENSE). Wer Nehemia verändert und anderen zur Verfügung stellt, auch als
+Webdienst, muss ihnen den Quellcode seiner Fassung unter derselben Lizenz anbieten.
