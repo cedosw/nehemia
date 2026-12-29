@@ -2,7 +2,9 @@
 
 Wegwerf-Code, nicht für `main`. Frage: Trägt die Schnittstelle aus der Recherche in der Praxis?
 
-Gegen eine echte OpenCCU ist dieser Code **noch nicht gelaufen**, nur gegen einen nachgebauten XML-RPC-Server.
+Stand `97783f4` lief gegen die Test-OpenCCU mit einem HmIP-eTRV-B-2 (Ergebnis in #150). Das danach ergänzte
+Zurücklesen bei `automatik` und `wochenprogramm` ist **am Gerät noch ungetestet**, nur gegen einen nachgebauten
+XML-RPC-Server geprüft.
 Alles zu klassischen Thermostaten (`CLASSIC`) stammt aus der Recherche #144 und ist ungetestet.
 
 ## Starten
@@ -22,7 +24,7 @@ prototypes/thermostat/build/install/thermostat-prototype/bin/thermostat-prototyp
 | `setze <Raum> <Temperatur>` | Solltemperatur, mit Zurücklesen und Wiederholung |
 | `heize <Raum> <Temperatur> +5 [Beginn]` | Partymodus mit Endzeit (auch `HH:mm`), vorher `automatik` |
 | `beobachte <Raum> [Sekunden]` | fragt regelmäßig ab und meldet Änderungen, Ende mit Strg+C |
-| `automatik <Raum>` | Partymodus beenden, **schreibt** |
-| `wochenprogramm <Raum> <Temperatur>` | 13 Abschnitte je Tag auf Absenktemperatur, **überschreibt Profil 1** |
+| `automatik <Raum>` | Partymodus beenden, **schreibt**, bestätigt durch Zurücklesen des Modus |
+| `wochenprogramm <Raum> <Temperatur>` | 13 Abschnitte je Tag auf Absenktemperatur, **überschreibt Profil 1**, liest zurück, dann Automatik |
 
 XML-RPC läuft hier über HTTP mit Basic-Anmeldung: Das Passwort geht unverschlüsselt durchs Netz.

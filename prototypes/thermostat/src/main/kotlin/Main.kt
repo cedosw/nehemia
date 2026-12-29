@@ -63,17 +63,10 @@ private fun run(
             }
         }
         "beobachte" -> watch(thermostats, Duration.ofSeconds(args.getOrNull(2)?.toLong() ?: 30))
-        "automatik" ->
-            forEachThermostat(thermostats) {
-                it.activateAutomatic()
-                println("Automatik gesendet, mit status prüfen")
-            }
+        "automatik" -> forEachThermostat(thermostats) { report { Commander().activateAutomatic(it) } }
         "wochenprogramm" -> {
             val temperature = temperature(args)
-            forEachThermostat(thermostats) {
-                it.writeSetbackProgram(temperature)
-                println("Wochenprogramm gesendet, CONFIG_PENDING mit status prüfen")
-            }
+            forEachThermostat(thermostats) { writeProgram(it, temperature) }
         }
         else -> throw IllegalArgumentException("Unbekannter Befehl '$command'")
     }
@@ -113,13 +106,38 @@ private fun label(
     return "Thermostat ${index + 1} (${thermostat.generation}$untested)"
 }
 
-private fun report(command: () -> CommandResult) {
+private fun writeProgram(
+    thermostat: Thermostat,
+    temperature: Double,
+) {
+    val commander = Commander()
+    println("Schritt Wochenprogramm")
     val started = System.nanoTime()
-    val result = command()
-    val seconds = Duration.ofNanos(System.nanoTime() - started).toSeconds()
-    println("${result.outcome} nach ${result.attempts} Versuch(en), $seconds s")
+    val result = commander.writeSetbackProgram(thermostat, temperature)
+    printResult(result.program, started)
+    val automatic = result.automatic
+    if (automatic == null) {
+        println("FEHLGESCHLAGEN: Schritt Wochenprogramm, Automatik nicht gesendet")
+        return
+    }
+    println("Schritt Automatik")
+    printResult(automatic)
+    if (automatic.outcome != Outcome.CONFIRMED) println("FEHLGESCHLAGEN: Schritt Automatik")
+}
+
+private fun <T> report(command: () -> CommandResult<T>) {
+    val started = System.nanoTime()
+    printResult(command(), started)
+}
+
+private fun <T> printResult(
+    result: CommandResult<T>,
+    started: Long? = null,
+) {
+    val duration = started?.let { ", ${Duration.ofNanos(System.nanoTime() - it).toSeconds()} s" }.orEmpty()
+    println("${result.outcome} nach ${result.attempts} Versuch(en)$duration")
     result.lastError?.let { println("Letzter Fehler: $it") }
-    result.lastStatus?.let { println(it) }
+    result.lastState?.let { println(it) }
 }
 
 private fun watch(

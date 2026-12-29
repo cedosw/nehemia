@@ -36,12 +36,21 @@ data class Status(
     val windowOpen get() = windowState == 1
 }
 
+data class ProgramState(
+    val deviatingValues: Int,
+    val profileActive: Boolean,
+    val configPending: Boolean?,
+) {
+    val stored get() = deviatingValues == 0 && profileActive
+}
+
 class Thermostat(
     private val client: XmlRpcClient,
     val generation: Generation,
     private val address: String,
 ) {
     private val climateAddress = "$address:${generation.climateChannel}"
+    private val programAddress = if (generation == Generation.CLASSIC) address else climateAddress
 
     fun status(): Status {
         val maintenance = values("$address:0")
@@ -85,27 +94,39 @@ class Thermostat(
         client.call("putParamset", climateAddress, "VALUES", values)
     }
 
-    fun activateAutomatic() {
+    fun sendAutomatic() {
         when (generation) {
             Generation.HOMEMATIC_IP -> client.call("setValue", climateAddress, "CONTROL_MODE", MODE_AUTOMATIC)
             Generation.CLASSIC -> client.call("setValue", climateAddress, "AUTO_MODE", true)
         }
     }
 
-    fun writeSetbackProgram(temperature: Double) {
-        val program = SetbackProgram.parameters(generation, temperature)
-        when (generation) {
-            Generation.HOMEMATIC_IP -> {
-                client.call("putParamset", climateAddress, "MASTER", program)
-                client.call("setValue", climateAddress, "ACTIVE_PROFILE", 1)
-            }
-            Generation.CLASSIC -> client.call("putParamset", address, "MASTER", program)
+    fun sendSetbackProgram(temperature: Double) {
+        client.call("putParamset", programAddress, "MASTER", SetbackProgram.parameters(generation, temperature))
+        if (generation == Generation.HOMEMATIC_IP) {
+            client.call("setValue", climateAddress, "ACTIVE_PROFILE", PROGRAM_PROFILE)
         }
-        activateAutomatic()
     }
 
-    private fun values(channelAddress: String): Map<*, *> =
-        client.call("getParamset", channelAddress, "VALUES") as? Map<*, *>
+    fun programState(temperature: Double): ProgramState {
+        val stored = paramset(programAddress, "MASTER")
+        val deviating =
+            SetbackProgram
+                .parameters(generation, temperature)
+                .count { (key, value) -> stored.number(key) != (value as Number).toDouble() }
+        val profileActive =
+            generation == Generation.CLASSIC ||
+                values(climateAddress).number("ACTIVE_PROFILE")?.toInt() == PROGRAM_PROFILE
+        return ProgramState(deviating, profileActive, values("$address:0")["CONFIG_PENDING"] as? Boolean)
+    }
+
+    private fun values(channelAddress: String) = paramset(channelAddress, "VALUES")
+
+    private fun paramset(
+        channelAddress: String,
+        key: String,
+    ): Map<*, *> =
+        client.call("getParamset", channelAddress, key) as? Map<*, *>
             ?: throw XmlRpcException("getParamset: unerwartete Antwort")
 
     private fun Map<*, *>.number(key: String): Double? = (this[key] as? Number)?.toDouble()
@@ -114,6 +135,7 @@ class Thermostat(
         "${time.hour * 60 + time.minute},${time.dayOfMonth},${time.monthValue},${time.year % 100}"
 
     private companion object {
+        const val PROGRAM_PROFILE = 1
         val PARTY_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy_MM_dd HH:mm")
     }
 }

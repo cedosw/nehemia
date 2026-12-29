@@ -169,15 +169,127 @@ class ThermostatTest {
     }
 
     @Test
-    fun `schreibt 13 Abschnitte je Tag mit Absenktemperatur und schaltet auf Automatik`() {
-        thermostat.writeSetbackProgram(17.0)
+    fun `schreibt 13 Abschnitte je Tag, liest sie zurück und bestätigt dann die Automatik`() {
+        confirmedTransmission()
 
+        val result = commander.writeSetbackProgram(thermostat, 17.0)
+
+        assertEquals(Outcome.CONFIRMED to 1, result.program.outcome to result.program.attempts)
+        assertEquals(Outcome.CONFIRMED, result.automatic?.outcome)
         val program = writes.first().params[2] as Map<*, *>
         assertEquals(listOf("$DEVICE:1", "MASTER"), writes.first().params.take(2))
         assertEquals(7 * 13 * 2, program.size)
         assertTrue(program.filterKeys { "TEMPERATURE" in it as String }.values.all { it == 17.0 })
         assertEquals(1440, program["P1_ENDTIME_SUNDAY_13"])
         assertEquals(listOf("ACTIVE_PROFILE", "CONTROL_MODE"), writes.drop(1).map { it.params[1] })
+    }
+
+    @Test
+    fun `bestätigt die Automatik durch Zurücklesen des Modus`() {
+        climate["SET_POINT_MODE"] = 1
+
+        val result = commander.activateAutomatic(thermostat)
+
+        assertEquals(Outcome.CONFIRMED to 1, result.outcome to result.attempts)
+        assertEquals(listOf(Call("setValue", listOf("$DEVICE:1", "CONTROL_MODE", 0))), writes)
+    }
+
+    @Test
+    fun `wiederholt die Automatik nach einem Timeout`() {
+        val impatient =
+            Thermostat(
+                ccu.client(timeout = Duration.ofMillis(TIMEOUT_MILLIS / 3)),
+                Generation.HOMEMATIC_IP,
+                DEVICE,
+            )
+        climate["SET_POINT_MODE"] = 1
+        var sent = 0
+        ccu.onWrite = { if (++sent == 1) FakeCcu.Reply.TIMEOUT else FakeCcu.Reply.APPLY }
+
+        val result = commander.activateAutomatic(impatient)
+
+        assertEquals(Outcome.CONFIRMED to 2, result.outcome to result.attempts)
+    }
+
+    @Test
+    fun `gibt die Automatik auf, wenn der Modus abweichend bleibt`() {
+        climate["SET_POINT_MODE"] = 1
+        ccu.onWrite = { FakeCcu.Reply.IGNORE }
+
+        val result = commander.activateAutomatic(thermostat)
+
+        assertEquals(Outcome.NOT_CONFIRMED to 4, result.outcome to result.attempts)
+    }
+
+    @Test
+    fun `schreibt das Programm bei Abweichung erneut`() {
+        confirmedTransmission()
+        var sent = 0
+        ccu.onWrite = { if (++sent == 1) FakeCcu.Reply.IGNORE else FakeCcu.Reply.APPLY }
+
+        val result = commander.writeSetbackProgram(thermostat, 17.0)
+
+        assertEquals(Outcome.CONFIRMED to 2, result.program.outcome to result.program.attempts)
+        assertEquals(Outcome.CONFIRMED, result.automatic?.outcome)
+    }
+
+    @Test
+    fun `sendet keine Automatik, wenn das Programm nach allen Versuchen abweicht`() {
+        confirmedTransmission()
+        ccu.onWrite = { FakeCcu.Reply.IGNORE }
+
+        val result = commander.writeSetbackProgram(thermostat, 17.0)
+
+        assertEquals(Outcome.NOT_CONFIRMED to 4, result.program.outcome to result.program.attempts)
+        assertEquals(7 * 13 * 2, result.program.lastState?.deviatingValues)
+        assertNull(result.automatic)
+        assertTrue(writes.none { it.params[1] == "CONTROL_MODE" })
+    }
+
+    @Test
+    fun `wartet bei CONFIG_PENDING ab, ohne erneut zu schreiben, und bestätigt nicht`() {
+        ccu.values["$DEVICE:0"] = mutableMapOf("CONFIG_PENDING" to true)
+
+        val result = commander.writeSetbackProgram(thermostat, 17.0)
+
+        assertEquals(Outcome.NOT_CONFIRMED to 1, result.program.outcome to result.program.attempts)
+        assertEquals(true, result.program.lastState?.configPending)
+        assertEquals(3, pauses.count { it == Duration.ofSeconds(30) })
+        assertNull(result.automatic)
+    }
+
+    @Test
+    fun `bestätigt das Programm, sobald CONFIG_PENDING endet`() {
+        ccu.values["$DEVICE:0"] = mutableMapOf("CONFIG_PENDING" to true)
+        val delivering =
+            Commander(pause = { if (it == Duration.ofSeconds(30)) confirmedTransmission() })
+
+        val result = delivering.writeSetbackProgram(thermostat, 17.0)
+
+        assertEquals(Outcome.CONFIRMED to 1, result.program.outcome to result.program.attempts)
+    }
+
+    @Test
+    fun `unbekanntes CONFIG_PENDING gilt nicht als bestätigt`() {
+        val result = commander.writeSetbackProgram(thermostat, 17.0)
+
+        assertEquals(Outcome.NOT_CONFIRMED, result.program.outcome)
+        assertNull(result.automatic)
+    }
+
+    @Test
+    fun `meldet die Automatik als gescheiterten Schritt, wenn nur sie fehlschlägt`() {
+        confirmedTransmission()
+        ccu.onWrite = { if (it.params[1] == "CONTROL_MODE") FakeCcu.Reply.FAULT else FakeCcu.Reply.APPLY }
+
+        val result = commander.writeSetbackProgram(thermostat, 17.0)
+
+        assertEquals(Outcome.CONFIRMED, result.program.outcome)
+        assertEquals(Outcome.NOT_CONFIRMED, result.automatic?.outcome)
+    }
+
+    private fun confirmedTransmission() {
+        ccu.values["$DEVICE:0"] = mutableMapOf("CONFIG_PENDING" to false)
     }
 
     @Test
