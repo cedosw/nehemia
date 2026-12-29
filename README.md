@@ -8,7 +8,7 @@ Open-Source-Gemeindeverwaltung.
 | Web-App (Next.js) | `apps/web/` | `pnpm turbo run check-types lint test --filter=web...` |
 | Anmeldeseite (Keycloakify) | `apps/keycloak/` | `pnpm turbo run check-types lint test --filter=keycloak...` |
 | Geteilte TS-Konfiguration | `packages/` | |
-| Betrieb (Images, Compose, Caddy) | `betrieb/`, `api/Dockerfile`, `apps/web/Dockerfile`, `apps/keycloak/Dockerfile` | `cd betrieb && docker compose config` (mit `.env`), `betrieb/tests/deployment-test.sh` (mit Docker), `betrieb/ci/stack-pruefen.sh <tag>` (gebaute Images, Ports 18443 und 8181 frei) |
+| Betrieb (Images, Compose, Caddy) | `betrieb/`, `api/Dockerfile`, `apps/web/Dockerfile`, `apps/keycloak/Dockerfile` | `cd betrieb && docker compose config` (mit `.env`), `betrieb/tests/deployment-test.sh` (mit Docker), `betrieb/tests/pfade-betroffen-test.sh` (mit `yq`), `betrieb/ci/stack-pruefen.sh <tag>` (gebaute Images, Ports 18443 und 8181 frei) |
 
 ## Lokal starten
 

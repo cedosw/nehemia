@@ -77,9 +77,12 @@ Repo-Admin im Browser gepflegt, die Namen sind die der Jobs unter `.github/workf
 `betrieb` und `betrieb-stack` sind zwei Jobs des Workflows `betrieb`.
 
 Eine Pflichtprüfung, die nie startet, blockiert den PR für immer. Ein Workflow für PRs läuft deshalb bei jedem
-`pull_request` ohne `paths:`-Filter: Sein Job `<workflow>-pfade` stellt mit `betrieb/ci/pfade-betroffen.sh` fest, ob der PR
-die unter `on.push.paths` genannten Pfade oder das Skript selbst ändert, und sonst wird die Prüfung per `if:` übersprungen, was GitHub als
-bestanden wertet. Neue Workflows für PRs folgen demselben Muster, mit über alle Workflows eindeutigen Jobnamen.
+`pull_request` ohne `paths:`-Filter. Jeder Job stellt in seinem Schritt `pfade` mit `betrieb/ci/pfade-betroffen.sh` fest,
+ob der PR die unter `on.push.paths` genannten Pfade ändert, und sonst werden alle weiteren Schritte per `if:`
+übersprungen. Der Job endet dann erfolgreich, nach einem Abbruch dagegen als abgebrochen. Eine `if:`-Bedingung am ganzen
+Job gibt es nicht, weil GitHub einen übersprungenen Job als bestandene Pflichtprüfung wertet. Ausgeführt wird die Fassung
+des Skripts vom Basis-Branch. Neue Workflows für PRs folgen demselben Muster, mit über alle Workflows eindeutigen
+Jobnamen.
 
 ## Tickets für Agenten
 

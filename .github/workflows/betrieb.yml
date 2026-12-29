@@ -22,50 +22,61 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Fällt dieser Job aus, ist die Ausgabe leer und die Prüfung läuft trotzdem.
-  betrieb-pfade:
-    if: github.event_name == 'pull_request'
+  betrieb:
     runs-on: ubuntu-latest
-    outputs:
-      betroffen: ${{ steps.pfade.outputs.betroffen }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      # Das Skript kommt vom Basis-Branch, damit kein Pull Request selbst über den Wegfall seiner Prüfungen entscheidet.
+      # Ohne Ausgabe läuft alles, auch bei push auf main.
+      - id: pfade
+        if: github.event_name == 'pull_request'
+        run: |
+          if git cat-file -e HEAD^1:betrieb/ci/pfade-betroffen.sh; then
+            git show HEAD^1:betrieb/ci/pfade-betroffen.sh > "$RUNNER_TEMP/pfade-betroffen.sh"
+            bash "$RUNNER_TEMP/pfade-betroffen.sh" .github/workflows/betrieb.yml >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.pfade.outputs.betroffen != 'false'
+        run: shellcheck betrieb/server/*.sh betrieb/ci/*.sh betrieb/tests/*.sh
+      - if: steps.pfade.outputs.betroffen != 'false'
+        run: betrieb/tests/pfade-betroffen-test.sh
+      - if: steps.pfade.outputs.betroffen != 'false'
+        run: betrieb/tests/deployment-test.sh
+
+  betrieb-stack:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
       - id: pfade
-        run: betrieb/ci/pfade-betroffen.sh .github/workflows/betrieb.yml >> "$GITHUB_OUTPUT"
-
-  betrieb:
-    needs: betrieb-pfade
-    if: ${{ !cancelled() && needs.betrieb-pfade.outputs.betroffen != 'false' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: shellcheck betrieb/server/*.sh betrieb/ci/*.sh betrieb/tests/*.sh
-      - run: betrieb/tests/deployment-test.sh
-
-  betrieb-stack:
-    needs: betrieb-pfade
-    if: ${{ !cancelled() && needs.betrieb-pfade.outputs.betroffen != 'false' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/build-push-action@v7
+        if: github.event_name == 'pull_request'
+        run: |
+          if git cat-file -e HEAD^1:betrieb/ci/pfade-betroffen.sh; then
+            git show HEAD^1:betrieb/ci/pfade-betroffen.sh > "$RUNNER_TEMP/pfade-betroffen.sh"
+            bash "$RUNNER_TEMP/pfade-betroffen.sh" .github/workflows/betrieb.yml >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.pfade.outputs.betroffen != 'false'
+        uses: docker/setup-buildx-action@v4
+      - if: steps.pfade.outputs.betroffen != 'false'
+        uses: docker/build-push-action@v7
         with:
           context: api
           file: api/Dockerfile
           load: true
           tags: ghcr.io/cedosw/nehemia-api:pruefung
           cache-from: type=gha,scope=api
-      - uses: docker/build-push-action@v7
+      - if: steps.pfade.outputs.betroffen != 'false'
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/web/Dockerfile
           load: true
           tags: ghcr.io/cedosw/nehemia-web:pruefung
           cache-from: type=gha,scope=web
-      - uses: docker/build-push-action@v7
+      - if: steps.pfade.outputs.betroffen != 'false'
+        uses: docker/build-push-action@v7
         with:
           context: betrieb
           file: betrieb/Dockerfile
@@ -73,13 +84,16 @@ jobs:
           tags: ghcr.io/cedosw/nehemia-betrieb:pruefung
           cache-from: type=gha,scope=betrieb
       - name: Version von Keycloak bestimmen
+        if: steps.pfade.outputs.betroffen != 'false'
         id: keycloak
         run: sed -n 's|^FROM quay.io/keycloak/keycloak:\([^ ]*\)$|version=\1|p' apps/keycloak/Dockerfile >> "$GITHUB_OUTPUT"
-      - uses: docker/build-push-action@v7
+      - if: steps.pfade.outputs.betroffen != 'false'
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/keycloak/Dockerfile
           load: true
           tags: ghcr.io/cedosw/nehemia-keycloak:${{ steps.keycloak.outputs.version }}-pruefung
           cache-from: type=gha,scope=keycloak
-      - run: betrieb/ci/stack-pruefen.sh pruefung
+      - if: steps.pfade.outputs.betroffen != 'false'
+        run: betrieb/ci/stack-pruefen.sh pruefung
