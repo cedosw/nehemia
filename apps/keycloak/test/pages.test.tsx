@@ -63,7 +63,6 @@ describe('Rahmen', () => {
 
         expect(heading()).toBe(title)
         expect(screen.getByRole('img', { name: 'nehemia' })).toBeDefined()
-        expect(screen.getByText('FeG Saarbrücken')).toBeDefined()
     })
 
     it.each(pagesInGate)('%s steht beim Hineingehen im Tor (%j)', async (pageId, overrides) => {
@@ -83,6 +82,36 @@ describe('Rahmen', () => {
 
         expect(frameOf(container)).toBe('box-frame')
         expect(document.querySelector('link[rel="stylesheet"]')).toBeNull()
+    })
+})
+
+describe('Name der Gemeinde', () => {
+    const headerTexts = () => Array.from(document.querySelectorAll('header p'), (line) => line.textContent)
+
+    it.each(ownPages)('%s zeigt den Anzeigenamen des Realms zentriert unter der Wortmarke', async (pageId) => {
+        await show(pageId)
+
+        const name = screen.getByText('Gemeinde Musterstadt')
+        expect(name.previousElementSibling).toBe(screen.getByRole('img', { name: 'nehemia' }))
+        expect(name.parentElement!.className).toContain('items-center')
+        expect(name.parentElement!.className).toContain('text-center')
+    })
+
+    it('nennt den Anzeigenamen auch im Tab-Titel', async () => {
+        await show('login.ftl')
+
+        expect(document.title).toBe('Anmelden bei Gemeinde Musterstadt')
+    })
+
+    it.each<[string, string | undefined]>([
+        ['ohne Anzeigenamen', undefined],
+        ['bei leerem Anzeigenamen', ''],
+        ['beim Realm-Namen, den Keycloak statt eines leeren Anzeigenamens liefert', 'nehemia'],
+    ])('entfällt die Zeile %s, der Tab-Titel nennt den Realm', async (_, displayName) => {
+        await show('login.ftl', { realm: { displayName } })
+
+        expect(headerTexts()).toEqual([])
+        expect(document.title).toBe('Anmelden bei nehemia')
     })
 })
 

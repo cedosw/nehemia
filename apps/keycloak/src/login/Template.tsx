@@ -40,6 +40,8 @@ export default function Template({
 
     if (!isReadyToRender) return null
 
+    // Ohne Anzeigenamen liefert Keycloak den Namen des Realms als Anzeigenamen.
+    const gemeindeName = realm.displayName === realm.name ? undefined : realm.displayName
     const showsAttemptedUser = auth?.showUsername && !auth.showResetCredentials
     const showsMessage = displayMessage && message !== undefined && (message.type !== 'warning' || !isAppInitiatedAction)
 
@@ -50,7 +52,7 @@ export default function Template({
             <link rel="icon" href={faviconUrl} />
             <header className="flex flex-col items-center gap-2.5 text-center">
                 <Logo className="text-logo-lg" />
-                <p className="text-muted-foreground">FeG Saarbrücken</p>
+                {gemeindeName && <p className="text-muted-foreground">{gemeindeName}</p>}
             </header>
             <div className="mt-5 space-y-4">
                 <h1 className="text-center text-3xl leading-tight tracking-[-0.02em] text-balance hyphens-auto lg:text-4xl">{headerNode}</h1>

@@ -138,6 +138,7 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
       NEHEMIA_HOST: ${NEHEMIA_HOST:?}
+      NEHEMIA_GEMEINDE_NAME: ${NEHEMIA_GEMEINDE_NAME:-}
     depends_on:
       db:
         condition: service_healthy
