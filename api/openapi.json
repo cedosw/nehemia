@@ -6965,7 +6965,7 @@
             },
             "SecondFactorModel": {
                 "type": "object",
-                "title": "de.fegsb.user.SecondFactorModel",
+                "title": "app.nehemia.user.SecondFactorModel",
                 "required": [
                     "id",
                     "createdAt"
