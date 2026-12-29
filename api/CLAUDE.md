@@ -26,7 +26,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `EntityNotFoundException` geworfen, Controller verwenden keinen Fehlerstatus außer als Argument von `describeJson` (Architekturtest).
 - Anmeldung: `/api/v1/*` verlangt ein Keycloak-JWT (`core/configureAuthentication.kt`, Issuer aus `nehemia.auth.issuer`,
   Schlüssel aus dem JWKS des Issuers). `RequireAccountPermission` lässt nur Kontozugänge mit mindestens einer Berechtigung
-  durch. Ausnahme: Controller mit `requireAnyPermission = false` (`CurrentUserController`, `GET /users/current`).
+  durch. Ausnahme: Controller mit `requireAnyPermission = false` (`CurrentUserController`, `GET /users/current` und `GET /users/current/second-factors`; dessen Authenticator-Apps liest die API mit der Kennung aus dem Token aus der Admin-API von Keycloak und gibt nur Kennung, Bezeichnung und Zeitpunkt weiter).
   Nur Access-Tokens (`typ` `Bearer`) des Clients aus `nehemia.auth.clientId` (`KEYCLOAK_CLIENT_ID`, lokal
   `nehemia-web`) werden angenommen, ID-Tokens und fremde Clients bekommen 401. Für Endpunkte eines Bereichs ruft der
   Controller zusätzlich `call.requirePlanningPermission(ministryId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle, Personenrollen die Bereiche der hinzukommenden und wegfallenden Rollen.
@@ -139,7 +139,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Rollen einer Person | `person` | `PersonRole…` (`person_roles`) |
 | Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“), `AdministrationPermission…` (`administration_permissions`, „Nehemia verwalten“), `PersonPermission…` (`/persons/{personId}/permissions`), `SetupAdmin` |
 | Kontozugang (Konto in Keycloak) | `user` | `AccountAccess…` (Controller, Service, Repository, Lock, `AccountAccessPasswordModel`, `PersonAccountAccess`), `Keycloak…`, `TemporaryPasswordGenerator` |
-| Angemeldeter Nutzer für die Oberfläche (darf Nutzer verwalten) | `user` | `CurrentUser…` (`GET /users/current`, auch ohne Berechtigung 200, `Controller.requireAnyPermission = false`) |
+| Angemeldeter Nutzer für die Oberfläche (darf Nutzer verwalten, eigene Authenticator-Apps) | `user` | `CurrentUser…` (`GET /users/current` und `…/second-factors`, auch ohne Berechtigung 200, `Controller.requireAnyPermission = false`), `SecondFactorModel` |
 | Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model, Cipher, Token), `Me…` (Endpunkte unter `/me`) |
 | Gebundenes Gerät | `user` | `BoundDevice…` (`bound_devices`), `DeviceToken`, `MeDevice…` (unter `/me/devices`), `PersonDevice…` (Planer) |
 | Bereich, Rolle, Pflichtrolle | `ministry` | `Ministry…`, `Role…` (`mandatory`) |

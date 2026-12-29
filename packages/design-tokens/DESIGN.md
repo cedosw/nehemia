@@ -259,7 +259,7 @@ Wortmarke, Name der Gemeinde und Titel stehen zentriert, mehrzeilige Titel brech
 Beschriftungen, Felder, Fehler am Feld und der Text in Hinweisen bleiben linksbündig. Das geht dem Mockup `G-Login` vor.
 
 Das Login-Theme liegt in `apps/keycloak` und nutzt `@repo/ui`. Anmelden, Passwort vergessen, neues Passwort, Hinweis,
-Fehler, Sitzung abgelaufen, Abmelden sowie zweiter Faktor und dessen Einrichtung sind eigene Seiten. Alle übrigen kommen
+Fehler, Sitzung abgelaufen, Abmelden sowie zweiter Faktor, dessen Einrichtung und Entfernen sind eigene Seiten. Alle übrigen kommen
 von Keycloakify und bekommen ihren Rahmen und die Klassen aus `src/login/classes.ts`. Das gilt auch für die
 Anmeldung mit Passkeys (`enableWebAuthnConditionalUI`). Alle Texte mit „du“ stehen in
 `src/login/i18n.ts`. Die Seite lädt nichts von fremden Servern.

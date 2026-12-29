@@ -15,6 +15,12 @@
 			respond 404
 		}
 
+		# Passwort und zweiten Faktor verwaltet die Web-App unter /mein-zugang, die Konto-Konsole braucht niemand.
+		@kontoKonsole path /auth/realms/nehemia/account /auth/realms/nehemia/account/*
+		handle @kontoKonsole {
+			respond 404
+		}
+
 		# Freigabeliste: Admin-Konsole, Realm master und alles Weitere bleiben gesperrt.
 		@keycloakOeffentlich path /auth/realms/nehemia/* /auth/resources/*
 		handle @keycloakOeffentlich {

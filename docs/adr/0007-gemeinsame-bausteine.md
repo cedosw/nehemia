@@ -19,8 +19,9 @@ braucht der Server weder Java noch Maven, und Theme und Keycloak-Version passen 
 - **Login-Theme mit CSS auf Basis von `keycloak.v2`:** war fertig umgesetzt (PR #181). Verworfen, weil es eine dritte
   Umsetzung der Bausteine in CSS und Vorlagen gewesen wäre, die bei jeder Änderung von Hand nachgezogen werden muss.
 - **Keycloakify auch für die Konto-Konsole:** verworfen, weil sie auf PatternFly beruht und weitgehend neu gebaut werden
-  müsste. Sie bleibt vorerst im Standardaussehen und wird nirgends verlinkt. Das lässt sich
-  später nachholen, oder eine Seite in der Web-App springt für Passwort und zweiten Faktor zu Keycloak.
+  müsste. Stattdessen springt die Seite „Mein Zugang“ der Web-App für Passwort und zweiten Faktor über „Application
+  Initiated Actions“ auf die Anmeldeseite und danach zurück. Die Konto-Konsole ist damit überflüssig und in Caddy
+  gesperrt, der Client `account` bleibt aktiv, weil Keycloak ihn intern braucht.
 - **CSS für Anmeldeseite und Konto-Konsole:** verworfen, weil die Konto-Konsole damit nur ähnlich aussähe.
 
 ## Consequences

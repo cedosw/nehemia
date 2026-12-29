@@ -38,7 +38,10 @@ object TestKeycloakServer {
         val isPasswordTemporary: Boolean = false,
     )
 
+    data class Credential(val id: Uuid, val type: String, val userLabel: String?, val createdDate: Long)
+
     private val accounts = ConcurrentHashMap<Uuid, Account>()
+    private val credentials = ConcurrentHashMap<Uuid, List<Credential>>()
     private val endedSessions = CopyOnWriteArrayList<Uuid>()
     private val receivedRequests = CopyOnWriteArrayList<String>()
     private val receivedSearches = CopyOnWriteArrayList<String>()
@@ -110,6 +113,12 @@ object TestKeycloakServer {
         return account
     }
 
+    fun addCredential(accountId: Uuid, type: String, userLabel: String?, createdDate: Long): Credential {
+        val credential = Credential(Uuid.random(), type, userLabel, createdDate)
+        credentials.merge(accountId, listOf(credential)) { existing, added -> existing + added }
+        return credential
+    }
+
     private fun handle(exchange: HttpExchange) {
         val path = exchange.requestURI.path
         val body = exchange.requestBody.readBytes().decodeToString()
@@ -132,6 +141,8 @@ object TestKeycloakServer {
                 segments.size == 1 && exchange.requestMethod == "GET" -> exchange.sendJson(account.toJson())
 
                 segments.size == 1 -> update(exchange, account, body)
+
+                segments[1] == "credentials" -> listCredentials(exchange, account)
 
                 segments[1] == "reset-password" -> setPassword(exchange, account, body)
 
@@ -225,6 +236,21 @@ object TestKeycloakServer {
         )
         exchange.sendStatus(204)
     }
+
+    private fun listCredentials(exchange: HttpExchange, account: Account) {
+        exchange.sendJson(JsonArray(credentials[account.id].orEmpty().map { it.toJson() }))
+    }
+
+    private fun Credential.toJson() = JsonObject(
+        buildMap {
+            put("id", JsonPrimitive(id.toString()))
+            put("type", JsonPrimitive(type))
+            userLabel?.let { put("userLabel", JsonPrimitive(it)) }
+            put("createdDate", JsonPrimitive(createdDate))
+            put("credentialData", JsonPrimitive("""{"subType":"totp","digits":6}"""))
+            put("priority", JsonPrimitive(10))
+        },
+    )
 
     private fun Account.toJson() = JsonObject(
         mapOf(

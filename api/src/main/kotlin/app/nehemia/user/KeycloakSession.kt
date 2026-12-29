@@ -13,9 +13,11 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import java.net.URLEncoder
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -95,6 +97,17 @@ class KeycloakSession(
         requireAccepted(client.send(json("$realmUrl/users/$accountId/reset-password", "PUT", credential)))
     }
 
+    fun findSecondFactors(accountId: Uuid): List<SecondFactorModel> {
+        val response = client.send(authorized("$realmUrl/users/$accountId/credentials").GET())
+        requireStatus(response, OK)
+        return client.readAnswer {
+            Json.parseToJsonElement(response.body()).jsonArray
+                .map { it.jsonObject }
+                .filter { it.getValue("type").jsonPrimitive.content == "otp" }
+                .map { it.toSecondFactor() }
+        }
+    }
+
     fun endSessions(accountId: Uuid) {
         val request = authorized("$realmUrl/users/$accountId/logout").POST(HttpRequest.BodyPublishers.noBody())
         requireStatus(client.send(request), NO_CONTENT)
@@ -120,11 +133,17 @@ class KeycloakSession(
             )
         }
     }
-
-    private fun JsonObject.toAccount() = KeycloakAccount(
-        id = Uuid.parse(getValue("id").jsonPrimitive.content),
-        email = get("email")?.jsonPrimitive?.contentOrNull.orEmpty(),
-        isEnabled = get("enabled")?.jsonPrimitive?.booleanOrNull != false,
-        representation = this,
-    )
 }
+
+private fun JsonObject.toSecondFactor() = SecondFactorModel(
+    id = Uuid.parse(getValue("id").jsonPrimitive.content),
+    label = get("userLabel")?.jsonPrimitive?.contentOrNull?.ifBlank { null },
+    createdAt = Instant.fromEpochMilliseconds(getValue("createdDate").jsonPrimitive.long),
+)
+
+private fun JsonObject.toAccount() = KeycloakAccount(
+    id = Uuid.parse(getValue("id").jsonPrimitive.content),
+    email = get("email")?.jsonPrimitive?.contentOrNull.orEmpty(),
+    isEnabled = get("enabled")?.jsonPrimitive?.booleanOrNull != false,
+    representation = this,
+)

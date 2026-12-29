@@ -29,6 +29,7 @@ const ownPages: [PageId, string][] = [
     ['error.ftl', 'Das hat nicht geklappt'],
     ['login-otp.ftl', 'Anmelden'],
     ['login-config-totp.ftl', 'Zweiten Faktor einrichten'],
+    ['delete-credential.ftl', '„myCredential“ entfernen?'],
 ]
 
 const pagesFromKeycloakify: PageId[] = [
@@ -40,7 +41,6 @@ const pagesFromKeycloakify: PageId[] = [
     'login-recovery-authn-code-input.ftl',
     'login-recovery-authn-code-config.ftl',
     'login-update-profile.ftl',
-    'delete-credential.ftl',
     'update-email.ftl',
     'login-verify-email.ftl',
     'terms.ftl',
@@ -236,5 +236,25 @@ describe('Hinweis', () => {
 
         expect(heading()).toBe('Dein Passwort wurde geändert.')
         expect(screen.getByRole('link', { name: 'Zurück zu Nehemia' }).getAttribute('href')).toBe('https://nehemia.internal/')
+    })
+})
+
+describe('Zweiten Faktor entfernen', () => {
+    it('fragt mit „du“ und lässt sich abbrechen', async () => {
+        const { container } = await show('delete-credential.ftl', { credentialLabel: 'Mein Handy' })
+
+        expect(heading()).toBe('„Mein Handy“ entfernen?')
+        expect(screen.getByText('Danach kannst du dich mit „Mein Handy“ nicht mehr anmelden.')).toBeDefined()
+        expect(screen.getByRole('button', { name: 'Entfernen' }).getAttribute('type')).toBe('submit')
+        const cancel = screen.getByRole('button', { name: 'Abbrechen' })
+        expect(cancel.getAttribute('type')).toBe('submit')
+        expect(cancel.getAttribute('name')).toBe('cancel-aia')
+        expect(container.querySelector('form')!.getAttribute('action')).toBe(mockContext('delete-credential.ftl').url.loginAction)
+    })
+
+    it('nennt eine App ohne Bezeichnung „Authenticator-App“', async () => {
+        await show('delete-credential.ftl', { credentialLabel: 'otp' })
+
+        expect(heading()).toBe('„Authenticator-App“ entfernen?')
     })
 })

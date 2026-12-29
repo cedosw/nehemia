@@ -8,6 +8,7 @@ import BearbeiteteAbfragePage from './(planer)/(schmal)/abfragen/[id]/bearbeiten
 import NeueAbfragePage from './(planer)/(schmal)/abfragen/neu/page'
 import AbfragenPage from './(planer)/(schmal)/abfragen/page'
 import BereichePage from './(planer)/(schmal)/bereiche/page'
+import MeinZugangPage from './(planer)/(schmal)/mein-zugang/page'
 import PersonBearbeitenPage from './(planer)/(schmal)/personen/[id]/page'
 import PersonAnlegenPage from './(planer)/(schmal)/personen/neu/page'
 import PersonenPage from './(planer)/(schmal)/personen/page'
@@ -46,6 +47,7 @@ beforeEach(() => {
         http.get(`${baseUrl}/persons/p1/personal-link`, () => problem(404, 'NICHT_GEFUNDEN')),
         http.get(`${baseUrl}/persons/p1/devices`, () => HttpResponse.json([])),
         http.get(`${baseUrl}/users/current`, () => HttpResponse.json({ mayManageUsers: false })),
+        http.get(`${baseUrl}/users/current/second-factors`, () => HttpResponse.json([])),
         http.get(`${baseUrl}/events`, () => HttpResponse.json([sunday])),
         http.get(`${baseUrl}/events/a1`, () => HttpResponse.json(sunday)),
         http.get(`${baseUrl}/me`, () => HttpResponse.json({ firstName: 'Maria', lastName: 'Muster' })),
@@ -69,6 +71,7 @@ const pages: Expectation[] = [
     ['/abfragen/[id]', () => EinteilungPage(pageParams as Parameters<typeof EinteilungPage>[0]), 'Musik Januar', overviewLink('Abfragen')],
     ['/abfragen/[id]/bearbeiten', () => BearbeiteteAbfragePage(pageParams as Parameters<typeof BearbeiteteAbfragePage>[0]), 'Abfrage bearbeiten', overviewLink('Abfragen')],
     ['/bereiche', () => BereichePage(), 'Bereiche und Rollen'],
+    ['/mein-zugang', () => MeinZugangPage(pageParams as Parameters<typeof MeinZugangPage>[0]), 'Mein Zugang'],
     ['/personen', () => PersonenPage(), 'Personen'],
     ['/personen/neu', () => PersonAnlegenPage(), 'Person anlegen', overviewLink('Personen')],
     ['/personen/[id]', () => PersonBearbeitenPage(personParams as Parameters<typeof PersonBearbeitenPage>[0]), 'Anna Muster', overviewLink('Personen')],
