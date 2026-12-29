@@ -175,7 +175,7 @@ class ThermostatTest {
         val result = commander.writeSetbackProgram(thermostat, 17.0)
 
         assertEquals(Outcome.CONFIRMED to 1, result.program.outcome to result.program.attempts)
-        assertEquals(Outcome.CONFIRMED, result.automatic?.outcome)
+        assertEquals(Outcome.CONFIRMED, result.automaticIfProgramConfirmed?.outcome)
         val program = writes.first().params[2] as Map<*, *>
         assertEquals(listOf("$DEVICE:1", "MASTER"), writes.first().params.take(2))
         assertEquals(7 * 13 * 2, program.size)
@@ -222,6 +222,35 @@ class ThermostatTest {
     }
 
     @Test
+    fun `wiederholt die Automatik auch bei offenem Fenster`() {
+        climate["SET_POINT_MODE"] = 1
+        climate["WINDOW_STATE"] = 1
+        var sent = 0
+        ccu.onWrite = { if (++sent == 1) FakeCcu.Reply.IGNORE else FakeCcu.Reply.APPLY }
+
+        val result = commander.activateAutomatic(thermostat)
+
+        assertEquals(Outcome.CONFIRMED to 2, result.outcome to result.attempts)
+    }
+
+    @Test
+    fun `schreibt das Programm nach einem Timeout erneut`() {
+        confirmedTransmission()
+        val impatient =
+            Thermostat(
+                ccu.client(timeout = Duration.ofMillis(TIMEOUT_MILLIS / 3)),
+                Generation.HOMEMATIC_IP,
+                DEVICE,
+            )
+        var sent = 0
+        ccu.onWrite = { if (++sent == 1) FakeCcu.Reply.TIMEOUT else FakeCcu.Reply.APPLY }
+
+        val result = commander.writeSetbackProgram(impatient, 17.0)
+
+        assertEquals(Outcome.CONFIRMED to 2, result.program.outcome to result.program.attempts)
+    }
+
+    @Test
     fun `schreibt das Programm bei Abweichung erneut`() {
         confirmedTransmission()
         var sent = 0
@@ -230,7 +259,7 @@ class ThermostatTest {
         val result = commander.writeSetbackProgram(thermostat, 17.0)
 
         assertEquals(Outcome.CONFIRMED to 2, result.program.outcome to result.program.attempts)
-        assertEquals(Outcome.CONFIRMED, result.automatic?.outcome)
+        assertEquals(Outcome.CONFIRMED, result.automaticIfProgramConfirmed?.outcome)
     }
 
     @Test
@@ -242,7 +271,7 @@ class ThermostatTest {
 
         assertEquals(Outcome.NOT_CONFIRMED to 4, result.program.outcome to result.program.attempts)
         assertEquals(7 * 13 * 2, result.program.lastState?.deviatingValues)
-        assertNull(result.automatic)
+        assertNull(result.automaticIfProgramConfirmed)
         assertTrue(writes.none { it.params[1] == "CONTROL_MODE" })
     }
 
@@ -255,7 +284,7 @@ class ThermostatTest {
         assertEquals(Outcome.NOT_CONFIRMED to 1, result.program.outcome to result.program.attempts)
         assertEquals(true, result.program.lastState?.configPending)
         assertEquals(3, pauses.count { it == Duration.ofSeconds(30) })
-        assertNull(result.automatic)
+        assertNull(result.automaticIfProgramConfirmed)
     }
 
     @Test
@@ -274,7 +303,7 @@ class ThermostatTest {
         val result = commander.writeSetbackProgram(thermostat, 17.0)
 
         assertEquals(Outcome.NOT_CONFIRMED, result.program.outcome)
-        assertNull(result.automatic)
+        assertNull(result.automaticIfProgramConfirmed)
     }
 
     @Test
@@ -285,7 +314,7 @@ class ThermostatTest {
         val result = commander.writeSetbackProgram(thermostat, 17.0)
 
         assertEquals(Outcome.CONFIRMED, result.program.outcome)
-        assertEquals(Outcome.NOT_CONFIRMED, result.automatic?.outcome)
+        assertEquals(Outcome.NOT_CONFIRMED, result.automaticIfProgramConfirmed?.outcome)
     }
 
     private fun confirmedTransmission() {

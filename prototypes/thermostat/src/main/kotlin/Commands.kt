@@ -16,10 +16,9 @@ data class CommandResult<T>(
     val lastError: String?,
 )
 
-/** [automatic] ist null, wenn das Wochenprogramm nicht bestätigt und Automatik deshalb nicht gesendet wurde. */
 data class ProgramResult(
     val program: CommandResult<ProgramState>,
-    val automatic: CommandResult<Status>?,
+    val automaticIfProgramConfirmed: CommandResult<Status>?,
 )
 
 class Commander(
@@ -30,7 +29,7 @@ class Commander(
         thermostat: Thermostat,
         temperature: Double,
     ): CommandResult<Status> =
-        sendStatusCommand(
+        sendTemperature(
             thermostat,
             send = { thermostat.sendSetPoint(temperature) },
             isApplied = { it.setPoint == temperature },
@@ -42,16 +41,16 @@ class Commander(
         start: LocalDateTime,
         end: LocalDateTime,
     ): CommandResult<Status> =
-        sendStatusCommand(
+        sendTemperature(
             thermostat,
             send = { thermostat.sendParty(temperature, start, end) },
             isApplied = { it.mode == MODE_PARTY && it.setPoint == temperature },
         )
 
     fun activateAutomatic(thermostat: Thermostat): CommandResult<Status> =
-        sendStatusCommand(
-            thermostat,
+        sendUntilConfirmed(
             send = { thermostat.sendAutomatic() },
+            read = { thermostat.status() },
             isApplied = { it.mode == MODE_AUTOMATIC },
         )
 
@@ -62,7 +61,7 @@ class Commander(
         val program =
             sendUntilConfirmed(
                 send = { thermostat.sendSetbackProgram(temperature) },
-                read = { thermostat.programState(temperature) },
+                read = { thermostat.compareWithSetbackProgram(temperature) },
                 isApplied = { it.stored && it.configPending == false },
                 isUnderway = { it.stored },
             )
@@ -70,11 +69,11 @@ class Commander(
         return ProgramResult(program, automatic)
     }
 
-    private fun sendStatusCommand(
+    private fun sendTemperature(
         thermostat: Thermostat,
         send: () -> Unit,
         isApplied: (Status) -> Boolean,
-    ) = sendUntilConfirmed(send, { thermostat.status() }, isApplied, blocksRetry = { it.windowOpen })
+    ) = sendUntilConfirmed(send, { thermostat.status() }, isApplied, isWindowOpen = { it.windowOpen })
 
     /** Was schon in der OpenCCU steht, aber noch zum Gerät unterwegs ist, wird abgewartet statt erneut gesendet. */
     private fun <T> sendUntilConfirmed(
@@ -82,7 +81,7 @@ class Commander(
         read: () -> T,
         isApplied: (T) -> Boolean,
         isUnderway: (T) -> Boolean = { false },
-        blocksRetry: (T) -> Boolean = { false },
+        isWindowOpen: (T) -> Boolean = { false },
     ): CommandResult<T> {
         var attempts = 0
         var state: T? = null
@@ -98,7 +97,7 @@ class Commander(
                 val lateReadBack = runCatchingXmlRpc(read).getOrNull()
                 state = lateReadBack ?: state
                 if (lastSendAccepted && lateReadBack?.let(isApplied) == true) return result(Outcome.CONFIRMED)
-                if (state?.let(blocksRetry) == true) return result(Outcome.WINDOW_OPEN)
+                if (state?.let(isWindowOpen) == true) return result(Outcome.WINDOW_OPEN)
                 if (lastSendAccepted && lateReadBack?.let(isUnderway) == true) continue
             }
             attempts++
@@ -109,7 +108,7 @@ class Commander(
             state = readBack.getOrNull() ?: state
             error = (sent.exceptionOrNull() ?: readBack.exceptionOrNull())?.message
             if (sent.isSuccess && readBack.getOrNull()?.let(isApplied) == true) return result(Outcome.CONFIRMED)
-            if (state?.let(blocksRetry) == true) return result(Outcome.WINDOW_OPEN)
+            if (state?.let(isWindowOpen) == true) return result(Outcome.WINDOW_OPEN)
         }
         return result(Outcome.NOT_CONFIRMED)
     }

@@ -108,12 +108,12 @@ class Thermostat(
         }
     }
 
-    fun programState(temperature: Double): ProgramState {
-        val stored = paramset(programAddress, "MASTER")
+    fun compareWithSetbackProgram(temperature: Double): ProgramState {
+        val storedProgram = paramset(programAddress, "MASTER")
         val deviating =
             SetbackProgram
                 .parameters(generation, temperature)
-                .count { (key, value) -> stored.number(key) != (value as Number).toDouble() }
+                .count { (key, value) -> storedProgram.number(key) != (value as Number).toDouble() }
         val profileActive =
             generation == Generation.CLASSIC ||
                 values(climateAddress).number("ACTIVE_PROFILE")?.toInt() == PROGRAM_PROFILE
@@ -124,9 +124,9 @@ class Thermostat(
 
     private fun paramset(
         channelAddress: String,
-        key: String,
+        paramsetName: String,
     ): Map<*, *> =
-        client.call("getParamset", channelAddress, key) as? Map<*, *>
+        client.call("getParamset", channelAddress, paramsetName) as? Map<*, *>
             ?: throw XmlRpcException("getParamset: unerwartete Antwort")
 
     private fun Map<*, *>.number(key: String): Double? = (this[key] as? Number)?.toDouble()

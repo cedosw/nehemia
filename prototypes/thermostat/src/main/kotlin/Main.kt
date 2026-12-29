@@ -115,7 +115,7 @@ private fun writeProgram(
     val started = System.nanoTime()
     val result = commander.writeSetbackProgram(thermostat, temperature)
     printResult(result.program, started)
-    val automatic = result.automatic
+    val automatic = result.automaticIfProgramConfirmed
     if (automatic == null) {
         println("FEHLGESCHLAGEN: Schritt Wochenprogramm, Automatik nicht gesendet")
         return
