@@ -11,7 +11,8 @@ git rev-parse --verify --quiet "HEAD^2" >/dev/null || abbrechen "HEAD ist kein M
 
 muster=$(yq -r '.on.push.paths[]' "$workflow")
 [[ -n $muster ]] || abbrechen "$workflow nennt unter on.push.paths keine Pfade."
-pfade=()
+# Wer dieses Skript ändert, ändert die Entscheidung aller Workflows, dann laufen alle Prüfungen.
+pfade=("betrieb/ci/pfade-betroffen.sh")
 while read -r pfad; do
     [[ $pfad != '!'* ]] || abbrechen "Ausschlüsse wie '$pfad' werden nicht unterstützt."
     pfade+=(":(glob)$pfad")

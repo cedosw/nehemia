@@ -74,10 +74,11 @@ Drei Arten von Sessions, jede mit eigenem, kurzem Kontext:
 
 Das Ruleset `main` verlangt für jeden PR die Prüfungen `api`, `ts`, `betrieb` und `betrieb-stack`. Es wird vom
 Repo-Admin im Browser gepflegt, die Namen sind die der Jobs unter `.github/workflows/`.
+`betrieb` und `betrieb-stack` sind zwei Jobs des Workflows `betrieb`.
 
 Eine Pflichtprüfung, die nie startet, blockiert den PR für immer. Ein Workflow für PRs läuft deshalb bei jedem
 `pull_request` ohne `paths:`-Filter: Sein Job `<workflow>-pfade` stellt mit `betrieb/ci/pfade-betroffen.sh` fest, ob der PR
-die unter `on.push.paths` genannten Pfade ändert, und sonst wird die Prüfung per `if:` übersprungen, was GitHub als
+die unter `on.push.paths` genannten Pfade oder das Skript selbst ändert, und sonst wird die Prüfung per `if:` übersprungen, was GitHub als
 bestanden wertet. Neue Workflows für PRs folgen demselben Muster, mit über alle Workflows eindeutigen Jobnamen.
 
 ## Tickets für Agenten
