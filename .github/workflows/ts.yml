@@ -13,15 +13,6 @@ on:
       - "turbo.json"
       - ".github/workflows/ts.yml"
   pull_request:
-    paths:
-      - "apps/**"
-      - "packages/**"
-      - "api/openapi.json"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "turbo.json"
-      - ".github/workflows/ts.yml"
 
 concurrency:
   # Nur auf PRs bricht ein neuer Push den überholten Lauf ab. Ein abgebrochener Lauf auf main sperrt das Deployment.
@@ -29,7 +20,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  # Fällt dieser Job aus, ist die Ausgabe leer und die Prüfung läuft trotzdem.
+  ts-pfade:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      betroffen: ${{ steps.pfade.outputs.betroffen }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: pfade
+        run: betrieb/ci/pfade-betroffen.sh .github/workflows/ts.yml >> "$GITHUB_OUTPUT"
+
+  ts:
+    needs: ts-pfade
+    if: ${{ !cancelled() && needs.ts-pfade.outputs.betroffen != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

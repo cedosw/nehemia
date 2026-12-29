@@ -15,17 +15,6 @@ on:
       - ".github/workflows/betrieb.yml"
       - ".github/workflows/deployment.yml"
   pull_request:
-    paths:
-      - "betrieb/**"
-      - "apps/keycloak/**"
-      - "packages/ui/**"
-      - "packages/design-tokens/**"
-      - "docker-compose.yml"
-      - "**/Dockerfile"
-      - "**/.dockerignore"
-      - "apps/web/next.config.ts"
-      - ".github/workflows/betrieb.yml"
-      - ".github/workflows/deployment.yml"
 
 concurrency:
   # Nur auf PRs bricht ein neuer Push den überholten Lauf ab. Ein abgebrochener Lauf auf main sperrt das Deployment.
@@ -33,14 +22,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  # Fällt dieser Job aus, ist die Ausgabe leer und die Prüfung läuft trotzdem.
+  betrieb-pfade:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      betroffen: ${{ steps.pfade.outputs.betroffen }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: pfade
+        run: betrieb/ci/pfade-betroffen.sh .github/workflows/betrieb.yml >> "$GITHUB_OUTPUT"
+
+  betrieb:
+    needs: betrieb-pfade
+    if: ${{ !cancelled() && needs.betrieb-pfade.outputs.betroffen != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - run: shellcheck betrieb/server/*.sh betrieb/ci/*.sh betrieb/tests/*.sh
       - run: betrieb/tests/deployment-test.sh
 
-  stack:
+  betrieb-stack:
+    needs: betrieb-pfade
+    if: ${{ !cancelled() && needs.betrieb-pfade.outputs.betroffen != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
