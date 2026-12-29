@@ -59,13 +59,21 @@ object XmlRpc {
                     value.entries.joinToString("", "<struct>", "</struct>") {
                         "<member><name>${escape(it.key.toString())}</name>${value(it.value!!)}</member>"
                     }
-                is List<*> -> value.joinToString("", "<array><data>", "</data></array>") { value(it!!) }
                 else -> error("Nicht unterstützter Typ ${value.javaClass.simpleName}")
             }
         return "<value>$inner</value>"
     }
 
-    fun parseResponse(body: ByteArray): Any? {
+    fun parseResponse(body: ByteArray): Any? =
+        try {
+            resultOf(body)
+        } catch (e: XmlRpcException) {
+            throw e
+        } catch (e: Exception) {
+            throw XmlRpcException("Unlesbare Antwort (${e.javaClass.simpleName})")
+        }
+
+    private fun resultOf(body: ByteArray): Any? {
         val root = parse(body)
         root.child("fault")?.let { fault ->
             val details = read(fault.child("value")!!) as Map<*, *>

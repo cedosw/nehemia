@@ -20,7 +20,7 @@ prototypes/thermostat/build/install/thermostat-prototype/bin/thermostat-prototyp
 |---|---|
 | `status <Raum>` | liest alle Werte, `null` heißt unbekannt |
 | `setze <Raum> <Temperatur>` | Solltemperatur, mit Zurücklesen und Wiederholung |
-| `heize <Raum> <Temperatur> +5` | Partymodus mit Endzeit (auch `HH:mm`) |
+| `heize <Raum> <Temperatur> +5 [Beginn]` | Partymodus mit Endzeit (auch `HH:mm`), vorher `automatik` |
 | `beobachte <Raum> [Sekunden]` | fragt regelmäßig ab und meldet Änderungen, Ende mit Strg+C |
 | `automatik <Raum>` | Partymodus beenden, **schreibt** |
 | `wochenprogramm <Raum> <Temperatur>` | 13 Abschnitte je Tag auf Absenktemperatur, **überschreibt Profil 1** |

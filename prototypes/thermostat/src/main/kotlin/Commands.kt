@@ -50,14 +50,20 @@ class Commander(
         var attempt = 0
         var status: Status? = null
         var error: String? = null
+        var lastSendAccepted = false
         while (attempt < policy.attempts) {
             if (attempt > 0) {
                 pause(policy.retryDelay)
-                status = runCatchingXmlRpc { thermostat.status() }.getOrNull() ?: status
+                val lateReadBack = runCatchingXmlRpc { thermostat.status() }.getOrNull()
+                status = lateReadBack ?: status
+                if (lastSendAccepted && lateReadBack?.let(isApplied) == true) {
+                    return CommandResult(Outcome.CONFIRMED, attempt, status, null)
+                }
                 if (status?.windowOpen == true) return CommandResult(Outcome.WINDOW_OPEN, attempt, status, error)
             }
             attempt++
             val sent = runCatchingXmlRpc(send)
+            lastSendAccepted = sent.isSuccess
             pause(policy.confirmationDelay)
             val readBack = runCatchingXmlRpc { thermostat.status() }
             status = readBack.getOrNull() ?: status

@@ -27,15 +27,14 @@ class Config(
     companion object {
         private const val ROOM_PREFIX = "room."
 
-        /** Umgebungsvariablen haben Vorrang vor der Datei aus THERMOSTAT_CONFIG. */
         fun load(environment: Map<String, String>): Config {
-            val file = Properties()
-            environment["THERMOSTAT_CONFIG"]?.let { path -> File(path).reader().use { file.load(it) } }
+            val properties = Properties()
+            environment["THERMOSTAT_CONFIG"]?.let { path -> File(path).reader().use { properties.load(it) } }
 
             fun setting(
                 variable: String,
                 property: String,
-            ) = environment[variable] ?: file.getProperty(property)
+            ) = environment[variable] ?: properties.getProperty(property)
 
             fun required(
                 variable: String,
@@ -43,10 +42,10 @@ class Config(
             ) = requireNotNull(setting(variable, property)) { "$variable oder '$property' in der Datei fehlt" }
 
             val rooms =
-                file
+                properties
                     .stringPropertyNames()
                     .filter { it.startsWith(ROOM_PREFIX) }
-                    .associate { it.removePrefix(ROOM_PREFIX) to devices(file.getProperty(it)) }
+                    .associate { it.removePrefix(ROOM_PREFIX) to devices(properties.getProperty(it)) }
             require(rooms.isNotEmpty()) { "Keine Räume konfiguriert, siehe example.properties" }
 
             return Config(
@@ -56,7 +55,7 @@ class Config(
                 rooms = rooms,
                 ports =
                     Generation.entries.associateWith {
-                        file.getProperty("port.${it.name}")?.toInt() ?: it.defaultPort
+                        properties.getProperty("port.${it.name}")?.toInt() ?: it.defaultPort
                     },
             )
         }

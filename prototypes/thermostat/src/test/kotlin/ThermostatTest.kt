@@ -81,6 +81,22 @@ class ThermostatTest {
     }
 
     @Test
+    fun `sendet nicht erneut, wenn der Wert erst während der Wartezeit ankommt`() {
+        ccu.onWrite = { FakeCcu.Reply.IGNORE }
+        val late = Commander(pause = { if (it == Duration.ofSeconds(30)) climate["SET_POINT_TEMPERATURE"] = 22.0 })
+
+        val result = late.setTemperature(thermostat, 22.0)
+
+        assertEquals(Outcome.CONFIRMED to 1, result.outcome to result.attempts)
+        assertEquals(1, writes.size)
+    }
+
+    @Test
+    fun `eine unlesbare Antwort ist ein XML-RPC-Fehler`() {
+        assertFailsWith<XmlRpcException> { XmlRpc.parseResponse("kein XML".toByteArray()) }
+    }
+
+    @Test
     fun `gibt nach vier Versuchen auf`() {
         ccu.onWrite = { FakeCcu.Reply.IGNORE }
 
@@ -203,14 +219,15 @@ class ThermostatTest {
         assertEquals(end, roundUpToRaster(LocalDateTime.of(2027, 1, 10, 8, 1), 5))
         assertEquals(end, roundUpToRaster(end.minusSeconds(30), 5))
         assertEquals(start, roundUpToRaster(start, 5))
+        assertEquals(start, roundDownToRaster(start.plusMinutes(4).plusSeconds(59), 5))
         assertEquals(start.plusMinutes(30), roundUpToRaster(start.plusSeconds(1), 30))
     }
 
     @Test
     fun `eine Uhrzeit in der Vergangenheit meint morgen`() {
-        assertEquals(end, endTime("+5", start))
-        assertEquals(end, endTime("08:05", start))
-        assertEquals(start.plusDays(1).withHour(7), endTime("07:00", start))
+        assertEquals(end, pointInTime("+5", start))
+        assertEquals(end, pointInTime("08:05", start))
+        assertEquals(start.plusDays(1).withHour(7), pointInTime("07:00", start))
     }
 
     @Test

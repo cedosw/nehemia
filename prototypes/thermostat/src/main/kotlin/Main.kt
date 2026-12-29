@@ -2,6 +2,7 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.format.DateTimeParseException
 import kotlin.system.exitProcess
 
 private val ZONE = ZoneId.of("Europe/Berlin")
@@ -10,7 +11,7 @@ private val USAGE =
     """
     status         <Raum>
     setze          <Raum> <Temperatur>
-    heize          <Raum> <Temperatur> <HH:mm | +Minuten>
+    heize          <Raum> <Temperatur> <Ende: HH:mm | +Minuten> [Beginn, ebenso]
     beobachte      <Raum> [Abstand in Sekunden]
     automatik      <Raum>
     wochenprogramm <Raum> <Absenktemperatur>
@@ -21,6 +22,9 @@ fun main(args: Array<String>) {
         run(args.toList(), Config.load(System.getenv()))
     } catch (e: IllegalArgumentException) {
         println("${e.message}\n\n$USAGE")
+        exitProcess(2)
+    } catch (e: DateTimeParseException) {
+        println("Uhrzeit als HH:mm angeben, z. B. 09:00\n\n$USAGE")
         exitProcess(2)
     } catch (e: XmlRpcException) {
         println(e.message)
@@ -36,30 +40,37 @@ private fun run(
     val (command, room) = args
     val thermostats = config.thermostats(room)
     when (command) {
-        "status" -> forEach(thermostats) { println(it.status()) }
+        "status" -> forEachThermostat(thermostats) { println(it.status()) }
         "setze" -> {
             val temperature = temperature(args)
-            forEach(thermostats) { report { Commander().setTemperature(it, temperature) } }
+            forEachThermostat(thermostats) { report { Commander().setTemperature(it, temperature) } }
         }
         "heize" -> {
             val temperature = temperature(args)
             val now = LocalDateTime.now(ZONE)
-            val requestedEnd = endTime(requireNotNull(args.getOrNull(3)) { "Endzeit fehlt" }, now)
-            forEach(thermostats) {
+            val requestedEnd = pointInTime(requireNotNull(args.getOrNull(3)) { "Endzeit fehlt" }, now)
+            val requestedStart = args.getOrNull(4)?.let { pointInTime(it, now) } ?: now
+            require(requestedEnd.isAfter(requestedStart)) { "Das Ende muss nach dem Beginn liegen" }
+            forEachThermostat(thermostats) {
+                val start = roundDownToRaster(requestedStart, it.generation.partyRasterMinutes)
                 val end = roundUpToRaster(requestedEnd, it.generation.partyRasterMinutes)
-                println("Ende $end (Ortszeit, selbst merken: nicht zurücklesbar)")
-                report { Commander().heatUntil(it, temperature, now, end) }
+                if (it.status().mode == MODE_MANUAL) {
+                    println("WARNUNG: Handbetrieb, nach dem Ende bleibt die Temperatur stehen. Vorher: automatik")
+                }
+                println("Beginn $start, Ende $end (Ortszeit)")
+                println("Beide Zeiten sind nicht zurücklesbar, CONFIRMED prüft nur Modus und Temperatur")
+                report { Commander().heatUntil(it, temperature, start, end) }
             }
         }
         "beobachte" -> watch(thermostats, Duration.ofSeconds(args.getOrNull(2)?.toLong() ?: 30))
         "automatik" ->
-            forEach(thermostats) {
+            forEachThermostat(thermostats) {
                 it.activateAutomatic()
                 println("Automatik gesendet, mit status prüfen")
             }
         "wochenprogramm" -> {
             val temperature = temperature(args)
-            forEach(thermostats) {
+            forEachThermostat(thermostats) {
                 it.writeSetbackProgram(temperature)
                 println("Wochenprogramm gesendet, CONFIG_PENDING mit status prüfen")
             }
@@ -74,7 +85,7 @@ private fun temperature(args: List<String>): Double {
     return temperature
 }
 
-fun endTime(
+fun pointInTime(
     text: String,
     now: LocalDateTime,
 ): LocalDateTime {
@@ -84,15 +95,22 @@ fun endTime(
 }
 
 /** Nummer statt Geräteadresse, damit Ausgaben ohne Schwärzen weitergegeben werden können. */
-private fun forEach(
+private fun forEachThermostat(
     thermostats: List<Thermostat>,
     action: (Thermostat) -> Unit,
 ) {
     thermostats.forEachIndexed { index, thermostat ->
-        val untested = if (thermostat.generation == Generation.CLASSIC) ", UNGETESTET" else ""
-        println("Thermostat ${index + 1} (${thermostat.generation}$untested)")
+        println(label(index, thermostat))
         runCatchingXmlRpc { action(thermostat) }.onFailure { println(it.message) }
     }
+}
+
+private fun label(
+    index: Int,
+    thermostat: Thermostat,
+): String {
+    val untested = if (thermostat.generation == Generation.CLASSIC) ", UNGETESTET" else ""
+    return "Thermostat ${index + 1} (${thermostat.generation}$untested)"
 }
 
 private fun report(command: () -> CommandResult) {
@@ -111,10 +129,10 @@ private fun watch(
     val detectors = thermostats.map { ChangeDetector() }
     while (true) {
         thermostats.forEachIndexed { index, thermostat ->
-            val prefix = "${LocalTime.now(ZONE).withNano(0)} Thermostat ${index + 1}"
+            val prefix = "${LocalTime.now(ZONE).withNano(0)} ${label(index, thermostat)}"
             runCatchingXmlRpc { thermostat.status() }
                 .onSuccess { status ->
-                    println("$prefix Soll ${status.setPoint} Ist ${status.actual} Modus ${status.mode}")
+                    println("$prefix $status")
                     detectors[index].observe(status)?.let { println("$prefix ÄNDERUNG $it") }
                 }.onFailure { println("$prefix ${it.message}") }
         }

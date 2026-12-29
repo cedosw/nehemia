@@ -3,6 +3,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 const val MODE_AUTOMATIC = 0
+const val MODE_MANUAL = 1
 const val MODE_PARTY = 2
 
 enum class Generation(
@@ -121,7 +122,14 @@ fun roundUpToRaster(
     time: LocalDateTime,
     rasterMinutes: Int,
 ): LocalDateTime {
-    val minute = time.truncatedTo(ChronoUnit.MINUTES).let { if (it == time) it else it.plusMinutes(1) }
-    val excess = (minute.hour * 60 + minute.minute) % rasterMinutes
-    return if (excess == 0) minute else minute.plusMinutes((rasterMinutes - excess).toLong())
+    val roundedDown = roundDownToRaster(time, rasterMinutes)
+    return if (roundedDown == time) time else roundedDown.plusMinutes(rasterMinutes.toLong())
+}
+
+fun roundDownToRaster(
+    time: LocalDateTime,
+    rasterMinutes: Int,
+): LocalDateTime {
+    val wholeMinute = time.truncatedTo(ChronoUnit.MINUTES)
+    return wholeMinute.minusMinutes(((wholeMinute.hour * 60 + wholeMinute.minute) % rasterMinutes).toLong())
 }
