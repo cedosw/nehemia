@@ -1,0 +1,28 @@
+# PROTOTYP: Thermostat aus Kotlin steuern (#150)
+
+Wegwerf-Code, nicht für `main`. Frage: Trägt die Schnittstelle aus der Recherche in der Praxis?
+
+Gegen eine echte OpenCCU ist dieser Code **noch nicht gelaufen**, nur gegen einen nachgebauten XML-RPC-Server.
+Alles zu klassischen Thermostaten (`CLASSIC`) stammt aus der Recherche #144 und ist ungetestet.
+
+## Starten
+
+`example.properties` an einen Ort außerhalb des Repos kopieren und ausfüllen. Dann im Repo-Root:
+
+```bash
+export THERMOSTAT_CONFIG=~/thermostat.properties
+api/gradlew -p prototypes/thermostat test
+api/gradlew -p prototypes/thermostat installDist
+prototypes/thermostat/build/install/thermostat-prototype/bin/thermostat-prototype status testraum
+```
+
+| Befehl | Wirkung |
+|---|---|
+| `status <Raum>` | liest alle Werte, `null` heißt unbekannt |
+| `setze <Raum> <Temperatur>` | Solltemperatur, mit Zurücklesen und Wiederholung |
+| `heize <Raum> <Temperatur> +5` | Partymodus mit Endzeit (auch `HH:mm`) |
+| `beobachte <Raum> [Sekunden]` | fragt regelmäßig ab und meldet Änderungen, Ende mit Strg+C |
+| `automatik <Raum>` | Partymodus beenden, **schreibt** |
+| `wochenprogramm <Raum> <Temperatur>` | 13 Abschnitte je Tag auf Absenktemperatur, **überschreibt Profil 1** |
+
+XML-RPC läuft hier über HTTP mit Basic-Anmeldung: Das Passwort geht unverschlüsselt durchs Netz.
