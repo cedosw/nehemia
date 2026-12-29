@@ -92,7 +92,7 @@ _Im Code_: `Role.mandatory`
 _Avoid_: Soll-Besetzung, Mindestbesetzung
 
 **Veranstaltung**:
-Ein Zusammenkommen der Gemeinde mit Art (z. B. Gottesdienst, Konzert), Beginn, Ende, Ort und Beschreibung. Kann einen Ablauf haben. Wird unabhängig von Verfügbarkeitsabfragen gepflegt. In der Oberfläche für Mitarbeiter (Abfrageseite, App, E-Mails) heißt sie **Termin**.
+Ein Anlass in der Gemeinde oder in ihren Räumen mit Art (z. B. Gottesdienst, Konzert, Chorprobe, Hauskreis, Vermietung, Putzdienst), Beginn, Ende und Beschreibung. Findet in beliebig vielen Räumen statt, ein Ort wird nur außer Haus angegeben. Kann einen Ablauf haben. Wird unabhängig von Verfügbarkeitsabfragen gepflegt. In der Oberfläche für Mitarbeiter (Abfrageseite, App, E-Mails) heißt sie **Termin**.
 _Im Code_: `Event`
 _Avoid_: Zusatztermin, Event, Termin in der Planung
 
@@ -119,6 +119,18 @@ _Avoid_: Umfrage, Planungszeitraum (es gibt keinen Zeitraum, nur die Liste der V
 Die Antwort einer Person zu einer Veranstaltung: ja, wenn nötig oder nein, mit optionalem Kommentar. Heißt auch in der Oberfläche überall „wenn nötig“. Solange keine Verfügbarkeit vorliegt, ist die Person für diese Veranstaltung offen.
 _Im Code_: `Availability`, Antwort `AvailabilityAnswer` (`YES`, `IF_NEEDED`, `NO`)
 _Avoid_: Zusage, Abwesenheit
+
+### Räume und Heizung
+
+**Raum**:
+Ein beheizbarer Raum im Gemeindehaus. Wird mit seinen Heizangaben in Nehemia gepflegt.
+_Im Code_: `Room`
+_Avoid_: Ort (nur für Veranstaltungen außer Haus)
+
+**Thermostat**:
+Ein Gerät am Heizkörper, das die Temperatur regelt. Wird in der OpenCCU angelernt und in Nehemia einem Raum zugeordnet. Nehemia steuert jeden Thermostat einzeln.
+_Im Code_: `Thermostat`
+_Avoid_: Heizgruppe, Heizkreis
 
 ### Benachrichtigungen
 
@@ -175,4 +187,6 @@ _Avoid_: Asset
 - Eine **Verfügbarkeit** gilt für eine **Person** und eine **Veranstaltung**, nicht für eine Rolle. Zusätzlich kann eine Person pro **Verfügbarkeitsabfrage** einen allgemeinen Kommentar abgeben.
 - Eine **Person** ist für eine **Verfügbarkeitsabfrage** offen, solange ihr zu mindestens einer Veranstaltung der Abfrage eine Verfügbarkeit fehlt. Erinnerungen gehen nur an Personen, die offen sind.
 - Die **Frist** steuert nur die Erinnerungen. Eine Verfügbarkeit lässt sich angeben und ändern, solange mindestens eine nicht abgeschlossene **Verfügbarkeitsabfrage** ihre Veranstaltung enthält. Spätere Absagen laufen außerhalb von Nehemia.
+- Eine **Veranstaltung** hat beliebig viele **Räume**, ein **Raum** hat beliebig viele **Thermostate**. Ein **Thermostat** gehört zu höchstens einem **Raum**.
+- Der **Raum** wird geheizt, solange ihn mindestens eine **Veranstaltung** braucht. Überschneiden sich Veranstaltungen im selben Raum, heizt er durchgehend. Ob eine Doppelbelegung erlaubt ist, gehört zur Planung der Veranstaltungen.
 - Ein **Lied** hat beliebig viele **Liedanhänge**, aus einem PDF-Liedanhang kann eine **Notenerkennung** einen weiteren Liedanhang erzeugen.
