@@ -69,5 +69,5 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
 ## Universal Links und App Links
 
 `/.well-known/apple-app-site-association` und `/.well-known/assetlinks.json` (Route Handler unter `src/app/.well-known/`,
-Werte aus `src/appLinks/appLinksConfig.ts`) melden die App `de.fegsb.nehemia` für Links unter `/l/*`. Ohne
+Werte aus `src/appLinks/appLinksConfig.ts`) melden die App `app.nehemia` für Links unter `/l/*`. Ohne
 `APPLE_TEAM_ID` bzw. `ANDROID_CERT_SHA256_FINGERPRINTS` antworten sie mit 404.

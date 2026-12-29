@@ -48,7 +48,7 @@ Teststrategie: `docs/adr/0002-teststrategie.md`. Entscheidungen zur Technik: Rec
   gesetzt ist (ohne sie gibt es keinen Expo-Push-Token), für Android FCM (`google-services.json`, Pfad in
   `GOOGLE_SERVICES_JSON`, dazu der FCM-Schlüssel in den EAS-Credentials), für iOS ein APNs-Schlüssel in den
   EAS-Credentials.
-- Bundle-ID und Paketname `de.fegsb.nehemia`. Die Web-App liefert dazu `/.well-known/apple-app-site-association` und
+- Bundle-ID und Paketname `app.nehemia`. Die Web-App liefert dazu `/.well-known/apple-app-site-association` und
   `/.well-known/assetlinks.json`, ihre Werte (Team-ID, Fingerabdruck) kommen aus Umgebungsvariablen der Web-App.
 - Icons und Splash unter `assets/` erzeugt `pnpm --filter mobile icons` (`scripts/generate-icons.cjs`) aus
   `@repo/design-tokens/drawings` und `theme.css`. Die PNG-Dateien sind eingecheckt und werden nicht von Hand bearbeitet.

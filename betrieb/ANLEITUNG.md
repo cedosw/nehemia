@@ -31,7 +31,7 @@ Dann z. B. `nehemia ps` oder `nehemia logs --tail 100 api`. Solange noch keine V
 ## Server einrichten
 
 Vorausgesetzt sind ein Server, auf dem die Installation alles löschen darf, und ein DNS-Eintrag für den Hostnamen
-(`nehemia.feg-sb.de`), der auf den Server zeigt. Passwörter und Schlüssel kommen in eine eigene KeePass-Datei für
+(`nehemia.example.org`), der auf den Server zeigt. Passwörter und Schlüssel kommen in eine eigene KeePass-Datei für
 Nehemia. `<nutzer>` steht für den eigenen persönlichen Nutzer auf dem Server, `<ip>` für dessen Adresse.
 
 Auf dem eigenen Rechner einen SSH-Schlüssel mit Passphrase erzeugen. Der Schlüssel für das Deployment ist ein anderer

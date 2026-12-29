@@ -1,6 +1,6 @@
 # Nehemia
 
-Gemeindeverwaltung der FeG Saarbrücken: Personen und Nutzerkonten, Veranstaltungen mit Diensteinteilung, Lieder und Mediendateien.
+Open-Source-Gemeindeverwaltung: Personen und Nutzerkonten, Veranstaltungen mit Diensteinteilung, Lieder und Mediendateien.
 
 Jeder Begriff nennt unter _Im Code_ seinen Namen im Code und unter _Avoid_ Wörter, die in Gesprächen, Tickets und Oberfläche dafür nicht verwendet werden.
 

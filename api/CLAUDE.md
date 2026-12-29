@@ -19,15 +19,15 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 
 - Pfade über Ktor-`@Resource`-Klassen (`@Resource("/persons") class Persons`), Routen mit `get`, `post`, `put` und
   `delete` auf den typisierten Resources.
-- Controller implementieren `de.fegsb.core.Controller` (`registerRoutes(route: Route)`) und `KoinComponent`, ihre
+- Controller implementieren `app.nehemia.core.Controller` (`registerRoutes(route: Route)`) und `KoinComponent`, ihre
   Abhängigkeiten kommen über den Konstruktor. Eingetragen werden sie in `core/configureDependencyInjection.kt` mit
   `singleOf(::FooController) { bind<Controller>() }`.
 - Payload mit `call.receive<FooRequest>()`, Antwort mit `call.respond(...)`. Fehlende Einträge bei `get` werden als
   `EntityNotFoundException` geworfen, Controller verwenden keinen Fehlerstatus außer als Argument von `describeJson` (Architekturtest).
-- Anmeldung: `/api/v1/*` verlangt ein Keycloak-JWT (`core/configureAuthentication.kt`, Issuer aus `fegsb.auth.issuer`,
+- Anmeldung: `/api/v1/*` verlangt ein Keycloak-JWT (`core/configureAuthentication.kt`, Issuer aus `nehemia.auth.issuer`,
   Schlüssel aus dem JWKS des Issuers). `RequireAccountPermission` lässt nur Kontozugänge mit mindestens einer Berechtigung
   durch. Ausnahme: Controller mit `requireAnyPermission = false` (`CurrentUserController`, `GET /users/current`).
-  Nur Access-Tokens (`typ` `Bearer`) des Clients aus `fegsb.auth.clientId` (`KEYCLOAK_CLIENT_ID`, lokal
+  Nur Access-Tokens (`typ` `Bearer`) des Clients aus `nehemia.auth.clientId` (`KEYCLOAK_CLIENT_ID`, lokal
   `nehemia-web`) werden angenommen, ID-Tokens und fremde Clients bekommen 401. Für Endpunkte eines Bereichs ruft der
   Controller zusätzlich `call.requirePlanningPermission(ministryId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle, Personenrollen die Bereiche der hinzukommenden und wegfallenden Rollen.
   Schreibwege auf `/users`, Lesen und Setzen der Berechtigungen (`/persons/{personId}/permissions`) und das Anlegen von Bereichen (`POST /ministries`) verlangen alle Berechtigungen
@@ -37,11 +37,11 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Admin ist, wer „Nehemia verwalten“ gespeichert hat (`administration_permissions`) oder wessen bestätigte E-Mail `NEHEMIA_ADMIN_EMAIL` ist (erster Admin, `SetupAdmin`). Berechtigungen werden bei jedem Aufruf gelesen.
   `PUT /persons/{personId}/permissions` setzt sie vollständig, legt bei der ersten den Nutzer an (`INVITED`) und setzt ohne gebundenes Konto `users.email` auf die erste E-Mail der Person (409 `EMAIL_ADRESSE_FEHLT`, `EMAIL_ADRESSE_VERGEBEN`, `EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR`). Ein unbekannter Kontozugang wird nur bei bestätigter E-Mail an genau einen
   ungebundenen Nutzer mit gleicher E-Mail gebunden (haben mehrere dieselbe, zählt der einzige mit Berechtigung), und nur wenn dieser eine Berechtigung hat oder der Admin aus der Einrichtung ist (gesperrt:
-  nie, 403 `NUTZER_GESPERRT`). Tests nutzen `TestTokens` (eigener Schlüssel, `fegsb.auth.publicKey`),
+  nie, 403 `NUTZER_GESPERRT`). Tests nutzen `TestTokens` (eigener Schlüssel, `nehemia.auth.publicKey`),
   `httpClient` meldet sich als Admin an, `httpClientWithToken(token)` als anderes Konto oder ohne Token.
 - Kontozugang einrichten: `POST /persons/{personId}/account-access` und `…/temporary-password` (nur Admins,
   `AccountAccessService`). Die API meldet sich mit dem Client `nehemia-api` bei Keycloak an (`KeycloakClient`,
-  `fegsb.keycloakAdmin`, Realm aus dem Issuer, intern unter `NEHEMIA_KEYCLOAK_URL`). Aufrufe an Keycloak laufen außerhalb
+  `nehemia.keycloakAdmin`, Realm aus dem Issuer, intern unter `NEHEMIA_KEYCLOAK_URL`). Aufrufe an Keycloak laufen außerhalb
   von Transaktionen, `users.keycloak_id` wird erst als letzter Schritt gesetzt, damit ein erneuter Aufruf abgebrochene
   Versuche heilt. Gibt es das gebundene
   Konto in Keycloak nachweislich nicht mehr (404), ersetzt `account-access` die Bindung. Deaktivierte Konten werden
@@ -101,7 +101,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 
 ## Datenbank (Exposed)
 
-- Tabellen sind `object`s, die von `de.fegsb.core.db.AbstractTable("table_name")` erben (Name snake_case, Plural).
+- Tabellen sind `object`s, die von `app.nehemia.core.db.AbstractTable("table_name")` erben (Name snake_case, Plural).
   `Table` nur bei zusammengesetztem Primärschlüssel.
 - Strukturierte Daten als `jsonb` mit `Json.Default`, Enums mit `enumerationByName`. Fremdschlüssel nennen `onDelete` und
   `onUpdate` ausdrücklich.
@@ -122,7 +122,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 ## Tests
 
 - Integrationstests liegen in `src/integrationTest`, heißen `…IntegrationTest` und erben von
-  `de.fegsb.testclasses.BaseTest`. Jeder Test läuft in `testApp { … }` und ruft Endpunkte über `httpClient` mit
+  `app.nehemia.testclasses.BaseTest`. Jeder Test läuft in `testApp { … }` und ruft Endpunkte über `httpClient` mit
   typisierten Resources auf (`httpClient.get(Persons())`).
 - Assertions nur mit Strikt (`expectThat(...) { ... }`), zuerst den HTTP-Status prüfen, dann den Body.
 - Testdaten mit dem `faker` aus `BaseTest` über Fabrikfunktionen wie `randomPersonRequest()`.

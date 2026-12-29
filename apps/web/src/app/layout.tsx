@@ -10,7 +10,7 @@ const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-br
 
 export const metadata: Metadata = {
   title: "Nehemia",
-  description: "Gemeindeverwaltung der FeG Saarbrücken",
+  description: "Open-Source-Gemeindeverwaltung",
 };
 
 export async function generateViewport(): Promise<Viewport> {

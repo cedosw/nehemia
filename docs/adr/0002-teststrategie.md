@@ -2,7 +2,7 @@
 
 Die API wird zu großen Teilen von Agenten gebaut. Die Tests sollen deshalb belegen, dass sich das System so verhält, wie es ein Client sieht.
 
-- **Integrationstests** (`src/integrationTest`, Endung `…IntegrationTest`, erben von `de.fegsb.testclasses.BaseTest`) sind der Standard für jedes Akzeptanzkriterium. Sie schicken echte HTTP-Requests über `testApp { … }` mit dem `httpClient` und typisierten Resources an die echt verdrahtete App mit echter Postgres (Testcontainers). Testdaten entstehen über die API, zufällig mit dem `faker` aus `BaseTest` (z. B. `randomPersonRequest()`).
+- **Integrationstests** (`src/integrationTest`, Endung `…IntegrationTest`, erben von `app.nehemia.testclasses.BaseTest`) sind der Standard für jedes Akzeptanzkriterium. Sie schicken echte HTTP-Requests über `testApp { … }` mit dem `httpClient` und typisierten Resources an die echt verdrahtete App mit echter Postgres (Testcontainers). Testdaten entstehen über die API, zufällig mit dem `faker` aus `BaseTest` (z. B. `randomPersonRequest()`).
 - **Unit-Tests** (`src/test`, Endung `…Test`) gibt es nur für reine Logik ohne I/O. Sie laufen ohne Docker in `./gradlew verify`.
 - **Assertions nur mit Strikt**, zuerst den HTTP-Status, dann den Body.
 
