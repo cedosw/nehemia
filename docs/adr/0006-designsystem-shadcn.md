@@ -8,7 +8,7 @@ Das Theme heißt „Saarufer Pastell“: gedeckte Farben vom Saarufer mit Saar t
 für Überschriften, Inter für alles andere, runde Formen, dazu ein eigenes Logo (ein Tor aus Steinen) und eine
 Stadtmauer als Schmuck. Es hat einen hellen und einen dunklen Satz Werte.
 
-Es löst „Klar und herzlich“ ab, das sich eng an die Webseite der Gemeinde anlehnte (das Blau dieser Webseite, `#0069B4`
+Es löst „Klar und herzlich“ ab, das sich eng an die Webseite der Gemeinde anlehnte (das Blau dieser Webseite `#0069B4`
 als Aktionsfarbe, Source Serif 4 für Seitentitel). Nehemia bekommt mit Logo und Mauer mehr eigenen Charakter, das Blau
 dieser Webseite ist deshalb nicht mehr die Aktionsfarbe.
 
