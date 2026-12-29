@@ -1,4 +1,4 @@
-import { accountPagePath, actionStatuses, actionStatusParam } from './accountActions'
+import { accountPagePath, actionStatusParam, isActionStatus } from './accountActions'
 
 const callbackPath = '/api/auth/callback/keycloak'
 
@@ -6,7 +6,7 @@ const callbackPath = '/api/auth/callback/keycloak'
 export function passOnActionStatus(requestUrl: URL, response: Response) {
     const status = requestUrl.searchParams.get(actionStatusParam)
     const location = response.headers.get('location')
-    if (requestUrl.pathname !== callbackPath || !status || !actionStatuses.some((known) => known === status) || !location) {
+    if (requestUrl.pathname !== callbackPath || !isActionStatus(status) || !location) {
         return response
     }
     const target = new URL(location, requestUrl)

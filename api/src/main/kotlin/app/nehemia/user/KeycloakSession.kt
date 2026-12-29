@@ -136,7 +136,7 @@ class KeycloakSession(
 }
 
 private fun JsonObject.toSecondFactor() = SecondFactorModel(
-    id = getValue("id").jsonPrimitive.content,
+    id = Uuid.parse(getValue("id").jsonPrimitive.content),
     label = get("userLabel")?.jsonPrimitive?.contentOrNull?.ifBlank { null },
     createdAt = Instant.fromEpochMilliseconds(getValue("createdDate").jsonPrimitive.long),
 )

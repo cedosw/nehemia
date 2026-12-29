@@ -38,7 +38,7 @@ object TestKeycloakServer {
         val isPasswordTemporary: Boolean = false,
     )
 
-    data class Credential(val id: String, val type: String, val userLabel: String?, val createdDate: Long)
+    data class Credential(val id: Uuid, val type: String, val userLabel: String?, val createdDate: Long)
 
     private val accounts = ConcurrentHashMap<Uuid, Account>()
     private val credentials = ConcurrentHashMap<Uuid, List<Credential>>()
@@ -114,7 +114,7 @@ object TestKeycloakServer {
     }
 
     fun addCredential(accountId: Uuid, type: String, userLabel: String?, createdDate: Long): Credential {
-        val credential = Credential(Uuid.random().toString(), type, userLabel, createdDate)
+        val credential = Credential(Uuid.random(), type, userLabel, createdDate)
         credentials.merge(accountId, listOf(credential)) { existing, added -> existing + added }
         return credential
     }
@@ -243,7 +243,7 @@ object TestKeycloakServer {
 
     private fun Credential.toJson() = JsonObject(
         buildMap {
-            put("id", JsonPrimitive(id))
+            put("id", JsonPrimitive(id.toString()))
             put("type", JsonPrimitive(type))
             userLabel?.let { put("userLabel", JsonPrimitive(it)) }
             put("createdDate", JsonPrimitive(createdDate))
