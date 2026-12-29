@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
-      # Das Skript kommt vom Basis-Branch, damit kein Pull Request selbst über den Wegfall seiner Prüfungen entscheidet.
+      # Das Skript kommt vom Basis-Branch, damit ein im Pull Request eingebauter Fehler nicht dessen Prüfungen überspringt.
       # Ohne Ausgabe läuft alles, auch bei push auf main.
       - id: pfade
         if: github.event_name == 'pull_request'
