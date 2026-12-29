@@ -1,5 +1,6 @@
 {
   "realm": "nehemia",
+  "displayName": "Gemeinde Musterstadt",
   "enabled": true,
   "registrationAllowed": false,
   "registrationEmailAsUsername": true,

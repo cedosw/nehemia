@@ -11,7 +11,7 @@ export const Standard: StoryObj = {
         <GateFrame>
             <div className="flex flex-col items-center gap-2 pb-40">
                 <Logo className="text-logo-lg" />
-                <p className="text-muted-foreground">FeG Saarbrücken</p>
+                <p className="text-muted-foreground">Gemeinde Musterstadt</p>
             </div>
         </GateFrame>
     ),

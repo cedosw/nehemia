@@ -16,6 +16,7 @@ zufall() { openssl rand -hex 32; }
 api_secret=$(zufall)
 cat >"$tmp/nehemia.env" <<ENV
 NEHEMIA_HOST=$host
+NEHEMIA_GEMEINDE_NAME='Gemeinde Prüfstadt'
 NEHEMIA_VERSION=$version
 PRUEFUNG_HTTPS_PORT=$https_port
 POSTGRES_PASSWORD=$(zufall)
@@ -80,7 +81,8 @@ anmeldung+="&redirect_uri=https%3A%2F%2F$host%2Fapi%2Fauth%2Fcallback%2Fkeycloak
 anmeldung+="&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
 erwarte "$anmeldung" 200 inhalt 'kcContext.themeName = "nehemia"'
 cp "$tmp/inhalt" "$tmp/anmeldeseite"
-for muster in '"currentLanguageTag": "de"' 'Melde dich mit E-Mail-Adresse und Passwort an.'; do
+for muster in '"currentLanguageTag": "de"' '"displayName": "Gemeinde Prüfstadt"' \
+    'Melde dich mit E-Mail-Adresse und Passwort an.'; do
     grep -qF -- "$muster" "$tmp/anmeldeseite" || { echo "FEHLER: Auf der Anmeldeseite fehlt: $muster"; exit 1; }
 done
 
@@ -135,3 +137,11 @@ erwarte_keycloak 204 PUT "/admin/realms/nehemia/users/$konto_id/reset-password" 
 erwarte_keycloak 204 POST "/admin/realms/nehemia/users/$konto_id/logout"
 erwarte_keycloak 403 PUT /admin/realms/nehemia '{"registrationAllowed":true}'
 erwarte_keycloak 403 GET /admin/realms/master
+
+# Der Realm wird nur einmal importiert, für den leeren Namen deshalb neu mit leeren Datenbanken.
+compose down --volumes >/dev/null 2>&1
+sed -i 's/^NEHEMIA_GEMEINDE_NAME=.*/NEHEMIA_GEMEINDE_NAME=/' "$tmp/nehemia.env"
+compose up --detach --no-build --wait --wait-timeout 600 caddy keycloak
+compose exec -T caddy cat /data/caddy/pki/authorities/local/root.crt >"$tmp/ca.crt"
+# Keycloak liefert statt eines leeren Anzeigenamens den Namen des Realms, das Login-Theme blendet die Zeile dann aus.
+erwarte "$anmeldung" 200 inhalt '"displayName": "nehemia"'

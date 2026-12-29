@@ -8,7 +8,7 @@ const { getKcContextMock } = createGetKcContextMock<KcContextExtension, KcContex
         locale: { currentLanguageTag: 'de', supported: [{ languageTag: 'de', label: 'Deutsch', url: '#' }] },
         realm: {
             name: 'nehemia',
-            displayName: 'Nehemia',
+            displayName: 'Gemeinde Musterstadt',
             internationalizationEnabled: true,
             registrationEmailAsUsername: true,
         },

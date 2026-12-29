@@ -238,7 +238,8 @@ unter „Packages“ in GitHub.
 Vorher sollte das Postfach für Nehemia eingerichtet sein
 ([#47](https://github.com/cedosw/nehemia/issues/47)) und in der Umgebungsdatei stehen. Keycloak übernimmt die
 SMTP-Werte nur beim ersten Import des Realms. Spätere Änderungen muss man zusätzlich in Keycloak nachziehen
-([E-Mail-Versand ändern](#e-mail-versand-ändern)).
+([E-Mail-Versand ändern](#e-mail-versand-ändern)). Dasselbe gilt für den Namen der Gemeinde
+([Name der Gemeinde ändern](#name-der-gemeinde-ändern)).
 
 In GitHub unter Actions den Workflow „deployment“ öffnen, „Run workflow“ wählen und die vollständige Kennung eines
 Commits auf main angeben, dessen Images gebaut sind (`git rev-parse origin/main`). Der erste Start dauert einige Minuten,
@@ -466,6 +467,16 @@ des Realms. Ändern sich Server, Port, Benutzer, Passwort oder Absender:
    Benutzer und Passwort), speichern.
 4. „Test connection“ verschickt eine Testmail an die Adresse des angemeldeten Admins. Hat er keine, zuerst unter Users
    im Realm `master` eine eintragen. Die Mail muss ankommen.
+
+## Name der Gemeinde ändern
+
+Die Anmeldeseite zeigt unter der Wortmarke den Anzeigenamen des Realms. Beim ersten Import kommt er aus
+`NEHEMIA_GEMEINDE_NAME`, danach ändert ihn das Deployment nicht mehr:
+
+1. SSH-Tunnel wie unter „Erstes Konto in Keycloak“, in der Admin-Konsole den Realm `nehemia` wählen.
+2. Unter „Realm settings“, Reiter „General“, bei „Display name“ den Namen eintragen und speichern. Ohne Namen entfällt
+   die Zeile.
+3. Den Namen auch in `/etc/nehemia/nehemia.env` eintragen, damit ein neu aufgesetzter Server ihn übernimmt.
 
 ## Große Postgres-Version anheben
 

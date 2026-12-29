@@ -8,7 +8,7 @@ const { useI18n, ofTypeI18n } = i18nBuilder
     .withThemeName<ThemeName>()
     .withCustomTranslations({
         de: {
-            loginTitle: 'Anmelden bei Nehemia',
+            loginTitle: 'Anmelden bei {0}',
             loginAccountTitle: 'Anmelden',
             hinweisPersoenlicherLink: 'Du willst nur deine Verfügbarkeit angeben? Dafür brauchst du kein Passwort, öffne einfach deinen persönlichen Link.',
             doRestartLogin: 'Anmeldung neu starten',

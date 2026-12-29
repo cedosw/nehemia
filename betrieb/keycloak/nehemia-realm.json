@@ -1,5 +1,6 @@
 {
   "realm": "nehemia",
+  "displayName": "${NEHEMIA_GEMEINDE_NAME}",
   "enabled": true,
   "registrationAllowed": false,
   "registrationEmailAsUsername": true,
