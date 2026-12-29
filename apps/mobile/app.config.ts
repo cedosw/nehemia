@@ -2,7 +2,7 @@ import type { ExpoConfig } from 'expo/config'
 import { tokenColor } from '@repo/design-tokens/tokenColor'
 
 const webUrl = new URL(process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000')
-const appId = 'de.fegsb.nehemia'
+const appId = 'app.nehemia'
 const easProjectId = process.env.EAS_PROJECT_ID
 const background = tokenColor('background')
 const saarwasser = tokenColor('saarwasser')

@@ -22,8 +22,8 @@ const maria: PersonModel = {
         id: 'a2d4f7a0-0d1c-4b7e-8c35-4a5f1d3b9e22',
         street: 'Hauptstraße',
         streetNo: '1',
-        zipCode: '66111',
-        city: 'Saarbrücken',
+        zipCode: '12345',
+        city: 'Musterstadt',
         countryCode: 'DE',
     },
 }

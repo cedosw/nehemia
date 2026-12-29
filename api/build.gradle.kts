@@ -6,11 +6,11 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
-group = "de.fegsb"
+group = "app.nehemia"
 version = "0.1.0"
 
 application {
-    mainClass = "de.fegsb.ApplicationKt"
+    mainClass = "app.nehemia.ApplicationKt"
 }
 
 kotlin {
@@ -164,6 +164,6 @@ tasks.register<JavaExec>("exportOpenApi") {
     group = "documentation"
     description = "Schreibt die OpenAPI-Spec der API nach openapi.json. Nach jeder Routenänderung ausführen."
     classpath = sourceSets.main.get().runtimeClasspath
-    mainClass = "de.fegsb.OpenApiExportMainKt"
+    mainClass = "app.nehemia.OpenApiExportMainKt"
     args(layout.projectDirectory.file("openapi.json").asFile.path)
 }

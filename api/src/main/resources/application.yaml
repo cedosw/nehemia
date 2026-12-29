@@ -1,19 +1,19 @@
 ktor:
   application:
     modules:
-      - de.fegsb.ApplicationKt.module
+      - app.nehemia.ApplicationKt.module
   deployment:
     port: 8000
 
-fegsb:
+nehemia:
   version: "$APPLICATION_VERSION:development"
 
   db:
     host: "$DB_HOST:localhost"
     port: "$DB_PORT:5432"
-    database: "$DB_DATABASE:feg_sb"
-    username: "$DB_USERNAME:feg_sb"
-    password: "$DB_PASSWORD:feg_sb"
+    database: "$DB_DATABASE:nehemia"
+    username: "$DB_USERNAME:nehemia"
+    password: "$DB_PASSWORD:nehemia"
 
   auth:
     issuer: "$KEYCLOAK_ISSUER:http://localhost:8180/realms/nehemia"

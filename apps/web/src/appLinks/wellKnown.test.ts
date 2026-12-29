@@ -15,7 +15,7 @@ describe('/.well-known/apple-app-site-association', () => {
         expect(response.headers.get('content-type')).toContain('application/json')
         expect(await response.json()).toEqual({
             applinks: {
-                details: [{ appIDs: ['ABCDE12345.de.fegsb.nehemia'], components: [{ '/': '/l/*' }] }],
+                details: [{ appIDs: ['ABCDE12345.app.nehemia'], components: [{ '/': '/l/*' }] }],
             },
         })
     })
@@ -39,7 +39,7 @@ describe('/.well-known/assetlinks.json', () => {
                 relation: ['delegate_permission/common.handle_all_urls'],
                 target: {
                     namespace: 'android_app',
-                    package_name: 'de.fegsb.nehemia',
+                    package_name: 'app.nehemia',
                     sha256_cert_fingerprints: ['AA:BB', 'CC:DD'],
                 },
             },

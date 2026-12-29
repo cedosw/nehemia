@@ -1,9 +1,9 @@
 ## Projekt
 
-Nehemia ist die Gemeindeverwaltung der FeG Saarbrücken (Freie evangelische Gemeinde, Paketpräfix `de.fegsb`). Sie führt
-Personen und ihre Nutzerkonten mit Rollen, plant Veranstaltungen samt Diensteinteilung, verwaltet Lieder mit Noten und
-Akkorden (inklusive Notenerkennung) und Mediendateien. Backend in Kotlin/Ktor unter `api/`, Web-App in Next.js unter
-`apps/web/`, native App für Mitarbeiter in Expo unter `apps/mobile/`.
+Nehemia ist eine Open-Source-Gemeindeverwaltung (Paketpräfix `app.nehemia`). Sie führt Personen und ihre Nutzerkonten
+mit Rollen, plant Veranstaltungen samt Diensteinteilung, verwaltet Lieder mit Noten und Akkorden (inklusive
+Notenerkennung) und Mediendateien. Backend in Kotlin/Ktor unter `api/`, Web-App in Next.js unter `apps/web/`, native App
+für Mitarbeiter in Expo unter `apps/mobile/`.
 
 Verbindliche Begriffe: `CONTEXT.md`. Entscheidungen: `docs/adr/`.
 Bei Widerspruch zwischen Code-Kommentaren, Tickets und CONTEXT.md gewinnt CONTEXT.md.

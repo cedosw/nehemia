@@ -7,9 +7,9 @@ services:
       - ".docker_data/postgres:/var/lib/postgresql"
     environment:
       POSTGRES_ROOT_PASSWORD: admin0815
-      POSTGRES_USER: feg_sb
-      POSTGRES_PASSWORD: feg_sb
-      POSTGRES_DB: feg_sb
+      POSTGRES_USER: nehemia
+      POSTGRES_PASSWORD: nehemia
+      POSTGRES_DB: nehemia
 
   mailpit:
     image: axllent/mailpit

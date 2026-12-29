@@ -1,6 +1,6 @@
 # Nehemia
 
-Gemeindeverwaltung der FeG Saarbrücken.
+Open-Source-Gemeindeverwaltung.
 
 | Teil | Ort | Prüfung |
 |---|---|---|
@@ -82,7 +82,7 @@ Die API liest die Einstellungen aus Umgebungsvariablen:
 | Variable | Bedeutung | Standard (lokal) |
 |---|---|---|
 | `APPLICATION_VERSION` | Version, die `GET /health` nennt | `development` |
-| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Verbindung zu Postgres | `localhost`, `5432`, `feg_sb`, `feg_sb`, `feg_sb` |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Verbindung zu Postgres | `localhost`, `5432`, `nehemia`, `nehemia`, `nehemia` |
 | `KEYCLOAK_ISSUER` | Issuer des Realms, daraus ergibt sich die Adresse der Schlüssel | `http://localhost:8180/realms/nehemia` |
 | `KEYCLOAK_CLIENT_ID` | Client, dessen Access-Tokens die API annimmt (`azp`) | `nehemia-web` |
 | `NEHEMIA_KEYCLOAK_URL` | Adresse, unter der die API Keycloak zum Einrichten von Konten erreicht, ohne `/realms/…`. Der Realm kommt aus `KEYCLOAK_ISSUER` | `http://localhost:8180`, in `betrieb/compose.yml` `http://keycloak:8080/auth` |

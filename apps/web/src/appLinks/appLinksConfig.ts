@@ -1,4 +1,4 @@
-export const appId = 'de.fegsb.nehemia'
+export const appId = 'app.nehemia'
 
 export const personalLinkPath = '/l/*'
 
