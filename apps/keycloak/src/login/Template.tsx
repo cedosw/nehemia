@@ -33,15 +33,16 @@ export default function Template({
     const { auth, url, message, isAppInitiatedAction, realm } = kcContext
     const { isReadyToRender } = useInitialize({ kcContext, doUseDefaultCss: false })
 
+    // Ohne Anzeigenamen liefert Keycloak den Namen des Realms als Anzeigenamen.
+    const gemeindeName = realm.displayName === realm.name ? undefined : realm.displayName
+
     useEffect(() => {
-        document.title = documentTitle ?? msgStr('loginTitle', realm.displayName || realm.name)
+        document.title = documentTitle ?? msgStr('loginTitle', gemeindeName || 'Nehemia')
         document.documentElement.lang = currentLanguage.languageTag
     })
 
     if (!isReadyToRender) return null
 
-    // Ohne Anzeigenamen liefert Keycloak den Namen des Realms als Anzeigenamen.
-    const gemeindeName = realm.displayName === realm.name ? undefined : realm.displayName
     const showsAttemptedUser = auth?.showUsername && !auth.showResetCredentials
     const showsMessage = displayMessage && message !== undefined && (message.type !== 'warning' || !isAppInitiatedAction)
 

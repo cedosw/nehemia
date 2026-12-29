@@ -107,11 +107,11 @@ describe('Name der Gemeinde', () => {
         ['ohne Anzeigenamen', undefined],
         ['bei leerem Anzeigenamen', ''],
         ['beim Realm-Namen, den Keycloak statt eines leeren Anzeigenamens liefert', 'nehemia'],
-    ])('entfällt die Zeile %s, der Tab-Titel nennt den Realm', async (_, displayName) => {
+    ])('entfällt die Zeile %s, der Tab-Titel nennt Nehemia', async (_, displayName) => {
         await show('login.ftl', { realm: { displayName } })
 
         expect(headerTexts()).toEqual([])
-        expect(document.title).toBe('Anmelden bei nehemia')
+        expect(document.title).toBe('Anmelden bei Nehemia')
     })
 })
 
