@@ -1,0 +1,24 @@
+diff --git a/lib/actions/callback/oauth/checks.js b/lib/actions/callback/oauth/checks.js
+index beaddc4f6565cfe5e48e4dc562a53bf26f603800..70b8db183bd39de12c29ed25b6436288abb86b77 100644
+--- a/lib/actions/callback/oauth/checks.js
++++ b/lib/actions/callback/oauth/checks.js
+@@ -7,8 +7,9 @@ const COOKIE_TTL = 60 * 15; // 15 minutes
+ async function sealCookie(name, payload, options) {
+     const { cookies, logger } = options;
+     const cookie = cookies[name];
++    const maxAge = cookie.options.maxAge ?? COOKIE_TTL;
+     const expires = new Date();
+-    expires.setTime(expires.getTime() + COOKIE_TTL * 1000);
++    expires.setTime(expires.getTime() + maxAge * 1000);
+     logger.debug(`CREATE_${name.toUpperCase()}`, {
+         name: cookie.name,
+         payload,
+@@ -17,7 +18,7 @@ async function sealCookie(name, payload, options) {
+     });
+     const encoded = await encode({
+         ...options.jwt,
+-        maxAge: COOKIE_TTL,
++        maxAge,
+         token: {
+             value: payload,
+             provider: options.provider.id,

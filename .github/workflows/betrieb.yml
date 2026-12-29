@@ -8,6 +8,7 @@ on:
       - "apps/keycloak/**"
       - "packages/ui/**"
       - "packages/design-tokens/**"
+      - "patches/**"
       - "docker-compose.yml"
       - "**/Dockerfile"
       - "**/.dockerignore"

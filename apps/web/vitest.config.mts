@@ -8,5 +8,7 @@ export default defineConfig({
         environment: 'jsdom',
         setupFiles: ['./src/test/setup.ts'],
         include: ['src/**/*.test.{ts,tsx}'],
+        // next-auth importiert `next/server` ohne Dateiendung, das löst Node allein nicht auf.
+        server: { deps: { inline: ['next-auth'] } },
     },
 })

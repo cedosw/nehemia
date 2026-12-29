@@ -69,4 +69,30 @@ describe('Auth-Route', () => {
             expect(response.headers.get('location')).toBe(location)
         })
     })
+
+    describe('gemerkter zweiter Versuch', () => {
+        const callback = new NextRequest('http://devbox:3000/api/auth/callback/keycloak?code=abc', { headers: { cookie: 'nehemia.anmeldung-wiederholt=1' } })
+
+        function answersWith(...cookies: string[]) {
+            const headers = new Headers({ location: 'http://devbox:3000/personen' })
+            cookies.forEach((cookie) => headers.append('set-cookie', cookie))
+            handlers.GET.mockReturnValueOnce(new Response(null, { status: 302, headers }))
+        }
+
+        it.each(['authjs.session-token=neu', '__Secure-authjs.session-token.0=neu'])('wird nach erfolgreicher Anmeldung vergessen (%s)', async (session) => {
+            answersWith(`${session}; Path=/; HttpOnly`)
+
+            const response = await GET(callback)
+
+            expect(response.headers.getSetCookie()).toEqual([`${session}; Path=/; HttpOnly`, 'nehemia.anmeldung-wiederholt=; Path=/; Max-Age=0'])
+        })
+
+        it('bleibt nach einem Fehlschlag bestehen', async () => {
+            answersWith('authjs.session-token=; Max-Age=0; Path=/', 'authjs.pkce.code_verifier=; Max-Age=0; Path=/')
+
+            const response = await GET(callback)
+
+            expect(response.headers.getSetCookie().join()).not.toContain('nehemia.anmeldung-wiederholt')
+        })
+    })
 })
