@@ -248,9 +248,9 @@ verborgen.
 ## Anmeldeseite
 
 Die Anmeldeseite zeigt Keycloak (ADR 0004), sie gehört trotzdem zum Designsystem: Jede Seite steht auf der Mauer, darin
-die Wortmarke in `text-logo-lg`, der Name der Gemeinde (Anzeigename des
-Realms, entfällt ohne Namen), der Titel als `h1` und der Inhalt. Auf der Anmeldung steht unter dem
-Formular der Hinweis zum persönlichen Link. Sie folgt der Geräteeinstellung, einen Schalter für das Theme gibt es nicht.
+die Wortmarke in `text-logo-lg`, der Name der Gemeinde (Anzeigename des Realms, entfällt ohne Namen), der Titel als `h1`
+und der Inhalt. Auf der Anmeldung steht unter dem Formular der Hinweis zum persönlichen Link. Sie folgt der
+Geräteeinstellung, einen Schalter für das Theme gibt es nicht.
 
 Das Tor ist das Eingangstor und steht nur für das Hineingehen: Anmelden (auch mit Fehler oder Passkeys) und der
 Einmalcode beim Anmelden stehen im Torrahmen. Alle anderen Seiten, auch die von Keycloakify, stehen im Boxrahmen.
