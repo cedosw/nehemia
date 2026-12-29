@@ -55,6 +55,8 @@ pruefe() {
 }
 scheitert() { ! "$@"; }
 ausgabe_enthaelt() { grep -qF -- "$1" "$tmp/ausgabe"; }
+# Der Host des Test-Caddy ist "localhost:<port>", "localhost" allein verrät ihn auch schon.
+ausgabe_nennt_den_host() { ausgabe_enthaelt localhost; }
 ausfuehren() { "$@" >"$tmp/ausgabe" 2>&1; }
 deployen() { ausfuehren "$deploy" "$1" </dev/null; }
 
@@ -331,18 +333,22 @@ pruefe "ein kleinerer Commit mit gleicher Version ist keine ältere Version" dep
 echo "== Öffentlich nicht erreichbar"
 version_bauen "$(version 20)" gesund 1 2
 pruefe "erreichbare Version wird deployed" deployen "$(version 20)"
+pruefe "ohne den Host zu nennen" scheitert ausgabe_nennt_den_host
+declare -A pfade=([web]=/favicon.ico [api]=/api/v1/persons [realm]=/auth/realms/nehemia/.well-known/openid-configuration)
 nummer=20
 for ausfall in web api realm; do
     nummer=$((nummer + 1))
     version_bauen "$(version $nummer)" gesund 1 2 "$ausfall"
     pruefe "ohne Antwort von $ausfall: Fehler" scheitert deployen "$(version $nummer)"
-    pruefe "mit Meldung" ausgabe_enthaelt "Nicht öffentlich erreichbar: https://localhost"
-    pruefe "und dem Status der Adresse" ausgabe_enthaelt " antwortet mit "
+    pruefe "mit Meldung" ausgabe_enthaelt "Nicht öffentlich erreichbar: ${pfade[$ausfall]} antwortet mit "
+    pruefe "ohne den Host zu nennen" scheitert ausgabe_nennt_den_host
     pruefe "die vorige Version läuft" test "$(laufende_version)" = "$(version 20)"
 done
 ohne_gueltiges_zertifikat() { CURL_CA_BUNDLE=/dev/null deployen "$1"; }
 version_bauen "$(version 24)" gesund 1 2
 pruefe "ohne gültiges Zertifikat: Fehler" scheitert ohne_gueltiges_zertifikat "$(version 24)"
+pruefe "mit Pfad und Status 000" ausgabe_enthaelt "Nicht öffentlich erreichbar: /favicon.ico antwortet mit 000"
+pruefe "ohne den Host zu nennen" scheitert ausgabe_nennt_den_host
 
 echo "== Veraltetes Skript"
 pruefe "gleiches Skript wird deployed" deployen "$(version 24)"

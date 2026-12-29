@@ -190,12 +190,13 @@ caddy_neu_laden() {
 }
 
 # Gibt nichts aus, wenn die Adresse mit einem der erwarteten Status antwortet, sonst die Beschreibung des Fehlschlags.
+# Sie nennt nur den Pfad, weil die Logs des Deployments öffentlich sind.
 fehlschlag_beim_abruf() {
-    local url=$1 status
-    shift
-    status=$(curl --silent --output /dev/null --max-time 10 --write-out '%{http_code}' "$url") || true
+    local host=$1 pfad=$2 status
+    shift 2
+    status=$(curl --silent --output /dev/null --max-time 10 --write-out '%{http_code}' "https://$host$pfad") || true
     [[ " $* " == *" $status "* ]] && return 0
-    echo "$url antwortet mit $status (000 heißt: keine Verbindung oder kein gültiges Zertifikat)"
+    echo "$pfad antwortet mit $status (000 heißt: keine Verbindung oder kein gültiges Zertifikat)"
     return 1
 }
 
@@ -203,10 +204,9 @@ oeffentlich_erreichbar() {
     local host frist letzter_fehlschlag=""
     host=$(compose "$zuletzt_gestartet" "$1" exec -T caddy printenv NEHEMIA_HOST) || return 1
     frist=$((SECONDS + erreichbarkeit_sekunden))
-    until letzter_fehlschlag=$(fehlschlag_beim_abruf "https://$host/favicon.ico" 200) \
-        && letzter_fehlschlag=$(fehlschlag_beim_abruf "https://$host/api/v1/persons" 200 401) \
-        && letzter_fehlschlag=$(fehlschlag_beim_abruf \
-            "https://$host/auth/realms/nehemia/.well-known/openid-configuration" 200); do
+    until letzter_fehlschlag=$(fehlschlag_beim_abruf "$host" /favicon.ico 200) \
+        && letzter_fehlschlag=$(fehlschlag_beim_abruf "$host" /api/v1/persons 200 401) \
+        && letzter_fehlschlag=$(fehlschlag_beim_abruf "$host" /auth/realms/nehemia/.well-known/openid-configuration 200); do
         if ((SECONDS >= frist)); then
             melden "Nicht öffentlich erreichbar: $letzter_fehlschlag"
             return 1
