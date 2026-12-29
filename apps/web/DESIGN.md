@@ -15,7 +15,7 @@ Die Web-App baut auf [shadcn/ui](https://ui.shadcn.com) (Stil `base-nova`, Base 
   liegen in `packages/ui/src/components/`, jeder mit einer Story. Was Routen, Sitzung, API oder Fachbegriffe kennt, liegt
   in `src/components/` und setzt sich aus diesen zusammen. `@repo/ui` kennt kein Next.js, Links bekommt ein Baustein als
   Element übergeben (`<Link href="…" />`).
-- **Jede Seite beginnt mit ihrem Seitenkopf** (`PageHeader`, unter `/l/` `PageHeader variant="compact"`). Er enthält die einzige `h1`
+- **Jede Seite beginnt mit ihrem Seitenkopf** (`PageHeader`, unter `/l/` und auf Seiten vor der Anmeldung ohne Kopfleiste `PageHeader variant="compact"`). Er enthält die einzige `h1`
   der Seite, auf Unterseiten den Rücklink (unter `/l/` „Zurück“, das Logo führt dort ebenfalls zur Übersicht), dazu Unterzeile und Aktionen der Seite. Der Inhalt darunter liegt in
   `PageContent`. Beide richten ihre Breite wie die Kopfleiste nach `--page-width`, das Layouts setzen. Das gilt auch für Fehlerseiten, mit
   Rückweg auf Unterseiten (außer der persönliche Link selbst wird abgewiesen).

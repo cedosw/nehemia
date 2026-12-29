@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { urlOnRequestHost } from '@/auth/requestOrigin'
-import { originalTarget, signInFailedPath, signInRetriedCookie, signInRetriedSeconds } from '@/auth/signInRetry'
+import { originalTarget, rememberSignInRetry, signInFailedPath, signInRetriedCookie } from '@/auth/signInRetry'
 
 export function GET(request: NextRequest) {
     if (request.cookies.has(signInRetriedCookie)) {
@@ -9,12 +9,6 @@ export function GET(request: NextRequest) {
     const signInUrl = urlOnRequestHost(request, '/anmelden')
     signInUrl.searchParams.set('callbackUrl', originalTarget(request))
     const response = NextResponse.redirect(signInUrl)
-    response.cookies.set(signInRetriedCookie, '1', {
-        httpOnly: true,
-        sameSite: 'lax',
-        path: '/',
-        maxAge: signInRetriedSeconds,
-        secure: signInUrl.protocol === 'https:',
-    })
+    rememberSignInRetry(response, { secure: signInUrl.protocol === 'https:' })
     return response
 }

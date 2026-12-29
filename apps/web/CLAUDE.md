@@ -46,7 +46,7 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
   Endung) und das Favicon `/icon.svg`. `favicon.ico` braucht es neben `icon.svg` als Datei, weil Healthcheck und
   Prüfungen unter `betrieb/` es abrufen. Es wird aus Tokens und Zeichnung erzeugt (`packages/design-tokens/favicon.mjs`). Das Layout von `(planer)` leitet ohne Sitzung selbst zur Anmeldung.
   `/api/auth/session` ist gesperrt, weil die Sitzung das Access-Token enthält. Abmelden beendet auch die Keycloak-Sitzung.
-- Scheitert die Anmeldung, zeigt `pages.error` nicht die Seite von Auth.js, sondern auf `/anmeldung-wiederholen`. Meist fehlt
+- Scheitert die Anmeldung, zeigt `pages.error` nicht auf die Seite von Auth.js, sondern auf `/anmeldung-wiederholen`. Meist fehlt
   beim Rücksprung nur das PKCE-Cookie (Anmeldeseite zu lange offen, Callback-Adresse erneut aufgerufen), während die
   Sitzung bei Keycloak schon besteht. Deshalb beginnt die Route einmal selbst eine neue Anmeldung und zeigt erst nach
   einem weiteren Fehlschlag `/anmeldung-fehlgeschlagen`, sonst entstünde bei einem Konfigurationsfehler eine Schleife.

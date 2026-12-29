@@ -5,7 +5,7 @@ import { Button } from '@repo/ui/components/ui/button'
 
 export default function AnmeldungFehlgeschlagenPage() {
     return (
-        <main className="w-full [--page-width:36rem]">
+        <>
             <PageHeader variant="compact" title="Anmeldung" />
             <PageContent className="space-y-4">
                 <ErrorState>Die Anmeldung hat nicht geklappt.</ErrorState>
@@ -14,6 +14,6 @@ export default function AnmeldungFehlgeschlagenPage() {
                     Erneut anmelden
                 </Button>
             </PageContent>
-        </main>
+        </>
     )
 }

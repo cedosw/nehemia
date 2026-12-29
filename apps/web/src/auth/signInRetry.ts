@@ -1,6 +1,7 @@
-import type { NextRequest } from 'next/server'
+import type { NextRequest, NextResponse } from 'next/server'
 import { safeRedirectTarget } from './redirectTarget'
 import { requestOrigin } from './requestOrigin'
+import { withHeaders } from './withHeaders'
 
 export const retrySignInPath = '/anmeldung-wiederholen'
 
@@ -8,7 +9,7 @@ export const signInFailedPath = '/anmeldung-fehlgeschlagen'
 
 export const signInRetriedCookie = 'nehemia.anmeldung-wiederholt'
 
-export const signInRetriedSeconds = 5 * 60
+const signInRetriedSeconds = 5 * 60
 
 const authJsCallbackUrlCookies = ['__Secure-authjs.callback-url', 'authjs.callback-url']
 
@@ -26,6 +27,10 @@ export function originalTarget(request: NextRequest) {
     return safeRedirectTarget(target.pathname + target.search + target.hash)
 }
 
+export function rememberSignInRetry(response: NextResponse, { secure }: { secure: boolean }) {
+    response.cookies.set(signInRetriedCookie, '1', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: signInRetriedSeconds, secure })
+}
+
 export function forgetSignInRetry(request: NextRequest, response: Response) {
     const isSignedIn = response.headers.getSetCookie().some((cookie) => newSessionCookie.test(cookie))
     if (!isSignedIn || !request.cookies.has(signInRetriedCookie)) {
@@ -33,5 +38,5 @@ export function forgetSignInRetry(request: NextRequest, response: Response) {
     }
     const headers = new Headers(response.headers)
     headers.append('set-cookie', `${signInRetriedCookie}=; Path=/; Max-Age=0`)
-    return new Response(response.body, { status: response.status, headers })
+    return withHeaders(response, headers)
 }
