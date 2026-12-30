@@ -94,6 +94,11 @@ class Thermostat(
         client.call("putParamset", climateAddress, "VALUES", values)
     }
 
+    fun sendManual() {
+        check(generation == Generation.HOMEMATIC_IP) { "Handbetrieb ist für klassische Thermostate nicht umgesetzt" }
+        client.call("setValue", climateAddress, "CONTROL_MODE", MODE_MANUAL)
+    }
+
     fun sendAutomatic() {
         when (generation) {
             Generation.HOMEMATIC_IP -> client.call("setValue", climateAddress, "CONTROL_MODE", MODE_AUTOMATIC)
@@ -101,22 +106,35 @@ class Thermostat(
         }
     }
 
-    fun sendSetbackProgram(temperature: Double) {
-        client.call("putParamset", programAddress, "MASTER", SetbackProgram.parameters(generation, temperature))
+    fun sendProgram(program: Program) {
+        client.call("putParamset", programAddress, "MASTER", program.parameters)
         if (generation == Generation.HOMEMATIC_IP) {
-            client.call("setValue", climateAddress, "ACTIVE_PROFILE", PROGRAM_PROFILE)
+            client.call("setValue", climateAddress, "ACTIVE_PROFILE", program.profile)
         }
     }
 
-    fun compareWithSetbackProgram(temperature: Double): ProgramState {
+    /** Nur die Werte, die das Absenkprogramm überschreibt. `null`, solange OpenCCU sie nicht vollständig kennt. */
+    fun readProgram(): Program? {
+        val stored = paramset(programAddress, "MASTER")
+        val parameters =
+            SetbackProgram.parameters(generation, 0.0).mapValues { (key, value) ->
+                val number = stored.number(key) ?: return null
+                if (value is Int) number.toInt() else number
+            }
+        val profile = values(climateAddress).number("ACTIVE_PROFILE")?.toInt() ?: return null
+        return Program(parameters, profile)
+    }
+
+    fun buttonsLocked(): Boolean? = paramset("$address:0", "MASTER")["GLOBAL_BUTTON_LOCK"] as? Boolean
+
+    fun compareWithProgram(program: Program): ProgramState {
         val storedProgram = paramset(programAddress, "MASTER")
         val deviating =
-            SetbackProgram
-                .parameters(generation, temperature)
+            program.parameters
                 .count { (key, value) -> storedProgram.number(key) != (value as Number).toDouble() }
         val profileActive =
             generation == Generation.CLASSIC ||
-                values(climateAddress).number("ACTIVE_PROFILE")?.toInt() == PROGRAM_PROFILE
+                values(climateAddress).number("ACTIVE_PROFILE")?.toInt() == program.profile
         return ProgramState(deviating, profileActive, values("$address:0")["CONFIG_PENDING"] as? Boolean)
     }
 
@@ -135,7 +153,6 @@ class Thermostat(
         "${time.hour * 60 + time.minute},${time.dayOfMonth},${time.monthValue},${time.year % 100}"
 
     private companion object {
-        const val PROGRAM_PROFILE = 1
         val PARTY_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy_MM_dd HH:mm")
     }
 }

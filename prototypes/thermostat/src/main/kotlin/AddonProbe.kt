@@ -6,11 +6,13 @@ import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.time.Duration
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 private val TIME = DateTimeFormatter.ofPattern("dd.MM. HH:mm:ss")
+private val ZONE = ZoneId.of("Europe/Berlin")
 private const val HISTORY = 60
 
 object AddonProbe {
@@ -18,7 +20,7 @@ object AddonProbe {
     fun main(args: Array<String>) {
         val page = File(args[0], "index.html")
         val startsFile = File(args[1], "starts")
-        val testLog = File(args[1], "schreibtest.log")
+        val testLog = File(args[1], "geraetetest-0.3.log")
         val version = args[2]
         val interval = Duration.ofSeconds(args[3].toLong())
         val starts = (startsFile.takeIf { it.exists() }?.readText()?.trim()?.toIntOrNull() ?: 0) + 1
@@ -34,8 +36,14 @@ object AddonProbe {
 
         fun publish() = write(page, render(version, starts, started, testLog, history))
 
-        val writeTest =
-            WriteTest(File(args[1], "schreibtest"), Commander()) {
+        val deviceTest =
+            DeviceTest(
+                File(args[1], "geraetetest-0.3"),
+                starts,
+                Commander(),
+                { LocalDateTime.now(ZONE) },
+                { Thermostat(client, Generation.HOMEMATIC_IP, it) },
+            ) {
                 testLog.appendText("${now()}  ${anonymous(it)}\n")
                 publish()
             }
@@ -50,17 +58,16 @@ object AddonProbe {
                 } catch (e: XmlRpcException) {
                     "Schnittstelle: ${e.message}"
                 }
-            history.addFirst("${now()}  ${anonymous(thermostats)}  |  Internet: ${internet(web)}")
+            val internet = internet(web)
+            history.addFirst("${now()}  ${anonymous(thermostats)}  |  Internet: $internet")
             if (history.size > HISTORY) history.removeLast()
             publish()
-            addresses.forEachIndexed { index, address ->
-                writeTest.advance("T${index + 1}", address, Thermostat(client, Generation.HOMEMATIC_IP, address))
-            }
+            deviceTest.tick(addresses, clockTrusted = internet == "HTTP 200")
             Thread.sleep(interval)
         }
     }
 
-    private fun now() = ZonedDateTime.now(ZoneId.of("Europe/Berlin")).format(TIME)
+    private fun now() = ZonedDateTime.now(ZONE).format(TIME)
 
     private fun addresses(client: XmlRpcClient): List<String> =
         (client.call("listDevices") as? List<*> ?: throw XmlRpcException("listDevices: unerwartete Antwort"))
@@ -110,11 +117,11 @@ object AddonProbe {
                 .filter(Char::isDigit).toLongOrNull()?.div(1024)
         val test = testLog.takeIf { it.exists() }?.readLines()?.takeLast(HISTORY)?.joinToString("\n")
         val text =
-            "Nehemia-Test $version (stellt jedes Thermostat einmal um 1 Grad um und zurück)\nStart Nr. $starts am $started\n" +
+            "Nehemia-Test $version (prüft Partymodus und Absenken, bitte nicht entfernen, bis unten FERTIG steht)\nStart Nr. $starts am $started\n" +
                 "Java ${System.getProperty("java.version")}, ${System.getProperty("os.arch")}, " +
                 "Benutzer ${System.getProperty("user.name")}\n" +
                 "Speicher: $rss MB, davon Java-Daten $heap MB\n\n" +
-                "Schreibtest:\n${test ?: "wartet auf Werte der Thermostate"}\n\n" +
+                "Gerätetest:\n${test ?: "wartet auf Werte der Thermostate"}\n\n" +
                 "Abfragen:\n" + history.joinToString("\n")
         val safe = text.replace("&", "&amp;").replace("<", "&lt;")
         return "<!DOCTYPE html><html lang=\"de\"><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"30\">" +

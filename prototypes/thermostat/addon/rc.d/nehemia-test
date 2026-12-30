@@ -1,5 +1,5 @@
 #!/bin/sh
-VERSION=0.2
+VERSION=0.3
 ADDON=/usr/local/addons/nehemia-test
 WWW=/usr/local/etc/config/addons/www/nehemia-test
 PID=/var/run/nehemia-test.pid
@@ -31,7 +31,7 @@ case "$1" in
   restart) stop; start ;;
   init) ;;
   info)
-    echo "Info: Test von Nehemia, stellt Thermostate einmal um 1 Grad um und zurück"
+    echo "Info: Test von Nehemia, prüft Partymodus und Absenken, stellt danach alles zurück"
     echo "Name: Nehemia-Test"
     echo "Version: $VERSION"
     echo "Operations: uninstall restart"

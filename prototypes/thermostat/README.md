@@ -31,10 +31,20 @@ XML-RPC läuft hier über HTTP mit Basic-Anmeldung: Das Passwort geht unverschl�
 
 ## Als Zusatzsoftware auf OpenCCU (#149)
 
-`AddonProbe` läuft direkt auf dem OpenCCU-Image, liest jede Minute alle HmIP-Heizkörperthermostate und stellt jedes
-einmal um 1 Grad um und wieder zurück. Der alte Wert wird vorher gespeichert und nach einem Abbruch wiederhergestellt.
-Version 0.2 lief am 30.12.2026 auf dem Raspberry Pi mit zwei HmIP-Thermostaten, alle Befehle wurden bestätigt (Ergebnis in
-#149). Die Wiederherstellung nach einem Abbruch ist nur in einem OpenCCU-Container mit simulierten Thermostaten geprüft.
+`AddonProbe` läuft direkt auf dem OpenCCU-Image und liest jede Minute alle HmIP-Heizkörperthermostate. Version 0.3 prüft
+dabei die offenen Punkte aus #151 (`DeviceTest`):
+
+1. Teil 1 läuft allein, etwa 25 Minuten: Absenkprogramm schreiben, Partymodus setzen, verlängern, vorzeitig beenden.
+2. Teil 2 beginnt mit „Neustart“ unter Zusatzsoftware: Das Programm bereitet das Absenken vor und nennt auf der
+   Statusseite, wann der Raspberry Pi auszuschalten und wann am Thermostat abzulesen ist.
+
+Der Test **überschreibt das Wochenprogramm (Profil 1)**. Vorher speichert er Programm, Profil, Modus und Solltemperatur und
+stellt sie am Ende, nach Fehlern oder 24 Stunden nach Teil 1 wieder her. Nicht entfernen, bevor „FERTIG“ auf der
+Statusseite steht, sonst gehen die gespeicherten Werte verloren. 0.3 ist **noch nicht am Gerät getestet**, nur mit
+simulierten Thermostaten.
+
+Der Schreibtest aus Version 0.2 (Commit `f46ba4a`) lief am 30.12.2026 auf dem Raspberry Pi mit zwei HmIP-Thermostaten,
+alle Befehle wurden bestätigt (Ergebnis in #149).
 
 Paket bauen, im Repo-Root nach `installDist`:
 
@@ -43,7 +53,7 @@ cd prototypes/thermostat
 mkdir -p build/addon/lib
 cp -r addon/. build/addon/
 cp build/install/thermostat-prototype/lib/*.jar build/addon/lib/
-tar -C build/addon --owner=0 --group=0 -czf build/nehemia-test-0.2.tar.gz update_script rc.d lib
+tar -C build/addon --owner=0 --group=0 -czf build/nehemia-test-0.3.tar.gz update_script rc.d lib
 ```
 
 Installieren unter Einstellungen → Systemsteuerung → Zusatzsoftware. Die Statusseite

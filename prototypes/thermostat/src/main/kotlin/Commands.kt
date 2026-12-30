@@ -21,6 +21,8 @@ data class ProgramResult(
     val automaticIfProgramConfirmed: CommandResult<Status>?,
 )
 
+const val SETBACK_PROFILE = 1
+
 class Commander(
     private val policy: RetryPolicy = RetryPolicy(),
     private val pause: (Duration) -> Unit = { Thread.sleep(it) },
@@ -54,17 +56,30 @@ class Commander(
             isApplied = { it.mode == MODE_AUTOMATIC },
         )
 
+    fun activateManual(thermostat: Thermostat): CommandResult<Status> =
+        sendUntilConfirmed(
+            send = { thermostat.sendManual() },
+            read = { thermostat.status() },
+            isApplied = { it.mode == MODE_MANUAL },
+        )
+
+    fun writeProgram(
+        thermostat: Thermostat,
+        program: Program,
+    ): CommandResult<ProgramState> =
+        sendUntilConfirmed(
+            send = { thermostat.sendProgram(program) },
+            read = { thermostat.compareWithProgram(program) },
+            isApplied = { it.stored && it.configPending == false },
+            isUnderway = { it.stored },
+        )
+
     fun writeSetbackProgram(
         thermostat: Thermostat,
         temperature: Double,
     ): ProgramResult {
-        val program =
-            sendUntilConfirmed(
-                send = { thermostat.sendSetbackProgram(temperature) },
-                read = { thermostat.compareWithSetbackProgram(temperature) },
-                isApplied = { it.stored && it.configPending == false },
-                isUnderway = { it.stored },
-            )
+        val parameters = SetbackProgram.parameters(thermostat.generation, temperature)
+        val program = writeProgram(thermostat, Program(parameters, SETBACK_PROFILE))
         val automatic = if (program.outcome == Outcome.CONFIRMED) activateAutomatic(thermostat) else null
         return ProgramResult(program, automatic)
     }
