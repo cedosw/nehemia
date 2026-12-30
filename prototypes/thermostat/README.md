@@ -33,7 +33,8 @@ XML-RPC läuft hier über HTTP mit Basic-Anmeldung: Das Passwort geht unverschl�
 
 `AddonProbe` läuft direkt auf dem OpenCCU-Image, liest jede Minute alle HmIP-Heizkörperthermostate und stellt jedes
 einmal um 1 Grad um und wieder zurück. Der alte Wert wird vorher gespeichert und nach einem Abbruch wiederhergestellt.
-Version 0.2 ist bisher nur in einem OpenCCU-Container mit simulierten Thermostaten getestet, **nicht am Gerät**.
+Version 0.2 lief am 30.12.2026 auf dem Raspberry Pi mit zwei HmIP-Thermostaten, alle Befehle wurden bestätigt (Ergebnis in
+#149). Die Wiederherstellung nach einem Abbruch ist nur in einem OpenCCU-Container mit simulierten Thermostaten geprüft.
 
 Paket bauen, im Repo-Root nach `installDist`:
 
