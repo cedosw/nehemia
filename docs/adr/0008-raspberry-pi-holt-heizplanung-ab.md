@@ -20,7 +20,8 @@ Planung, gilt die Absenktemperatur.
 gilt als angekommen, wenn die zurückgelesene Solltemperatur stimmt. Sonst folgen 4 Versuche im Abstand von etwa 30
 Sekunden, dann einer nach 5, einer nach 15 und danach alle 30 Minuten einer. Eine neue Planung ersetzt den offenen
 Befehl. Die Thermostate sind für die Bedienung von Hand gesperrt, spätere Abweichungen korrigiert der Raspberry Pi deshalb.
-Solange ein Thermostat ein offenes Fenster meldet, sendet er nicht.
+Solange ein Thermostat ein offenes Fenster meldet, sendet er nicht. Kennt OpenCCU nach einem Neustart noch keine Werte,
+sendet er fällige Befehle trotzdem.
 
 **Rückmeldung.** Der Zustand der Thermostate geht bei jedem Abholen mit. Nehemia speichert nur den letzten Stand, zeigt
 Probleme an und benachrichtigt einzeln ausgewählte Personen, ohne Auswahl die Admins. Meldet sich der Raspberry Pi 30
@@ -57,8 +58,9 @@ Gemeindehaus, nie eine Portfreigabe zum Raspberry Pi.
   Thermostats gesetzt.
 - Die Statusseite ist im Netz des Gemeindehauses ohne Anmeldung sichtbar. Sie zeigt nie den Schlüssel, Geräteadressen oder
   Raumnamen.
-- Nach einem Neustart kennt OpenCCU einige Minuten lang keine Werte. Fehlende Werte gelten deshalb erst nach etwa 10
-  Minuten als Problem.
+- Nach einem Neustart kennt OpenCCU die Werte eines Thermostats erst, wenn er sich meldet. Im Test dauerte das 5 bis 36
+  Minuten. Fehlende Werte gelten deshalb erst nach 60 Minuten als Problem.
+- Ob OpenCCU Befehle annimmt, bevor sich der Thermostat gemeldet hat, ist noch zu testen.
 - Der Standort des Raspberry Pi entscheidet über den Funk: Im Test verschlechterte etwa 1 m den Empfang um 12 bis 15 dB.
   Der Platz im Gemeindehaus wird vor der Montage ausgemessen.
 - Das VPN der FRITZ!Box öffnet in der Regel das ganze Netz und wird deshalb nur für ein bis zwei Personen eingerichtet.
