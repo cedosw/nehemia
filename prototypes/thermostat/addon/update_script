@@ -1,0 +1,11 @@
+#!/bin/sh
+[ "$1" = "HM-RASPBERRYMATIC" ] || exit 1
+[ -x /opt/java/bin/java ] || exit 11
+RC=/usr/local/etc/config/rc.d
+ADDON=/usr/local/addons/nehemia-test
+[ -x "$RC/nehemia-test" ] && "$RC/nehemia-test" stop
+mkdir -p "$RC" "$ADDON/data" /usr/local/etc/config/addons/www/nehemia-test || exit 12
+rm -rf "$ADDON/lib"
+cp -r lib "$ADDON/lib" && cp rc.d/nehemia-test "$RC/nehemia-test" && chmod 755 "$RC/nehemia-test" || exit 13
+"$RC/nehemia-test" start </dev/null >/dev/null 2>&1
+exit 0
