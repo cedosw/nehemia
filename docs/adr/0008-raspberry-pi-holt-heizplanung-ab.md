@@ -50,7 +50,7 @@ Gemeindehaus, nie eine Portfreigabe zum Raspberry Pi.
 
 - Kurzfristige Änderungen wirken erst nach dem nächsten Abholen. Wird während eines Internetausfalls eine Veranstaltung
   abgesagt, wird trotzdem geheizt.
-- Fällt der Raspberry Pi aus, kommen keine Befehle mehr an. Ob das Wochenprogramm der Thermostate dann absenkt, klärt #151.
+- Fällt der Raspberry Pi aus, kommen keine Befehle mehr an. Die Thermostate senken dann selbst ab (ADR 0009).
 - Nehemia muss immer auch mit der vorigen Version des Programms funktionieren.
 - Der Schlüssel liegt voraussichtlich auch in den Backups von OpenCCU, sie müssen geschützt sein. Bei Verlust trennt ein
   Admin den Raspberry Pi und verbindet ihn neu.
