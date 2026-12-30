@@ -28,3 +28,22 @@ prototypes/thermostat/build/install/thermostat-prototype/bin/thermostat-prototyp
 | `wochenprogramm <Raum> <Temperatur>` | 13 Abschnitte je Tag auf Absenktemperatur, **überschreibt Profil 1**, liest zurück, dann Automatik |
 
 XML-RPC läuft hier über HTTP mit Basic-Anmeldung: Das Passwort geht unverschlüsselt durchs Netz.
+
+## Als Zusatzsoftware auf OpenCCU (#149)
+
+`AddonProbe` läuft direkt auf dem OpenCCU-Image, liest jede Minute alle HmIP-Heizkörperthermostate und stellt jedes
+einmal um 1 Grad um und wieder zurück. Der alte Wert wird vorher gespeichert und nach einem Abbruch wiederhergestellt.
+Version 0.2 ist bisher nur in einem OpenCCU-Container mit simulierten Thermostaten getestet, **nicht am Gerät**.
+
+Paket bauen, im Repo-Root nach `installDist`:
+
+```bash
+cd prototypes/thermostat
+mkdir -p build/addon/lib
+cp -r addon/. build/addon/
+cp build/install/thermostat-prototype/lib/*.jar build/addon/lib/
+tar -C build/addon --owner=0 --group=0 -czf build/nehemia-test-0.2.tar.gz update_script rc.d lib
+```
+
+Installieren unter Einstellungen → Systemsteuerung → Zusatzsoftware. Die Statusseite
+`/addons/nehemia-test/index.html` ist ohne Anmeldung sichtbar und nennt deshalb keine Geräteadressen.

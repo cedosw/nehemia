@@ -1,0 +1,45 @@
+#!/bin/sh
+VERSION=0.2
+ADDON=/usr/local/addons/nehemia-test
+WWW=/usr/local/etc/config/addons/www/nehemia-test
+PID=/var/run/nehemia-test.pid
+LOG=$ADDON/data/fehler.log
+
+running() { [ -r "$PID" ] && grep -q AddonProbe "/proc/$(cat "$PID")/cmdline" 2>/dev/null; }
+
+start() {
+  running && return 0
+  cd /
+  mkdir -p "$ADDON/data" "$WWW"
+  chown nobody "$ADDON/data" "$WWW"
+  rm -f "$LOG"
+  start-stop-daemon -S -q -b -m -p "$PID" -c nobody -N 10 -x /bin/sh -- -c \
+    "exec /opt/java/bin/java -Xmx48m -XX:+UseSerialGC -XX:-UsePerfData -cp '$ADDON/lib/*' AddonProbe '$WWW' '$ADDON/data' $VERSION 60 >$LOG 2>&1"
+}
+
+stop() {
+  running || { rm -f "$PID"; return 0; }
+  P=$(cat "$PID"); kill "$P" 2>/dev/null
+  for _ in 1 2 3 4 5; do running || break; sleep 1; done
+  running && kill -9 "$P"
+  rm -f "$PID"
+}
+
+case "$1" in
+  ''|start) start ;;
+  stop) stop ;;
+  restart) stop; start ;;
+  init) ;;
+  info)
+    echo "Info: Test von Nehemia, stellt Thermostate einmal um 1 Grad um und zurück"
+    echo "Name: Nehemia-Test"
+    echo "Version: $VERSION"
+    echo "Operations: uninstall restart"
+    echo "Config-Url: /addons/nehemia-test/index.html"
+    ;;
+  uninstall)
+    stop
+    rm -rf "$ADDON" "$WWW" /usr/local/etc/config/rc.d/nehemia-test
+    ;;
+esac
+exit 0
