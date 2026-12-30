@@ -16,10 +16,11 @@ Heizzeiten je Thermostat mit Temperatur, keine Angaben zu Veranstaltungen. Die V
 Raspberry Pi speichert die Planung auf der SD-Karte und nimmt nur Temperaturen von 5 bis 25 °C an. Endet die gespeicherte
 Planung, gilt die Absenktemperatur.
 
-**Senden.** Gefunkt wird nur, wenn sich die geplante Temperatur ändert, immer ein Befehl nach dem anderen. Ein Befehl
+**Senden.** Gefunkt wird nur, wenn die Solltemperatur von der Planung abweicht, immer ein Befehl nach dem anderen. Ein Befehl
 gilt als angekommen, wenn die zurückgelesene Solltemperatur stimmt. Sonst folgen 4 Versuche im Abstand von etwa 30
 Sekunden, dann einer nach 5, einer nach 15 und danach alle 30 Minuten einer. Eine neue Planung ersetzt den offenen
-Befehl. Was nach der Bestätigung von Hand verstellt wird, bleibt bis zum Ende der Veranstaltung.
+Befehl. Die Thermostate sind für die Bedienung von Hand gesperrt, spätere Abweichungen korrigiert der Raspberry Pi deshalb.
+Solange ein Thermostat ein offenes Fenster meldet, sendet er nicht.
 
 **Rückmeldung.** Der Zustand der Thermostate geht bei jedem Abholen mit. Nehemia speichert nur den letzten Stand, zeigt
 Probleme an und benachrichtigt einzeln ausgewählte Personen, ohne Auswahl die Admins. Meldet sich der Raspberry Pi 30
@@ -52,6 +53,8 @@ Gemeindehaus, nie eine Portfreigabe zum Raspberry Pi.
 - Nehemia muss immer auch mit der vorigen Version des Programms funktionieren.
 - Der Schlüssel liegt voraussichtlich auch in den Backups von OpenCCU, sie müssen geschützt sein. Bei Verlust trennt ein
   Admin den Raspberry Pi und verbindet ihn neu.
+- Vor Ort lässt sich die Temperatur nicht am Thermostat ändern, nur über Nehemia. Die Sperre wird beim Einrichten jedes
+  Thermostats gesetzt.
 - Die Statusseite ist im Netz des Gemeindehauses ohne Anmeldung sichtbar. Sie zeigt nie den Schlüssel, Geräteadressen oder
   Raumnamen.
 - Nach einem Neustart kennt OpenCCU einige Minuten lang keine Werte. Fehlende Werte gelten deshalb erst nach etwa 10
