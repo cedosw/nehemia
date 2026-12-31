@@ -15,6 +15,7 @@ export function stubLayout() {
             const index = indexAmong(slot)
             return new DOMRect((index % 7) * CELL, Math.floor(index / 7) * CELL, CELL, CELL)
         }
+        if (slot === 'calendar-time-grid') return new DOMRect(0, 0, 7 * CELL, 24 * PIXELS_PER_HOUR)
         if (slot === 'calendar-day-column') return new DOMRect(indexAmong(slot) * CELL, 0, CELL, 24 * PIXELS_PER_HOUR)
         if (slot === 'calendar-bar') {
             const [, column, span] = /(\d+) \/ span (\d+)/.exec((this as HTMLElement).style.gridColumn) ?? ['', '1', '1']

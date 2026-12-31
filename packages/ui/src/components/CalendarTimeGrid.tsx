@@ -82,6 +82,10 @@ export function CalendarTimeGrid({
         onMoveEvent,
         periodFor: ({ event, grabbedDay, targetDay, distanceY }) =>
             moveInTimeGrid(event, daysBetween(grabbedDay, targetDay), (distanceY / PIXELS_PER_HOUR) * 60),
+        isVisible: ({ x, y }) => {
+            const area = scrollArea.current!.getBoundingClientRect()
+            return x >= area.left && x <= area.right && y >= header.current!.getBoundingClientRect().bottom && y <= area.bottom
+        },
     })
 
     useEffect(() => {

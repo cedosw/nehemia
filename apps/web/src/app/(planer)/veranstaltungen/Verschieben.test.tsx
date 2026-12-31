@@ -142,6 +142,15 @@ describe('Verschieben im Zeitraster', () => {
         expect(savedBodies).toMatchObject([{ startTime: '2027-01-13T11:30:00', endTime: '2027-01-13T13:00:00' }])
     })
 
+    it('legt außerhalb des sichtbaren Rasters nichts ab', async () => {
+        await openCalendar('/veranstaltungen?ansicht=tag&datum=2027-01-17')
+
+        drag(serviceButton(), grip, { x: 50, y: 24 * PIXELS_PER_HOUR + 10 })
+
+        expect(savedBodies).toEqual([])
+        expect(serviceName()).toContain('10:00 bis 11:30 Uhr')
+    })
+
     it('zieht im schmalen Fenster nicht', async () => {
         useWindowWidth('schmal')
         await openCalendar('/veranstaltungen?ansicht=tag&datum=2027-01-17')
