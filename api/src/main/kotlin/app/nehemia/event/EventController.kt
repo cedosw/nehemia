@@ -23,6 +23,7 @@ class EventController(private val eventRepository: EventRepository) :
                 call.respond(eventRepository.findInPeriod(EventPeriod(period.from, period.to)))
             }.describeJson<List<EventModel>>("listEvents", HttpStatusCode.BadRequest)
 
+            // Ktor does not match Events.Period without both parameters and would answer 405 instead of 400.
             get<Events> {
                 throw InvalidRequestException("The query parameters from and to are required.")
             }.hide()

@@ -1,4 +1,4 @@
-function shift(date: string, { years = 0, days = 0 }) {
+function shiftDate(date: string, { years = 0, days = 0 }) {
     const day = new Date(`${date}T00:00:00Z`)
     day.setUTCFullYear(day.getUTCFullYear() + years)
     day.setUTCDate(day.getUTCDate() + days)
@@ -6,9 +6,9 @@ function shift(date: string, { years = 0, days = 0 }) {
 }
 
 export function upcomingPeriod(today: string) {
-    return { from: today, to: shift(today, { years: 1 }) }
+    return { from: today, to: shiftDate(today, { years: 1 }) }
 }
 
 export function pastPeriod(today: string) {
-    return { from: shift(today, { years: -1 }), to: shift(today, { days: -1 }) }
+    return { from: shiftDate(today, { years: -1 }), to: shiftDate(today, { days: -1 }) }
 }
