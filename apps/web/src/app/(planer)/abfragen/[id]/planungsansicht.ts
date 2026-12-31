@@ -27,7 +27,7 @@ export function commentOf(person: PlanningPerson, eventId: string) {
 }
 
 export function eventTitle(event: PlanningEvent) {
-    return event.name ?? event.type
+    return event.name ?? event.type.name
 }
 
 export function personName(person: PlanningPerson) {

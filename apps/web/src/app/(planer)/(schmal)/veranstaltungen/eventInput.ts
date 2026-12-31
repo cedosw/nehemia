@@ -1,6 +1,6 @@
 export type EventFormValues = {
     name: string
-    type: string
+    typeId: string
     startTime: string
     endTime: string
     location: string
@@ -12,14 +12,10 @@ export type SeriesFormValues = {
     to: string
     startTime: string
     durationMinutes: number
-    type: string
+    typeId: string
     name: string
     location: string
 }
-
-export const defaultEventType = 'Gottesdienst'
-
-export const eventTypeSuggestions = [defaultEventType, 'Konzert', 'Feiertag', 'Gemeindefest', 'Sondergottesdienst']
 
 export function blankToNull(text: string) {
     const trimmed = text.trim()

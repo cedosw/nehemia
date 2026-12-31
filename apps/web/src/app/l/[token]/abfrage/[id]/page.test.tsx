@@ -95,6 +95,14 @@ describe('Abfrage beantworten', () => {
         expect(answerButton('4. Advent', 'Wenn nötig').getAttribute('aria-pressed')).toBe('true')
     })
 
+    it('nennt einen Termin ohne Titel nach seiner Veranstaltungsart', async () => {
+        stubRequest(requestBody([], { events: [{ eventId: 'e1', name: null, type: 'Gemeindefest', startTime: '2026-12-20T10:00:00', endTime: '2026-12-20T12:00:00' }] }))
+
+        await renderPage()
+
+        expect(screen.getByRole('group', { name: /^Verfügbarkeit für Gemeindefest, / })).toBeTruthy()
+    })
+
     it('führt mit „Zurück“ zur Übersicht', async () => {
         stubRequest(requestBody(twoEvents))
 

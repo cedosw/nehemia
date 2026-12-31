@@ -1,6 +1,6 @@
 'use client'
 
-import type { EventModel } from '@repo/api-client'
+import type { EventModel, EventTypeModel } from '@repo/api-client'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { Field } from '@repo/ui/components/Field'
@@ -12,13 +12,14 @@ import { Textarea } from '@repo/ui/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
 import { toInputValue } from '@/lib/localDateTime'
 import { createEventAction, deleteEventAction, updateEventAction } from './actions'
-import { defaultEventType, eventTypeSuggestions, type EventFormValues } from './eventInput'
+import { Artauswahl, defaultTypeId } from './Artauswahl'
+import { type EventFormValues } from './eventInput'
 import { eventSubject } from './eventSubject'
 
-function initialValues(event: EventModel | undefined): EventFormValues {
+function initialValues(event: EventModel | undefined, eventTypes: EventTypeModel[]): EventFormValues {
     return {
         name: event?.name ?? '',
-        type: event?.type ?? defaultEventType,
+        typeId: event?.type.id ?? defaultTypeId(eventTypes),
         startTime: event ? toInputValue(event.startTime) : '',
         endTime: event ? toInputValue(event.endTime) : '',
         location: event?.location ?? '',
@@ -26,9 +27,9 @@ function initialValues(event: EventModel | undefined): EventFormValues {
     }
 }
 
-export function Veranstaltungsformular({ event }: { event?: EventModel }) {
+export function Veranstaltungsformular({ event, eventTypes }: { event?: EventModel; eventTypes: EventTypeModel[] }) {
     const router = useRouter()
-    const [values, setValues] = useState(() => initialValues(event))
+    const [values, setValues] = useState(() => initialValues(event, eventTypes))
     const [errorMessage, setErrorMessage] = useState<string>()
     const [endError, setEndError] = useState<string>()
     const [isPending, startTransition] = useTransition()
@@ -82,14 +83,7 @@ export function Veranstaltungsformular({ event }: { event?: EventModel }) {
                     <Field label="Titel">
                         <Input value={values.name} onChange={change('name')} placeholder="z. B. Christi Himmelfahrt" />
                     </Field>
-                    <Field label="Art">
-                        <Input value={values.type} onChange={change('type')} list="veranstaltungsarten" required />
-                        <datalist id="veranstaltungsarten">
-                            {eventTypeSuggestions.map((suggestion) => (
-                                <option key={suggestion} value={suggestion} />
-                            ))}
-                        </datalist>
-                    </Field>
+                    <Artauswahl eventTypes={eventTypes} currentTypeId={event?.type.id} value={values.typeId} onChange={(typeId) => setValues((current) => ({ ...current, typeId }))} />
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Beginn">
                             <Input type="datetime-local" value={values.startTime} onChange={change('startTime')} required />

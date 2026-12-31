@@ -9,7 +9,7 @@ import { blankToNull, type EventFormValues, type SeriesFormValues } from './even
 function toEventBody(values: EventFormValues) {
     return {
         name: blankToNull(values.name),
-        type: values.type.trim(),
+        typeId: values.typeId,
         startTime: toLocalDateTime(values.startTime),
         endTime: toLocalDateTime(values.endTime),
         location: blankToNull(values.location),
@@ -39,7 +39,7 @@ export async function createSundaysAction(values: SeriesFormValues): Promise<Act
                 weekday: 'SUNDAY',
                 startTime: values.startTime,
                 durationMinutes: values.durationMinutes,
-                type: values.type.trim(),
+                typeId: values.typeId,
                 name: blankToNull(values.name),
                 location: blankToNull(values.location),
             },

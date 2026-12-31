@@ -6,7 +6,7 @@ export function event(id: string, startTime: string, overrides: Record<string, u
     return {
         id,
         name: null,
-        type: 'Gottesdienst',
+        type: { id: 't-gottesdienst', name: 'Gottesdienst', color: 'SALBEI' as const },
         startTime,
         endTime: `${startTime.slice(0, 11)}11:30:00`,
         location: null,
@@ -16,6 +16,10 @@ export function event(id: string, startTime: string, overrides: Record<string, u
         updatedAt: '2026-01-01T00:00:00Z',
         ...overrides,
     }
+}
+
+export function eventType(id: string, name: string, overrides: Record<string, unknown> = {}) {
+    return { id, name, color: 'SALBEI' as const, isDefault: false, isArchived: false, eventCount: 0, ...overrides }
 }
 
 export function problem(status: number, code: string) {

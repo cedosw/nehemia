@@ -3,7 +3,9 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
 import { Veranstaltungsliste } from './Veranstaltungsliste'
-import { baseUrl, event, problem } from '@/test/apiFixtures'
+import { baseUrl, event, eventType, problem } from '@/test/apiFixtures'
+
+const eventTypes = [eventType('t-gottesdienst', 'Gottesdienst', { isDefault: true })]
 
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
@@ -43,9 +45,11 @@ describe('Veranstaltungsliste', () => {
     it('zeigt kommende Veranstaltungen nach Datum mit Wochentag, Uhrzeit, Titel, Art und Ort und schaltet auf vergangene um', () => {
         render(
             <Veranstaltungsliste
+                eventTypes={eventTypes}
+                mayManageEventTypes={false}
                 today={today}
                 initialEvents={[
-                    event('e2', '2026-04-14T10:00:00', { name: 'Himmelfahrt', location: 'Gemeindehaus', type: 'Feiertag' }),
+                    event('e2', '2026-04-14T10:00:00', { name: 'Himmelfahrt', location: 'Gemeindehaus', type: { id: 't-feiertag', name: 'Feiertag', color: 'FLIEDER' } }),
                     event('e1', '2026-04-05T10:00:00'),
                     event('e0', '2026-02-01T10:00:00', { name: 'Alt' }),
                 ]}
@@ -71,6 +75,8 @@ describe('Veranstaltungsliste', () => {
     it('gruppiert kommende Veranstaltungen nach Monat, auch über den Jahreswechsel', () => {
         render(
             <Veranstaltungsliste
+                eventTypes={eventTypes}
+                mayManageEventTypes={false}
                 today="2026-12-01"
                 initialEvents={[
                     event('e3', '2027-01-03T10:00:00', { name: 'Neujahr' }),
@@ -91,6 +97,8 @@ describe('Veranstaltungsliste', () => {
     it('gruppiert vergangene Veranstaltungen ebenso, neueste zuerst', () => {
         render(
             <Veranstaltungsliste
+                eventTypes={eventTypes}
+                mayManageEventTypes={false}
                 today="2027-02-01"
                 initialEvents={[
                     event('e1', '2026-12-06T10:00:00', { name: 'Advent' }),
@@ -108,8 +116,24 @@ describe('Veranstaltungsliste', () => {
         ])
     })
 
+    it('zeigt die Art in ihrer Farbe', () => {
+        render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes={false} today={today} initialEvents={[event('e1', '2026-04-05T10:00:00', { name: 'Ostern' })]} />)
+
+        expect(screen.getByText('Gottesdienst').className).toContain('bg-art-salbei')
+    })
+
+    it('verlinkt nur für Admins auf die Veranstaltungsarten', () => {
+        const { unmount } = render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes={false} today={today} initialEvents={[]} />)
+        expect(screen.queryByRole('button', { name: 'Veranstaltungsarten verwalten' })).toBeNull()
+        unmount()
+
+        render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes today={today} initialEvents={[]} />)
+        const link = screen.getByRole('button', { name: 'Veranstaltungsarten verwalten' })
+        expect(link.getAttribute('href')).toBe('/veranstaltungsarten')
+    })
+
     it('zeigt ohne Veranstaltungen den leeren Zustand', () => {
-        render(<Veranstaltungsliste today={today} initialEvents={[]} />)
+        render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes={false} today={today} initialEvents={[]} />)
 
         expect(screen.getByText('Keine kommenden Veranstaltungen.')).toBeDefined()
         fireEvent.click(screen.getByRole('button', { name: 'Vergangene anzeigen' }))
@@ -125,7 +149,7 @@ describe('Veranstaltungsliste', () => {
                 return HttpResponse.json({ created, skipped: [] })
             })
         )
-        render(<Veranstaltungsliste today={today} initialEvents={[]} />)
+        render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes={false} today={today} initialEvents={[]} />)
 
         await submitSundays('2026-04-01', '2026-05-31')
 
@@ -137,7 +161,7 @@ describe('Veranstaltungsliste', () => {
             weekday: 'SUNDAY',
             startTime: '10:00',
             durationMinutes: 90,
-            type: 'Gottesdienst',
+            typeId: 't-gottesdienst',
             name: null,
             location: null,
         })
@@ -150,7 +174,7 @@ describe('Veranstaltungsliste', () => {
                 return HttpResponse.json({ created, skipped: [event('x', '2026-04-05T10:00:00')] })
             })
         )
-        render(<Veranstaltungsliste today={today} initialEvents={[event('x', '2026-04-05T10:00:00')]} />)
+        render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes={false} today={today} initialEvents={[event('x', '2026-04-05T10:00:00')]} />)
 
         await submitSundays('2026-04-01', '2026-05-31')
 
@@ -159,7 +183,7 @@ describe('Veranstaltungsliste', () => {
 
     it('zeigt bei ZEITRAUM_ZU_LANG eine verständliche Meldung und lässt das Formular offen', async () => {
         server.use(http.post(`${baseUrl}/events/series`, () => problem(400, 'ZEITRAUM_ZU_LANG')))
-        render(<Veranstaltungsliste today={today} initialEvents={[]} />)
+        render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes={false} today={today} initialEvents={[]} />)
 
         await submitSundays('2026-01-01', '2028-01-01')
 
@@ -175,7 +199,7 @@ describe('Veranstaltungsliste', () => {
                 return HttpResponse.json({ isDeleted: true })
             })
         )
-        render(<Veranstaltungsliste today={today} initialEvents={[event('e1', '2026-04-05T10:00:00', { name: 'Ostern' })]} />)
+        render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes={false} today={today} initialEvents={[event('e1', '2026-04-05T10:00:00', { name: 'Ostern' })]} />)
 
         fireEvent.click(screen.getByRole('button', { name: 'Veranstaltung Ostern am So., 5. April 2026 löschen' }))
         expect(deletedId).toBeUndefined()
@@ -186,7 +210,7 @@ describe('Veranstaltungsliste', () => {
     })
 
     it('zeigt in der Rückfrage Titel und Datum und löscht bei Abbrechen nichts', () => {
-        render(<Veranstaltungsliste today={today} initialEvents={[event('e1', '2026-04-05T10:00:00', { name: 'Ostern' })]} />)
+        render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes={false} today={today} initialEvents={[event('e1', '2026-04-05T10:00:00', { name: 'Ostern' })]} />)
 
         fireEvent.click(screen.getByRole('button', { name: 'Veranstaltung Ostern am So., 5. April 2026 löschen' }))
         expect(screen.getByRole('alertdialog', { name: 'Veranstaltung Ostern am So., 5. April 2026 löschen?' })).toBeDefined()
@@ -199,7 +223,7 @@ describe('Veranstaltungsliste', () => {
 describe('Veranstaltungsliste, Tastaturfokus', () => {
     async function deleteFirstEvent(initialEvents: ReturnType<typeof event>[]) {
         server.use(http.delete(`${baseUrl}/events/:id`, () => new HttpResponse(null, { status: 204 })))
-        render(<Veranstaltungsliste today={today} initialEvents={initialEvents} />)
+        render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes={false} today={today} initialEvents={initialEvents} />)
         const rowCount = screen.getAllByRole('rowheader').length
         fireEvent.click(screen.getAllByRole('button', { name: /löschen$/ })[0])
         fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Löschen' }))

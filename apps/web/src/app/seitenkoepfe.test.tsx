@@ -13,6 +13,7 @@ import PersonBearbeitenPage from './(planer)/(schmal)/personen/[id]/page'
 import PersonAnlegenPage from './(planer)/(schmal)/personen/neu/page'
 import PersonenPage from './(planer)/(schmal)/personen/page'
 import VeranstaltungBearbeitenPage from './(planer)/(schmal)/veranstaltungen/[id]/page'
+import VeranstaltungsartenPage from './(planer)/(schmal)/veranstaltungsarten/page'
 import NeueVeranstaltungPage from './(planer)/(schmal)/veranstaltungen/neu/page'
 import VeranstaltungenPage from './(planer)/(schmal)/veranstaltungen/page'
 import EinteilungPage from './(planer)/abfragen/[id]/page'
@@ -51,6 +52,7 @@ beforeEach(() => {
         http.get(`${baseUrl}/persons/p1/devices`, () => HttpResponse.json([])),
         http.get(`${baseUrl}/users/current`, () => HttpResponse.json({ mayManageUsers: false })),
         http.get(`${baseUrl}/users/current/second-factors`, () => HttpResponse.json([])),
+        http.get(`${baseUrl}/event-types`, () => HttpResponse.json([])),
         http.get(`${baseUrl}/events`, () => HttpResponse.json([sunday])),
         http.get(`${baseUrl}/events/a1`, () => HttpResponse.json(sunday)),
         http.get(`${baseUrl}/me`, () => HttpResponse.json({ firstName: 'Maria', lastName: 'Muster' })),
@@ -112,6 +114,15 @@ describe('Seitenköpfe', () => {
             const [name, href] = backLink
             expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href)
         }
+    })
+
+    it('führt von den Veranstaltungsarten zurück zum Kalender', async () => {
+        server.use(http.get(`${baseUrl}/users/current`, () => HttpResponse.json({ mayManageUsers: true })))
+
+        render(await VeranstaltungsartenPage())
+
+        expect(headingTexts()).toEqual(['Veranstaltungsarten'])
+        expect(screen.getByRole('link', { name: 'Kalender' }).getAttribute('href')).toBe('/veranstaltungen')
     })
 
     it('zeigt auch bei einer abgeschlossenen Abfrage genau eine h1', async () => {

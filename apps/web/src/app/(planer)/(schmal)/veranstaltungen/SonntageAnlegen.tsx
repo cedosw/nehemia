@@ -1,6 +1,6 @@
 'use client'
 
-import type { EventModel } from '@repo/api-client'
+import type { EventModel, EventTypeModel } from '@repo/api-client'
 import { CalendarDays } from 'lucide-react'
 import { useState, useTransition, type ReactNode } from 'react'
 import { Notice } from '@repo/ui/components/Notice'
@@ -8,22 +8,22 @@ import { Button } from '@repo/ui/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@repo/ui/components/ui/dialog'
 import { Input } from '@repo/ui/components/ui/input'
 import { createSundaysAction } from './actions'
-import { defaultEventType, eventTypeSuggestions, type SeriesFormValues } from './eventInput'
+import { Artauswahl, defaultTypeId } from './Artauswahl'
+import { type SeriesFormValues } from './eventInput'
 import { Field } from '@repo/ui/components/Field'
 
-const defaultValues: SeriesFormValues = {
+const defaultValues: Omit<SeriesFormValues, 'typeId'> = {
     from: '',
     to: '',
     startTime: '10:00',
     durationMinutes: 90,
-    type: defaultEventType,
     name: '',
     location: '',
 }
 
-export function SonntageAnlegen({ onCreated, children }: { onCreated: (created: EventModel[]) => void; children?: ReactNode }) {
+export function SonntageAnlegen({ eventTypes, onCreated, children }: { eventTypes: EventTypeModel[]; onCreated: (created: EventModel[]) => void; children?: ReactNode }) {
     const [isOpen, setIsOpen] = useState(false)
-    const [values, setValues] = useState(defaultValues)
+    const [values, setValues] = useState<SeriesFormValues>(() => ({ ...defaultValues, typeId: defaultTypeId(eventTypes) }))
     const [errorMessage, setErrorMessage] = useState<string>()
     const [resultMessage, setResultMessage] = useState<string>()
     const [isPending, startTransition] = useTransition()
@@ -94,14 +94,7 @@ export function SonntageAnlegen({ onCreated, children }: { onCreated: (created: 
                                     />
                                 </Field>
                             </div>
-                            <Field label="Art">
-                                <Input value={values.type} onChange={change('type')} list="serienarten" required />
-                                <datalist id="serienarten">
-                                    {eventTypeSuggestions.map((suggestion) => (
-                                        <option key={suggestion} value={suggestion} />
-                                    ))}
-                                </datalist>
-                            </Field>
+                            <Artauswahl eventTypes={eventTypes} value={values.typeId} onChange={(typeId) => setValues((current) => ({ ...current, typeId }))} />
                             <Field label="Titel">
                                 <Input value={values.name} onChange={change('name')} />
                             </Field>
