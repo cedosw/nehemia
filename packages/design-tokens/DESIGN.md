@@ -236,7 +236,7 @@ Beschriftung „Darstellung“.
 
 ### Kalender
 
-Diese Bausteine zeigen Veranstaltungen in der Planung (ADR 0009). Sie kennen nur Kennung, Titel, Beginn, Ende, Ort, Farbe und
+Diese Bausteine zeigen Veranstaltungen in der Planung (ADR 0011). Sie kennen nur Kennung, Titel, Beginn, Ende, Ort, Farbe und
 auf Wunsch den Namen der Art, jeweils in Ortszeit. Die Woche beginnt am Montag. Veranstaltungen ab 24 Stunden sind mehrtägig,
 kürzere über Mitternacht teilt nur das Zeitraster auf zwei Tage.
 
