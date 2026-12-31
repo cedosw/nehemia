@@ -1,10 +1,11 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { baseUrl, event, problem } from '@/test/apiFixtures'
+import { describe, expect, it, vi } from 'vitest'
+import { baseUrl, problem } from '@/test/apiFixtures'
 import { server } from '@/test/server'
-import { click, openCalendar, stubApi, useWindowWidth, waitForTitle } from './kalenderTestHelfer'
-import { PIXELS_PER_HOUR, centerOfDay, drag, startDrag, stubLayout } from './zieheTestHelfer'
+import { click, openCalendar, useWindowWidth, waitForTitle } from './kalenderTestHelfer'
+import { service, serviceButton, serviceName, untilClicksArriveAgain, setUpDragScenario } from './zieheTestAufbau'
+import { PIXELS_PER_HOUR, centerOfDay, drag, startDrag } from './zieheTestHelfer'
 
 vi.mock('next/navigation', () => import('@/test/fakeNavigation'))
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
@@ -12,42 +13,7 @@ vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 
 vi.stubEnv('API_URL', 'http://api.test')
 
-const service = event('e1', '2027-01-17T10:00:00', { name: 'Familiengottesdienst', location: 'Gemeindesaal', assignedPersonCount: 4 })
-const serviceButton = () => screen.getByRole('button', { name: /^Familiengottesdienst/ })
-const serviceName = () => serviceButton().getAttribute('aria-label')
-
-let stored: typeof service
-let savedBodies: unknown[]
-
-beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2027-01-10T12:00:00Z'))
-    window.localStorage.clear()
-    useWindowWidth('breit')
-    stubLayout()
-    stored = service
-    savedBodies = []
-    stubApi()
-    server.use(
-        http.get(`${baseUrl}/events`, () => HttpResponse.json([stored])),
-        http.put(`${baseUrl}/events/e1`, async ({ request }) => {
-            const body = (await request.json()) as { startTime: string; endTime: string }
-            savedBodies.push(body)
-            stored = { ...stored, startTime: body.startTime, endTime: body.endTime }
-            return HttpResponse.json(stored)
-        })
-    )
-})
-
-afterEach(async () => {
-    await untilClicksArriveAgain()
-    vi.useRealTimers()
-    vi.unstubAllGlobals()
-    vi.restoreAllMocks()
-})
-
-// dnd-kit schluckt Klicks noch 50 ms nach dem Ziehen.
-const untilClicksArriveAgain = () => new Promise((resolve) => setTimeout(resolve, 60))
+const backend = setUpDragScenario()
 
 const dragToTuesday = (pointerType?: string) => drag(serviceButton(), centerOfDay('2027-01-17'), centerOfDay('2027-01-19'), pointerType)
 
@@ -59,7 +25,7 @@ describe('Verschieben im Monat', () => {
 
         expect(serviceName()).toContain('Dienstag, 19. Januar 2027, 10:00 bis 11:30 Uhr')
         expect(await screen.findByText('Verschoben auf Di., 19. Januar, 10:00 Uhr · 4 Mitarbeiter eingeteilt')).toBeTruthy()
-        expect(savedBodies).toEqual([
+        expect(backend.savedBodies).toEqual([
             {
                 name: 'Familiengottesdienst',
                 typeId: 't-gottesdienst',
@@ -74,7 +40,7 @@ describe('Verschieben im Monat', () => {
     })
 
     it('nennt ohne Eingeteilte nur den Zeitpunkt', async () => {
-        stored = { ...service, assignedPersonCount: 0 }
+        backend.stored = { ...service, assignedPersonCount: 0 }
         await openCalendar()
 
         dragToTuesday()
@@ -92,7 +58,7 @@ describe('Verschieben im Monat', () => {
 
         expect(await screen.findByText('Verschieben rückgängig gemacht')).toBeTruthy()
         await waitFor(() => expect(serviceName()).toContain('Sonntag, 17. Januar 2027, 10:00 bis 11:30 Uhr'))
-        expect(savedBodies.at(-1)).toMatchObject({ startTime: '2027-01-17T10:00:00', endTime: '2027-01-17T11:30:00' })
+        expect(backend.savedBodies.at(-1)).toMatchObject({ startTime: '2027-01-17T10:00:00', endTime: '2027-01-17T11:30:00' })
         expect(screen.queryByRole('button', { name: 'Rückgängig' })).toBeNull()
     })
 
@@ -124,9 +90,9 @@ describe('Verschieben im Monat', () => {
         const answered = new Promise<void>((resolve) => (answer = resolve))
         server.use(
             http.put(`${baseUrl}/events/e1`, async ({ request }) => {
-                savedBodies.push(await request.json())
+                backend.savedBodies.push(await request.json())
                 await answered
-                return HttpResponse.json(stored)
+                return HttpResponse.json(backend.stored)
             })
         )
         await openCalendar()
@@ -141,18 +107,18 @@ describe('Verschieben im Monat', () => {
         click('Rückgängig')
 
         await screen.findByText('Verschieben rückgängig gemacht')
-        expect(savedBodies.at(-1)).toMatchObject({ startTime: '2027-01-17T10:00:00' })
+        expect(backend.savedBodies.at(-1)).toMatchObject({ startTime: '2027-01-17T10:00:00' })
     })
 
     it('zieht einen mehrtägigen Balken von der gegriffenen Stelle aus', async () => {
-        stored = { ...service, startTime: '2027-01-18T18:00:00', endTime: '2027-01-20T12:00:00' }
+        backend.stored = { ...service, startTime: '2027-01-18T18:00:00', endTime: '2027-01-20T12:00:00' }
         await openCalendar()
         const onSecondDay = { x: centerOfDay('2027-01-19').x, y: 10 }
 
         drag(serviceButton(), onSecondDay, centerOfDay('2027-01-21'))
 
         expect(await screen.findByText(/^Verschoben auf Mi\., 20\. Januar, 18:00 Uhr/)).toBeTruthy()
-        expect(savedBodies).toMatchObject([{ startTime: '2027-01-20T18:00:00', endTime: '2027-01-22T12:00:00' }])
+        expect(backend.savedBodies).toMatchObject([{ startTime: '2027-01-20T18:00:00', endTime: '2027-01-22T12:00:00' }])
     })
 
     it('zeigt während des Ziehens eine Vorschau an der neuen Stelle', async () => {
@@ -164,14 +130,14 @@ describe('Verschieben im Monat', () => {
         expect(preview?.getAttribute('aria-label')).toContain('19. Januar 2027')
         fireEvent.keyDown(document, { code: 'Escape' })
         expect(document.querySelector('[data-slot="calendar-move-preview"]')).toBeNull()
-        expect(savedBodies).toEqual([])
+        expect(backend.savedBodies).toEqual([])
     })
 
     it('zieht nicht per Touch, ein Tipp öffnet weiter das Popover', async () => {
         await openCalendar()
 
         dragToTuesday('touch')
-        expect(savedBodies).toEqual([])
+        expect(backend.savedBodies).toEqual([])
         expect(serviceName()).toContain('17. Januar 2027')
 
         click(/^Familiengottesdienst/)
@@ -184,13 +150,13 @@ describe('Verschieben im Zeitraster', () => {
     const twoDaysLaterAndNinetyFiveMinutes = { x: 250, y: grip.y + (95 / 60) * PIXELS_PER_HOUR }
 
     it('ändert Tag und Uhrzeit in 15-Minuten-Schritten bei gleicher Dauer', async () => {
-        stored = { ...service, startTime: '2027-01-11T10:00:00', endTime: '2027-01-11T11:30:00' }
+        backend.stored = { ...service, startTime: '2027-01-11T10:00:00', endTime: '2027-01-11T11:30:00' }
         await openCalendar('/veranstaltungen?ansicht=woche&datum=2027-01-11')
 
         drag(serviceButton(), grip, twoDaysLaterAndNinetyFiveMinutes)
 
         expect(await screen.findByText(/^Verschoben auf Mi\., 13\. Januar, 11:30 Uhr/)).toBeTruthy()
-        expect(savedBodies).toMatchObject([{ startTime: '2027-01-13T11:30:00', endTime: '2027-01-13T13:00:00' }])
+        expect(backend.savedBodies).toMatchObject([{ startTime: '2027-01-13T11:30:00', endTime: '2027-01-13T13:00:00' }])
     })
 
     it('rechnet ab der gegriffenen Stelle im Block, der Block springt nicht zum Zeiger', async () => {
@@ -200,17 +166,17 @@ describe('Verschieben im Zeitraster', () => {
         drag(serviceButton(), nearTheEndOfTheBlock, { x: 50, y: nearTheEndOfTheBlock.y + PIXELS_PER_HOUR })
 
         expect(await screen.findByText(/^Verschoben auf So\., 17\. Januar, 11:00 Uhr/)).toBeTruthy()
-        expect(savedBodies).toMatchObject([{ startTime: '2027-01-17T11:00:00', endTime: '2027-01-17T12:30:00' }])
+        expect(backend.savedBodies).toMatchObject([{ startTime: '2027-01-17T11:00:00', endTime: '2027-01-17T12:30:00' }])
     })
 
     it('zieht in der Zeile „mehrtägig“ nicht', async () => {
-        stored = { ...service, startTime: '2027-01-18T18:00:00', endTime: '2027-01-20T12:00:00' }
+        backend.stored = { ...service, startTime: '2027-01-18T18:00:00', endTime: '2027-01-20T12:00:00' }
         await openCalendar('/veranstaltungen?ansicht=woche&datum=2027-01-18')
 
         drag(serviceButton(), { x: 50, y: 10 }, { x: 350, y: 500 })
 
         expect(serviceName()).toContain('Montag, 18. Januar 2027, 18:00')
-        expect(savedBodies).toEqual([])
+        expect(backend.savedBodies).toEqual([])
     })
 
     it('legt außerhalb des sichtbaren Rasters nichts ab', async () => {
@@ -218,7 +184,7 @@ describe('Verschieben im Zeitraster', () => {
 
         drag(serviceButton(), grip, { x: 50, y: 24 * PIXELS_PER_HOUR + 10 })
 
-        expect(savedBodies).toEqual([])
+        expect(backend.savedBodies).toEqual([])
         expect(serviceName()).toContain('10:00 bis 11:30 Uhr')
     })
 
@@ -229,7 +195,7 @@ describe('Verschieben im Zeitraster', () => {
         drag(serviceButton(), grip, { x: 50, y: 700 })
 
         expect(document.querySelector('[data-slot="calendar-move-preview"]')).toBeNull()
-        expect(savedBodies).toEqual([])
+        expect(backend.savedBodies).toEqual([])
         expect(serviceName()).toContain('10:00 bis 11:30 Uhr')
     })
 })

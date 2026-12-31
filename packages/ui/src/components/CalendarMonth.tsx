@@ -1,7 +1,7 @@
 import { DndContext, useDroppable } from '@dnd-kit/core'
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
 import { CalendarMovePreview } from '@repo/ui/components/CalendarMovePreview'
-import { type MoveEvent, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
+import { type ChangeEventPeriod, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass, filledFocusClass } from '@repo/ui/lib/calendarColors'
 import { type Bar, layoutBars, limitRows, monthWeeks } from '@repo/ui/lib/calendarLayout'
@@ -29,7 +29,7 @@ export function CalendarMonth({
     onSelectEmpty?: SelectEmpty
     onOpenDay?: OpenDay
     onShowMore?: (day: string, element: HTMLElement) => void
-    onMoveEvent?: MoveEvent
+    onMoveEvent?: ChangeEventPeriod
 }) {
     const weeks = monthWeeks(month)
     const rows = weeks.length > 5 ? ROWS_IN_SIX_WEEK_MONTH : ROWS_IN_SHORT_MONTH

@@ -76,6 +76,13 @@ describe('Dauer ziehen', () => {
         expect(resizeInTimeGrid(nearlyOneDay, 'end', 300)).toEqual({ start: '2027-01-16T12:00', end: '2027-01-17T11:45' })
     })
 
+    it('lässt eine kurze Veranstaltung an Mitternacht lieber unverändert, als den Tag zu verlassen', () => {
+        const beforeMidnight = { start: '2027-01-17T23:50', end: '2027-01-18T00:00' }
+        expect(resizeInTimeGrid(beforeMidnight, 'end', -60)).toEqual(beforeMidnight)
+        const afterMidnight = { start: '2027-01-17T00:00', end: '2027-01-17T00:10' }
+        expect(resizeInTimeGrid(afterMidnight, 'start', 60)).toEqual(afterMidnight)
+    })
+
     it('ändert bei weniger als einem halben Schritt nichts', () => {
         const short = { start: '2027-01-17T10:10', end: '2027-01-17T10:20' }
         expect(resizeInTimeGrid(short, 'end', 5)).toEqual(short)

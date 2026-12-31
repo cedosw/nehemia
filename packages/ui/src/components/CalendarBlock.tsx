@@ -18,7 +18,7 @@ export function CalendarBlock({
     style,
     ref,
     onPointerDown,
-    showEnd = false,
+    showEndInOneLine = false,
     children,
 }: {
     event: CalendarEvent
@@ -29,8 +29,7 @@ export function CalendarBlock({
     style?: CSSProperties
     ref?: Ref<HTMLButtonElement>
     onPointerDown?: (event: PointerEvent) => void
-    /** Nennt das Ende auch in einem Block, der nur eine Zeile hoch ist. */
-    showEnd?: boolean
+    showEndInOneLine?: boolean
     children?: ReactNode
 }) {
     const oneLine = minutes < MINUTES_FOR_ONE_LINE
@@ -53,13 +52,17 @@ export function CalendarBlock({
                 className,
             )}
         >
-            {oneLine && showEnd ? (
+            {oneLine ? (
                 <span className="w-full truncate leading-4">
-                    {timeOf(event.start)} bis {timeOf(event.end)} <span className="font-semibold">{event.title}</span>
-                </span>
-            ) : oneLine ? (
-                <span className="w-full truncate leading-4">
-                    <span className="font-semibold">{event.title}</span> {timeOf(event.start)}
+                    {showEndInOneLine ? (
+                        <>
+                            {timeOf(event.start)} bis {timeOf(event.end)} <span className="font-semibold">{event.title}</span>
+                        </>
+                    ) : (
+                        <>
+                            <span className="font-semibold">{event.title}</span> {timeOf(event.start)}
+                        </>
+                    )}
                 </span>
             ) : narrow ? (
                 <>
