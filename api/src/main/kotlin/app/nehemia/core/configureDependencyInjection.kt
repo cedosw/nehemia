@@ -10,6 +10,11 @@ import app.nehemia.availability.AvailabilityRequestStartedListener
 import app.nehemia.availability.MyAvailabilityController
 import app.nehemia.availability.MyAvailabilityRepository
 import app.nehemia.availability.ReachabilityRepository
+import app.nehemia.calendar.CalendarAudience
+import app.nehemia.calendar.CalendarFeedController
+import app.nehemia.calendar.CalendarFeedService
+import app.nehemia.calendar.CalendarSubscriptionController
+import app.nehemia.calendar.CalendarSubscriptionRepository
 import app.nehemia.core.db.DatabaseFactory
 import app.nehemia.core.db.PostgresDatabaseFactory
 import app.nehemia.event.EventAssignmentController
@@ -185,6 +190,24 @@ val appModule = module {
         )
     }
     singleOf(::PersonalLinkController) { bind<Controller>() }
+    single {
+        CalendarSubscriptionRepository(
+            cipher = get(),
+            webUrl = get<ApplicationConfig>().property("web.url").getString(),
+        )
+    }
+    singleOf(::CalendarAudience)
+    single {
+        val congregationName = get<ApplicationConfig>().propertyOrNull("congregation.name")?.getString()
+        CalendarFeedService(
+            subscriptionRepository = get(),
+            audience = get(),
+            eventRepository = get(),
+            calendarName = congregationName?.takeIf { name -> name.isNotBlank() } ?: "Nehemia",
+        )
+    }
+    singleOf(::CalendarSubscriptionController) { bind<Controller>() }
+    singleOf(::CalendarFeedController) { bind<Controller>() }
     singleOf(::CurrentUserController) { bind<Controller>() }
     singleOf(::MeController) { bind<Controller>() }
     singleOf(::BoundDeviceRepository)

@@ -29,6 +29,9 @@ nehemia:
   web:
     url: "$NEHEMIA_WEB_URL:http://localhost:3000"
 
+  congregation:
+    name: "$?NEHEMIA_GEMEINDE_NAME"
+
   link:
     key: "$?NEHEMIA_LINK_KEY"
 

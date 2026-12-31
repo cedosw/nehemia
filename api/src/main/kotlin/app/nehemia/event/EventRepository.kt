@@ -12,6 +12,7 @@ import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
+import org.jetbrains.exposed.v1.core.greaterEq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.innerJoin
 import org.jetbrains.exposed.v1.core.less
@@ -35,6 +36,14 @@ class EventRepository {
                 EventTable.startTime to SortOrder.ASC,
                 Coalesce(EventTable.name, EventTypeTable.name) to SortOrder.ASC,
             )
+            .map { it.toEvent() }
+    }
+
+    fun findStartingFrom(startTime: LocalDateTime): List<EventModel> = transaction {
+        eventsWithType()
+            .selectAll()
+            .where { EventTable.startTime greaterEq startTime }
+            .orderBy(EventTable.startTime)
             .map { it.toEvent() }
     }
 
