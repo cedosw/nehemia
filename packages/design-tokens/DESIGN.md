@@ -236,10 +236,12 @@ Veranstaltungen und leere Zellen sind Buttons mit zugänglichem Namen. In den di
 (Monatsraster, Zeitraster, kleiner Monatskalender samt Blätterknöpfen) dürfen Buttons kleiner als 44 px sein, die Schrift
 bleibt `text-sm`.
 
-Abweichend von „Formen“ unter „Regeln“ sind diese Buttons nur dort voll gerundet, wo sie eine Tageszahl umschließen: In
-den Rastern füllen sie Zellen und Zeiten oder liegen mehrzeilig und an abgeschnittenen Enden gerade darin, eine
-Pillenform würde Text abschneiden und Lücken lassen. Deshalb haben Balken und „+n weitere“ `rounded-sm`, Blöcke
-`rounded-md`, Listeneintrag, Datumsknopf der Liste und Tageszelle im schmalen Fenster `rounded-lg`.
+Abweichend von „Formen“ unter „Regeln“ sind in den Kalenderbausteinen nur die Buttons voll gerundet, die allein eine
+Tageszahl als Kreis zeigen. Alle anderen füllen Zellen und Zeiten oder sind mehrzeilig, eine Pillenform würde Text
+abschneiden und Lücken lassen: Balken und „+n weitere“ haben `rounded-sm`, Blöcke `rounded-md`, Listeneintrag,
+Datumsknopf der Liste und Tageszelle im schmalen Fenster `rounded-lg`, Tageskopf und halbe Stunde im Zeitraster sind eckig.
+
+Sichtbare Uhrzeiten stehen dort ohne „Uhr“ („10:00 bis 11:30“), die zugänglichen Namen nennen es.
 
 **Kalenderbalken** (`CalendarBar`): eine Veranstaltung als Balken in seiner Farbe, für Monatsraster und Zeile „mehrtägig“.
 

@@ -38,7 +38,7 @@ const slotFocusClass =
 
 const pixels = (minutes: number) => (minutes / 60) * PIXELS_PER_HOUR
 const twoDigits = (value: number) => String(value).padStart(2, '0')
-const slotTime = (slot: number) => `${twoDigits(Math.floor(slot / 2))}:${twoDigits((slot % 2) * SLOT_MINUTES)}`
+const slotTime = (slot: number) => `${twoDigits(Math.floor((slot * SLOT_MINUTES) / 60))}:${twoDigits((slot * SLOT_MINUTES) % 60)}`
 
 type SlotPosition = { column: number; slot: number }
 

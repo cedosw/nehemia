@@ -51,7 +51,7 @@ describe('CalendarMonth', () => {
         expect(second.dataset).not.toHaveProperty('continuesAfter')
     })
 
-    it('erreicht Termine und leere Zellen per Tastatur und meldet sie mit Element', async () => {
+    it('erreicht Veranstaltungen und leere Zellen per Tastatur und meldet sie mit Element', async () => {
         const user = userEvent.setup()
         const onSelectEvent = vi.fn()
         const onSelectEmpty = vi.fn()
@@ -96,7 +96,7 @@ describe('CalendarMonth', () => {
 })
 
 describe('CalendarTimeGrid', () => {
-    it('zeigt Kalenderwoche, mehrtägige Termine und Blöcke mit Ort', () => {
+    it('zeigt Kalenderwoche, mehrtägige Veranstaltungen und Blöcke mit Ort', () => {
         render(<CalendarTimeGrid view="week" date="2027-01-17" now="2027-01-12T12:00" events={[service, prayerWeek]} />)
 
         expect(screen.getByText('KW 2')).toBeDefined()
