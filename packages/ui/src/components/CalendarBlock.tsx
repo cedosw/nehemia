@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, PointerEvent, Ref } from 'react'
 import type { CalendarEvent, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass, calendarSurfaceClass } from '@repo/ui/lib/calendarColors'
 import { eventName, timeOf } from '@repo/ui/lib/calendarTime'
@@ -16,6 +16,8 @@ export function CalendarBlock({
     onSelectEvent,
     className,
     style,
+    ref,
+    onPointerDown,
 }: {
     event: CalendarEvent
     minutes: number
@@ -23,11 +25,15 @@ export function CalendarBlock({
     onSelectEvent?: SelectEvent
     className?: string
     style?: CSSProperties
+    ref?: Ref<HTMLButtonElement>
+    onPointerDown?: (event: PointerEvent) => void
 }) {
     const oneLine = minutes < MINUTES_FOR_ONE_LINE
 
     return (
         <button
+            ref={ref}
+            onPointerDown={onPointerDown}
             type="button"
             data-slot="calendar-block"
             data-event-id={event.id}

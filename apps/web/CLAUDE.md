@@ -80,6 +80,10 @@ History-API, ohne neu zu laden, und haben dabei einen eigenen Eintrag im Verlauf
 (`useKalenderVerlauf`). `history.back()` wirkt erst später, was danach Adresse oder Panel ändert, läuft deshalb über
 `whenSettled`. Die Fensterbreite kennt erst der Browser, deshalb zeigt der Server den Kalender noch als Ladezustand.
 
+Verschieben per Ziehen speichert sofort (`useVerschieben`) und zeigt den neuen Stand, bis der Server ihn liefert. Die
+Bausteine in `@repo/ui` melden nur den neuen Zeitraum (`onMoveEvent`), ohne diesen Rückruf, etwa im schmalen Fenster,
+lässt sich nichts ziehen. Tests ziehen mit `zieheTestHelfer.ts`, das das Layout ersetzt, weil jsdom keines berechnet.
+
 ## Mein Zugang
 
 `/mein-zugang` ändert Passwort und zweiten Faktor nicht selbst, sondern springt über `/anmelden?aktion=…` mit

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useTransition } from 'rea
 import type { CalendarEvent, CalendarSlot } from '@repo/ui/lib/calendarEvent'
 import { formStateOf, newFormState, type FormState } from './formularwerte'
 import { calendarUrl, parseDate, type CalendarView } from './kalenderZeit'
+import type { CalendarNotice } from './useVerschieben'
 import { useKalenderVerlauf } from './useKalenderVerlauf'
 
 type Panel = { kind: 'formular'; eventId?: string; values: FormState; key: string } | { kind: 'mehr'; day: string }
@@ -15,14 +16,14 @@ type Props = {
     events: EventModel[]
     eventTypes: EventTypeModel[]
     isNarrow: boolean | undefined
+    setNotice: (notice: CalendarNotice | undefined) => void
 }
 
-export function useKalenderPanel({ view, date, today, events, eventTypes, isNarrow }: Props) {
+export function useKalenderPanel({ view, date, today, events, eventTypes, isNarrow, setNotice }: Props) {
     const router = useRouter()
     const searchParams = useSearchParams()
     const [panel, setPanel] = useState<Panel>()
     const [dismissedId, setDismissedId] = useState<string>()
-    const [notice, setNotice] = useState<string>()
     const [isPending, startTransition] = useTransition()
     const [shownPeriod, setShownPeriod] = useState(`${view} ${date}`)
     const anchorElement = useRef<HTMLElement | null>(null)
@@ -94,7 +95,7 @@ export function useKalenderPanel({ view, date, today, events, eventTypes, isNarr
 
     const finishChange = (message: string) => {
         const now = latest.current
-        setNotice(message)
+        setNotice({ text: message })
         if (now.panelId === panelId) {
             setPanel(undefined)
             // Die Adresse ändert sich erst später, so lange bliebe die Veranstaltung sonst offen.
@@ -128,7 +129,6 @@ export function useKalenderPanel({ view, date, today, events, eventTypes, isNarr
     return {
         panel,
         selectedEvent,
-        notice,
         isPending,
         explicitDate,
         calendarArea,
@@ -138,6 +138,7 @@ export function useKalenderPanel({ view, date, today, events, eventTypes, isNarr
         close,
         finishChange,
         openEvent,
+        refresh: () => verlauf.whenSettled(() => router.refresh()),
         selectEvent(event: CalendarEvent, element: HTMLElement) {
             anchorElement.current = element
             openEvent(event.id)
