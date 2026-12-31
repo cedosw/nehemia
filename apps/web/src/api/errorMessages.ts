@@ -25,6 +25,10 @@ const messagesByCode: Record<string, string> = {
     KONTOZUGANG_DEAKTIVIERT: 'Die Anmeldung ist in Keycloak deaktiviert. Aktiviere sie zuerst dort.',
     EIGENES_PASSWORT_NICHT_ERSETZBAR: 'Dein eigenes Passwort kannst du hier nicht ersetzen.',
     ANMELDEDIENST_NICHT_ERREICHBAR: 'Der Anmeldedienst ist nicht erreichbar. Bitte später erneut versuchen.',
+    VERANSTALTUNGSART_EXISTIERT: 'Eine Veranstaltungsart mit diesem Namen gibt es schon.',
+    VERANSTALTUNGSART_IN_VERWENDUNG: 'Veranstaltungen haben diese Art. Archiviere sie stattdessen.',
+    VERANSTALTUNGSART_ARCHIVIERT: 'Diese Veranstaltungsart ist archiviert. Wähle eine andere.',
+    VERANSTALTUNGSART_IST_STANDARD: 'Die Standard-Art lässt sich weder archivieren noch löschen.',
     ZEITRAUM_ZU_LANG: 'Der Zeitraum darf höchstens ein Jahr lang sein.',
 }
 

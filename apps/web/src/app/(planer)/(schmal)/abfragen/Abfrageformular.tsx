@@ -146,7 +146,7 @@ export function Abfrageformular({ events, today, request, ministries = [], perso
                     ) : (
                         <ul className="divide-y divide-border" aria-label="Veranstaltungen zur Auswahl">
                             {shownEvents.map((event) => {
-                                const label = `${formatDateWithWeekday(event.startTime)}, ${formatTime(event.startTime)}, ${event.name ?? event.type}`
+                                const label = `${formatDateWithWeekday(event.startTime)}, ${formatTime(event.startTime)}, ${event.name ?? event.type.name}`
                                 return (
                                     <li key={event.id}>
                                         <label className="flex min-h-11 items-center gap-3 py-2">

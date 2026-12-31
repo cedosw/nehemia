@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Check, Pause } from 'lucide-react'
 import { Chip } from '@repo/ui/components/Chip'
+import { eventColors } from '@repo/ui/lib/eventColor'
 
 const meta = { title: 'Bausteine/Chip', component: Chip } satisfies Meta<typeof Chip>
 
@@ -44,6 +45,18 @@ export const Rolle: StoryObj = {
         <div className="flex gap-2 p-4">
             <Chip variant="rolle">Piano</Chip>
             <Chip variant="rolle">Gottesdienst</Chip>
+        </div>
+    ),
+}
+
+export const Veranstaltungsarten: StoryObj = {
+    render: () => (
+        <div className="flex flex-wrap gap-2 p-4">
+            {eventColors.map((color) => (
+                <Chip key={color} variant={color}>
+                    {color}
+                </Chip>
+            ))}
         </div>
     ),
 }

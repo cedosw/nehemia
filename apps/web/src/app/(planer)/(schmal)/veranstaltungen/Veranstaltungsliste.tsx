@@ -1,6 +1,6 @@
 'use client'
 
-import type { EventModel } from '@repo/api-client'
+import type { EventModel, EventTypeModel } from '@repo/api-client'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useRef, useState, useTransition, type RefObject } from 'react'
@@ -9,6 +9,7 @@ import { EmptyState } from '@repo/ui/components/EmptyState'
 import { Notice } from '@repo/ui/components/Notice'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowName } from '@repo/ui/components/Table'
 import { Button } from '@repo/ui/components/ui/button'
+import { eventTypeColors } from '@/lib/eventTypeColors'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { groupBy } from '@/lib/groupBy'
 import { deleteEventAction } from './actions'
@@ -64,9 +65,9 @@ function MonthSection({
                         <TableRow key={event.id}>
                             <TableCell className="font-medium md:hyphens-manual lg:whitespace-nowrap">{formatDateWithWeekday(event.startTime)}</TableCell>
                             <TableCell className="md:whitespace-nowrap">{formatTime(event.startTime)}</TableCell>
-                            <TableRowName link={<Link href={`/veranstaltungen/${event.id}`}>{event.name ?? event.type}</Link>} />
+                            <TableRowName link={<Link href={`/veranstaltungen/${event.id}`}>{event.name ?? event.type.name}</Link>} />
                             <TableCell>
-                                <Chip variant="rolle">{event.type}</Chip>
+                                <Chip variant={eventTypeColors[event.type.color].color}>{event.type.name}</Chip>
                             </TableCell>
                             <TableCell className="text-muted-foreground">{event.location}</TableCell>
                             <TableCell className="ml-auto md:text-right">
@@ -80,7 +81,17 @@ function MonthSection({
     )
 }
 
-export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: EventModel[]; today: string }) {
+export function Veranstaltungsliste({
+    initialEvents,
+    eventTypes,
+    mayManageEventTypes,
+    today,
+}: {
+    initialEvents: EventModel[]
+    eventTypes: EventTypeModel[]
+    mayManageEventTypes: boolean
+    today: string
+}) {
     const [events, setEvents] = useState(initialEvents)
     const [showPast, setShowPast] = useState(false)
     const [errorMessage, setErrorMessage] = useState<string>()
@@ -114,10 +125,15 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
                 }
             />
             <PageContent className="space-y-6" aria-busy={isPending}>
-                <SonntageAnlegen onCreated={(created) => setEvents((current) => [...current, ...created])}>
+                <SonntageAnlegen eventTypes={eventTypes} onCreated={(created) => setEvents((current) => [...current, ...created])}>
                     <Button variant="ghost" onClick={() => setShowPast((current) => !current)}>
                         {showPast ? 'Kommende anzeigen' : 'Vergangene anzeigen'}
                     </Button>
+                    {mayManageEventTypes && (
+                        <Button variant="ghost" nativeButton={false} render={<Link href="/veranstaltungsarten" />}>
+                            Veranstaltungsarten verwalten
+                        </Button>
+                    )}
                 </SonntageAnlegen>
                 {errorMessage && <Notice variant="fehler">{errorMessage}</Notice>}
                 {shown.length === 0 ? (

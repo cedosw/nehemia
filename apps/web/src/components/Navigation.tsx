@@ -22,11 +22,14 @@ import { overviewPages } from './overviewPages'
 
 const links = Object.values(overviewPages)
 
+const subPagesOutsideTheirPath: Record<string, string[]> = { [overviewPages.veranstaltungen.href]: ['/veranstaltungsarten'] }
+
 type Props = { userName: string; theme: Theme; signOutAction: () => Promise<void> }
 
 function useIsCurrentPage() {
     const pathname = usePathname()
-    return (href: string) => pathname === href || Boolean(pathname?.startsWith(`${href}/`))
+    const isWithin = (href: string) => pathname === href || Boolean(pathname?.startsWith(`${href}/`))
+    return (href: string) => isWithin(href) || (subPagesOutsideTheirPath[href] ?? []).some(isWithin)
 }
 
 function SignOutButton({ signOutAction, className }: { signOutAction: () => Promise<void>; className?: string }) {

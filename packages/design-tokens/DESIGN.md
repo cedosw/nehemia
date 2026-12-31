@@ -194,8 +194,8 @@ Die kleine Größe (`sm`, 20 px hoch, 12 px) steht nur in der Einteilungsübersi
 | `erfolg` | `erfolg` | Link „Gültig“, Nutzer „Aktiv“, Termin „besetzt“ |
 | `neutral` | `muted`, Text `foreground` | „Kein Link“, „Unbekannt“, „eingeladen“, „archiviert“ |
 | `warnung` | `warnung` | „pausiert bis …“, „ohne Leitung“, „gesperrt“ |
-| `rolle` | `linde` | Rollen, Art einer Veranstaltung |
-| `salbei` … `stein` | Farbe der Veranstaltungsart | Art im Kalender |
+| `rolle` | `linde` | Rollen |
+| `salbei` … `stein` | Farbe der Veranstaltungsart | Art in Listen und im Kalender |
 
 **Fortschrittsbalken** (`ProgressBar`): Anteil erledigter Antworten.
 - 84 px breit, 8 px hoch, `primary` auf `saarwasser`, immer mit Text daneben („4 von 6 beantwortet“), der bei Platzmangel
@@ -214,6 +214,12 @@ Berechtigungen.
 - 44 px hoch, Rand `input` auf `card`, gewählt Fläche `linde` mit Rand `primary`. Kästchen oder Punkt bleibt sichtbar, die
   ganze Pille ist klickbar.
 - Nicht zum Auslösen einer Aktion.
+
+**Farbwahl** (`ColorChoice`): eines der acht Farbpaare der Veranstaltungsarten als Optionsfelder mit Namen.
+- Je Farbe eine Fläche in `veranstaltungsart-*`, mindestens 44 px hoch, `rounded-lg`, gewählt mit 2 px Rand in der Schriftfarbe. Das
+  Optionsfeld bleibt sichtbar.
+
+**Farbvorschau** (`EventColorPreview`): eine Veranstaltungsart als Balken und Block, wie im Kalender.
 
 **Darstellungswahl** (`ThemeChoice`): „System“, „Hell“ oder „Dunkel“ als Auswahl-Pillen mit Optionsfeld unter der
 Beschriftung „Darstellung“.
