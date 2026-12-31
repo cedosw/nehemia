@@ -103,6 +103,23 @@ Fläche und Text gehören zusammen: `bg-verfuegbar-ja text-verfuegbar-ja-foregro
 **`verfuegbar-*` steht nur für Verfügbarkeiten**, nie für einen anderen Status. `erfolg` hat zunächst dieselben Werte wie
 `verfuegbar-ja`, bedeutet aber etwas anderes und kann sich unabhängig davon ändern.
 
+### Farben der Veranstaltungsarten
+
+Acht Farben zur Wahl je Veranstaltungsart, jede aus Fläche (`bg-salbei`), Schrift darauf (`text-salbei-foreground`) und
+Punkt (`bg-salbei-punkt`). Die API nennt nur den Schlüssel (`SALBEI`). Die Farbe trägt nie allein Bedeutung: Titel oder
+Name der Art stehen als Text oder als zugänglicher Name dabei.
+
+| Token | Name | Hell (Fläche / Schrift / Punkt) | Dunkel (Fläche / Schrift / Punkt) |
+| --- | --- | --- | --- |
+| `salbei` | Salbei | `#DCE7D3` / `#2F4A2C` / `#5E8A52` | `#2E4030` / `#CBDDC2` / `#8FBF82` |
+| `himmel` | Himmel | `#CFE0F0` / `#1F4468` / `#3F78AD` | `#253F5A` / `#C3DBF2` / `#7FB2E0` |
+| `ton` | Ton | `#F0D9CF` / `#6E3120` / `#B85C3E` | `#4E362D` / `#F0CDBE` / `#E08F72` |
+| `honig` | Honig | `#F3E4C2` / `#5E4308` / `#A87A1E` | `#453A20` / `#EBD59B` / `#D9B24F` |
+| `flieder` | Flieder | `#E5E3EC` / `#403C55` / `#7A74A0` | `#3A3848` / `#D5D0E6` / `#A9A2D0` |
+| `rose` | Rose | `#F2D9E1` / `#6B2A40` / `#B5577A` | `#4A2F39` / `#F0C9D6` / `#D987A5` |
+| `lagune` | Lagune | `#CFE6E3` / `#1D4C47` / `#3D857C` | `#22403D` / `#BFE0DB` / `#6FB8AE` |
+| `stein` | Stein | `#E4E1DC` / `#3F3B36` / `#7D766C` | `#363431` / `#DDD8D0` / `#A69E92` |
+
 ## Bausteine
 
 Der Code-Name ist in `@repo/ui` und in der App derselbe. Die App setzt nur um, was sie braucht.
@@ -178,6 +195,7 @@ Die kleine Größe (`sm`, 20 px hoch, 12 px) steht nur in der Einteilungsübersi
 | `neutral` | `muted`, Text `foreground` | „Kein Link“, „Unbekannt“, „eingeladen“, „archiviert“ |
 | `warnung` | `warnung` | „pausiert bis …“, „ohne Leitung“, „gesperrt“ |
 | `rolle` | `linde` | Rollen, Art einer Veranstaltung |
+| `salbei` … `stein` | Farbe der Veranstaltungsart | Art im Kalender |
 
 **Fortschrittsbalken** (`ProgressBar`): Anteil erledigter Antworten.
 - 84 px breit, 8 px hoch, `primary` auf `saarwasser`, immer mit Text daneben („4 von 6 beantwortet“), der bei Platzmangel
@@ -207,6 +225,34 @@ Beschriftung „Darstellung“.
 - Mindestens 44 px hoch, `rounded-lg`, ungewählt wie `outline` in normaler Stärke. Gewählt halbfett mit Haken, Fläche
   und 2 px Rand in der jeweiligen `verfuegbar-*`-Farbe, ohne dass die Knöpfe beim Wählen springen.
 - Nur für Verfügbarkeiten.
+
+### Kalender
+
+Diese Bausteine zeigen Termine in der Planung (ADR 0009). Sie kennen nur Kennung, Titel, Beginn, Ende, Ort, Farbe und
+auf Wunsch den Namen der Art, jeweils in Ortszeit. Die Woche beginnt am Montag. Termine ab 24 Stunden sind mehrtägig,
+kürzere über Mitternacht teilt nur das Zeitraster auf zwei Tage.
+
+Termine und leere Zellen sind Buttons mit zugänglichem Namen. In den dichten Rastern für breite Fenster dürfen sie
+kleiner als 44 px sein, die Schrift bleibt `text-sm`.
+
+**Monatsraster** (`CalendarMonth`): Karte mit 5 oder 6 Wochen. Tage außerhalb des Monats auf `background`, heute als Kreis
+in `primary`, der 1. eines Monats mit Monatsnamen („1. Jan“). Termine als Balken in ihrer Farbe mit Startzeit und Titel,
+mehrtägige durchgehend und oben, am Ende „bis HH:MM“. Über den Wochenrand hinaus ist die Ecke gerade und die Zeit
+entfällt. Bei 6 Wochen 3 Zeilen je Woche, sonst 4, die letzte dann „+n weitere“.
+
+**Zeitraster** (`CalendarTimeGrid`): Tag oder Woche mit Stundenraster, Kalenderwoche, Zeile „mehrtägig“, Terminen als
+Blöcken (Überschneidungen nebeneinander, mindestens 25 Minuten hoch) und einer Linie in `destructive` für „jetzt“. Die
+Stelle beim Öffnen ist etwa 8:30 Uhr. Leere halbe Stunden sind mit den Pfeiltasten erreichbar, das Raster hat dafür
+einen Tabstopp.
+
+**Kleiner Monatskalender** (`CalendarMiniMonth`): Monatsname, Blättern und Tage. Heute gefüllt in `primary`, der gewählte
+Tag mit Ring.
+
+**Terminliste** (`CalendarList`): Karte, nach Tagen gruppiert, Tag und Wochentag am Rand. Je Termin Farbpunkt, Zeit,
+Titel, Art als Chip in ihrer Farbe und Ort, im schmalen Fenster zweizeilig ohne Chip.
+
+**Monat im schmalen Fenster** (`CalendarMonthCompact`): Monatsraster mit bis zu drei Punkten je Tag, der gewählte Tag auf
+`saarwasser`, darunter die Termine dieses Tages.
 
 ### Aufbau
 
