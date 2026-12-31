@@ -7,7 +7,6 @@ import MeinZugangPage from './page'
 
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token', user: { name: 'Anna Muster', email: 'anna@example.org' } }) }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
 vi.stubEnv('API_URL', 'http://api.test')
 
@@ -176,6 +175,7 @@ describe('Mein Zugang, Kalender abonnieren', () => {
 
         await waitFor(() => expect(shownLink()).toBe(newSubscriptionUrl))
         expect(calendarSection().getByRole('status').textContent).toContain('Neuer Link erzeugt.')
+        expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Kalender abonnieren' }))
     })
 
     it('zeigt einen Fehler der API nur in diesem Abschnitt', async () => {

@@ -139,6 +139,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 - Testdaten mit dem `faker` aus `BaseTest` über Fabrikfunktionen wie `randomPersonRequest()`.
 - Unit-Tests für reine Logik ohne I/O liegen in `src/test` und heißen `…Test`.
 - Ausnahme zu ADR 0002: `PushReceiptIntegrationTest` liest `PushTicketTable` direkt, weil es keinen Endpunkt für Push-Tickets gibt.
+  `PersonalLinkIntegrationTest` und `CalendarSubscriptionIntegrationTest` greifen auf ihre Tabelle zu, weil sich die
+  Speicherung als Hash und Chiffrat nur so prüfen lässt.
 - Wer Last je Person ausschließen will, zählt Abfragen mit einem `StatementInterceptor` (`QueryCountIntegrationTest`): gleiche Zahl bei 2 und 10 Personen.
 
 ## Fachbegriff → Code

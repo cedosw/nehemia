@@ -103,7 +103,8 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
         val url = created.body<CalendarSubscriptionModel>().url
         expectThat(url).startsWith(BASE_URL)
         expectThat(tokenOf(url).length >= MIN_TOKEN_LENGTH).isEqualTo(true)
-        expectThat(planner.client.get(CalendarSubscriptions()).body<CalendarSubscriptionModel>().url).isEqualTo(url)
+        expectThat(planner.client.get(CalendarSubscriptions()).expectOk().body<CalendarSubscriptionModel>().url)
+            .isEqualTo(url)
         expectThat(fetchFeed(url).status).isEqualTo(HttpStatusCode.OK)
     }
 
@@ -212,7 +213,7 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
             setBody(EventAssignmentCreateRequest(planner.person.id, role.id))
         }.expectOk()
 
-        val feed = fetchFeed(planner.subscribe()).bodyAsText().replace("\r\n ", "")
+        val feed = feedText(planner.subscribe()).replace("\r\n ", "")
 
         expectThat(feed).contains("${event.id}@nehemia")
         expectThat(feed).not().contains(planner.person.lastName)
@@ -275,7 +276,7 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
         expectThat(namedEvent.property("DTEND")).isNotNull()
         expectThat(namedEvent.property("DTSTAMP")).isEqualTo(namedEvent.property("LAST-MODIFIED"))
         expectThat(events.getValue("${unnamed.id}@nehemia").property("SUMMARY")).isEqualTo(unnamed.type.name)
-        expectThat(parse(fetchFeed(url).bodyAsText()).components(Component.VEVENT).map { it.property("UID") })
+        expectThat(parse(feedText(url)).components(Component.VEVENT).map { it.property("UID") })
             .containsExactlyInAnyOrder(events.keys.map { it })
         expectThat(text.lines()).none { startsWith("ATTENDEE") }
     }
@@ -287,7 +288,7 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
         val oldest = createEvent(start = monthsFromToday(-6))
         val farFuture = createEvent(start = monthsFromToday(60))
 
-        val uids = parse(fetchFeed(planner.subscribe()).bodyAsText())
+        val uids = parse(feedText(planner.subscribe()))
             .components(Component.VEVENT).map { it.property("UID") }
 
         expectThat(uids).contains("${oldest.id}@nehemia", "${farFuture.id}@nehemia")
@@ -313,7 +314,7 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
     fun shouldNameCalendarAfterCongregation() = testApp(
         configOverrides = mapOf("nehemia.congregation.name" to "Gemeinde Saarufer"),
     ) {
-        val calendar = parse(fetchFeed(createPlanner().subscribe()).bodyAsText())
+        val calendar = parse(feedText(createPlanner().subscribe()))
 
         expectThat(calendar.property("X-WR-CALNAME")).isEqualTo("Gemeinde Saarufer")
     }
@@ -351,7 +352,7 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
     }
 
     private suspend fun ApplicationTestBuilder.lastModified(url: String, event: EventModel): String = checkNotNull(
-        parse(fetchFeed(url).bodyAsText()).components(Component.VEVENT)
+        parse(feedText(url)).components(Component.VEVENT)
             .single { it.property("UID") == "${event.id}@nehemia" }
             .property("LAST-MODIFIED"),
     )
@@ -403,6 +404,8 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
         }
         expectThat(response.status).isEqualTo(HttpStatusCode.OK)
     }
+
+    private suspend fun ApplicationTestBuilder.feedText(url: String): String = fetchFeed(url).expectOk().bodyAsText()
 
     private suspend fun ApplicationTestBuilder.fetchFeed(url: String): HttpResponse =
         httpClientWithToken(null).get("calendar/" + url.removePrefix(BASE_URL))
