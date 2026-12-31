@@ -17,7 +17,7 @@ export type MoveEvent = (event: CalendarEvent, period: CalendarPeriod) => void
 
 export type CalendarDrop = { event: CalendarEvent; grabbedDay: string; targetDay: string; distanceY: number }
 
-type DraggedData = { event: CalendarEvent; days: string[] }
+type DraggedData = { event: CalendarEvent; coveredDays: string[] }
 
 const MINIMUM_DRAG_DISTANCE = 5
 
@@ -38,10 +38,10 @@ class MouseOrPenSensor extends PointerSensor {
 const silent = () => undefined
 const announcements = { onDragStart: silent, onDragOver: silent, onDragEnd: silent, onDragCancel: silent }
 
-function dayUnderPointer(activator: Event, days: string[]) {
+function dayUnderPointer(activator: Event, coveredDays: string[]) {
     const { left, width } = (activator.target as Element).closest('button')!.getBoundingClientRect()
-    const column = width ? Math.floor((((activator as globalThis.PointerEvent).clientX - left) / width) * days.length) : 0
-    return days[Math.min(Math.max(column, 0), days.length - 1)]
+    const column = width ? Math.floor((((activator as globalThis.PointerEvent).clientX - left) / width) * coveredDays.length) : 0
+    return coveredDays[Math.min(Math.max(column, 0), coveredDays.length - 1)]
 }
 
 export function useCalendarDrag({
@@ -78,8 +78,8 @@ export function useCalendarDrag({
             collision.pointerCoordinates && isVisible(collision.pointerCoordinates) ? pointerWithin(collision) : [],
         accessibility: { announcements, container: detached, screenReaderInstructions: { draggable: '' } },
         onDragStart({ active, activatorEvent }) {
-            const { event, days } = active.data.current as DraggedData
-            setGrabbed({ event, day: dayUnderPointer(activatorEvent, days) })
+            const { event, coveredDays } = active.data.current as DraggedData
+            setGrabbed({ event, day: dayUnderPointer(activatorEvent, coveredDays) })
         },
         onDragMove: (move) => setPreview(movedEvent(move)),
         onDragOver: (move) => setPreview(movedEvent(move)),
@@ -94,10 +94,9 @@ export function useCalendarDrag({
     return { context, preview, draggedId: grabbed?.event.id, isMovable: Boolean(onMoveEvent) }
 }
 
-/** `days` sind die Tagesspalten, über die sich das gegriffene Stück erstreckt. */
-export function useDraggableEvent(event: CalendarEvent, days: string[], { isMovable, isDragged }: { isMovable: boolean; isDragged: boolean }) {
+export function useDraggableEvent(event: CalendarEvent, coveredDays: string[], { isMovable, isDragged }: { isMovable: boolean; isDragged: boolean }) {
     const disabled = !isMovable || Boolean(event.isDraft)
-    const { setNodeRef, listeners } = useDraggable({ id: `${event.id} ${days[0]}`, data: { event, days } satisfies DraggedData, disabled })
+    const { setNodeRef, listeners } = useDraggable({ id: `${event.id} ${coveredDays[0]}`, data: { event, coveredDays } satisfies DraggedData, disabled })
     return {
         ref: setNodeRef,
         onPointerDown: listeners?.onPointerDown as ((event: PointerEvent) => void) | undefined,
