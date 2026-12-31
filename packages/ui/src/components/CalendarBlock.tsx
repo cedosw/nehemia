@@ -1,4 +1,4 @@
-import type { CSSProperties, PointerEvent, Ref } from 'react'
+import type { CSSProperties, PointerEvent, ReactNode, Ref } from 'react'
 import type { CalendarEvent, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass, calendarSurfaceClass } from '@repo/ui/lib/calendarColors'
 import { eventName, timeOf } from '@repo/ui/lib/calendarTime'
@@ -18,6 +18,8 @@ export function CalendarBlock({
     style,
     ref,
     onPointerDown,
+    showEnd = false,
+    children,
 }: {
     event: CalendarEvent
     minutes: number
@@ -27,6 +29,9 @@ export function CalendarBlock({
     style?: CSSProperties
     ref?: Ref<HTMLButtonElement>
     onPointerDown?: (event: PointerEvent) => void
+    /** Nennt das Ende auch in einem Block, der nur eine Zeile hoch ist. */
+    showEnd?: boolean
+    children?: ReactNode
 }) {
     const oneLine = minutes < MINUTES_FOR_ONE_LINE
 
@@ -48,7 +53,11 @@ export function CalendarBlock({
                 className,
             )}
         >
-            {oneLine ? (
+            {oneLine && showEnd ? (
+                <span className="w-full truncate leading-4">
+                    {timeOf(event.start)} bis {timeOf(event.end)} <span className="font-semibold">{event.title}</span>
+                </span>
+            ) : oneLine ? (
                 <span className="w-full truncate leading-4">
                     <span className="font-semibold">{event.title}</span> {timeOf(event.start)}
                 </span>
@@ -68,6 +77,7 @@ export function CalendarBlock({
                     {event.location && minutes >= MINUTES_FOR_LOCATION && <span>{event.location}</span>}
                 </>
             )}
+            {children}
         </button>
     )
 }

@@ -10,14 +10,16 @@ import {
 } from '@dnd-kit/core'
 import { type PointerEvent, useId, useState } from 'react'
 import type { CalendarEvent } from '@repo/ui/lib/calendarEvent'
-import type { CalendarPeriod } from '@repo/ui/lib/calendarMove'
+import type { CalendarPeriod, ResizeEdge } from '@repo/ui/lib/calendarMove'
 import { cn } from '@repo/ui/lib/utils'
 
 export type MoveEvent = (event: CalendarEvent, period: CalendarPeriod) => void
 
 export type CalendarDrop = { event: CalendarEvent; grabbedDay: string; targetDay: string; distanceY: number }
 
-type DraggedData = { event: CalendarEvent; coveredDays: string[] }
+type DraggedData = { event: CalendarEvent } & ({ coveredDays: string[] } | { edge: ResizeEdge })
+
+type Grabbed = { event: CalendarEvent } & ({ day: string } | { edge: ResizeEdge })
 
 const MINIMUM_DRAG_DISTANCE = 5
 
@@ -47,22 +49,29 @@ function dayUnderPointer(activator: Event, coveredDays: string[]) {
 export function useCalendarDrag({
     onMoveEvent,
     periodFor,
+    onResizeEvent,
+    resizedPeriodFor,
     isVisible = () => true,
 }: {
     onMoveEvent?: MoveEvent
     periodFor: (drop: CalendarDrop) => CalendarPeriod
+    onResizeEvent?: MoveEvent
+    resizedPeriodFor?: (event: CalendarEvent, edge: ResizeEdge, distanceY: number) => CalendarPeriod
     /** Tagesflächen reichen über den sichtbaren Ausschnitt hinaus, dort lässt sich nichts ablegen. */
     isVisible?: (point: { x: number; y: number }) => boolean
 }) {
     const id = useId()
     const sensors = useSensors(useSensor(MouseOrPenSensor, { activationConstraint: { distance: MINIMUM_DRAG_DISTANCE } }))
-    const [grabbed, setGrabbed] = useState<{ event: CalendarEvent; day: string }>()
+    const [grabbed, setGrabbed] = useState<Grabbed>()
     const [preview, setPreview] = useState<CalendarEvent>()
     // Ohne Ziehen per Tastatur bliebe die Live-Region von dnd-kit leer und wäre nur ein zweiter Status auf der Seite.
     const [detached] = useState(() => (typeof document === 'undefined' ? undefined : document.createElement('div')))
 
     const movedEvent = ({ over, delta }: Pick<DragMoveEvent, 'over' | 'delta'>) => {
-        if (!grabbed || !over) return undefined
+        if (!grabbed) return undefined
+        // Die Dauer folgt nur dem senkrechten Weg, wo der Zeiger sonst steht, ist egal.
+        if ('edge' in grabbed) return { ...grabbed.event, ...resizedPeriodFor!(grabbed.event, grabbed.edge, delta.y) }
+        if (!over) return undefined
         const drop = { event: grabbed.event, grabbedDay: grabbed.day, targetDay: over.data.current!.day as string, distanceY: delta.y }
         return { ...grabbed.event, ...periodFor(drop) }
     }
@@ -78,20 +87,29 @@ export function useCalendarDrag({
             collision.pointerCoordinates && isVisible(collision.pointerCoordinates) ? pointerWithin(collision) : [],
         accessibility: { announcements, container: detached, screenReaderInstructions: { draggable: '' } },
         onDragStart({ active, activatorEvent }) {
-            const { event, coveredDays } = active.data.current as DraggedData
-            setGrabbed({ event, day: dayUnderPointer(activatorEvent, coveredDays) })
+            const data = active.data.current as DraggedData
+            setGrabbed('edge' in data ? data : { event: data.event, day: dayUnderPointer(activatorEvent, data.coveredDays) })
         },
         onDragMove: (move) => setPreview(movedEvent(move)),
         onDragOver: (move) => setPreview(movedEvent(move)),
         onDragEnd(end) {
             const moved = movedEvent(end)
             reset()
-            if (moved && moved.start !== grabbed!.event.start) onMoveEvent?.(grabbed!.event, { start: moved.start, end: moved.end })
+            if (!moved || (moved.start === grabbed!.event.start && moved.end === grabbed!.event.end)) return
+            const report = 'edge' in grabbed! ? onResizeEvent : onMoveEvent
+            report?.(grabbed!.event, { start: moved.start, end: moved.end })
         },
         onDragCancel: reset,
     }
 
-    return { context, preview, draggedId: grabbed?.event.id, isMovable: Boolean(onMoveEvent) }
+    return {
+        context,
+        preview,
+        draggedId: grabbed?.event.id,
+        isResizing: Boolean(grabbed && 'edge' in grabbed),
+        isMovable: Boolean(onMoveEvent),
+        isResizable: Boolean(onResizeEvent),
+    }
 }
 
 export function useDraggableEvent(event: CalendarEvent, coveredDays: string[], { isMovable, isDragged }: { isMovable: boolean; isDragged: boolean }) {
@@ -102,4 +120,9 @@ export function useDraggableEvent(event: CalendarEvent, coveredDays: string[], {
         onPointerDown: listeners?.onPointerDown as ((event: PointerEvent) => void) | undefined,
         className: cn(!disabled && 'cursor-grab select-none', isDragged && 'opacity-40'),
     }
+}
+
+export function useResizeHandle(event: CalendarEvent, edge: ResizeEdge, day: string) {
+    const { setNodeRef, listeners } = useDraggable({ id: `${event.id} ${day} ${edge}`, data: { event, edge } satisfies DraggedData })
+    return { ref: setNodeRef, onPointerDown: listeners?.onPointerDown as ((event: PointerEvent) => void) | undefined }
 }

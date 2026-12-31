@@ -3,11 +3,12 @@ import { DndContext, useDroppable } from '@dnd-kit/core'
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
 import { CalendarBlock } from '@repo/ui/components/CalendarBlock'
 import { CalendarMovePreview } from '@repo/ui/components/CalendarMovePreview'
-import { type MoveEvent, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
+import { CalendarResizeHandle } from '@repo/ui/components/CalendarResizeHandle'
+import { type MoveEvent, useCalendarDrag, useDraggableEvent, useResizeHandle } from '@repo/ui/hooks/useCalendarDrag'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass } from '@repo/ui/lib/calendarColors'
 import { type Block, layoutBars, layoutTimedDay, visibleSpan } from '@repo/ui/lib/calendarLayout'
-import { moveInTimeGrid } from '@repo/ui/lib/calendarMove'
+import { type ResizeEdge, dayOfEdge, moveInTimeGrid, resizeInTimeGrid } from '@repo/ui/lib/calendarMove'
 import {
     MINUTES_PER_DAY,
     WEEKDAYS_SHORT,
@@ -38,6 +39,7 @@ const slotFocusClass =
     'relative outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-10 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring'
 
 const pixels = (minutes: number) => (minutes / 60) * PIXELS_PER_HOUR
+const minutesFor = (distance: number) => (distance / PIXELS_PER_HOUR) * 60
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 const slotTime = (slot: number) => `${twoDigits(Math.floor((slot * SLOT_MINUTES) / 60))}:${twoDigits((slot * SLOT_MINUTES) % 60)}`
 
@@ -59,6 +61,7 @@ export function CalendarTimeGrid({
     onSelectEmpty,
     onOpenDay,
     onMoveEvent,
+    onResizeEvent,
     className,
 }: {
     view: 'day' | 'week'
@@ -69,6 +72,7 @@ export function CalendarTimeGrid({
     onSelectEmpty?: SelectEmpty
     onOpenDay?: OpenDay
     onMoveEvent?: MoveEvent
+    onResizeEvent?: MoveEvent
     className?: string
 }) {
     const days = view === 'week' ? weekOf(date) : [date]
@@ -80,10 +84,12 @@ export function CalendarTimeGrid({
     const [tabStop, setTabStop] = useState<SlotPosition>({ column: 0, slot: OPENING_MINUTE / SLOT_MINUTES })
     const tabColumn = Math.min(tabStop.column, days.length - 1)
 
-    const { context, preview, draggedId, isMovable } = useCalendarDrag({
+    const { context, preview, draggedId, isResizing, isMovable, isResizable } = useCalendarDrag({
         onMoveEvent,
+        onResizeEvent,
+        resizedPeriodFor: (event, edge, distanceY) => resizeInTimeGrid(event, edge, minutesFor(distanceY)),
         periodFor: ({ event, grabbedDay, targetDay, distanceY }) =>
-            moveInTimeGrid(event, daysBetween(grabbedDay, targetDay), (distanceY / PIXELS_PER_HOUR) * 60),
+            moveInTimeGrid(event, daysBetween(grabbedDay, targetDay), minutesFor(distanceY)),
         isVisible: ({ x, y }) => {
             const area = scrollArea.current!.getBoundingClientRect()
             return x >= area.left && x <= area.right && y >= header.current!.getBoundingClientRect().bottom && y <= area.bottom
@@ -112,7 +118,7 @@ export function CalendarTimeGrid({
             <div
                 ref={scrollArea}
                 data-slot="calendar-time-grid"
-                className={cn('h-[40rem] overflow-y-auto rounded-xl border bg-card', className)}
+                className={cn('h-[40rem] overflow-y-auto rounded-xl border bg-card', isResizing && 'cursor-ns-resize **:cursor-ns-resize', className)}
             >
                 <div ref={header} className="sticky top-0 z-20 border-b bg-card">
                     <div className="grid" style={columns}>
@@ -188,6 +194,7 @@ export function CalendarTimeGrid({
                                     day={day}
                                     narrow={view === 'week' && block.columnCount > 1}
                                     isMovable={isMovable}
+                                    isResizable={isResizable}
                                     isDragged={block.event.id === draggedId}
                                     onSelectEvent={onSelectEvent}
                                 />
@@ -195,7 +202,7 @@ export function CalendarTimeGrid({
                             {preview &&
                                 layoutTimedDay([preview], day).map((block) => (
                                     <CalendarMovePreview key="preview">
-                                        {(className) => <TimeBlock block={block} narrow={false} className={cn('z-10', className)} />}
+                                        {(className) => <TimeBlock block={block} narrow={false} showEnd={isResizing} className={cn('z-10', className)} />}
                                     </CalendarMovePreview>
                                 ))}
                             {day === today && (
@@ -227,6 +234,7 @@ function DayColumn({ day, children }: { day: string; children: ReactNode }) {
 function DraggableTimeBlock({
     day,
     isMovable,
+    isResizable,
     isDragged,
     ...props
 }: {
@@ -234,12 +242,25 @@ function DraggableTimeBlock({
     day: string
     narrow: boolean
     isMovable: boolean
+    isResizable: boolean
     isDragged: boolean
     onSelectEvent?: SelectEvent
 }) {
-    const dragProps = useDraggableEvent(props.block.event, [day], { isMovable, isDragged })
+    const { event } = props.block
+    const dragProps = useDraggableEvent(event, [day], { isMovable, isDragged })
+    const handle = (edge: ResizeEdge) =>
+        isResizable && !event.isDraft && dayOfEdge(event, edge) === day && <ResizeHandle event={event} edge={edge} day={day} />
 
-    return <TimeBlock {...props} {...dragProps} />
+    return (
+        <TimeBlock {...props} {...dragProps}>
+            {handle('start')}
+            {handle('end')}
+        </TimeBlock>
+    )
+}
+
+function ResizeHandle({ event, edge, day }: { event: CalendarEvent; edge: ResizeEdge; day: string }) {
+    return <CalendarResizeHandle edge={edge} {...useResizeHandle(event, edge, day)} />
 }
 
 function TimeBlock({
@@ -249,6 +270,8 @@ function TimeBlock({
     className,
     ref,
     onPointerDown,
+    showEnd,
+    children,
 }: {
     block: Block
     narrow: boolean
@@ -256,6 +279,8 @@ function TimeBlock({
     className?: string
     ref?: Ref<HTMLButtonElement>
     onPointerDown?: (event: PointerEvent) => void
+    showEnd?: boolean
+    children?: ReactNode
 }) {
     const { event, startMinute, endMinute, column, columnCount } = block
     const { top, bottom } = visibleSpan({ startMinute, endMinute })
@@ -269,13 +294,16 @@ function TimeBlock({
             minutes={minutes}
             narrow={narrow}
             onSelectEvent={onSelectEvent}
-            className={cn('absolute', belowHeaderClass, className)}
+            showEnd={showEnd}
+            className={cn('group absolute', belowHeaderClass, className)}
             style={{
                 top: pixels(top),
                 height: pixels(minutes),
                 left: `${(column / columnCount) * 100}%`,
                 width: `${100 / columnCount}%`,
             }}
-        />
+        >
+            {children}
+        </CalendarBlock>
     )
 }
