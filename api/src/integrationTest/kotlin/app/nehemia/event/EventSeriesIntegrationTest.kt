@@ -89,7 +89,7 @@ class EventSeriesIntegrationTest : BaseTest() {
     fun shouldRejectArchivedTypeForSeries() = testApp {
         val type = createEventType()
         httpClient.put(EventTypes.EventType(type.id, EventTypes())) {
-            setBody(EventTypeRequest(type.name, type.color, isArchived = true))
+            setBody(EventTypeRequest(type.name, type.color, isDefault = false, isArchived = true))
         }
 
         httpClient.post(Events.Series(Events())) { setBody(randomSeriesRequest().copy(typeId = type.id)) }.apply {
@@ -165,7 +165,7 @@ class EventSeriesIntegrationTest : BaseTest() {
     }
 
     private suspend fun ApplicationTestBuilder.createEventType(): EventTypeModel = httpClient.post(EventTypes()) {
-        setBody(EventTypeRequest("Art " + Uuid.random(), EventTypeColor.HONIG))
+        setBody(EventTypeRequest("Art " + Uuid.random(), EventTypeColor.HONIG, isDefault = false, isArchived = false))
     }.body()
 
     private suspend fun ApplicationTestBuilder.randomSeriesRequest() = EventSeriesRequest(

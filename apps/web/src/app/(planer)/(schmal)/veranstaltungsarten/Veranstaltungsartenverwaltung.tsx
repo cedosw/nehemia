@@ -4,6 +4,7 @@ import type { EventTypeModel } from '@repo/api-client'
 import { Plus, X } from 'lucide-react'
 import { useRef, useState, useTransition, type ReactNode, type RefObject } from 'react'
 import { Chip } from '@repo/ui/components/Chip'
+import { calendarChipVariant } from '@repo/ui/lib/calendarColors'
 import { DeleteWithConfirm } from '@repo/ui/components/DeleteWithConfirm'
 import { EmptyState } from '@repo/ui/components/EmptyState'
 import { Notice } from '@repo/ui/components/Notice'
@@ -13,7 +14,6 @@ import { Button } from '@repo/ui/components/ui/button'
 import { Card } from '@repo/ui/components/ui/card'
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from '@repo/ui/components/ui/dialog'
 import { backLinkTo } from '@/components/backLinkTo'
-import { eventTypeColors } from '@/lib/eventTypeColors'
 import { deleteEventTypeAction, updateEventTypeAction } from './actions'
 import { Veranstaltungsartformular } from './Veranstaltungsartformular'
 import { calendarPage } from './calendarPage'
@@ -29,7 +29,7 @@ function eventCountText(count: number) {
 function EventTypeRow({ eventType, children }: { eventType: EventTypeModel; children: ReactNode }) {
     return (
         <li className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
-            <Chip variant={eventTypeColors[eventType.color].color}>{eventType.name}</Chip>
+            <Chip variant={calendarChipVariant[eventType.color]}>{eventType.name}</Chip>
             {eventType.isDefault && <span className="text-sm font-semibold text-primary">Standard für neue Veranstaltungen</span>}
             <span className="text-sm text-muted-foreground">{eventCountText(eventType.eventCount)}</span>
             <div className="ml-auto flex flex-wrap gap-1">{children}</div>

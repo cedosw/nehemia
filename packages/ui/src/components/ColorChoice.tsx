@@ -1,7 +1,8 @@
-import { type EventColor, eventColorSurfaceClasses } from '@repo/ui/lib/eventColor'
+import { calendarSurfaceClass } from '@repo/ui/lib/calendarColors'
+import type { CalendarColor } from '@repo/ui/lib/calendarEvent'
 import { cn } from '@repo/ui/lib/utils'
 
-export function ColorChoice<Value extends string>({
+export function ColorChoice({
     legend,
     name,
     options,
@@ -10,9 +11,9 @@ export function ColorChoice<Value extends string>({
 }: {
     legend: string
     name: string
-    options: { value: Value; label: string; color: EventColor }[]
-    value: Value
-    onChange: (value: Value) => void
+    options: { value: CalendarColor; label: string }[]
+    value: CalendarColor
+    onChange: (value: CalendarColor) => void
 }) {
     return (
         <fieldset data-slot="color-choice" className="space-y-1">
@@ -23,7 +24,7 @@ export function ColorChoice<Value extends string>({
                         key={option.value}
                         className={cn(
                             'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-transparent px-3 text-sm font-medium has-checked:border-current has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
-                            eventColorSurfaceClasses[option.color]
+                            calendarSurfaceClass[option.value]
                         )}
                     >
                         <input type="radio" className="size-4 shrink-0 accent-current outline-none" name={name} value={option.value} checked={option.value === value} onChange={() => onChange(option.value)} />

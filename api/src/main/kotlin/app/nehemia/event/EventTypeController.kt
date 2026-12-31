@@ -30,7 +30,6 @@ class EventTypeController(private val eventTypeRepository: EventTypeRepository) 
                 call.respond(eventTypeRepository.create(call.receive<EventTypeRequest>()))
             }.describeJson<EventTypeRequest, EventTypeModel>(
                 "createEventType",
-                HttpStatusCode.Forbidden,
                 HttpStatusCode.Conflict,
             )
             put<EventTypes.EventType> { eventType ->

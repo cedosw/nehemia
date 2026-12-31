@@ -11,6 +11,8 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.testing.*
 import kotlinx.datetime.LocalDateTime
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Test
 import strikt.api.expectThat
 import strikt.assertions.contains
@@ -55,7 +57,7 @@ class EventTypeControllerIntegrationTest : BaseTest() {
         val type = create("Art " + Uuid.random()).body<EventTypeModel>()
         val renamed = "Neu " + Uuid.random()
 
-        update(type, EventTypeRequest(renamed, EventTypeColor.LAGUNE, isArchived = true)).apply {
+        update(type, EventTypeRequest(renamed, EventTypeColor.LAGUNE, isDefault = false, isArchived = true)).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
             expectThat(body<EventTypeModel>()) {
                 get { name }.isEqualTo(renamed)
@@ -63,7 +65,7 @@ class EventTypeControllerIntegrationTest : BaseTest() {
                 get { isArchived }.isTrue()
             }
         }
-        update(type, EventTypeRequest(renamed, EventTypeColor.LAGUNE)).apply {
+        update(type, EventTypeRequest(renamed, EventTypeColor.LAGUNE, isDefault = false, isArchived = false)).apply {
             expectThat(body<EventTypeModel>().isArchived).isFalse()
         }
         delete(type.id).apply {
@@ -77,7 +79,7 @@ class EventTypeControllerIntegrationTest : BaseTest() {
         val previous = listTypes().single { it.isDefault }
         val type = create("Art " + Uuid.random()).body<EventTypeModel>()
 
-        update(type, EventTypeRequest(type.name, type.color, isDefault = true)).apply {
+        update(type, EventTypeRequest(type.name, type.color, isDefault = true, isArchived = false)).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
         }
         expectThat(listTypes().filter { it.isDefault }.map { it.id }).containsExactly(type.id)
@@ -85,7 +87,7 @@ class EventTypeControllerIntegrationTest : BaseTest() {
         val created = create("Art " + Uuid.random(), isDefault = true).body<EventTypeModel>()
         expectThat(listTypes().filter { it.isDefault }.map { it.id }).containsExactly(created.id)
 
-        update(previous, EventTypeRequest(previous.name, previous.color, isDefault = true))
+        update(previous, EventTypeRequest(previous.name, previous.color, isDefault = true, isArchived = false))
         expectThat(listTypes().filter { it.isDefault }.map { it.id }).containsExactly(previous.id)
     }
 
@@ -93,7 +95,7 @@ class EventTypeControllerIntegrationTest : BaseTest() {
     fun shouldNotAllowToDeselectArchiveOrDeleteTheDefault() = testApp {
         val default = listTypes().single { it.isDefault }
 
-        update(default, EventTypeRequest(default.name, default.color)).apply {
+        update(default, EventTypeRequest(default.name, default.color, isDefault = false, isArchived = false)).apply {
             expectProblem(HttpStatusCode.BadRequest, ProblemCode.UNGUELTIGE_ANFRAGE)
         }
         update(default, EventTypeRequest(default.name, default.color, isDefault = true, isArchived = true)).apply {
@@ -126,7 +128,7 @@ class EventTypeControllerIntegrationTest : BaseTest() {
         create(" ${name.uppercase()} ").apply {
             expectProblem(HttpStatusCode.Conflict, ProblemCode.VERANSTALTUNGSART_EXISTIERT)
         }
-        update(other, EventTypeRequest(name.lowercase(), other.color)).apply {
+        update(other, EventTypeRequest(name.lowercase(), other.color, isDefault = false, isArchived = false)).apply {
             expectProblem(HttpStatusCode.Conflict, ProblemCode.VERANSTALTUNGSART_EXISTIERT)
         }
     }
@@ -138,9 +140,27 @@ class EventTypeControllerIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldRequireDefaultAndArchivedSoThatNothingIsRestoredSilently() = testApp {
+        val name = "Art " + Uuid.random()
+        val type = create(name, isArchived = true).body<EventTypeModel>()
+
+        httpClient.put(EventTypes.EventType(type.id, EventTypes())) {
+            contentType(ContentType.Application.Json)
+            setBody(
+                buildJsonObject {
+                    put("name", name)
+                    put("color", "SALBEI")
+                },
+            )
+        }.apply { expectProblem(HttpStatusCode.BadRequest, ProblemCode.UNGUELTIGE_ANFRAGE) }
+
+        expectThat(listTypes().single { it.id == type.id }.isArchived).isTrue()
+    }
+
+    @Test
     fun shouldRespondNotFoundWhenUpdatingUnknownType() = testApp {
         httpClient.put(EventTypes.EventType(Uuid.random(), EventTypes())) {
-            setBody(EventTypeRequest("Art " + Uuid.random(), EventTypeColor.TON))
+            setBody(EventTypeRequest("Art " + Uuid.random(), EventTypeColor.TON, isDefault = false, isArchived = false))
         }.apply { expectProblem(HttpStatusCode.NotFound, ProblemCode.NICHT_GEFUNDEN) }
     }
 

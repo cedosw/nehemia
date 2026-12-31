@@ -5,11 +5,11 @@ import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useRef, useState, useTransition, type RefObject } from 'react'
 import { Chip } from '@repo/ui/components/Chip'
+import { calendarChipVariant } from '@repo/ui/lib/calendarColors'
 import { EmptyState } from '@repo/ui/components/EmptyState'
 import { Notice } from '@repo/ui/components/Notice'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowName } from '@repo/ui/components/Table'
 import { Button } from '@repo/ui/components/ui/button'
-import { eventTypeColors } from '@/lib/eventTypeColors'
 import { formatDateWithWeekday, formatTime } from '@/lib/formatDate'
 import { groupBy } from '@/lib/groupBy'
 import { deleteEventAction } from './actions'
@@ -67,7 +67,7 @@ function MonthSection({
                             <TableCell className="md:whitespace-nowrap">{formatTime(event.startTime)}</TableCell>
                             <TableRowName link={<Link href={`/veranstaltungen/${event.id}`}>{event.name ?? event.type.name}</Link>} />
                             <TableCell>
-                                <Chip variant={eventTypeColors[event.type.color].color}>{event.type.name}</Chip>
+                                <Chip variant={calendarChipVariant[event.type.color]}>{event.type.name}</Chip>
                             </TableCell>
                             <TableCell className="text-muted-foreground">{event.location}</TableCell>
                             <TableCell className="ml-auto md:text-right">

@@ -119,7 +119,7 @@ describe('Veranstaltungsliste', () => {
     it('zeigt die Art in ihrer Farbe', () => {
         render(<Veranstaltungsliste eventTypes={eventTypes} mayManageEventTypes={false} today={today} initialEvents={[event('e1', '2026-04-05T10:00:00', { name: 'Ostern' })]} />)
 
-        expect(screen.getByText('Gottesdienst').className).toContain('bg-art-salbei')
+        expect(screen.getByText('Gottesdienst').className).toContain('bg-veranstaltungsart-salbei')
     })
 
     it('verlinkt nur für Admins auf die Veranstaltungsarten', () => {

@@ -10,13 +10,20 @@ import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { DialogClose } from '@repo/ui/components/ui/dialog'
 import { Input } from '@repo/ui/components/ui/input'
-import { eventTypeColors } from '@/lib/eventTypeColors'
+import { eventTypeColorLabels, maxEventTypeNameLength } from '@/lib/eventTypeColors'
 import { createEventTypeAction, updateEventTypeAction } from './actions'
 
-const colorOptions = Object.entries(eventTypeColors).map(([value, { label, color }]) => ({ value: value as EventTypeModel['color'], label, color }))
+const colorOptions = Object.entries(eventTypeColorLabels).map(([value, label]) => ({ value: value as EventTypeModel['color'], label }))
+
+function previewEvents(name: string, color: EventTypeModel['color']) {
+    return {
+        event: { id: 'preview', title: name, color, start: '2026-01-04T10:00', end: '2026-01-04T11:30', location: 'Gemeindesaal' },
+        multiDayEvent: { id: 'preview-multi-day', title: name, color, start: '2026-01-03T10:00', end: '2026-01-04T14:00' },
+    }
+}
 
 export function Veranstaltungsartformular({ eventType, onSaved }: { eventType?: EventTypeModel; onSaved: (saved: EventTypeModel) => void }) {
-    const [values, setValues] = useState<Required<EventTypeRequest>>({
+    const [values, setValues] = useState<EventTypeRequest>({
         name: eventType?.name ?? '',
         color: eventType?.color ?? 'SALBEI',
         isDefault: eventType?.isDefault ?? false,
@@ -45,12 +52,12 @@ export function Veranstaltungsartformular({ eventType, onSaved }: { eventType?: 
         >
             {errorMessage && <Notice variant="fehler">{errorMessage}</Notice>}
             <Field label="Name">
-                <Input value={values.name} onChange={(event) => setValues((current) => ({ ...current, name: event.target.value }))} maxLength={50} required />
+                <Input value={values.name} onChange={(event) => setValues((current) => ({ ...current, name: event.target.value }))} maxLength={maxEventTypeNameLength} required />
             </Field>
             <ColorChoice legend="Farbe" name="color" options={colorOptions} value={values.color} onChange={(color) => setValues((current) => ({ ...current, color }))} />
             <div className="space-y-1">
                 <p className="text-sm font-medium">Vorschau</p>
-                <EventColorPreview color={eventTypeColors[values.color].color} name={values.name.trim() || 'Veranstaltungsart'} />
+                <EventColorPreview {...previewEvents(values.name.trim() || 'Veranstaltungsart', values.color)} />
             </div>
             <div className="space-y-1">
                 <ChoicePill type="checkbox" checked={values.isDefault} disabled={isCurrentDefault} onChange={(event) => setValues((current) => ({ ...current, isDefault: event.target.checked }))}>

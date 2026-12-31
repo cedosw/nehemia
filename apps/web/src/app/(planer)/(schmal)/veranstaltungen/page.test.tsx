@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { baseUrl, event } from '@/test/apiFixtures'
+import { baseUrl, event, eventType } from '@/test/apiFixtures'
 import { server } from '@/test/server'
 import VeranstaltungenPage from './page'
 
@@ -21,6 +21,8 @@ describe('Veranstaltungen', () => {
         vi.useFakeTimers({ toFake: ['Date'] })
         vi.setSystemTime(new Date('2026-03-01T12:00:00Z'))
         server.use(
+            http.get(`${baseUrl}/event-types`, () => HttpResponse.json([eventType('t-gottesdienst', 'Gottesdienst', { isDefault: true })])),
+            http.get(`${baseUrl}/users/current`, () => HttpResponse.json({ mayManageUsers: false })),
             http.get(`${baseUrl}/events`, ({ request }) => {
                 const query = new URL(request.url).searchParams
                 const period = `${query.get('from')} ${query.get('to')}`

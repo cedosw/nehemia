@@ -7,8 +7,8 @@ import kotlinx.serialization.Serializable
 data class EventTypeRequest(
     val name: String,
     val color: EventTypeColor,
-    val isDefault: Boolean = false,
-    val isArchived: Boolean = false,
+    val isDefault: Boolean,
+    val isArchived: Boolean,
 ) {
     fun validatedName(): String {
         val trimmedName = name.trim()
