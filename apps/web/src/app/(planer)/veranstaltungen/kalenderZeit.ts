@@ -1,7 +1,7 @@
 import type { EventModel } from '@repo/api-client'
 import type { CalendarEvent } from '@repo/ui/lib/calendarEvent'
 import { monthWeeks } from '@repo/ui/lib/calendarLayout'
-import { MONTHS, addDays, addMonths, dayNumber, dayOf, isMultiDay, longDate, minutesBetween, monthName, timeOf, weekOf } from '@repo/ui/lib/calendarTime'
+import { addDays, addMonths, dayNumber, lastDayOfMonth, longDate, monthName, weekOf, weekTitle } from '@repo/ui/lib/calendarTime'
 
 export const calendarViews = ['tag', 'woche', 'monat', 'liste'] as const
 export type CalendarView = (typeof calendarViews)[number]
@@ -36,7 +36,7 @@ export function effectiveView(view: CalendarView | undefined, isNarrow: boolean)
 
 export function monthPeriod(date: string) {
     const month = date.slice(0, 7)
-    return { from: `${month}-01`, to: addDays(`${addMonths(month, 1)}-01`, -1) }
+    return { from: `${month}-01`, to: lastDayOfMonth(month) }
 }
 
 /** Ohne Ansicht kennt der Server die Fensterbreite nicht, das Monatsraster schließt die Liste des Monats ein. */
@@ -52,24 +52,13 @@ export function shiftDate(view: CalendarView, date: string, step: 1 | -1) {
     if (view === 'tag') return addDays(date, step)
     if (view === 'woche') return addDays(date, 7 * step)
     const month = addMonths(date.slice(0, 7), step)
-    const lastDayNumber = dayNumber(monthPeriod(`${month}-01`).to)
+    const lastDayNumber = dayNumber(lastDayOfMonth(month))
     return `${month}-${String(Math.min(dayNumber(date), lastDayNumber)).padStart(2, '0')}`
 }
 
-const monthOfDay = (day: string) => MONTHS[Number(day.slice(5, 7)) - 1]
-
 export function periodTitle(view: CalendarView, date: string) {
     if (view === 'tag') return longDate(date)
-    if (view !== 'woche') return monthName(date.slice(0, 7))
-    const [first, last] = [weekOf(date)[0], weekOf(date)[6]]
-    const end = `${dayNumber(last)}. ${monthOfDay(last)} ${last.slice(0, 4)}`
-    if (first.slice(0, 7) === last.slice(0, 7)) return `${dayNumber(first)}. bis ${end}`
-    const startYear = first.slice(0, 4) === last.slice(0, 4) ? '' : ` ${first.slice(0, 4)}`
-    return `${dayNumber(first)}. ${monthOfDay(first)}${startYear} bis ${end}`
-}
-
-export function addMinutes(dateTime: string, minutes: number) {
-    return new Date(new Date(`${dateTime}:00Z`).getTime() + minutes * 60_000).toISOString().slice(0, 16)
+    return view === 'woche' ? weekTitle(date) : monthName(date.slice(0, 7))
 }
 
 export function toCalendarEvent(event: EventModel): CalendarEvent {
@@ -82,10 +71,4 @@ export function toCalendarEvent(event: EventModel): CalendarEvent {
         color: event.type.color,
         typeName: event.type.name,
     }
-}
-
-export function timeDescription(event: CalendarEvent) {
-    const start = `${longDate(dayOf(event.start))}, ${timeOf(event.start)}`
-    const crossesDays = isMultiDay(event) && minutesBetween(event.start, event.end) > 0
-    return crossesDays ? `${start} Uhr bis ${longDate(dayOf(event.end))}, ${timeOf(event.end)} Uhr` : `${start} bis ${timeOf(event.end)} Uhr`
 }

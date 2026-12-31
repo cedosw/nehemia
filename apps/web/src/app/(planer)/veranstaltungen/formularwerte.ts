@@ -1,8 +1,7 @@
 import type { EventModel, EventTypeModel } from '@repo/api-client'
 import type { CalendarEvent } from '@repo/ui/lib/calendarEvent'
-import { minutesBetween } from '@repo/ui/lib/calendarTime'
+import { addMinutes, minutesBetween } from '@repo/ui/lib/calendarTime'
 import type { EventFormValues } from './eventInput'
-import { addMinutes } from './kalenderZeit'
 import { defaultTypeId } from './Veranstaltungsartauswahl'
 
 export const DEFAULT_START_TIME = '10:00'

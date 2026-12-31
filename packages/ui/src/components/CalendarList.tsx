@@ -2,17 +2,19 @@ import { Chip } from '@repo/ui/components/Chip'
 import { EmptyState } from '@repo/ui/components/EmptyState'
 import type { CalendarEvent, OpenDay, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarChipVariant, calendarDotClass, calendarFocusClass } from '@repo/ui/lib/calendarColors'
-import { WEEKDAYS_SHORT, compareByStart, dayNumber, dayOf, eventName, longDate, timeRange, weekdayIndex } from '@repo/ui/lib/calendarTime'
+import { WEEKDAYS_SHORT, compareByStart, dayNumber, dayOf, eventName, longDate, shortDayAndMonth, timeRange, weekdayIndex } from '@repo/ui/lib/calendarTime'
 import { cn } from '@repo/ui/lib/utils'
 
 export function CalendarList({
     events,
     emptyText,
+    month,
     onSelectEvent,
     onOpenDay,
 }: {
     events: CalendarEvent[]
     emptyText: string
+    month?: string
     onSelectEvent?: SelectEvent
     onOpenDay?: OpenDay
 }) {
@@ -29,11 +31,15 @@ export function CalendarList({
                         aria-label={`${longDate(day)} öffnen`}
                         onClick={() => onOpenDay?.(day)}
                         className={cn(
-                            'flex h-11 w-14 shrink-0 flex-col items-center justify-center rounded-lg hover:bg-muted @2xl:w-24 @2xl:flex-row @2xl:gap-3',
+                            'flex h-11 w-16 shrink-0 flex-col items-center justify-center rounded-lg hover:bg-muted @2xl:w-24 @2xl:flex-row @2xl:gap-3',
                             calendarFocusClass,
                         )}
                     >
-                        <span className="text-xl font-semibold">{dayNumber(day)}</span>
+                        {month && !day.startsWith(month) ? (
+                            <span className="text-sm font-semibold whitespace-nowrap">{shortDayAndMonth(day)}</span>
+                        ) : (
+                            <span className="text-xl font-semibold">{dayNumber(day)}</span>
+                        )}
                         <span className="text-sm text-muted-foreground">{WEEKDAYS_SHORT[weekdayIndex(day)]}</span>
                     </button>
                     <ul className="min-w-0 flex-1">
@@ -55,6 +61,7 @@ export function CalendarListEntry({ event, onSelectEvent }: { event: CalendarEve
     return (
         <button
             type="button"
+            data-event-id={event.id}
             aria-label={[eventName(event), event.typeName, event.location].filter(Boolean).join(', ')}
             onClick={(click) => onSelectEvent?.(event, click.currentTarget)}
             className={cn('flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left hover:bg-accent', calendarFocusClass)}

@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseUrl, event, problem } from '@/test/apiFixtures'
 import { server } from '@/test/server'
-import { address, click, fillIn, loadedPeriods, openCalendar, stubApi, title, useWindowWidth, waitForTitle } from './kalenderTest'
+import { address, click, fillIn, loadedPeriods, openCalendar, stubApi, title, useWindowWidth, waitForTitle } from './kalenderTestHelfer'
 
 vi.mock('next/navigation', () => import('@/test/fakeNavigation'))
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
@@ -102,7 +102,43 @@ describe('Adresse und Zeitraum', () => {
 
         click('Schließen')
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-        expect(address()).toBe('/veranstaltungen')
+        await waitFor(() => expect(address()).toBe('/veranstaltungen'))
+    })
+
+    it('schließt das Popover mit „Zurück“ und bleibt in der Ansicht', async () => {
+        await openCalendar('/veranstaltungen?ansicht=woche&datum=2027-01-17')
+        click(eventButton)
+        await screen.findByRole('dialog')
+
+        window.history.back()
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+        expect(address()).toBe('/veranstaltungen?ansicht=woche&datum=2027-01-17')
+    })
+
+    it('geht beim Schließen per Knopf im Verlauf zurück, statt einen Eintrag zu setzen', async () => {
+        await openCalendar()
+        click(eventButton)
+        await screen.findByRole('dialog')
+
+        click('Schließen')
+
+        await waitFor(() => expect(address()).toBe('/veranstaltungen'))
+        window.history.forward()
+
+        expect(await screen.findByRole('dialog')).toBeTruthy()
+    })
+
+    it('öffnet nach dem Schließen sofort eine andere Veranstaltung', async () => {
+        await openCalendar()
+        click(eventButton)
+        await screen.findByRole('dialog')
+
+        click('Schließen')
+        click(/^Lobpreisabend/)
+
+        expect(await screen.findByRole('heading', { name: 'Lobpreisabend' })).toBeTruthy()
+        expect(address()).toBe('/veranstaltungen?datum=2027-01-10&veranstaltung=e2')
     })
 
     it('öffnet das Popover zu der Veranstaltung aus der Adresse', async () => {
@@ -249,7 +285,7 @@ describe('Anlegen und Bearbeiten', () => {
             location: null,
             description: null,
         })
-        expect(loadedPeriods).toHaveLength(2)
+        await waitFor(() => expect(loadedPeriods).toHaveLength(2))
     })
 
     it('zeigt den Entwurf auch an einem vollen Tag', async () => {
@@ -378,6 +414,25 @@ describe('Schmales Fenster', () => {
         fireEvent.click(filter.getByRole('checkbox', { name: 'Konzert' }))
 
         expect(screen.getByText('Keine Veranstaltungen in diesem Monat.')).toBeTruthy()
+    })
+
+    it('schließt das Blatt mit „Zurück“', async () => {
+        await openCalendar()
+        click('Veranstaltung anlegen')
+        await screen.findByRole('dialog')
+
+        window.history.back()
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+        expect(title()).toBe('Januar 2027')
+    })
+
+    it('nennt in der Liste bei Tagen außerhalb des Monats den Monat', async () => {
+        stubApi({ events: [event('f', '2027-01-29T16:00:00', { name: 'Freizeit', endTime: '2027-02-02T12:00:00' })] })
+
+        await openCalendar('/veranstaltungen?ansicht=liste&datum=2027-02-10')
+
+        expect(screen.getByRole('button', { name: 'Freitag, 29. Januar 2027 öffnen' }).textContent).toBe('29. Jan.Fr.')
     })
 
     it('öffnet über den schwebenden Knopf das Formular als Blatt', async () => {
