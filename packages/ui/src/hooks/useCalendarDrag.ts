@@ -71,10 +71,8 @@ export function useCalendarDrag({
     const [detached] = useState(() => (typeof document === 'undefined' ? undefined : document.createElement('div')))
 
     const movedEvent = ({ over, delta }: Pick<DragMoveEvent, 'over' | 'delta'>) => {
-        if (!grabbed) return undefined
-        // Die Dauer folgt nur dem senkrechten Weg, wo der Zeiger sonst steht, ist egal.
+        if (!grabbed || !over) return undefined
         if ('edge' in grabbed) return { ...grabbed.event, ...resizing!.periodFor(grabbed.event, grabbed.edge, delta.y) }
-        if (!over) return undefined
         const drop = { event: grabbed.event, grabbedDay: grabbed.day, targetDay: over.data.current!.day as string, distanceY: delta.y }
         return { ...grabbed.event, ...periodFor(drop) }
     }
