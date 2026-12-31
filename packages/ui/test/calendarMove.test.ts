@@ -25,6 +25,10 @@ describe('Verschieben im Zeitraster', () => {
         expect(moveInTimeGrid(service, days, minutes)).toEqual({ start, end })
     })
 
+    it('behält bei einem reinen Tageswechsel eine Uhrzeit neben dem Raster', () => {
+        expect(moveInTimeGrid({ start: '2027-01-17T10:10', end: '2027-01-17T10:50' }, 1, 3)).toEqual({ start: '2027-01-18T10:10', end: '2027-01-18T10:50' })
+    })
+
     it('rastet auf das Raster der Uhr ein, nicht auf Schritte ab dem alten Beginn', () => {
         expect(moveInTimeGrid({ start: '2027-01-17T10:10', end: '2027-01-17T10:50' }, 0, 30)).toEqual({ start: '2027-01-17T10:45', end: '2027-01-17T11:25' })
     })

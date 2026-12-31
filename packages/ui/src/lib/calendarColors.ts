@@ -47,7 +47,3 @@ export const calendarChipVariant = {
 export const calendarFocusClass = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
 /** Auf einer Fläche in `primary` wäre ein Rahmen innen nicht zu sehen. */
 export const filledFocusClass = 'focus-visible:outline-offset-2'
-
-export const draggableClass = 'cursor-grab select-none'
-export const draggedClass = 'opacity-40'
-export const previewClass = 'outline-2 -outline-offset-2 outline-dashed outline-ring'

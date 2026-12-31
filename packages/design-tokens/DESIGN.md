@@ -260,11 +260,13 @@ in die Dauer passt. Für das Zeitraster und die Farbvorschau.
 in `primary`, der 1. eines Monats mit Monatsnamen („1. Jan“). Veranstaltungen als Balken in ihrer Farbe mit Startzeit und Titel,
 mehrtägige durchgehend und oben, am Ende „bis HH:MM“. Über den Wochenrand hinaus ist die Ecke gerade und die Zeit
 entfällt. Bei 6 Wochen 3 Zeilen je Woche, sonst 4, die letzte dann „+n weitere“.
+Mit `onMoveEvent` lassen sich Balken mit Maus oder Stift auf einen anderen Tag ziehen, die Uhrzeit bleibt. Beim Ziehen tritt das Original zurück, eine Vorschau mit gestricheltem Rahmen zeigt die neue Lage. Ohne `onMoveEvent` (schmales Fenster) und per Touch zieht nichts.
 
 **Zeitraster** (`CalendarTimeGrid`): Tag oder Woche mit Stundenraster, Kalenderwoche, Zeile „mehrtägig“, Veranstaltungen als
 Blöcken (Überschneidungen nebeneinander, mindestens 25 Minuten hoch) und einer Linie in `destructive` für „jetzt“. Die
 Stelle beim Öffnen ist etwa 8:30 Uhr. Leere halbe Stunden sind mit den Pfeiltasten erreichbar, das Raster hat dafür
 einen Tabstopp.
+Mit `onMoveEvent` lassen sich Blöcke mit Maus oder Stift auf einen anderen Tag und eine andere Uhrzeit ziehen, in Schritten von 15 Minuten, die Zeile „mehrtägig“ nicht. Beim Ziehen tritt das Original zurück, eine Vorschau mit gestricheltem Rahmen zeigt die neue Lage. Ohne `onMoveEvent` (schmales Fenster) und per Touch zieht nichts.
 
 **Kleiner Monatskalender** (`CalendarMiniMonth`): Monatsname, Blättern und Tage. Heute gefüllt in `primary`, der gewählte
 Tag mit Ring.

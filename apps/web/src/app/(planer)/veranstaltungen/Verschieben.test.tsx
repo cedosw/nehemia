@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseUrl, event, problem } from '@/test/apiFixtures'
 import { server } from '@/test/server'
-import { click, openCalendar, stubApi, useWindowWidth } from './kalenderTestHelfer'
+import { click, openCalendar, stubApi, useWindowWidth, waitForTitle } from './kalenderTestHelfer'
 import { PIXELS_PER_HOUR, centerOfDay, drag, startDrag, stubLayout } from './zieheTestHelfer'
 
 vi.mock('next/navigation', () => import('@/test/fakeNavigation'))
@@ -40,12 +40,14 @@ beforeEach(() => {
 })
 
 afterEach(async () => {
-    // dnd-kit schluckt Klicks noch 50 ms nach dem Ziehen, das träfe sonst den nächsten Test.
-    await new Promise((resolve) => setTimeout(resolve, 60))
+    await untilClicksArriveAgain()
     vi.useRealTimers()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
 })
+
+// dnd-kit schluckt Klicks noch 50 ms nach dem Ziehen.
+const untilClicksArriveAgain = () => new Promise((resolve) => setTimeout(resolve, 60))
 
 const dragToTuesday = (pointerType?: string) => drag(serviceButton(), centerOfDay('2027-01-17'), centerOfDay('2027-01-19'), pointerType)
 
@@ -102,6 +104,43 @@ describe('Verschieben im Monat', () => {
         expect(await screen.findByRole('alert')).toBeTruthy()
         expect(serviceName()).toContain('Sonntag, 17. Januar 2027')
         expect(screen.queryByRole('button', { name: 'Rückgängig' })).toBeNull()
+    })
+
+    it('springt nach zwei gescheiterten Zügen auf den gespeicherten Stand zurück', async () => {
+        server.use(http.put(`${baseUrl}/events/e1`, () => problem(500, 'INTERNER_FEHLER')))
+        await openCalendar()
+
+        dragToTuesday()
+        drag(serviceButton(), centerOfDay('2027-01-19'), centerOfDay('2027-01-21'))
+        expect(serviceName()).toContain('21. Januar 2027')
+
+        await waitFor(() => expect(serviceName()).toContain('Sonntag, 17. Januar 2027'))
+        expect(screen.getByRole('alert')).toBeTruthy()
+    })
+
+    it('macht auch rückgängig, wenn während des Speicherns weitergeblättert wurde', async () => {
+        let answer = () => {}
+        const answered = new Promise<void>((resolve) => (answer = resolve))
+        server.use(
+            http.put(`${baseUrl}/events/e1`, async ({ request }) => {
+                savedBodies.push(await request.json())
+                await answered
+                return HttpResponse.json(stored)
+            })
+        )
+        await openCalendar()
+        dragToTuesday()
+        await untilClicksArriveAgain()
+
+        server.use(http.get(`${baseUrl}/events`, () => HttpResponse.json([])))
+        click('Weiter blättern')
+        await waitForTitle('Februar 2027')
+        answer()
+        await screen.findByText(/^Verschoben auf/)
+        click('Rückgängig')
+
+        await screen.findByText('Verschieben rückgängig gemacht')
+        expect(savedBodies.at(-1)).toMatchObject({ startTime: '2027-01-17T10:00:00' })
     })
 
     it('zeigt während des Ziehens eine Vorschau an der neuen Stelle', async () => {

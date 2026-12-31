@@ -1,11 +1,10 @@
 import { DndContext, useDroppable } from '@dnd-kit/core'
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
-import { type MoveEvent, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
+import { type MoveEvent, movePreviewClass, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass, filledFocusClass } from '@repo/ui/lib/calendarColors'
 import { type Bar, layoutBars, limitRows, monthWeeks } from '@repo/ui/lib/calendarLayout'
 import { daysBetween, moveByDays } from '@repo/ui/lib/calendarMove'
-import { draggableClass, draggedClass, previewClass } from '@repo/ui/lib/calendarColors'
 import { WEEKDAYS_SHORT, longDate, monthGridDayLabel, shortDate } from '@repo/ui/lib/calendarTime'
 import { cn } from '@repo/ui/lib/utils'
 
@@ -41,84 +40,84 @@ export function CalendarMonth({
 
     return (
         <DndContext {...context}>
-        <div data-slot="calendar-month" className="overflow-hidden rounded-xl border bg-card">
-            <div className="grid grid-cols-7 text-center text-sm font-semibold text-muted-foreground">
-                {WEEKDAYS_SHORT.map((weekday) => (
-                    <span key={weekday} className="py-2">
-                        {weekday}
-                    </span>
-                ))}
-            </div>
-            {weeks.map((week) => {
-                const { visible, hiddenPerColumn } = limitRows(layoutBars(events, week), rows)
-                return (
-                    <div key={week[0]} data-slot="calendar-week" className="relative border-t">
-                        <div className="absolute inset-0 grid grid-cols-7">
-                            {week.map((day) => (
-                                <DayCell key={day} day={day} isOutsideMonth={!day.startsWith(month)} onSelectEmpty={onSelectEmpty} />
-                            ))}
-                        </div>
-                        <div
-                            className="pointer-events-none relative grid grid-cols-7 gap-y-0.5 pb-2"
-                            style={{ gridTemplateRows: `2.25rem repeat(${rows}, 1.375rem)` }}
-                        >
-                            {week.map((day, column) => (
-                                <button
-                                    key={day}
-                                    type="button"
-                                    aria-label={`${longDate(day)} öffnen`}
-                                    aria-current={day === today ? 'date' : undefined}
-                                    onClick={() => onOpenDay?.(day)}
-                                    style={{ gridColumn: column + 1, gridRow: 1 }}
-                                    className={cn(
-                                        'pointer-events-auto m-1 h-7 min-w-7 justify-self-center rounded-full px-1.5 text-sm font-semibold',
-                                        !day.startsWith(month) && 'font-normal text-muted-foreground',
-                                        day === today ? 'bg-primary font-semibold text-primary-foreground' : 'hover:bg-muted',
-                                        calendarFocusClass,
-                                        day === today && filledFocusClass,
-                                    )}
-                                >
-                                    {monthGridDayLabel(day)}
-                                </button>
-                            ))}
-                            {visible.map((bar) => (
-                                <MonthBar
-                                    key={bar.event.id}
-                                    bar={bar}
-                                    days={week.slice(bar.column, bar.column + bar.span)}
-                                    isMovable={isMovable}
-                                    isDragged={bar.event.id === draggedId}
-                                    onSelectEvent={onSelectEvent}
-                                />
-                            ))}
-                            {preview &&
-                                layoutBars([preview], week).map((bar) => (
-                                    <div key="preview" data-slot="calendar-move-preview" aria-hidden="true" inert className="contents">
-                                        <CalendarBar bar={bar} firstRow={2} className={previewClass} />
-                                    </div>
+            <div data-slot="calendar-month" className="overflow-hidden rounded-xl border bg-card">
+                <div className="grid grid-cols-7 text-center text-sm font-semibold text-muted-foreground">
+                    {WEEKDAYS_SHORT.map((weekday) => (
+                        <span key={weekday} className="py-2">
+                            {weekday}
+                        </span>
+                    ))}
+                </div>
+                {weeks.map((week) => {
+                    const { visible, hiddenPerColumn } = limitRows(layoutBars(events, week), rows)
+                    return (
+                        <div key={week[0]} data-slot="calendar-week" className="relative border-t">
+                            <div className="absolute inset-0 grid grid-cols-7">
+                                {week.map((day) => (
+                                    <DayCell key={day} day={day} isOutsideMonth={!day.startsWith(month)} onSelectEmpty={onSelectEmpty} />
                                 ))}
-                            {week.map((day, column) =>
-                                hiddenPerColumn[column] > 0 ? (
+                            </div>
+                            <div
+                                className="pointer-events-none relative grid grid-cols-7 gap-y-0.5 pb-2"
+                                style={{ gridTemplateRows: `2.25rem repeat(${rows}, 1.375rem)` }}
+                            >
+                                {week.map((day, column) => (
                                     <button
                                         key={day}
                                         type="button"
-                                        aria-label={`${hiddenPerColumn[column]} weitere am ${shortDate(day)} anzeigen`}
-                                        onClick={(click) => onShowMore?.(day, click.currentTarget)}
-                                        style={{ gridColumn: column + 1, gridRow: rows + 1 }}
+                                        aria-label={`${longDate(day)} öffnen`}
+                                        aria-current={day === today ? 'date' : undefined}
+                                        onClick={() => onOpenDay?.(day)}
+                                        style={{ gridColumn: column + 1, gridRow: 1 }}
                                         className={cn(
-                                            'pointer-events-auto mx-0.5 truncate rounded-sm px-2 text-left text-sm font-semibold hover:bg-muted',
+                                            'pointer-events-auto m-1 h-7 min-w-7 justify-self-center rounded-full px-1.5 text-sm font-semibold',
+                                            !day.startsWith(month) && 'font-normal text-muted-foreground',
+                                            day === today ? 'bg-primary font-semibold text-primary-foreground' : 'hover:bg-muted',
                                             calendarFocusClass,
+                                            day === today && filledFocusClass,
                                         )}
                                     >
-                                        +{hiddenPerColumn[column]} weitere
+                                        {monthGridDayLabel(day)}
                                     </button>
-                                ) : null,
-                            )}
+                                ))}
+                                {visible.map((bar) => (
+                                    <MonthBar
+                                        key={bar.event.id}
+                                        bar={bar}
+                                        days={week.slice(bar.column, bar.column + bar.span)}
+                                        isMovable={isMovable}
+                                        isDragged={bar.event.id === draggedId}
+                                        onSelectEvent={onSelectEvent}
+                                    />
+                                ))}
+                                {preview &&
+                                    layoutBars([preview], week).map((bar) => (
+                                        <div key="preview" data-slot="calendar-move-preview" aria-hidden="true" inert className="contents">
+                                            <CalendarBar bar={bar} firstRow={2} className={movePreviewClass} />
+                                        </div>
+                                    ))}
+                                {week.map((day, column) =>
+                                    hiddenPerColumn[column] > 0 ? (
+                                        <button
+                                            key={day}
+                                            type="button"
+                                            aria-label={`${hiddenPerColumn[column]} weitere am ${shortDate(day)} anzeigen`}
+                                            onClick={(click) => onShowMore?.(day, click.currentTarget)}
+                                            style={{ gridColumn: column + 1, gridRow: rows + 1 }}
+                                            className={cn(
+                                                'pointer-events-auto mx-0.5 truncate rounded-sm px-2 text-left text-sm font-semibold hover:bg-muted',
+                                                calendarFocusClass,
+                                            )}
+                                        >
+                                            +{hiddenPerColumn[column]} weitere
+                                        </button>
+                                    ) : null,
+                                )}
+                            </div>
                         </div>
-                    </div>
-                )
-            })}
-        </div>
+                    )
+                })}
+            </div>
         </DndContext>
     )
 }
@@ -152,16 +151,7 @@ function MonthBar({
     isDragged: boolean
     onSelectEvent?: SelectEvent
 }) {
-    const { ref, onPointerDown, isEnabled } = useDraggableEvent(bar.event, days, isMovable)
+    const dragProps = useDraggableEvent(bar.event, days, { isMovable, isDragged })
 
-    return (
-        <CalendarBar
-            ref={ref}
-            onPointerDown={onPointerDown}
-            bar={bar}
-            firstRow={2}
-            onSelectEvent={onSelectEvent}
-            className={cn(isEnabled && draggableClass, isDragged && draggedClass)}
-        />
-    )
+    return <CalendarBar {...dragProps} bar={bar} firstRow={2} onSelectEvent={onSelectEvent} />
 }

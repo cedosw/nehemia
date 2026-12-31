@@ -25,13 +25,6 @@ export async function updateEventAction(event: EventModel, values: EventFormValu
     return toActionResult(updateEvent({ ...(await apiOptions()), path: { id: event.id }, body: { ...toEventBody(values), sequence: event.sequence } }))
 }
 
-export async function moveEventAction(event: EventModel): Promise<ActionResult<EventModel>> {
-    const { id, name, type, startTime, endTime, location, description, sequence } = event
-    return toActionResult(
-        updateEvent({ ...(await apiOptions()), path: { id }, body: { name, typeId: type.id, startTime, endTime, location, description, sequence } })
-    )
-}
-
 export async function deleteEventAction(id: string): Promise<ActionResult> {
     return withoutData(await toActionResult(deleteEvent({ ...(await apiOptions()), path: { id } })))
 }

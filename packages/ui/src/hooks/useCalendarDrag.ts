@@ -11,6 +11,9 @@ import {
 import { type PointerEvent, useId, useState } from 'react'
 import type { CalendarEvent } from '@repo/ui/lib/calendarEvent'
 import type { CalendarPeriod } from '@repo/ui/lib/calendarMove'
+import { cn } from '@repo/ui/lib/utils'
+
+export const movePreviewClass = 'outline-2 -outline-offset-2 outline-dashed outline-ring'
 
 export type MoveEvent = (event: CalendarEvent, period: CalendarPeriod) => void
 
@@ -94,8 +97,12 @@ export function useCalendarDrag({
 }
 
 /** `days` sind die Tagesspalten, über die sich das gegriffene Stück erstreckt. */
-export function useDraggableEvent(event: CalendarEvent, days: string[], isMovable: boolean) {
+export function useDraggableEvent(event: CalendarEvent, days: string[], { isMovable, isDragged }: { isMovable: boolean; isDragged: boolean }) {
     const disabled = !isMovable || Boolean(event.isDraft)
     const { setNodeRef, listeners } = useDraggable({ id: `${event.id} ${days[0]}`, data: { event, days } satisfies DraggedData, disabled })
-    return { ref: setNodeRef, onPointerDown: listeners?.onPointerDown as ((event: PointerEvent) => void) | undefined, isEnabled: !disabled }
+    return {
+        ref: setNodeRef,
+        onPointerDown: listeners?.onPointerDown as ((event: PointerEvent) => void) | undefined,
+        className: cn(!disabled && 'cursor-grab select-none', isDragged && 'opacity-40'),
+    }
 }
