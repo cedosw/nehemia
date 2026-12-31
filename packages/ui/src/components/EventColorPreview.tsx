@@ -2,7 +2,6 @@ import { CalendarBar } from '@repo/ui/components/CalendarBar'
 import { CalendarBlock } from '@repo/ui/components/CalendarBlock'
 import type { CalendarEvent } from '@repo/ui/lib/calendarEvent'
 
-/** `multiDayEvent` erscheint als Balken, der schon vor dem gezeigten Tag begonnen hat. Die Vorschau ist nicht bedienbar. */
 export function EventColorPreview({ event, multiDayEvent }: { event: CalendarEvent; multiDayEvent: CalendarEvent }) {
     const bar = { column: 0, span: 1, continuesAfter: false }
     return (
