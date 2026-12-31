@@ -4,7 +4,7 @@ import { CalendarBar } from '@repo/ui/components/CalendarBar'
 import { CalendarBlock } from '@repo/ui/components/CalendarBlock'
 import { CalendarMovePreview } from '@repo/ui/components/CalendarMovePreview'
 import { CalendarResizeHandle } from '@repo/ui/components/CalendarResizeHandle'
-import { type MoveEvent, useCalendarDrag, useDraggableEvent, useResizeHandle } from '@repo/ui/hooks/useCalendarDrag'
+import { type ChangeEventPeriod, useCalendarDrag, useDraggableEvent, useResizeHandle } from '@repo/ui/hooks/useCalendarDrag'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass } from '@repo/ui/lib/calendarColors'
 import { type Block, layoutBars, layoutTimedDay, visibleSpan } from '@repo/ui/lib/calendarLayout'
@@ -71,8 +71,8 @@ export function CalendarTimeGrid({
     onSelectEvent?: SelectEvent
     onSelectEmpty?: SelectEmpty
     onOpenDay?: OpenDay
-    onMoveEvent?: MoveEvent
-    onResizeEvent?: MoveEvent
+    onMoveEvent?: ChangeEventPeriod
+    onResizeEvent?: ChangeEventPeriod
     className?: string
 }) {
     const days = view === 'week' ? weekOf(date) : [date]
@@ -86,8 +86,10 @@ export function CalendarTimeGrid({
 
     const { context, preview, draggedId, isResizing, isMovable, isResizable } = useCalendarDrag({
         onMoveEvent,
-        onResizeEvent,
-        resizedPeriodFor: (event, edge, distanceY) => resizeInTimeGrid(event, edge, minutesFor(distanceY)),
+        resizing: onResizeEvent && {
+            onResizeEvent,
+            periodFor: (event, edge, distanceY) => resizeInTimeGrid(event, edge, minutesFor(distanceY)),
+        },
         periodFor: ({ event, grabbedDay, targetDay, distanceY }) =>
             moveInTimeGrid(event, daysBetween(grabbedDay, targetDay), minutesFor(distanceY)),
         isVisible: ({ x, y }) => {
@@ -202,7 +204,7 @@ export function CalendarTimeGrid({
                             {preview &&
                                 layoutTimedDay([preview], day).map((block) => (
                                     <CalendarMovePreview key="preview">
-                                        {(className) => <TimeBlock block={block} narrow={false} showEnd={isResizing} className={cn('z-10', className)} />}
+                                        {(className) => <TimeBlock block={block} narrow={false} showEndInOneLine={isResizing} className={cn('z-10', className)} />}
                                     </CalendarMovePreview>
                                 ))}
                             {day === today && (
@@ -270,7 +272,7 @@ function TimeBlock({
     className,
     ref,
     onPointerDown,
-    showEnd,
+    showEndInOneLine,
     children,
 }: {
     block: Block
@@ -279,7 +281,7 @@ function TimeBlock({
     className?: string
     ref?: Ref<HTMLButtonElement>
     onPointerDown?: (event: PointerEvent) => void
-    showEnd?: boolean
+    showEndInOneLine?: boolean
     children?: ReactNode
 }) {
     const { event, startMinute, endMinute, column, columnCount } = block
@@ -294,7 +296,7 @@ function TimeBlock({
             minutes={minutes}
             narrow={narrow}
             onSelectEvent={onSelectEvent}
-            showEnd={showEnd}
+            showEndInOneLine={showEndInOneLine}
             className={cn('group absolute', belowHeaderClass, className)}
             style={{
                 top: pixels(top),

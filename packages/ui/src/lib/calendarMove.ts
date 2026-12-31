@@ -25,14 +25,19 @@ export function resizeInTimeGrid(event: CalendarPeriod, edge: ResizeEdge, minute
     if (snapped(minutes) === 0) return { start, end }
     const midnight = `${dayOfEdge(event, edge)}T00:00`
     const dragged = addMinutes(midnight, snapped(minutesBetween(midnight, event[edge]) + minutes))
-    if (edge === 'start') {
-        const earliest = later(midnight, addMinutes(end, -MAXIMUM_TIMED_DURATION_MINUTES))
-        const latest = earlier(addMinutes(midnight, MINUTES_PER_DAY - SNAP_MINUTES), addMinutes(end, -MINIMUM_DURATION_MINUTES))
-        return { start: clamp(dragged, earliest, latest), end }
-    }
-    const earliest = later(midnight, addMinutes(start, MINIMUM_DURATION_MINUTES))
-    const latest = earlier(addMinutes(midnight, MINUTES_PER_DAY), addMinutes(start, MAXIMUM_TIMED_DURATION_MINUTES))
-    return { start, end: clamp(dragged, earliest, latest) }
+    const [earliest, latest] =
+        edge === 'start'
+            ? [
+                  later(midnight, addMinutes(end, -MAXIMUM_TIMED_DURATION_MINUTES)),
+                  earlier(addMinutes(midnight, MINUTES_PER_DAY - SNAP_MINUTES), addMinutes(end, -MINIMUM_DURATION_MINUTES)),
+              ]
+            : [
+                  later(midnight, addMinutes(start, MINIMUM_DURATION_MINUTES)),
+                  earlier(addMinutes(midnight, MINUTES_PER_DAY), addMinutes(start, MAXIMUM_TIMED_DURATION_MINUTES)),
+              ]
+    // Eine kürzere Veranstaltung an Mitternacht lässt sich an dieser Kante nicht verlängern, ohne den Tag zu verlassen.
+    if (earliest > latest) return { start, end }
+    return { start, end, [edge]: clamp(dragged, earliest, latest) }
 }
 
 const startingAt = (event: CalendarPeriod, start: string): CalendarPeriod => ({
