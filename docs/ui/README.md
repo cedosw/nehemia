@@ -5,6 +5,10 @@ Bilder der gewählten Variante G unter `screens/`, je Ansicht hell und dunkel (`
 erfunden. Die Kalender-Ansichten, Veranstaltungsarten und Mein Zugang stammen aus einem interaktiven Prototyp:
 [Nehemia Mockups G und I](https://claude.ai/artifact/V1XNJ6Co99ZcMAB8h4rHdT), Abschnitt „Kalender für Veranstaltungen“.
 
+Mockups, Logo und App-Icons sind im Projekt entstanden, mit KI-Unterstützung (Claude), und stehen unter der Lizenz des
+Projekts. Logo und Icons werden aus `packages/design-tokens/drawings.json` erzeugt. Fremde Bilder enthalten sie nicht.
+Die Schriften Inter und Bricolage Grotesque stehen unter der SIL Open Font License und kommen als Pakete, nicht im Repo.
+
 **Rangfolge bei Widerspruch:** Ticket, dann `packages/design-tokens/DESIGN.md`, dann Mockup. Das Mockup zeigt Inhalt,
 Aufbau und Reihenfolge einer Ansicht. Farben, Schriftgrößen, Maße und Bausteine kommen aus `DESIGN.md`, nie aus dem Bild
 abgemessen. Begriffe richten sich nach `CONTEXT.md`.

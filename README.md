@@ -1,6 +1,10 @@
 # Nehemia
 
-Open-Source-Gemeindeverwaltung.
+Open-Source-Gemeindeverwaltung: Personen und Nutzerkonten mit Rollen, Veranstaltungen mit Diensteinteilung, Lieder mit
+Noten und Akkorden und Mediendateien. Web-App für Planer, App für Mitarbeiter.
+
+Mitwirken: [`CONTRIBUTING.md`](CONTRIBUTING.md). Sicherheitslücken: [`SECURITY.md`](SECURITY.md). Nehemia entsteht zu
+einem großen Teil mit KI-Unterstützung (Claude Code).
 
 | Teil | Ort | Prüfung |
 |---|---|---|
@@ -29,7 +33,8 @@ Begriffe: `CONTEXT.md`. Entscheidungen: `docs/adr/`. Arbeitsablauf mit Claude Co
 
 ## Produktion
 
-Jeder Merge auf main baut die Images und deployt sie über GitHub Actions auf den Server. Einrichtung, Deployment,
+Wer Nehemia für die eigene Gemeinde betreibt, folgt `betrieb/ANLEITUNG.md` mit eigenem Server und eigener Domain.
+In diesem Repo baut jeder Merge auf main die Images und deployt sie über GitHub Actions auf den Server. Einrichtung, Deployment,
 Rückweg, Dumps einspielen und Upgrades stehen in `betrieb/ANLEITUNG.md`.
 
 `betrieb/compose.yml` startet Nehemia aus Images unter einem Host: Caddy (TLS), Web-App unter `/`, API unter `/api/v1`,

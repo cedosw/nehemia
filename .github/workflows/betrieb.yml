@@ -17,6 +17,9 @@ on:
       - ".github/workflows/deployment.yml"
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   # Nur auf PRs bricht ein neuer Push den überholten Lauf ab. Ein abgebrochener Lauf auf main sperrt das Deployment.
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
