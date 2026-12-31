@@ -56,7 +56,7 @@ _Im Code_: `BoundDevice…` (`bound_devices`), siehe `api/CLAUDE.md`
 _Avoid_: Token, Gerätetoken
 
 **Kontozugang**:
-Ein Zugang mit E-Mail und Passwort, optional mit zweitem Faktor oder Passkey. Nur über ihn wirken Berechtigungen. Ein Nutzer hat höchstens einen Kontozugang. In der Oberfläche heißt er **Anmeldung**, die Seite, auf der jemand Passwort und zweiten Faktor seines Kontozugangs verwaltet, **Mein Zugang**.
+Ein Zugang mit E-Mail und Passwort, optional mit zweitem Faktor oder Passkey. Nur über ihn wirken Berechtigungen. Ein Nutzer hat höchstens einen Kontozugang. In der Oberfläche heißt er **Anmeldung**, die Seite, auf der jemand Passwort und zweiten Faktor seines Kontozugangs verwaltet, **Mein Zugang**. Dort liegt auch das Kalenderabo.
 _Im Code_: Konto in Keycloak, verknüpft über `User.keycloakId`, eingerichtet über `AccountAccess…`
 _Avoid_: Konto, Account, Login
 
@@ -70,7 +70,7 @@ Ein Nutzer mit der Berechtigung, einen Bereich zu planen: Verfügbarkeitsabfrage
 _Im Code_: kein eigener Typ, ein `User` mit `PlanningPermission`
 
 **Admin**:
-Ein Nutzer mit der Berechtigung, Nehemia zu verwalten: Bereiche anlegen, Berechtigungen vergeben und alles, was andere Berechtigungen erlauben. Den ersten Admin legt die Einrichtung fest.
+Ein Nutzer mit der Berechtigung, Nehemia zu verwalten: Bereiche anlegen, Veranstaltungsarten pflegen, Berechtigungen vergeben und alles, was andere Berechtigungen erlauben. Den ersten Admin legt die Einrichtung fest.
 _Im Code_: `hasAllPermissions`, ein `User` mit `AdministrationPermission` oder mit der bestätigten E-Mail-Adresse aus `NEHEMIA_ADMIN_EMAIL` (`SetupAdmin`, erster Admin)
 _Avoid_: Administrator, Superuser
 
@@ -92,9 +92,19 @@ _Im Code_: `Role.mandatory`
 _Avoid_: Soll-Besetzung, Mindestbesetzung
 
 **Veranstaltung**:
-Ein Zusammenkommen der Gemeinde mit Art (z. B. Gottesdienst, Konzert), Beginn, Ende, Ort und Beschreibung. Kann einen Ablauf haben. Wird unabhängig von Verfügbarkeitsabfragen gepflegt. In der Oberfläche für Mitarbeiter (Abfrageseite, App, E-Mails) heißt sie **Termin**.
+Ein Zusammenkommen der Gemeinde mit Veranstaltungsart, Beginn, Ende, Ort und Beschreibung. Beginn und Ende haben immer eine Uhrzeit, es gibt keine ganztägigen Veranstaltungen. Kann einen Ablauf haben. Wird unabhängig von Verfügbarkeitsabfragen gepflegt. In der Oberfläche für Mitarbeiter (Abfrageseite, App, E-Mails) heißt sie **Termin**.
 _Im Code_: `Event`
 _Avoid_: Zusatztermin, Event, Termin in der Planung
+
+**Veranstaltungsart**:
+Die Einordnung einer Veranstaltung, z. B. Gottesdienst, Konzert oder Gemeindefest, mit Name und Farbe. Welche Veranstaltungsarten es gibt, sind Daten, die der Admin pflegt. Genau eine ist der Standard für neue Veranstaltungen. Eine archivierte Veranstaltungsart ist für neue Veranstaltungen nicht mehr wählbar, bestehende behalten sie. In der Oberfläche heißt sie kurz **Art**, wo das neben einer Veranstaltung eindeutig ist.
+_Im Code_: `EventType`
+_Avoid_: Art (außerhalb der Oberfläche), Typ, Veranstaltungstyp, Kategorie (früher für Bereich), Anlass
+
+**Kalenderabo**:
+Ein geheimer Link eines Nutzers, über den ein Kalenderprogramm, z. B. Google Kalender, die Veranstaltungen lesend abruft. Ist kein Zugang: Er meldet niemanden an und liefert nur etwas, solange der Nutzer Veranstaltungen sehen darf. Ein Nutzer hat höchstens ein gültiges Kalenderabo, ein neues macht das alte ungültig.
+_Im Code_: `CalendarSubscription`
+_Avoid_: persönlicher Link (der ist für Verfügbarkeiten), iCal-Link, Feed, Kalender-Sync (Nehemia ist die einzige Quelle)
 
 **Ablauf**:
 Die Abfolge der Programmpunkte einer Veranstaltung, z. B. Predigt oder Lobpreis mit den Liedern.
@@ -167,6 +177,8 @@ _Avoid_: Asset
 - **Rollen** beschreiben Aufgaben bei Veranstaltungen, **Berechtigungen** was ein Nutzer in Nehemia darf. Das eine folgt nicht aus dem anderen.
 - Eine **Berechtigung** bezieht sich je nach Art auf genau einen **Bereich** oder auf keinen.
 - Eine **Person** hat beliebig viele **Rollen**, jede **Rolle** gehört zu genau einem **Bereich**. Mit mindestens einer Rolle in einem Bereich ist die Person dessen **Mitarbeiter**.
+- Eine **Veranstaltung** hat genau eine **Veranstaltungsart**, eine **Veranstaltungsart** beliebig viele **Veranstaltungen**. Löschen lässt sich eine Veranstaltungsart nur, solange keine Veranstaltung sie hat.
+- Ein **Kalenderabo** gehört zu genau einem **Nutzer** und enthält alle **Veranstaltungen**, ohne **Diensteinteilungen**.
 - Eine **Diensteinteilung** verbindet eine **Person**, eine **Rolle** und eine **Veranstaltung**. Eine Person kann bei einer Veranstaltung mehrere Diensteinteilungen haben, z. B. Leitung und Gesang.
 - Eine **Diensteinteilung** ist auch gegen eine Verfügbarkeit „nein“ oder ohne passende Rolle möglich, Nehemia warnt dann.
 - Die Diensteinteilungen eines **Bereichs** bei einer **Veranstaltung** bilden ihr **Team**.

@@ -2,7 +2,8 @@
 
 Bilder der gewählten Variante G unter `screens/`, je Ansicht hell und dunkel (`G-Personen-hell.png`,
 `G-Personen-dunkel.png`). Tickets nennen nur die Kennung ohne Endung, z. B. `G-Personen`. Die gezeigten Personen sind
-erfunden.
+erfunden. Die Kalender-Ansichten, Veranstaltungsarten und Mein Zugang stammen aus einem interaktiven Prototyp:
+[Nehemia Mockups G und I](https://claude.ai/artifact/V1XNJ6Co99ZcMAB8h4rHdT), Abschnitt „Kalender für Veranstaltungen“.
 
 **Rangfolge bei Widerspruch:** Ticket, dann `packages/design-tokens/DESIGN.md`, dann Mockup. Das Mockup zeigt Inhalt,
 Aufbau und Reihenfolge einer Ansicht. Farben, Schriftgrößen, Maße und Bausteine kommen aus `DESIGN.md`, nie aus dem Bild
@@ -12,7 +13,12 @@ abgemessen. Begriffe richten sich nach `CONTEXT.md`.
 | --- | --- | --- | --- |
 | `G-Abfragen` | Verfügbarkeitsabfragen | `/abfragen` | 1280 |
 | `G-Einteilung` | Einteilungsübersicht | `/abfragen/[id]` | 1440 |
-| `G-Veranstaltungen` | Kommende Veranstaltungen | `/veranstaltungen` | 1280 |
+| `G-Kalender-Monat`, `G-Kalender-Woche`, `G-Kalender-Liste` | Kalender der Veranstaltungen in Monat, Woche und Liste | `/veranstaltungen` | 1440 |
+| `G-Kalender-Ansehen`, `G-Kalender-Anlegen` | Veranstaltung im Kalender ansehen und anlegen | `/veranstaltungen` | 1440 |
+| `G-Kalender-Handy-Monat`, `G-Kalender-Handy-Liste` | Kalender im schmalen Fenster | `/veranstaltungen` | 390 |
+| `G-Veranstaltungsarten`, `G-Veranstaltungsart-Bearbeiten` | Veranstaltungsarten pflegen | `/veranstaltungsarten` | 1280 |
+| `G-Mein-Zugang` | Mein Zugang mit Kalenderabo | `/mein-zugang` | 1280 |
+| `G-Farben-Veranstaltungsarten` | Farbpaare der Veranstaltungsarten, hell und dunkel auf einem Bild | – | 1440 |
 | `G-Personen` | Personen | `/personen` | 1280 |
 | `G-Person` | Person bearbeiten | `/personen/[id]` | 1280 |
 | `G-Handy-Start` | Übersicht für Mitarbeiter | `/l/[token]`, Start der App | 390 |
