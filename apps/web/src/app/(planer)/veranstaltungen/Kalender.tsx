@@ -28,7 +28,7 @@ import { SonntageAnlegen } from './SonntageAnlegen'
 import { useKalenderPanel } from './useKalenderPanel'
 import { useVeranstaltungsartfilter } from './useVeranstaltungsartfilter'
 import { useSchmalesFenster } from './useSchmalesFenster'
-import { useVerschieben } from './useVerschieben'
+import { useZeitraumAendern } from './useZeitraumAendern'
 import { VeranstaltungAnsehen } from './VeranstaltungAnsehen'
 import { Veranstaltungsformular } from './Veranstaltungsformular'
 
@@ -51,7 +51,7 @@ export function Kalender({ view, date, today, now, events: loadedEvents, eventTy
     const [isFilterOpen, setIsFilterOpen] = useState(false)
     const [shownMonth, setShownMonth] = useState({ date, month: date.slice(0, 7) })
     const [notice, setNotice] = useState<CalendarNotice>()
-    const { shownEvents: events, moveEvent } = useVerschieben(loadedEvents, setNotice)
+    const { shownEvents: events, moveEvent, resizeEvent } = useZeitraumAendern(loadedEvents, setNotice)
     const {
         panel,
         selectedEvent,
@@ -96,7 +96,8 @@ export function Kalender({ view, date, today, now, events: loadedEvents, eventTy
     }
 
     // Am Handy gibt es kein Drag & Drop (ADR 0011).
-    const moveUnlessNarrow = isNarrow ? undefined : (event: CalendarEvent, period: CalendarPeriod) => moveEvent(event.id, period, refresh)
+    const unlessNarrow = (change: typeof moveEvent) =>
+        isNarrow ? undefined : (event: CalendarEvent, period: CalendarPeriod) => change(event.id, period, refresh)
 
     const sundays = <SonntageAnlegen eventTypes={eventTypes} className="w-full" onCreated={finishChange} />
     const filter = (
@@ -138,7 +139,8 @@ export function Kalender({ view, date, today, now, events: loadedEvents, eventTy
                     onSelectEvent={selectUnlessDraft}
                     onSelectEmpty={createAt}
                     onOpenDay={openDay}
-                    onMoveEvent={moveUnlessNarrow}
+                    onMoveEvent={unlessNarrow(moveEvent)}
+                    onResizeEvent={unlessNarrow(resizeEvent)}
                 />
             )
         }
@@ -170,7 +172,7 @@ export function Kalender({ view, date, today, now, events: loadedEvents, eventTy
                 onSelectEmpty={createAt}
                 onOpenDay={openDay}
                 onShowMore={showMore}
-                onMoveEvent={moveUnlessNarrow}
+                onMoveEvent={unlessNarrow(moveEvent)}
             />
         )
     }

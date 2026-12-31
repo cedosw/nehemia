@@ -271,6 +271,11 @@ Uhrzeit bleibt. Im Zeitraster ziehen Blöcke auf einen anderen Tag und eine ande
 Zeile „mehrtägig“ nicht. Beim Ziehen tritt das Original zurück, die **Vorschau** (`CalendarMovePreview`) zeigt die neue
 Lage mit gestricheltem Rahmen. Ohne `onMoveEvent` (schmales Fenster) und per Touch zieht nichts.
 
+**Dauer ziehen:** Mit `onResizeEvent` tragen Blöcke im Zeitraster an Ober- und Unterkante **Griffe**
+(`CalendarResizeHandle`), sichtbar beim Darüberfahren, mit senkrechtem Doppelpfeil als Mauszeiger. Sie ändern Beginn bzw.
+Ende in Schritten von 15 Minuten, mindestens 15 Minuten und innerhalb des Tages der Spalte. Über Mitternacht trägt der erste
+Teil den oberen, der letzte den unteren Griff. Die Vorschau nennt die neue Zeit. Bei grobem Zeiger gibt es keine Griffe.
+
 **Kleiner Monatskalender** (`CalendarMiniMonth`): Monatsname, Blättern und Tage. Heute gefüllt in `primary`, der gewählte
 Tag mit Ring.
 
