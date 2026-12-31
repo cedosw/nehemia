@@ -12,6 +12,7 @@ export function CalendarBar({ bar, firstRow = 1, onSelectEvent }: { bar: Bar; fi
         <button
             type="button"
             data-slot="calendar-bar"
+            data-event-id={event.id}
             data-continues-before={continuesBefore || undefined}
             data-continues-after={continuesAfter || undefined}
             aria-label={eventName(event)}

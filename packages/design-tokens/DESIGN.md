@@ -158,6 +158,7 @@ Der Code-Name ist in `@repo/ui` und in der App derselbe. Die App setzt nur um, w
 - Titel als Frage, ein Satz zur Folge, Button mit dem Namen der Aktion, daneben „Abbrechen“.
 - Nicht für Meldungen ohne Entscheidung, dafür gibt es den Hinweis.
 - Löschen mit Rückfrage ist `DeleteWithConfirm`, in Tabellenzeilen als Symbolknopf (`iconOnly`) mit zugänglichem Namen.
+  Ausnahme ist das Ankerfeld: Dort steht `InlineDeleteConfirm`.
 - Sperrt oder entfernt das Bestätigen den auslösenden Knopf, geht der Fokus auf den Abschnitt oder die Überschrift dazu.
 
 ### Einteilungsübersicht
@@ -269,7 +270,8 @@ einen Tabstopp.
 Tag mit Ring.
 
 **Kalenderliste** (`CalendarList`): Karte, nach Tagen gruppiert, Tag und Wochentag am Rand. Je Veranstaltung Farbpunkt, Zeit,
-Titel, Art als Chip in ihrer Farbe und Ort, im schmalen Fenster zweizeilig ohne Chip.
+Titel, Art als Chip in ihrer Farbe und Ort, im schmalen Fenster zweizeilig ohne Chip. Ist der gezeigte Monat bekannt, steht
+an Tagen außerhalb davon der Monat beim Tag („29. Jan.“).
 
 **Monat im schmalen Fenster** (`CalendarMonthCompact`): Monatsraster mit bis zu drei Punkten je Tag, der gewählte Tag auf
 `saarwasser`, darunter die Veranstaltungen dieses Tages.
@@ -287,7 +289,10 @@ Titel, Art als Chip in ihrer Farbe und Ort, im schmalen Fenster zweizeilig ohne 
 **Ankerfeld** (`AnchoredPanel`): Ansehen oder Bearbeiten eines Eintrags an seiner Stelle.
 - Im breiten Fenster ein Popover neben dem Auslöser, im schmalen ein Blatt von unten. Escape schließt, der Fokus kehrt
   zum Auslöser zurück.
-- Darin darf eine Rückfrage zum Löschen direkt stehen, ohne zweiten Dialog.
+- Zum Löschen steht die Rückfrage direkt darin, ohne zweiten Dialog (`InlineDeleteConfirm`).
+
+**Rückfrage im Ankerfeld** (`InlineDeleteConfirm`): Frage, Satz zur Folge, „Löschen“ (`destructive`) und „Abbrechen“.
+- Der Fokus beginnt auf „Abbrechen“. Nur im Ankerfeld, sonst `DeleteWithConfirm`.
 
 ### Aufbau
 

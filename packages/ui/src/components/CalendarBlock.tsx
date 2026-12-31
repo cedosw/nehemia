@@ -30,6 +30,7 @@ export function CalendarBlock({
         <button
             type="button"
             data-slot="calendar-block"
+            data-event-id={event.id}
             aria-label={eventName(event)}
             onClick={(click) => onSelectEvent?.(event, click.currentTarget)}
             style={style}

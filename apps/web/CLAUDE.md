@@ -75,9 +75,10 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
 ## Kalender
 
 `/veranstaltungen` hält seinen Zustand in der Adresse (`ansicht`, `datum`, `veranstaltung`). Ansicht und Datum laden über
-`router.push` neu vom Server, der nur den sichtbaren Zeitraum holt. Das Öffnen und Schließen einer Veranstaltung ändert
-die Adresse nur mit `window.history.replaceState`, ohne neu zu laden. Die Fensterbreite kennt erst der Browser, deshalb
-zeigt der Server den Kalender noch als Ladezustand.
+`router.push` neu vom Server, der nur den sichtbaren Zeitraum holt. Popover und Blatt ändern die Adresse nur mit der
+History-API, ohne neu zu laden, und haben dabei einen eigenen Eintrag im Verlauf, damit „Zurück“ sie schließt
+(`useKalenderVerlauf`). `history.back()` wirkt erst später, was danach Adresse oder Panel ändert, läuft deshalb über
+`whenSettled`. Die Fensterbreite kennt erst der Browser, deshalb zeigt der Server den Kalender noch als Ladezustand.
 
 ## Mein Zugang
 

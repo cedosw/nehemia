@@ -12,10 +12,17 @@ window.history.replaceState = (...parameters) => {
     notifyUrlListeners()
 }
 
+const pushState = window.history.pushState.bind(window.history)
+window.history.pushState = (...parameters) => {
+    pushState(...parameters)
+    notifyUrlListeners()
+}
+
+window.addEventListener('popstate', notifyUrlListeners)
+
 export const router = {
     push: vi.fn((url: string) => {
         window.history.pushState(null, '', url)
-        notifyUrlListeners()
         renderServerSide()
     }),
     // Wie im App Router ändert sich die Adresse erst, wenn die Antwort des Servers da ist.

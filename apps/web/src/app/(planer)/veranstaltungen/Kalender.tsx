@@ -2,8 +2,7 @@
 
 import type { EventModel, EventTypeModel } from '@repo/api-client'
 import { ChevronLeft, ChevronRight, ListFilter, Plus, X } from 'lucide-react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useState } from 'react'
 import { AnchoredPanel } from '@repo/ui/components/AnchoredPanel'
 import { CalendarList, CalendarListEntry } from '@repo/ui/components/CalendarList'
 import { CalendarMiniMonth } from '@repo/ui/components/CalendarMiniMonth'
@@ -18,12 +17,13 @@ import { PageHeader } from '@repo/ui/components/PageHeader'
 import { SegmentedControl } from '@repo/ui/components/SegmentedControl'
 import { Button } from '@repo/ui/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@repo/ui/components/ui/dialog'
-import type { CalendarEvent, CalendarSlot } from '@repo/ui/lib/calendarEvent'
-import { compareByStart, coversDay, dayOf, eventName, lastDayOf, longDate } from '@repo/ui/lib/calendarTime'
+import type { CalendarEvent } from '@repo/ui/lib/calendarEvent'
+import { compareByStart, coversDay, dayOf, lastDayOf, longDate } from '@repo/ui/lib/calendarTime'
 import { Veranstaltungsartfilter } from './Veranstaltungsartfilter'
-import { draftEvent, draftEventId, formStateOf, newFormState, type FormState } from './formularwerte'
-import { calendarUrl, effectiveView, monthPeriod, parseDate, periodTitle, shiftDate, toCalendarEvent, viewLabels, type CalendarView } from './kalenderZeit'
+import { draftEvent, draftEventId } from './formularwerte'
+import { effectiveView, monthPeriod, periodTitle, shiftDate, toCalendarEvent, viewLabels, type CalendarView } from './kalenderZeit'
 import { SonntageAnlegen } from './SonntageAnlegen'
+import { useKalenderPanel } from './useKalenderPanel'
 import { useVeranstaltungsartfilter } from './useVeranstaltungsartfilter'
 import { useSchmalesFenster } from './useSchmalesFenster'
 import { VeranstaltungAnsehen } from './VeranstaltungAnsehen'
@@ -31,8 +31,6 @@ import { Veranstaltungsformular } from './Veranstaltungsformular'
 
 const narrowViews: CalendarView[] = ['liste', 'tag', 'monat']
 const wideViews: CalendarView[] = ['tag', 'woche', 'monat', 'liste']
-
-type Panel = { kind: 'formular'; eventId?: string; values: FormState; key: string } | { kind: 'mehr'; day: string }
 
 type Props = {
     view: CalendarView | undefined
@@ -45,36 +43,37 @@ type Props = {
 }
 
 export function Kalender({ view, date, today, now, events, eventTypes, mayManageEventTypes }: Props) {
-    const router = useRouter()
-    const searchParams = useSearchParams()
     const isNarrow = useSchmalesFenster()
     const { hiddenTypeIds, setTypeShown } = useVeranstaltungsartfilter()
-    const [panel, setPanel] = useState<Panel>()
-    const [dismissedId, setDismissedId] = useState<string>()
-    const [notice, setNotice] = useState<string>()
     const [isFilterOpen, setIsFilterOpen] = useState(false)
-    const [isPending, startTransition] = useTransition()
     const [shownMonth, setShownMonth] = useState({ date, month: date.slice(0, 7) })
-    const [shownPeriod, setShownPeriod] = useState(`${view} ${date}`)
-    const anchorElement = useRef<HTMLElement | null>(null)
-    const calendarArea = useRef<HTMLDivElement>(null)
-    const pageHeading = useRef<HTMLHeadingElement>(null)
+    const {
+        panel,
+        selectedEvent,
+        notice,
+        isPending,
+        explicitDate,
+        calendarArea,
+        pageHeading,
+        triggerElement,
+        navigate,
+        close,
+        finishChange,
+        openEvent,
+        selectEvent,
+        createAt,
+        create,
+        showMore,
+        edit,
+        changeValues,
+        finishDeletion,
+    } = useKalenderPanel({ view, date, today, events, eventTypes, isNarrow })
 
-    if (shownPeriod !== `${view} ${date}`) {
-        setShownPeriod(`${view} ${date}`)
-        setPanel(undefined)
-    }
     if (shownMonth.date !== date) {
         setShownMonth({ date, month: date.slice(0, 7) })
     }
 
     const shownView = effectiveView(view, isNarrow ?? false)
-    const explicitDate = parseDate(searchParams.get('datum'))
-    const selectedId = searchParams.get('veranstaltung')
-    if (dismissedId && selectedId !== dismissedId) {
-        setDismissedId(undefined)
-    }
-    const selectedEvent = panel || selectedId === dismissedId ? undefined : events.find((event) => event.id === selectedId)
     const editedEvent = panel?.kind === 'formular' ? events.find((event) => event.id === panel.eventId) : undefined
 
     const filterableTypes = eventTypes.filter((type) => !type.isArchived || events.some((event) => event.type.id === type.id))
@@ -84,80 +83,14 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
         ...(draft ? [draft] : []),
     ]
 
-    const navigate = (target: { view?: CalendarView; date?: string }) => {
-        setPanel(undefined)
-        setNotice(undefined)
-        startTransition(() => router.push(calendarUrl(target)))
-    }
     const changeView = (next: CalendarView) => navigate({ view: next, date: explicitDate })
     const showDate = (next: string | undefined) => navigate({ view, date: next })
     const openDay = (day: string) => navigate({ view: 'tag', date: day })
-
-    // Das Öffnen schreibt auch heute als Datum in die Adresse, ohne offene Veranstaltung soll wieder „heute“ gelten.
-    const closedUrl = () => calendarUrl({ view, date: explicitDate === today ? undefined : explicitDate })
-    const replaceUrl = (eventId?: string) => window.history.replaceState(null, '', eventId ? calendarUrl({ view, date, eventId }) : closedUrl())
-
-    const openEvent = (eventId: string) => {
-        setPanel(undefined)
-        setNotice(undefined)
-        setDismissedId(undefined)
-        replaceUrl(eventId)
-    }
-    const selectEvent = (event: CalendarEvent, element: HTMLElement) => {
-        if (event.id === draft?.id) return
-        anchorElement.current = element
-        openEvent(event.id)
-    }
-    const closePanel = () => {
-        setPanel(undefined)
-        if (selectedId) replaceUrl()
+    const selectUnlessDraft = (event: CalendarEvent, element: HTMLElement) => {
+        if (event.id !== draft?.id) selectEvent(event, element)
     }
 
-    const openForm = (values: FormState, element: HTMLElement, key: string, eventId?: string) => {
-        anchorElement.current = element
-        setNotice(undefined)
-        setPanel({ kind: 'formular', values, key, eventId })
-        if (selectedId) replaceUrl()
-    }
-    const createAt = ({ day, time }: CalendarSlot, element: HTMLElement) => openForm(newFormState(eventTypes, day, time), element, `neu ${day} ${time}`)
-    const showMore = (day: string, element: HTMLElement) => {
-        anchorElement.current = element
-        setPanel({ kind: 'mehr', day })
-        if (selectedId) replaceUrl()
-    }
-
-    const finishChange = (message: string) => {
-        setPanel(undefined)
-        setNotice(message)
-        // Ein `replaceState` vor `refresh` stellt den alten Stand der Seite wieder her, deshalb lädt hier eine Navigation neu.
-        if (selectedId) {
-            // Die Adresse ändert sich erst mit der Antwort des Servers, so lange bliebe die Veranstaltung sonst offen.
-            setDismissedId(selectedId)
-            router.replace(closedUrl(), { scroll: false })
-        }
-        router.refresh()
-    }
-
-    const elementOfSelectedEvent = () => {
-        if (!selectedEvent) return null
-        const name = eventName(toCalendarEvent(selectedEvent))
-        const buttons = calendarArea.current?.querySelectorAll<HTMLElement>('button[aria-label]') ?? []
-        return [...buttons].find((button) => button.getAttribute('aria-label')!.startsWith(name)) ?? null
-    }
-    const triggerElement = () => (anchorElement.current?.isConnected ? anchorElement.current : elementOfSelectedEvent())
-
-    // Ein geteilter Link kann eine Veranstaltung außerhalb des sichtbaren Teils vom Zeitraster öffnen.
-    useEffect(() => {
-        // Erst im nächsten Bild, sonst setzt das Zeitraster seine Anfangsposition danach.
-        const frame = requestAnimationFrame(() => {
-            if (!anchorElement.current) elementOfSelectedEvent()?.scrollIntoView?.({ block: 'nearest' })
-        })
-        return () => cancelAnimationFrame(frame)
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- nur beim ersten Anzeigen der Ansicht
-    }, [isNarrow])
-
-    const createButton = (element: HTMLElement) => openForm(newFormState(eventTypes, explicitDate ?? today), element, 'neu')
-    const sundays = <SonntageAnlegen eventTypes={eventTypes} className="w-full" onCreated={(message) => finishChange(message)} />
+    const sundays = <SonntageAnlegen eventTypes={eventTypes} className="w-full" onCreated={finishChange} />
     const filter = (
         <Veranstaltungsartfilter eventTypes={filterableTypes} hiddenTypeIds={hiddenTypeIds} mayManageEventTypes={mayManageEventTypes} onTypeShownChange={setTypeShown} />
     )
@@ -194,7 +127,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                     date={date}
                     now={now}
                     events={calendarEvents}
-                    onSelectEvent={selectEvent}
+                    onSelectEvent={selectUnlessDraft}
                     onSelectEmpty={createAt}
                     onOpenDay={openDay}
                 />
@@ -203,7 +136,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
         if (shownView === 'liste') {
             const { from, to } = monthPeriod(date)
             const eventsInMonth = calendarEvents.filter((event) => dayOf(event.start) <= to && lastDayOf(event) >= from)
-            return <CalendarList events={eventsInMonth} emptyText="Keine Veranstaltungen in diesem Monat." onSelectEvent={selectEvent} onOpenDay={openDay} />
+            return <CalendarList events={eventsInMonth} month={date.slice(0, 7)} emptyText="Keine Veranstaltungen in diesem Monat." onSelectEvent={selectUnlessDraft} onOpenDay={openDay} />
         }
         if (isNarrow) {
             return (
@@ -215,7 +148,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                     emptyText="Keine Veranstaltungen an diesem Tag."
                     headingLevel={2}
                     onSelectDay={showDate}
-                    onSelectEvent={selectEvent}
+                    onSelectEvent={selectUnlessDraft}
                 />
             )
         }
@@ -224,7 +157,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                 month={date.slice(0, 7)}
                 today={today}
                 events={calendarEvents}
-                onSelectEvent={selectEvent}
+                onSelectEvent={selectUnlessDraft}
                 onSelectEmpty={createAt}
                 onOpenDay={openDay}
                 onShowMore={showMore}
@@ -240,9 +173,9 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                     event={editedEvent}
                     eventTypes={eventTypes}
                     values={panel.values}
-                    onChange={(values) => setPanel({ ...panel, values })}
+                    onChange={changeValues}
                     onSaved={() => finishChange('Veranstaltung gespeichert')}
-                    onCancel={closePanel}
+                    onCancel={close}
                 />
             )
         }
@@ -251,7 +184,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                 <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                         <h2 className="text-xl">{longDate(panel.day)}</h2>
-                        <Button variant="ghost" size="icon" aria-label="Schließen" onClick={closePanel}>
+                        <Button variant="ghost" size="icon" aria-label="Schließen" onClick={close}>
                             <X aria-hidden="true" />
                         </Button>
                     </div>
@@ -273,12 +206,9 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                 <VeranstaltungAnsehen
                     key={selectedEvent.id}
                     event={selectedEvent}
-                    onEdit={() => setPanel({ kind: 'formular', values: formStateOf(selectedEvent), key: selectedEvent.id, eventId: selectedEvent.id })}
-                    onDeleted={() => {
-                        anchorElement.current = pageHeading.current
-                        finishChange('Veranstaltung gelöscht')
-                    }}
-                    onClose={closePanel}
+                    onEdit={() => edit(selectedEvent)}
+                    onDeleted={finishDeletion}
+                    onClose={close}
                 />
             )
         )
@@ -321,7 +251,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                 {isNarrow === false && (
                     <aside className="w-60 shrink-0 space-y-6">
                         <div className="space-y-2">
-                            <Button className="w-full" onClick={(click) => createButton(click.currentTarget)}>
+                            <Button variant={panel?.kind === 'formular' ? 'outline' : 'default'} className="w-full" onClick={(click) => create(click.currentTarget)}>
                                 <Plus aria-hidden="true" data-icon="inline-start" />
                                 Veranstaltung anlegen
                             </Button>
@@ -349,7 +279,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
             </PageContent>
             {isNarrow && (
                 <>
-                    <FloatingButton label="Veranstaltung anlegen" onClick={(click) => createButton(click.currentTarget)}>
+                    <FloatingButton label="Veranstaltung anlegen" onClick={(click) => create(click.currentTarget)}>
                         <Plus aria-hidden="true" />
                     </FloatingButton>
                     <Dialog open={isFilterOpen} onOpenChange={setIsFilterOpen}>
@@ -369,7 +299,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                     asSheet={isNarrow}
                     anchor={() => triggerElement() ?? calendarArea.current}
                     returnFocusTo={triggerElement}
-                    onClose={closePanel}
+                    onClose={close}
                 >
                     {renderPanelContent()}
                 </AnchoredPanel>

@@ -59,6 +59,12 @@ export function lastDayOf(event: CalendarEvent) {
 
 export const coversDay = (event: CalendarEvent, day: string) => dayOf(event.start) <= day && day <= lastDayOf(event)
 
+export function addMinutes(dateTime: string, minutes: number) {
+    return new Date((toMinutes(dateTime) + minutes) * MILLISECONDS_PER_MINUTE).toISOString().slice(0, 16)
+}
+
+export const lastDayOfMonth = (month: string) => addDays(`${addMonths(month, 1)}-01`, -1)
+
 export function compareByStart(first: CalendarEvent, second: CalendarEvent) {
     return first.start.localeCompare(second.start) || second.end.localeCompare(first.end)
 }
@@ -87,9 +93,25 @@ export function timeRange(event: CalendarEvent) {
     return `${timeOf(event.start)} bis ${until}`
 }
 
-export function eventName(event: CalendarEvent) {
-    const start = `${event.title}, ${longDate(dayOf(event.start))}, ${timeOf(event.start)}`
+export function shortDayAndMonth(day: string) {
+    const index = monthIndex(day)
+    const abbreviationMark = MONTHS_SHORT[index] === MONTHS[index] ? '' : '.'
+    return `${dayNumber(day)}. ${MONTHS_SHORT[index]}${abbreviationMark}`
+}
+
+export function weekTitle(day: string) {
+    const [first, last] = [weekOf(day)[0], weekOf(day)[6]]
+    const end = `${dayNumber(last)}. ${MONTHS[monthIndex(last)]} ${last.slice(0, 4)}`
+    if (first.slice(0, 7) === last.slice(0, 7)) return `${dayNumber(first)}. bis ${end}`
+    const startYear = first.slice(0, 4) === last.slice(0, 4) ? '' : ` ${first.slice(0, 4)}`
+    return `${dayNumber(first)}. ${MONTHS[monthIndex(first)]}${startYear} bis ${end}`
+}
+
+export function eventTimeDescription(event: CalendarEvent) {
+    const start = `${longDate(dayOf(event.start))}, ${timeOf(event.start)}`
     return isMultiDay(event)
         ? `${start} Uhr bis ${longDate(dayOf(event.end))}, ${timeOf(event.end)} Uhr`
         : `${start} bis ${timeOf(event.end)} Uhr`
 }
+
+export const eventName = (event: CalendarEvent) => `${event.title}, ${eventTimeDescription(event)}`

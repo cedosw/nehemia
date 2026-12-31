@@ -4,12 +4,14 @@ import type { EventModel } from '@repo/api-client'
 import { AlignLeft, CalendarDays, MapPin, Pencil, Trash2, X } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { Chip } from '@repo/ui/components/Chip'
+import { InlineDeleteConfirm } from '@repo/ui/components/InlineDeleteConfirm'
 import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { calendarChipVariant, calendarDotClass } from '@repo/ui/lib/calendarColors'
+import { eventTimeDescription } from '@repo/ui/lib/calendarTime'
 import { cn } from '@repo/ui/lib/utils'
 import { deleteEventAction } from './actions'
-import { timeDescription, toCalendarEvent } from './kalenderZeit'
+import { toCalendarEvent } from './kalenderZeit'
 
 export function VeranstaltungAnsehen({ event, onEdit, onDeleted, onClose }: { event: EventModel; onEdit: () => void; onDeleted: () => void; onClose: () => void }) {
     const [isConfirming, setIsConfirming] = useState(false)
@@ -44,24 +46,13 @@ export function VeranstaltungAnsehen({ event, onEdit, onDeleted, onClose }: { ev
             </div>
             {errorMessage && <Notice variant="fehler">{errorMessage}</Notice>}
             {isConfirming && (
-                <div role="group" aria-label="Löschen bestätigen" className="space-y-2">
-                    <p className="font-semibold">Veranstaltung {calendarEvent.title} löschen?</p>
-                    <p className="text-muted-foreground">Das lässt sich nicht rückgängig machen.</p>
-                    <div className="flex flex-wrap gap-2">
-                        <Button variant="destructive" disabled={isPending} onClick={remove}>
-                            Löschen
-                        </Button>
-                        <Button variant="ghost" autoFocus onClick={() => setIsConfirming(false)}>
-                            Abbrechen
-                        </Button>
-                    </div>
-                </div>
+                <InlineDeleteConfirm subject={`Veranstaltung ${calendarEvent.title}`} isPending={isPending} onConfirm={remove} onCancel={() => setIsConfirming(false)} />
             )}
             <div className="flex gap-3">
                 <span aria-hidden="true" className={cn('mt-2 size-4 shrink-0 rounded-sm', calendarDotClass[calendarEvent.color])} />
                 <div className="min-w-0">
                     <h2 className="text-xl hyphens-auto">{calendarEvent.title}</h2>
-                    <p>{timeDescription(calendarEvent)}</p>
+                    <p>{eventTimeDescription(calendarEvent)}</p>
                 </div>
             </div>
             {event.location && (
