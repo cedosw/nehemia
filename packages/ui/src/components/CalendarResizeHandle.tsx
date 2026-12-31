@@ -20,7 +20,8 @@ export function CalendarResizeHandle({
             data-slot="calendar-resize-handle"
             data-edge={edge}
             className={cn(
-                'absolute inset-x-0 flex h-1.5 cursor-ns-resize justify-center opacity-0 group-hover:opacity-100 pointer-coarse:hidden',
+                // `group-hover` gilt nur, wenn der Hauptzeiger schweben kann, am Tablet also nie für den Stift.
+                'absolute inset-x-0 hidden h-1.5 cursor-ns-resize touch-none justify-center opacity-0 group-[:hover]:opacity-100 any-pointer-fine:flex',
                 edge === 'start' ? 'top-0 items-start' : 'bottom-0 items-end',
             )}
         >

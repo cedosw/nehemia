@@ -83,7 +83,8 @@ History-API, ohne neu zu laden, und haben dabei einen eigenen Eintrag im Verlauf
 Verschieben und Ziehen der Dauer speichern sofort (`useZeitraumAendern`) und zeigen den neuen Stand, bis der Server ihn
 liefert. Die Bausteine in `@repo/ui` melden nur den neuen Zeitraum (`onMoveEvent`, `onResizeEvent`), ohne diesen Rückruf,
 etwa im schmalen Fenster, lässt sich nichts ziehen und es gibt keine Griffe. Tests ziehen mit `zieheTestHelfer.ts`, das
-das Layout ersetzt, weil jsdom keines berechnet.
+das Layout ersetzt, weil jsdom keines berechnet. `zieheTestAufbau.ts` stellt dafür das breite Fenster und eine
+gespeicherte Veranstaltung, die sich ändern lässt.
 
 ## Mein Zugang
 

@@ -16,12 +16,12 @@ const isStillShown = (change: Change | undefined, loaded: EventModel): change is
 
 type Wording = { saved: (event: EventModel) => string; undone: string }
 
-const moving: Wording = {
+const movedWording: Wording = {
     saved: ({ startTime }) => `Verschoben auf ${shortDate(dayOf(startTime))}, ${timeOf(startTime)} Uhr`,
     undone: 'Verschieben rückgängig gemacht',
 }
 
-const resizing: Wording = {
+const resizedWording: Wording = {
     saved: ({ startTime, endTime }) => `Geändert auf ${timeOf(startTime)} bis ${timeOf(endTime)} Uhr`,
     undone: 'Änderung rückgängig gemacht',
 }
@@ -98,7 +98,7 @@ export function useZeitraumAendern(events: EventModel[], setNotice: SetCalendarN
 
     return {
         shownEvents,
-        moveEvent: (id: string, period: CalendarPeriod, refresh: () => void) => changePeriod(moving, id, period, refresh),
-        resizeEvent: (id: string, period: CalendarPeriod, refresh: () => void) => changePeriod(resizing, id, period, refresh),
+        moveEvent: (id: string, period: CalendarPeriod, refresh: () => void) => changePeriod(movedWording, id, period, refresh),
+        resizeEvent: (id: string, period: CalendarPeriod, refresh: () => void) => changePeriod(resizedWording, id, period, refresh),
     }
 }

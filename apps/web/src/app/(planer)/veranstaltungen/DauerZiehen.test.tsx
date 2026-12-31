@@ -19,8 +19,8 @@ const handles = () => [...document.querySelectorAll('[data-slot="calendar-resize
 const handle = (edge: 'start' | 'end') => document.querySelector(`[data-slot="calendar-resize-handle"][data-edge="${edge}"]`)!
 
 const grip = { x: 50, y: 500 }
-const by = (minutes: number) => ({ x: grip.x, y: grip.y + (minutes / 60) * PIXELS_PER_HOUR })
-const dragEdge = (edge: 'start' | 'end', minutes: number, pointerType?: string) => drag(handle(edge), grip, by(minutes), pointerType)
+const gripMovedBy = (minutes: number) => ({ x: grip.x, y: grip.y + (minutes / 60) * PIXELS_PER_HOUR })
+const dragEdge = (edge: 'start' | 'end', minutes: number, pointerType?: string) => drag(handle(edge), grip, gripMovedBy(minutes), pointerType)
 
 describe('Dauer ziehen', () => {
     it('ändert an der Unterkante das Ende, speichert sofort und nennt Zeit und Eingeteilte', async () => {
@@ -46,12 +46,30 @@ describe('Dauer ziehen', () => {
     it('zeigt während des Ziehens die neue Zeit, auch in einem niedrigen Block', async () => {
         await openCalendar(dayUrl)
 
-        startDrag(handle('end'), grip, by(-60))
+        startDrag(handle('end'), grip, gripMovedBy(-60))
 
         expect(document.querySelector('[data-slot="calendar-move-preview"] button')?.textContent).toContain('10:00 bis 10:30')
         fireEvent.keyDown(document, { code: 'Escape' })
         expect(document.querySelector('[data-slot="calendar-move-preview"]')).toBeNull()
         expect(backend.savedBodies).toEqual([])
+    })
+
+    it('bricht beim Loslassen neben dem Raster ab', async () => {
+        await openCalendar(dayUrl)
+
+        drag(handle('end'), grip, { ...gripMovedBy(60), x: 2000 })
+
+        expect(document.querySelector('[data-slot="calendar-move-preview"]')).toBeNull()
+        expect(backend.savedBodies).toEqual([])
+        expect(serviceName()).toContain('10:00 bis 11:30 Uhr')
+    })
+
+    it('zieht auch mit dem Stift', async () => {
+        await openCalendar(dayUrl)
+
+        dragEdge('end', 30, 'pen')
+
+        expect(await screen.findByText(/^Geändert auf 10:00 bis 12:00 Uhr/)).toBeTruthy()
     })
 
     it('stellt mit „Rückgängig“ Beginn und Ende wieder her', async () => {
@@ -97,11 +115,11 @@ describe('Dauer ziehen', () => {
         expect(handles()).toEqual([])
     })
 
-    it('blendet die Griffe bei grobem Zeiger aus und zieht per Touch nicht', async () => {
+    it('zeigt die Griffe nur mit einem feinen Zeiger und zieht per Touch nicht', async () => {
         await openCalendar(dayUrl)
 
         expect(handles()).toHaveLength(2)
-        handles().forEach((element) => expect(element.classList).toContain('pointer-coarse:hidden'))
+        handles().forEach((element) => expect([...element.classList]).toEqual(expect.arrayContaining(['hidden', 'any-pointer-fine:flex'])))
         dragEdge('end', 60, 'touch')
 
         expect(document.querySelector('[data-slot="calendar-move-preview"]')).toBeNull()
