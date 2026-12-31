@@ -24,7 +24,8 @@ export function Kalenderabo({ outcome }: KalenderaboProps) {
     const [isPending, startTransition] = useTransition()
     const section = useRef<HTMLDivElement>(null)
 
-    const createLink = (successNotice?: string) =>
+    const createLink = (successNotice?: string) => {
+        section.current?.focus()
         startTransition(async () => {
             const result = await createCalendarSubscriptionAction()
             setIsAsking(false)
@@ -34,6 +35,7 @@ export function Kalenderabo({ outcome }: KalenderaboProps) {
                 setUrl(result.data.url)
             }
         })
+    }
 
     const copy = async (link: string) => {
         try {
