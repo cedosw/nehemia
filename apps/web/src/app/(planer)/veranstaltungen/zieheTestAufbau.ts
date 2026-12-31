@@ -13,7 +13,6 @@ export const serviceName = () => serviceButton().getAttribute('aria-label')
 // dnd-kit schluckt Klicks noch 50 ms nach dem Ziehen.
 export const untilClicksArriveAgain = () => new Promise((resolve) => setTimeout(resolve, 60))
 
-/** Ein breites Fenster mit genau einer gespeicherten Veranstaltung, die sich per `PUT` ändern lässt. */
 export function setUpDragScenario() {
     const backend = { stored: service, savedBodies: [] as unknown[] }
 

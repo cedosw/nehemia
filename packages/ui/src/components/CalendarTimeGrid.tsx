@@ -250,13 +250,13 @@ function DraggableTimeBlock({
 }) {
     const { event } = props.block
     const dragProps = useDraggableEvent(event, [day], { isMovable, isDragged })
-    const handle = (edge: ResizeEdge) =>
+    const resizeHandleFor = (edge: ResizeEdge) =>
         isResizable && !event.isDraft && dayOfEdge(event, edge) === day && <ResizeHandle event={event} edge={edge} day={day} />
 
     return (
         <TimeBlock {...props} {...dragProps}>
-            {handle('start')}
-            {handle('end')}
+            {resizeHandleFor('start')}
+            {resizeHandleFor('end')}
         </TimeBlock>
     )
 }
