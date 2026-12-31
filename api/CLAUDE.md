@@ -30,7 +30,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Nur Access-Tokens (`typ` `Bearer`) des Clients aus `nehemia.auth.clientId` (`KEYCLOAK_CLIENT_ID`, lokal
   `nehemia-web`) werden angenommen, ID-Tokens und fremde Clients bekommen 401. Für Endpunkte eines Bereichs ruft der
   Controller zusätzlich `call.requirePlanningPermission(ministryId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle, Personenrollen die Bereiche der hinzukommenden und wegfallenden Rollen.
-  Schreibwege auf `/users`, Lesen und Setzen der Berechtigungen (`/persons/{personId}/permissions`) und das Anlegen von Bereichen (`POST /ministries`) verlangen alle Berechtigungen
+  Schreibwege auf `/users`, Lesen und Setzen der Berechtigungen (`/persons/{personId}/permissions`) das Anlegen von Bereichen (`POST /ministries`) und das Pflegen der Veranstaltungsarten (`POST`, `PUT`, `DELETE /event-types`) verlangen alle Berechtigungen
   (`call.requireAllPermissions()`, nur Admins), Lesen reicht mit einer Berechtigung. `/openapi.json` ist bewusst ohne Anmeldung erreichbar.
   Archivieren (`status` `ARCHIVED` über `PUT /users/{id}`) widerruft in derselben Transaktion persönlichen Link und gebundene Geräte, löscht beide Arten von Berechtigungen und löst `keycloakId`, Zurückholen stellt nichts davon wieder her. `LOCKED` und `ARCHIVED` sind `isBlocked`. Der angemeldete Nutzer darf sich nicht selbst sperren oder archivieren (`409` `KONFLIKT`), sonst wäre der Admin ohne Rückweg ausgesperrt.
   `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für
@@ -76,7 +76,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   `INTERNER_FEHLER` und die Fachcodes `BEREICH_HAT_ROLLEN`,
   `BEREICH_EXISTIERT_BEREITS`, `ROLLE_IN_VERWENDUNG`, `ROLLE_EXISTIERT_BEREITS`, `DIENSTEINTEILUNG_EXISTIERT_BEREITS`, `ABFRAGE_ABGESCHLOSSEN`, `EMAIL_ADRESSE_FEHLT`, `EMAIL_ADRESSE_VERGEBEN`,
   `EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR`, `KONTOZUGANG_NICHT_MOEGLICH`, `KONTOZUGANG_VORHANDEN`, `KONTOZUGANG_FEHLT`,
-  `KONTOZUGANG_ANDERWEITIG_VERGEBEN`, `KONTOZUGANG_ABGELEHNT`, `KONTOZUGANG_DEAKTIVIERT`, `EIGENES_PASSWORT_NICHT_ERSETZBAR`, alle 409, dazu
+  `KONTOZUGANG_ANDERWEITIG_VERGEBEN`, `KONTOZUGANG_ABGELEHNT`, `KONTOZUGANG_DEAKTIVIERT`, `EIGENES_PASSWORT_NICHT_ERSETZBAR`,
+  `VERANSTALTUNGSART_EXISTIERT`, `VERANSTALTUNGSART_IN_VERWENDUNG`, `VERANSTALTUNGSART_ARCHIVIERT`, `VERANSTALTUNGSART_IST_STANDARD`, alle 409, dazu
   `ANMELDEDIENST_NICHT_ERREICHBAR`, 503). Fachliche Fehler werfen
   Repositories und Controller als `ProblemException` aus `core` (`EntityNotFoundException` 404,
   `InvalidRequestException` 400, `ConflictException` 409), `core/configureExceptionHandling.kt` bildet sie zentral auf
@@ -146,6 +147,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Gebundenes Gerät | `user` | `BoundDevice…` (`bound_devices`), `DeviceToken`, `MeDevice…` (unter `/me/devices`), `PersonDevice…` (Planer) |
 | Bereich, Rolle, Pflichtrolle | `ministry` | `Ministry…`, `Role…` (`mandatory`) |
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
+| Veranstaltungsart | `event` | `EventType…` (`event_types`, `/event-types`), Farbschlüssel `EventTypeColor` |
 | Diensteinteilung | `event` | `EventAssignment…` (`event_assignments`, ohne Status) |
 | Verfügbarkeitsabfrage, Verfügbarkeit | `availability` | `AvailabilityRequest…` (`availability_requests`, `availability_request_events`, `availability_request_comments`), `Availability…` (`availabilities`), `Planning…` (Planungsansicht und Warnungen), `My…` (Endpunkte des Mitarbeiters unter `/me`, persönlicher Link) |
 | Benachrichtigung, Versandprotokoll | `notification` | `Notification…` (`notifications`: Person, Abfrage, Art, Kanal, Ergebnis), `NotificationService`, `NotificationDispatcher`, `NotificationRecipient`, `MailSender`, `SmtpMailSender`, `NotificationMailComposer`, `NotificationPushComposer`, `NotificationContent`, `ExpoPushSender`, `PushReceiptService`, `PushTicket…` (`push_tickets`), `PushDeliveryRecorder`; implementiert `AvailabilityRequestStartedListener` |
