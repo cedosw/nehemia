@@ -1,20 +1,19 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
+import { CalendarBlock } from '@repo/ui/components/CalendarBlock'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
-import { calendarFocusClass, calendarSurfaceClass } from '@repo/ui/lib/calendarColors'
+import { calendarFocusClass } from '@repo/ui/lib/calendarColors'
 import { type Block, layoutBars, layoutTimedDay, visibleSpan } from '@repo/ui/lib/calendarLayout'
 import {
     MINUTES_PER_DAY,
     WEEKDAYS_SHORT,
     dayNumber,
     dayOf,
-    eventName,
     isMultiDay,
     isoWeekNumber,
     longDate,
     minutesSinceMidnight,
     shortDate,
-    timeOf,
     weekOf,
     weekdayIndex,
 } from '@repo/ui/lib/calendarTime'
@@ -25,9 +24,6 @@ const SLOT_MINUTES = 30
 const SLOTS_PER_DAY = MINUTES_PER_DAY / SLOT_MINUTES
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 const OPENING_MINUTE = 8.5 * 60
-const MINUTES_FOR_ONE_LINE = 45
-const MINUTES_FOR_LOCATION = 90
-const MINUTES_FOR_WRAPPING_TITLE = 120
 
 // Sonst bleibt ein fokussiertes Ziel hinter dem stehenden Kopf liegen. Als `scroll-padding` am Raster würde der Abstand
 // auch für den Kopf selbst gelten und beim Fokus darin nach 0:00 springen.
@@ -194,48 +190,20 @@ function TimeBlock({ block, narrow, onSelectEvent }: { block: Block; narrow: boo
     const { event, startMinute, endMinute, column, columnCount } = block
     const { top, bottom } = visibleSpan({ startMinute, endMinute })
     const minutes = bottom - top
-    const oneLine = minutes < MINUTES_FOR_ONE_LINE
 
     return (
-        <button
-            type="button"
-            data-slot="calendar-block"
-            aria-label={eventName(event)}
-            onClick={(click) => onSelectEvent?.(event, click.currentTarget)}
+        <CalendarBlock
+            event={event}
+            minutes={minutes}
+            narrow={narrow}
+            onSelectEvent={onSelectEvent}
+            className={cn('absolute', belowHeaderClass)}
             style={{
                 top: pixels(top),
                 height: pixels(minutes),
                 left: `${(column / columnCount) * 100}%`,
                 width: `${100 / columnCount}%`,
             }}
-            className={cn(
-                'absolute flex flex-col overflow-hidden rounded-md border border-card px-1.5 text-left text-sm hyphens-auto hover:brightness-95',
-                !oneLine && 'py-0.5',
-                calendarSurfaceClass[event.color],
-                belowHeaderClass,
-                calendarFocusClass,
-            )}
-        >
-            {oneLine ? (
-                <span className="w-full truncate leading-4">
-                    <span className="font-semibold">{event.title}</span> {timeOf(event.start)}
-                </span>
-            ) : narrow ? (
-                <>
-                    <span>{timeOf(event.start)}</span>
-                    <span className="font-semibold">{event.title}</span>
-                </>
-            ) : (
-                <>
-                    <span className={cn('w-full font-semibold', minutes < MINUTES_FOR_WRAPPING_TITLE && 'truncate')}>
-                        {event.title}
-                    </span>
-                    <span>
-                        {timeOf(event.start)} bis {timeOf(event.end)}
-                    </span>
-                    {event.location && minutes >= MINUTES_FOR_LOCATION && <span>{event.location}</span>}
-                </>
-            )}
-        </button>
+        />
     )
 }

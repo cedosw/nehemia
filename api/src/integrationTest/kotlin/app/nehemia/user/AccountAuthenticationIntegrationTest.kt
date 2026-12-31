@@ -486,7 +486,8 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
     @Test
     fun shouldAllowOnlyAdminToChangeEventTypesButPlannerToReadThem() = testApp {
         val planner = httpClientWithToken(createAccountUser(UserStatus.ACTIVE, listOf(createMinistry())).token())
-        val request = EventTypeRequest("Art " + Uuid.random(), EventTypeColor.ROSE)
+        val request =
+            EventTypeRequest("Art " + Uuid.random(), EventTypeColor.ROSE, isDefault = false, isArchived = false)
         val type = httpClient.post(EventTypes()) { setBody(request) }.body<EventTypeModel>()
         val typeResource = EventTypes.EventType(type.id, EventTypes())
 

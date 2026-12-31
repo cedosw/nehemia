@@ -219,7 +219,8 @@ Berechtigungen.
 - Je Farbe eine Fläche in `veranstaltungsart-*`, mindestens 44 px hoch, `rounded-lg`, gewählt mit 2 px Rand in der Schriftfarbe. Das
   Optionsfeld bleibt sichtbar.
 
-**Farbvorschau** (`EventColorPreview`): eine Veranstaltungsart als Balken und Block, wie im Kalender.
+**Farbvorschau** (`EventColorPreview`): eine Veranstaltungsart als Balken und Block, aus den Bausteinen des Kalenders
+(`CalendarBar`, `CalendarBlock`), nicht bedienbar.
 
 **Darstellungswahl** (`ThemeChoice`): „System“, „Hell“ oder „Dunkel“ als Auswahl-Pillen mit Optionsfeld unter der
 Beschriftung „Darstellung“.

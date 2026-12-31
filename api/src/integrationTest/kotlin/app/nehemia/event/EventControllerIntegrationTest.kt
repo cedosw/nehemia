@@ -55,7 +55,7 @@ class EventControllerIntegrationTest : BaseTest() {
         createEvent("Später", "2102-01-02T10:00", "2102-01-02T11:00")
         createEvent("Zweiter", "2102-01-01T10:00", "2102-01-01T11:00")
         val type = httpClient.post(EventTypes()) {
-            setBody(EventTypeRequest("Mittendrin", EventTypeColor.STEIN))
+            setBody(EventTypeRequest("Mittendrin", EventTypeColor.STEIN, isDefault = false, isArchived = false))
         }.body<EventTypeModel>()
         createEvent(null, "2102-01-01T10:00", "2102-01-01T11:00", typeId = type.id)
         createEvent("Erster", "2102-01-01T10:00", "2102-01-01T11:00")
@@ -223,12 +223,12 @@ class EventControllerIntegrationTest : BaseTest() {
     }
 
     private suspend fun ApplicationTestBuilder.createEventType(): EventTypeModel = httpClient.post(EventTypes()) {
-        setBody(EventTypeRequest("Art " + Uuid.random(), EventTypeColor.STEIN))
+        setBody(EventTypeRequest("Art " + Uuid.random(), EventTypeColor.STEIN, isDefault = false, isArchived = false))
     }.body()
 
     private suspend fun ApplicationTestBuilder.archive(type: EventTypeModel) {
         httpClient.put(EventTypes.EventType(type.id, EventTypes())) {
-            setBody(EventTypeRequest(type.name, type.color, isArchived = true))
+            setBody(EventTypeRequest(type.name, type.color, isDefault = false, isArchived = true))
         }
     }
 

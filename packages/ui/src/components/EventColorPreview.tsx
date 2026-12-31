@@ -1,24 +1,17 @@
-import { type EventColor, eventColorSurfaceClasses } from '@repo/ui/lib/eventColor'
-import { cn } from '@repo/ui/lib/utils'
+import { CalendarBar } from '@repo/ui/components/CalendarBar'
+import { CalendarBlock } from '@repo/ui/components/CalendarBlock'
+import type { CalendarEvent } from '@repo/ui/lib/calendarEvent'
 
-export function EventColorPreview({ color, name }: { color: EventColor; name: string }) {
-    const surface = eventColorSurfaceClasses[color]
+/** `multiDayEvent` erscheint als Balken, der schon vor dem gezeigten Tag begonnen hat. Die Vorschau ist nicht bedienbar. */
+export function EventColorPreview({ event, multiDayEvent }: { event: CalendarEvent; multiDayEvent: CalendarEvent }) {
+    const bar = { column: 0, span: 1, continuesAfter: false }
     return (
-        <div data-slot="event-color-preview" className="flex flex-wrap items-start gap-3 rounded-xl bg-background p-3 text-sm">
-            <div className="w-44 space-y-1">
-                <p className={cn('truncate rounded-lg px-2 py-0.5', surface)}>
-                    10:00 <strong>{name}</strong>
-                </p>
-                <p className={cn('flex justify-between gap-2 rounded-lg px-2 py-0.5', surface)}>
-                    <strong className="truncate">{name}</strong>
-                    <span className="shrink-0">bis 14:00</span>
-                </p>
+        <div data-slot="event-color-preview" inert className="flex flex-wrap items-start gap-3 rounded-xl bg-background p-3">
+            <div className="grid w-44 grid-cols-1 gap-y-1">
+                <CalendarBar bar={{ ...bar, event, lane: 0, continuesBefore: false }} />
+                <CalendarBar bar={{ ...bar, event: multiDayEvent, lane: 1, continuesBefore: true }} />
             </div>
-            <div className={cn('w-40 rounded-lg px-2 py-1', surface)}>
-                <p className="truncate font-semibold">{name}</p>
-                <p>10:00 bis 11:30</p>
-                <p>Gemeindesaal</p>
-            </div>
+            <CalendarBlock event={event} minutes={90} className="h-18 w-40" />
         </div>
     )
 }
