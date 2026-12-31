@@ -67,7 +67,7 @@ const textOnSurface: [surface: string, texts: string[]][] = [
     ['verfuegbar-nein', ['verfuegbar-nein-foreground']],
     ['warnung', ['warnung-foreground']],
     ...['salbei', 'himmel', 'ton', 'honig', 'flieder', 'rose', 'lagune', 'stein'].map(
-        (color): [string, string[]] => [color, [`${color}-foreground`]],
+        (color): [string, string[]] => [`veranstaltungsart-${color}`, [`veranstaltungsart-${color}-foreground`]],
     ),
 ]
 

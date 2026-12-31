@@ -105,20 +105,20 @@ Fläche und Text gehören zusammen: `bg-verfuegbar-ja text-verfuegbar-ja-foregro
 
 ### Farben der Veranstaltungsarten
 
-Acht Farben zur Wahl je Veranstaltungsart, jede aus Fläche (`bg-salbei`), Schrift darauf (`text-salbei-foreground`) und
-Punkt (`bg-salbei-punkt`). Die API nennt nur den Schlüssel (`SALBEI`). Die Farbe trägt nie allein Bedeutung: Titel oder
+Acht Farben zur Wahl je Veranstaltungsart, jede aus Fläche (`bg-veranstaltungsart-salbei`), Schrift darauf
+(`text-veranstaltungsart-salbei-foreground`) und Punkt (`bg-veranstaltungsart-salbei-punkt`). Die API nennt nur den Schlüssel (`SALBEI`). Die Farbe trägt nie allein Bedeutung: Titel oder
 Name der Art stehen als Text oder als zugänglicher Name dabei.
 
 | Token | Name | Hell (Fläche / Schrift / Punkt) | Dunkel (Fläche / Schrift / Punkt) |
 | --- | --- | --- | --- |
-| `salbei` | Salbei | `#DCE7D3` / `#2F4A2C` / `#5E8A52` | `#2E4030` / `#CBDDC2` / `#8FBF82` |
-| `himmel` | Himmel | `#CFE0F0` / `#1F4468` / `#3F78AD` | `#253F5A` / `#C3DBF2` / `#7FB2E0` |
-| `ton` | Ton | `#F0D9CF` / `#6E3120` / `#B85C3E` | `#4E362D` / `#F0CDBE` / `#E08F72` |
-| `honig` | Honig | `#F3E4C2` / `#5E4308` / `#A87A1E` | `#453A20` / `#EBD59B` / `#D9B24F` |
-| `flieder` | Flieder | `#E5E3EC` / `#403C55` / `#7A74A0` | `#3A3848` / `#D5D0E6` / `#A9A2D0` |
-| `rose` | Rose | `#F2D9E1` / `#6B2A40` / `#B5577A` | `#4A2F39` / `#F0C9D6` / `#D987A5` |
-| `lagune` | Lagune | `#CFE6E3` / `#1D4C47` / `#3D857C` | `#22403D` / `#BFE0DB` / `#6FB8AE` |
-| `stein` | Stein | `#E4E1DC` / `#3F3B36` / `#7D766C` | `#363431` / `#DDD8D0` / `#A69E92` |
+| `veranstaltungsart-salbei` | Salbei | `#DCE7D3` / `#2F4A2C` / `#5E8A52` | `#2E4030` / `#CBDDC2` / `#8FBF82` |
+| `veranstaltungsart-himmel` | Himmel | `#CFE0F0` / `#1F4468` / `#3F78AD` | `#253F5A` / `#C3DBF2` / `#7FB2E0` |
+| `veranstaltungsart-ton` | Ton | `#F0D9CF` / `#6E3120` / `#B85C3E` | `#4E362D` / `#F0CDBE` / `#E08F72` |
+| `veranstaltungsart-honig` | Honig | `#F3E4C2` / `#5E4308` / `#A87A1E` | `#453A20` / `#EBD59B` / `#D9B24F` |
+| `veranstaltungsart-flieder` | Flieder | `#E5E3EC` / `#403C55` / `#7A74A0` | `#3A3848` / `#D5D0E6` / `#A9A2D0` |
+| `veranstaltungsart-rose` | Rose | `#F2D9E1` / `#6B2A40` / `#B5577A` | `#4A2F39` / `#F0C9D6` / `#D987A5` |
+| `veranstaltungsart-lagune` | Lagune | `#CFE6E3` / `#1D4C47` / `#3D857C` | `#22403D` / `#BFE0DB` / `#6FB8AE` |
+| `veranstaltungsart-stein` | Stein | `#E4E1DC` / `#3F3B36` / `#7D766C` | `#363431` / `#DDD8D0` / `#A69E92` |
 
 ## Bausteine
 
@@ -234,6 +234,8 @@ kürzere über Mitternacht teilt nur das Zeitraster auf zwei Tage.
 
 Termine und leere Zellen sind Buttons mit zugänglichem Namen. In den dichten Rastern für breite Fenster dürfen sie
 kleiner als 44 px sein, die Schrift bleibt `text-sm`.
+
+**Kalenderbalken** (`CalendarBar`): ein Termin als Balken in seiner Farbe, für Monatsraster und Zeile „mehrtägig“.
 
 **Monatsraster** (`CalendarMonth`): Karte mit 5 oder 6 Wochen. Tage außerhalb des Monats auf `background`, heute als Kreis
 in `primary`, der 1. eines Monats mit Monatsnamen („1. Jan“). Termine als Balken in ihrer Farbe mit Startzeit und Titel,
