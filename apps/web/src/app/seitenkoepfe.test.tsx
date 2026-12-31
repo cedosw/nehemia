@@ -12,19 +12,19 @@ import MeinZugangPage from './(planer)/(schmal)/mein-zugang/page'
 import PersonBearbeitenPage from './(planer)/(schmal)/personen/[id]/page'
 import PersonAnlegenPage from './(planer)/(schmal)/personen/neu/page'
 import PersonenPage from './(planer)/(schmal)/personen/page'
-import VeranstaltungBearbeitenPage from './(planer)/(schmal)/veranstaltungen/[id]/page'
+import VeranstaltungPage from './(planer)/veranstaltungen/[id]/page'
 import VeranstaltungsartenPage from './(planer)/(schmal)/veranstaltungsarten/page'
-import NeueVeranstaltungPage from './(planer)/(schmal)/veranstaltungen/neu/page'
-import VeranstaltungenPage from './(planer)/(schmal)/veranstaltungen/page'
+import VeranstaltungenPage from './(planer)/veranstaltungen/page'
 import EinteilungPage from './(planer)/abfragen/[id]/page'
 import BeantwortenPage from './l/[token]/abfrage/[id]/page'
 import UebersichtPage from './l/[token]/page'
 
-vi.mock('next/navigation', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/navigation')>()), useRouter: () => ({ push: vi.fn() }) }))
+vi.mock('next/navigation', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/navigation')>()), useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }))
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers(), cookies: async () => new Map() }))
 
 vi.stubEnv('API_URL', 'http://api.test')
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T12:00:00Z') })
 
 const availabilityRequest = { id: 'a1', ministryId: 'm1', title: 'Musik Januar', deadline: '2026-12-20T20:00:00', createdAt: '2026-12-01T10:00:00', eventIds: ['e1'] }
 const sunday = event('e1', '2026-12-27T10:00:00')
@@ -41,6 +41,7 @@ function stubAvailabilityRequest(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
     stubAvailabilityRequest()
     server.use(
         http.get(`${baseUrl}/availability-requests`, () => HttpResponse.json([])),
@@ -80,9 +81,7 @@ const pages: Expectation[] = [
     ['/personen', () => PersonenPage(), 'Personen'],
     ['/personen/neu', () => PersonAnlegenPage(), 'Person anlegen', overviewLink('Personen')],
     ['/personen/[id]', () => PersonBearbeitenPage(personParams as Parameters<typeof PersonBearbeitenPage>[0]), 'Anna Muster', overviewLink('Personen')],
-    ['/veranstaltungen', () => VeranstaltungenPage(), 'Kommende Veranstaltungen'],
-    ['/veranstaltungen/neu', () => NeueVeranstaltungPage(), 'Neue Veranstaltung', overviewLink('Veranstaltungen')],
-    ['/veranstaltungen/[id]', () => VeranstaltungBearbeitenPage(pageParams as Parameters<typeof VeranstaltungBearbeitenPage>[0]), 'Veranstaltung bearbeiten', overviewLink('Veranstaltungen')],
+    ['/veranstaltungen', () => VeranstaltungenPage(pageParams as Parameters<typeof VeranstaltungenPage>[0]), 'Dezember 2026'],
     ['/l/[token]', () => UebersichtPage(pageParams as Parameters<typeof UebersichtPage>[0]), 'Hallo Maria'],
     ['/l/[token]/abfrage/[id]', () => BeantwortenPage(pageParams as Parameters<typeof BeantwortenPage>[0]), 'Musik Januar', linkToUebersicht],
 ]
@@ -100,7 +99,7 @@ const subpageFailures: SubpageFailure[] = [
     ['/abfragen/[id]/bearbeiten', () => BearbeiteteAbfragePage(pageParams as Parameters<typeof BearbeiteteAbfragePage>[0]), '/availability-requests/a1/planning', linkToAbfragen],
     ['/personen/neu', () => PersonAnlegenPage(), '/ministries', overviewLink('Personen')],
     ['/personen/[id]', () => PersonBearbeitenPage(personParams as Parameters<typeof PersonBearbeitenPage>[0]), '/persons/p1', overviewLink('Personen')],
-    ['/veranstaltungen/[id]', () => VeranstaltungBearbeitenPage(pageParams as Parameters<typeof VeranstaltungBearbeitenPage>[0]), '/events/a1', overviewLink('Veranstaltungen')],
+    ['/veranstaltungen/[id]', () => VeranstaltungPage(pageParams as Parameters<typeof VeranstaltungPage>[0]), '/events/a1', overviewLink('Veranstaltungen')],
     ['/l/[token]/abfrage/[id]', () => BeantwortenPage(pageParams as Parameters<typeof BeantwortenPage>[0]), '/me/availability-requests/a1', linkToUebersicht],
 ]
 

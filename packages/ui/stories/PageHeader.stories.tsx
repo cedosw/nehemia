@@ -33,3 +33,12 @@ export const LangerTitel: StoryObj = {
         </>
     ),
 }
+
+export const Werkzeugleiste: StoryObj = {
+    render: () => (
+        <PageHeader
+            title="Januar 2027"
+            toolbar={{ leading: <Button variant="outline">Heute</Button>, trailing: <Button variant="ghost">Liste</Button> }}
+        />
+    ),
+}

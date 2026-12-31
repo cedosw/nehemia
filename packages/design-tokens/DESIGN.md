@@ -274,10 +274,27 @@ Titel, Art als Chip in ihrer Farbe und Ort, im schmalen Fenster zweizeilig ohne 
 **Monat im schmalen Fenster** (`CalendarMonthCompact`): Monatsraster mit bis zu drei Punkten je Tag, der gewählte Tag auf
 `saarwasser`, darunter die Veranstaltungen dieses Tages.
 
+**Ansichtswahl** (`SegmentedControl`): genau eine von wenigen Ansichten, z. B. „Tag“, „Woche“, „Monat“, „Liste“.
+- Voll gerundete Leiste auf `card`, je Ansicht ein Knopf, 44 px hoch, gewählt `primary`. Der gewählte Knopf zählt nicht als
+  Hauptbutton.
+
+**Farbiges Kontrollkästchen** (`ColorCheckbox`): eine Veranstaltungsart im Filter.
+- Angekreuzt in der Punktfarbe der Art, der Name steht daneben. Die ganze Zeile ist 44 px hoch und klickbar.
+
+**Schwebender Knopf** (`FloatingButton`): die Hauptaktion im schmalen Fenster unten rechts.
+- 56 px, rund, nur Symbol mit zugänglichem Namen. Zählt als Hauptbutton.
+
+**Ankerfeld** (`AnchoredPanel`): Ansehen oder Bearbeiten eines Eintrags an seiner Stelle.
+- Im breiten Fenster ein Popover neben dem Auslöser, im schmalen ein Blatt von unten. Escape schließt, der Fokus kehrt
+  zum Auslöser zurück.
+- Darin darf eine Rückfrage zum Löschen direkt stehen, ohne zweiten Dialog.
+
 ### Aufbau
 
 **Seitenkopf** (`PageHeader`): beginnt jede Seite, auch Fehlerseiten, auf `saarwasser` mit Stadtmauer.
 - Reihenfolge: Rückweg, Titel als einzige `h1`, Unterzeile, Aktionen.
+- Mit `toolbar` stehen Knöpfe vor und hinter dem Titel in einer Zeile, ohne Rückweg und Unterzeile (Kalender). Im
+  schmalen Fenster steht der Titel zuerst.
 - `wide` für Planer unter der Kopfleiste. `compact` für Mitarbeiter in Web und App, mit Logo oben, unten 28 px gerundet.
 
 **Mauerfläche** (`WallBackdrop`): `saarwasser` mit der Mauer über die ganze Seite.

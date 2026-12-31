@@ -13,6 +13,7 @@ type WideProps = {
     backLink?: LinkElement
     subtitle?: ReactNode
     actions?: ReactNode
+    toolbar?: { leading: ReactNode; trailing: ReactNode }
 }
 
 type CompactProps = {
@@ -39,7 +40,24 @@ function BackLink({ link }: { link: LinkElement }) {
     })
 }
 
-function WidePageHeader({ title, titleRef, backLink, subtitle, actions }: WideProps) {
+function ToolbarPageHeader({ title, titleRef, toolbar }: WideProps & { toolbar: NonNullable<WideProps['toolbar']> }) {
+    return (
+        <div data-slot="page-header" className="relative overflow-hidden bg-saarwasser">
+            <CityWall fillsHeight className="inset-y-0 right-0 hidden h-full w-[325px] opacity-90 min-[1100px]:block" />
+            <div className="relative mx-auto flex min-h-26 w-full max-w-(--page-width) flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 md:px-6 min-[1100px]:pr-52">
+                <div className="order-2 flex items-center gap-2 md:order-1">{toolbar.leading}</div>
+                <h1 ref={titleRef} tabIndex={titleRef ? -1 : undefined} className="order-1 min-w-0 flex-1 text-3xl leading-tight tracking-[-0.02em] hyphens-auto md:order-2">
+                    {title}
+                </h1>
+                <div className="order-3 flex w-full flex-wrap items-center justify-between gap-2 md:w-auto">{toolbar.trailing}</div>
+            </div>
+        </div>
+    )
+}
+
+function WidePageHeader(props: WideProps) {
+    const { title, titleRef, backLink, subtitle, actions, toolbar } = props
+    if (toolbar) return <ToolbarPageHeader {...props} toolbar={toolbar} />
     return (
         <div data-slot="page-header" className="relative overflow-hidden bg-saarwasser">
             <CityWall fillsHeight className="inset-y-0 right-0 hidden h-full w-[325px] opacity-90 min-[820px]:block" />

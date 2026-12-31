@@ -22,6 +22,17 @@ export const calendarDotClass: Record<CalendarColor, string> = {
     STEIN: 'bg-veranstaltungsart-stein-punkt',
 }
 
+export const calendarCheckboxClass: Record<CalendarColor, string> = {
+    SALBEI: 'data-checked:border-veranstaltungsart-salbei-punkt data-checked:bg-veranstaltungsart-salbei-punkt',
+    HIMMEL: 'data-checked:border-veranstaltungsart-himmel-punkt data-checked:bg-veranstaltungsart-himmel-punkt',
+    TON: 'data-checked:border-veranstaltungsart-ton-punkt data-checked:bg-veranstaltungsart-ton-punkt',
+    HONIG: 'data-checked:border-veranstaltungsart-honig-punkt data-checked:bg-veranstaltungsart-honig-punkt',
+    FLIEDER: 'data-checked:border-veranstaltungsart-flieder-punkt data-checked:bg-veranstaltungsart-flieder-punkt',
+    ROSE: 'data-checked:border-veranstaltungsart-rose-punkt data-checked:bg-veranstaltungsart-rose-punkt',
+    LAGUNE: 'data-checked:border-veranstaltungsart-lagune-punkt data-checked:bg-veranstaltungsart-lagune-punkt',
+    STEIN: 'data-checked:border-veranstaltungsart-stein-punkt data-checked:bg-veranstaltungsart-stein-punkt',
+}
+
 export const calendarChipVariant = {
     SALBEI: 'salbei',
     HIMMEL: 'himmel',
