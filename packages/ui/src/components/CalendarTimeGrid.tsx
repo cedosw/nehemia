@@ -2,8 +2,9 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass, calendarSurfaceClass } from '@repo/ui/lib/calendarColors'
-import { MINIMUM_BLOCK_MINUTES, type Block, layoutBars, layoutTimedDay } from '@repo/ui/lib/calendarLayout'
+import { type Block, layoutBars, layoutTimedDay, visibleSpan } from '@repo/ui/lib/calendarLayout'
 import {
+    MINUTES_PER_DAY,
     WEEKDAYS_SHORT,
     dayNumber,
     dayOf,
@@ -21,7 +22,7 @@ import { cn } from '@repo/ui/lib/utils'
 
 const PIXELS_PER_HOUR = 48
 const SLOT_MINUTES = 30
-const SLOTS_PER_DAY = 48
+const SLOTS_PER_DAY = MINUTES_PER_DAY / SLOT_MINUTES
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 const OPENING_MINUTE = 8.5 * 60
 const MINUTES_FOR_ONE_LINE = 45
@@ -65,12 +66,18 @@ export function CalendarTimeGrid({
     const columns = { gridTemplateColumns: `3.75rem repeat(${days.length}, minmax(0, 1fr))` }
     const multiDayBars = layoutBars(events.filter(isMultiDay), days)
     const scrollArea = useRef<HTMLDivElement>(null)
+    const header = useRef<HTMLDivElement>(null)
     const [tabStop, setTabStop] = useState<SlotPosition>({ column: 0, slot: OPENING_MINUTE / SLOT_MINUTES })
     const tabColumn = Math.min(tabStop.column, days.length - 1)
 
     useEffect(() => {
         scrollArea.current!.scrollTop = pixels(OPENING_MINUTE)
     }, [])
+
+    // Sonst bleibt eine fokussierte halbe Stunde hinter dem stehenden Kopf liegen.
+    useEffect(() => {
+        scrollArea.current!.style.scrollPaddingTop = `${header.current!.offsetHeight}px`
+    })
 
     function moveFocus(keyDown: KeyboardEvent, from: SlotPosition) {
         const step = arrowSteps[keyDown.key]
@@ -87,7 +94,7 @@ export function CalendarTimeGrid({
             data-slot="calendar-time-grid"
             className={cn('h-[40rem] overflow-y-auto rounded-xl border bg-card', className)}
         >
-            <div className="sticky top-0 z-20 border-b bg-card">
+            <div ref={header} className="sticky top-0 z-20 border-b bg-card">
                 <div className="grid" style={columns}>
                     <span className="self-end px-2 pb-1 text-sm text-muted-foreground">
                         {view === 'week' && `KW ${isoWeekNumber(days[0])}`}
@@ -127,7 +134,7 @@ export function CalendarTimeGrid({
                 </div>
             </div>
             <div className="grid" style={columns}>
-                <div aria-hidden="true" className="relative" style={{ height: pixels(24 * 60) }}>
+                <div aria-hidden="true" className="relative" style={{ height: pixels(MINUTES_PER_DAY) }}>
                     {HOURS.slice(1).map((hour) => (
                         <span
                             key={hour}
@@ -155,7 +162,12 @@ export function CalendarTimeGrid({
                             />
                         ))}
                         {layoutTimedDay(events, day).map((block) => (
-                            <TimeBlock key={block.event.id} block={block} onSelectEvent={onSelectEvent} />
+                            <TimeBlock
+                                key={block.event.id}
+                                block={block}
+                                narrow={view === 'week' && block.columnCount > 1}
+                                onSelectEvent={onSelectEvent}
+                            />
                         ))}
                         {day === today && (
                             <div
@@ -172,9 +184,10 @@ export function CalendarTimeGrid({
     )
 }
 
-function TimeBlock({ block, onSelectEvent }: { block: Block; onSelectEvent?: SelectEvent }) {
+function TimeBlock({ block, narrow, onSelectEvent }: { block: Block; narrow: boolean; onSelectEvent?: SelectEvent }) {
     const { event, startMinute, endMinute, column, columnCount } = block
-    const minutes = Math.max(endMinute - startMinute, MINIMUM_BLOCK_MINUTES)
+    const { top, bottom } = visibleSpan({ startMinute, endMinute })
+    const minutes = bottom - top
     const oneLine = minutes < MINUTES_FOR_ONE_LINE
 
     return (
@@ -184,7 +197,7 @@ function TimeBlock({ block, onSelectEvent }: { block: Block; onSelectEvent?: Sel
             aria-label={eventName(event)}
             onClick={(click) => onSelectEvent?.(event, click.currentTarget)}
             style={{
-                top: pixels(startMinute),
+                top: pixels(top),
                 height: pixels(minutes),
                 left: `${(column / columnCount) * 100}%`,
                 width: `${100 / columnCount}%`,
@@ -200,7 +213,7 @@ function TimeBlock({ block, onSelectEvent }: { block: Block; onSelectEvent?: Sel
                 <span className="w-full truncate leading-4">
                     <span className="font-semibold">{event.title}</span> {timeOf(event.start)}
                 </span>
-            ) : columnCount > 1 ? (
+            ) : narrow ? (
                 <>
                     <span>{timeOf(event.start)}</span>
                     <span className="font-semibold">{event.title}</span>

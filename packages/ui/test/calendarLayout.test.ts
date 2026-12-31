@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { layoutBars, layoutTimedDay, limitRows, monthWeeks } from '@repo/ui/lib/calendarLayout'
+import { layoutBars, layoutTimedDay, limitRows, monthWeeks, visibleSpan } from '@repo/ui/lib/calendarLayout'
 import type { CalendarEvent } from '@repo/ui/lib/calendarEvent'
 
 function event(id: string, start: string, end: string): CalendarEvent {
@@ -127,6 +127,12 @@ describe('Zeitraster', () => {
         expect(
             columns([event('kurz', '2027-01-17T10:00', '2027-01-17T10:05'), event('danach', '2027-01-17T10:10', '2027-01-17T11:00')]),
         ).toEqual([['kurz', 0, 2], ['danach', 1, 2]])
+    })
+
+    it('hält die Mindesthöhe kurz vor Mitternacht innerhalb des Tages', () => {
+        const [block] = layoutTimedDay([event('spaet', '2027-01-17T23:50', '2027-01-18T00:00')], '2027-01-17')
+
+        expect(visibleSpan(block)).toEqual({ top: 1415, bottom: 1440 })
     })
 
     it('teilt einen Termin über Mitternacht auf zwei Tage', () => {

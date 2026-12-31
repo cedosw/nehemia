@@ -228,21 +228,22 @@ Beschriftung „Darstellung“.
 
 ### Kalender
 
-Diese Bausteine zeigen Termine in der Planung (ADR 0009). Sie kennen nur Kennung, Titel, Beginn, Ende, Ort, Farbe und
-auf Wunsch den Namen der Art, jeweils in Ortszeit. Die Woche beginnt am Montag. Termine ab 24 Stunden sind mehrtägig,
+Diese Bausteine zeigen Veranstaltungen in der Planung (ADR 0009). Sie kennen nur Kennung, Titel, Beginn, Ende, Ort, Farbe und
+auf Wunsch den Namen der Art, jeweils in Ortszeit. Die Woche beginnt am Montag. Veranstaltungen ab 24 Stunden sind mehrtägig,
 kürzere über Mitternacht teilt nur das Zeitraster auf zwei Tage.
 
-Termine und leere Zellen sind Buttons mit zugänglichem Namen. In den dichten Rastern für breite Fenster dürfen sie
-kleiner als 44 px sein, die Schrift bleibt `text-sm`.
+Veranstaltungen und leere Zellen sind Buttons mit zugänglichem Namen. In den dichten Rastern für breite Fenster
+(Monatsraster, Zeitraster, kleiner Monatskalender samt Blätterknöpfen) dürfen Buttons kleiner als 44 px sein, die Schrift
+bleibt `text-sm`.
 
-**Kalenderbalken** (`CalendarBar`): ein Termin als Balken in seiner Farbe, für Monatsraster und Zeile „mehrtägig“.
+**Kalenderbalken** (`CalendarBar`): eine Veranstaltung als Balken in seiner Farbe, für Monatsraster und Zeile „mehrtägig“.
 
 **Monatsraster** (`CalendarMonth`): Karte mit 5 oder 6 Wochen. Tage außerhalb des Monats auf `background`, heute als Kreis
-in `primary`, der 1. eines Monats mit Monatsnamen („1. Jan“). Termine als Balken in ihrer Farbe mit Startzeit und Titel,
+in `primary`, der 1. eines Monats mit Monatsnamen („1. Jan“). Veranstaltungen als Balken in ihrer Farbe mit Startzeit und Titel,
 mehrtägige durchgehend und oben, am Ende „bis HH:MM“. Über den Wochenrand hinaus ist die Ecke gerade und die Zeit
 entfällt. Bei 6 Wochen 3 Zeilen je Woche, sonst 4, die letzte dann „+n weitere“.
 
-**Zeitraster** (`CalendarTimeGrid`): Tag oder Woche mit Stundenraster, Kalenderwoche, Zeile „mehrtägig“, Terminen als
+**Zeitraster** (`CalendarTimeGrid`): Tag oder Woche mit Stundenraster, Kalenderwoche, Zeile „mehrtägig“, Veranstaltungen als
 Blöcken (Überschneidungen nebeneinander, mindestens 25 Minuten hoch) und einer Linie in `destructive` für „jetzt“. Die
 Stelle beim Öffnen ist etwa 8:30 Uhr. Leere halbe Stunden sind mit den Pfeiltasten erreichbar, das Raster hat dafür
 einen Tabstopp.
@@ -250,11 +251,11 @@ einen Tabstopp.
 **Kleiner Monatskalender** (`CalendarMiniMonth`): Monatsname, Blättern und Tage. Heute gefüllt in `primary`, der gewählte
 Tag mit Ring.
 
-**Terminliste** (`CalendarList`): Karte, nach Tagen gruppiert, Tag und Wochentag am Rand. Je Termin Farbpunkt, Zeit,
+**Kalenderliste** (`CalendarList`): Karte, nach Tagen gruppiert, Tag und Wochentag am Rand. Je Veranstaltung Farbpunkt, Zeit,
 Titel, Art als Chip in ihrer Farbe und Ort, im schmalen Fenster zweizeilig ohne Chip.
 
 **Monat im schmalen Fenster** (`CalendarMonthCompact`): Monatsraster mit bis zu drei Punkten je Tag, der gewählte Tag auf
-`saarwasser`, darunter die Termine dieses Tages.
+`saarwasser`, darunter die Veranstaltungen dieses Tages.
 
 ### Aufbau
 

@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
+import { calendarSurfaceClass } from '@repo/ui/lib/calendarColors'
 import { cn } from '@repo/ui/lib/utils'
 
 const chipVariants = cva('inline-flex max-w-full shrink-0 items-center gap-1 rounded-full font-medium [&_svg]:shrink-0', {
@@ -9,14 +10,14 @@ const chipVariants = cva('inline-flex max-w-full shrink-0 items-center gap-1 rou
             neutral: 'bg-muted text-foreground',
             warnung: 'bg-warnung text-warnung-foreground',
             rolle: 'bg-linde text-linde-foreground',
-            salbei: 'bg-veranstaltungsart-salbei text-veranstaltungsart-salbei-foreground',
-            himmel: 'bg-veranstaltungsart-himmel text-veranstaltungsart-himmel-foreground',
-            ton: 'bg-veranstaltungsart-ton text-veranstaltungsart-ton-foreground',
-            honig: 'bg-veranstaltungsart-honig text-veranstaltungsart-honig-foreground',
-            flieder: 'bg-veranstaltungsart-flieder text-veranstaltungsart-flieder-foreground',
-            rose: 'bg-veranstaltungsart-rose text-veranstaltungsart-rose-foreground',
-            lagune: 'bg-veranstaltungsart-lagune text-veranstaltungsart-lagune-foreground',
-            stein: 'bg-veranstaltungsart-stein text-veranstaltungsart-stein-foreground',
+            salbei: calendarSurfaceClass.SALBEI,
+            himmel: calendarSurfaceClass.HIMMEL,
+            ton: calendarSurfaceClass.TON,
+            honig: calendarSurfaceClass.HONIG,
+            flieder: calendarSurfaceClass.FLIEDER,
+            rose: calendarSurfaceClass.ROSE,
+            lagune: calendarSurfaceClass.LAGUNE,
+            stein: calendarSurfaceClass.STEIN,
         },
         size: {
             default: 'min-h-7 px-3 text-sm [&_svg]:size-4',
