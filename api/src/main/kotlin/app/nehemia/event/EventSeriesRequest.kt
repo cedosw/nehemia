@@ -1,8 +1,6 @@
 package app.nehemia.event
 
 import app.nehemia.core.InvalidRequestException
-import app.nehemia.core.ProblemCode
-import app.nehemia.core.ProblemException
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -29,7 +27,7 @@ data class EventSeriesRequest(
     val description: String? = null,
 ) {
     fun validate() {
-        validatePeriod()
+        validatePeriod(from, to, latestEnd = from.plus(1, DateTimeUnit.YEAR), maximumLength = "one year")
         if (durationMinutes <= 0) throw InvalidRequestException("The duration must be positive.")
     }
 
@@ -48,16 +46,6 @@ data class EventSeriesRequest(
         location = location,
         description = description,
     )
-
-    private fun validatePeriod() {
-        val endsBeforeStart = to < from
-        if (endsBeforeStart) {
-            throw InvalidRequestException("The end of the period must not be before its start.")
-        }
-        if (to > from.plus(1, DateTimeUnit.YEAR)) {
-            throw ProblemException(ProblemCode.ZEITRAUM_ZU_LANG, "The period must not be longer than one year.")
-        }
-    }
 }
 
 private const val DAYS_PER_WEEK = 7

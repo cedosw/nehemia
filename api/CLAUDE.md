@@ -98,6 +98,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   ergänzt `describeJson` selbst, alle Fehlerantworten verweisen auf `ProblemDetails`. Die `operationId` wird der
   Funktionsname im Client (`listPersons`, `createUser`).
 - Der Compiler-Plugin von Ktor erkennt `@Resource`-Routen nicht von selbst, deshalb die ausdrückliche Beschreibung.
+- Ausnahme ohne `describeJson`: Eine mit `.hide()` versteckte Route, die nur fehlende Pflichtparameter mit 400 statt 405
+  beantwortet (`get<Events>`), gehört nicht in die Spec.
 
 ## Datenbank (Exposed)
 
