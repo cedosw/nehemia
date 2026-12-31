@@ -1,0 +1,155 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { baseUrl, event, problem } from '@/test/apiFixtures'
+import { server } from '@/test/server'
+import { click, openCalendar, stubApi, useWindowWidth } from './kalenderTestHelfer'
+import { PIXELS_PER_HOUR, centerOfDay, drag, startDrag, stubLayout } from './zieheTestHelfer'
+
+vi.mock('next/navigation', () => import('@/test/fakeNavigation'))
+vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
+
+vi.stubEnv('API_URL', 'http://api.test')
+
+const service = event('e1', '2027-01-17T10:00:00', { name: 'Familiengottesdienst', location: 'Gemeindesaal', assignedPersonCount: 4 })
+const serviceButton = () => screen.getByRole('button', { name: /^Familiengottesdienst/ })
+const serviceName = () => serviceButton().getAttribute('aria-label')
+
+let stored: typeof service
+let savedBodies: unknown[]
+
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-10T12:00:00Z'))
+    window.localStorage.clear()
+    useWindowWidth('breit')
+    stubLayout()
+    stored = service
+    savedBodies = []
+    stubApi()
+    server.use(
+        http.get(`${baseUrl}/events`, () => HttpResponse.json([stored])),
+        http.put(`${baseUrl}/events/e1`, async ({ request }) => {
+            const body = (await request.json()) as { startTime: string; endTime: string }
+            savedBodies.push(body)
+            stored = { ...stored, startTime: body.startTime, endTime: body.endTime }
+            return HttpResponse.json(stored)
+        })
+    )
+})
+
+afterEach(async () => {
+    // dnd-kit schluckt Klicks noch 50 ms nach dem Ziehen, das träfe sonst den nächsten Test.
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+})
+
+const dragToTuesday = (pointerType?: string) => drag(serviceButton(), centerOfDay('2027-01-17'), centerOfDay('2027-01-19'), pointerType)
+
+describe('Verschieben im Monat', () => {
+    it('speichert sofort, ändert nur das Datum und nennt Zeitpunkt und Eingeteilte', async () => {
+        await openCalendar()
+
+        dragToTuesday()
+
+        expect(serviceName()).toContain('Dienstag, 19. Januar 2027, 10:00 bis 11:30 Uhr')
+        expect(await screen.findByText('Verschoben auf Di., 19. Januar, 10:00 Uhr · 4 Mitarbeiter eingeteilt')).toBeTruthy()
+        expect(savedBodies).toEqual([
+            {
+                name: 'Familiengottesdienst',
+                typeId: 't-gottesdienst',
+                startTime: '2027-01-19T10:00:00',
+                endTime: '2027-01-19T11:30:00',
+                location: 'Gemeindesaal',
+                description: null,
+                sequence: null,
+            },
+        ])
+        expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('nennt ohne Eingeteilte nur den Zeitpunkt', async () => {
+        stored = { ...service, assignedPersonCount: 0 }
+        await openCalendar()
+
+        dragToTuesday()
+
+        expect(await screen.findByText('Verschoben auf Di., 19. Januar, 10:00 Uhr')).toBeTruthy()
+    })
+
+    it('stellt mit „Rückgängig“ Beginn und Ende wieder her', async () => {
+        await openCalendar()
+        dragToTuesday()
+        await screen.findByText(/^Verschoben auf/)
+
+        click('Rückgängig')
+
+        expect(await screen.findByText('Verschieben rückgängig gemacht')).toBeTruthy()
+        await waitFor(() => expect(serviceName()).toContain('Sonntag, 17. Januar 2027, 10:00 bis 11:30 Uhr'))
+        expect(savedBodies.at(-1)).toMatchObject({ startTime: '2027-01-17T10:00:00', endTime: '2027-01-17T11:30:00' })
+        expect(screen.queryByRole('button', { name: 'Rückgängig' })).toBeNull()
+    })
+
+    it('setzt die Veranstaltung bei einem Fehler zurück und meldet ihn', async () => {
+        server.use(http.put(`${baseUrl}/events/e1`, () => problem(500, 'INTERNER_FEHLER')))
+        await openCalendar()
+
+        dragToTuesday()
+
+        expect(await screen.findByRole('alert')).toBeTruthy()
+        expect(serviceName()).toContain('Sonntag, 17. Januar 2027')
+        expect(screen.queryByRole('button', { name: 'Rückgängig' })).toBeNull()
+    })
+
+    it('zeigt während des Ziehens eine Vorschau an der neuen Stelle', async () => {
+        await openCalendar()
+
+        startDrag(serviceButton(), centerOfDay('2027-01-17'), centerOfDay('2027-01-19'))
+
+        const preview = document.querySelector('[data-slot="calendar-move-preview"] button')
+        expect(preview?.getAttribute('aria-label')).toContain('19. Januar 2027')
+        fireEvent.keyDown(document, { code: 'Escape' })
+        expect(document.querySelector('[data-slot="calendar-move-preview"]')).toBeNull()
+        expect(savedBodies).toEqual([])
+    })
+
+    it('zieht nicht per Touch, ein Tipp öffnet weiter das Popover', async () => {
+        await openCalendar()
+
+        dragToTuesday('touch')
+        expect(savedBodies).toEqual([])
+        expect(serviceName()).toContain('17. Januar 2027')
+
+        click(/^Familiengottesdienst/)
+        expect(await screen.findByRole('dialog')).toBeTruthy()
+    })
+})
+
+describe('Verschieben im Zeitraster', () => {
+    const grip = { x: 50, y: 500 }
+    const twoDaysLaterAndNinetyFiveMinutes = { x: 250, y: grip.y + (95 / 60) * PIXELS_PER_HOUR }
+
+    it('ändert Tag und Uhrzeit in 15-Minuten-Schritten bei gleicher Dauer', async () => {
+        stored = { ...service, startTime: '2027-01-11T10:00:00', endTime: '2027-01-11T11:30:00' }
+        await openCalendar('/veranstaltungen?ansicht=woche&datum=2027-01-11')
+
+        drag(serviceButton(), grip, twoDaysLaterAndNinetyFiveMinutes)
+
+        expect(await screen.findByText(/^Verschoben auf Mi\., 13\. Januar, 11:30 Uhr/)).toBeTruthy()
+        expect(savedBodies).toMatchObject([{ startTime: '2027-01-13T11:30:00', endTime: '2027-01-13T13:00:00' }])
+    })
+
+    it('zieht im schmalen Fenster nicht', async () => {
+        useWindowWidth('schmal')
+        await openCalendar('/veranstaltungen?ansicht=tag&datum=2027-01-17')
+
+        drag(serviceButton(), grip, { x: 50, y: 700 })
+
+        expect(document.querySelector('[data-slot="calendar-move-preview"]')).toBeNull()
+        expect(savedBodies).toEqual([])
+        expect(serviceName()).toContain('10:00 bis 11:30 Uhr')
+    })
+})

@@ -1,3 +1,4 @@
+import type { PointerEvent, Ref } from 'react'
 import type { Bar } from '@repo/ui/lib/calendarLayout'
 import type { SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass, calendarSurfaceClass } from '@repo/ui/lib/calendarColors'
@@ -5,11 +6,27 @@ import { eventName, isMultiDay, timeOf } from '@repo/ui/lib/calendarTime'
 import { cn } from '@repo/ui/lib/utils'
 
 /** Ein Balken im Raster mit 7 oder weniger Tagesspalten, `firstRow` ist die Rasterzeile der obersten Balkenzeile. */
-export function CalendarBar({ bar, firstRow = 1, onSelectEvent }: { bar: Bar; firstRow?: number; onSelectEvent?: SelectEvent }) {
+export function CalendarBar({
+    bar,
+    firstRow = 1,
+    onSelectEvent,
+    className,
+    ref,
+    onPointerDown,
+}: {
+    bar: Bar
+    firstRow?: number
+    onSelectEvent?: SelectEvent
+    className?: string
+    ref?: Ref<HTMLButtonElement>
+    onPointerDown?: (event: PointerEvent) => void
+}) {
     const { event, column, span, lane, continuesBefore, continuesAfter } = bar
 
     return (
         <button
+            ref={ref}
+            onPointerDown={onPointerDown}
             type="button"
             data-slot="calendar-bar"
             data-event-id={event.id}
@@ -24,6 +41,7 @@ export function CalendarBar({ bar, firstRow = 1, onSelectEvent }: { bar: Bar; fi
                 calendarFocusClass,
                 continuesBefore && 'ml-0 rounded-l-none',
                 continuesAfter && 'mr-0 rounded-r-none',
+                className,
             )}
         >
             <span className="min-w-0 flex-1 truncate">

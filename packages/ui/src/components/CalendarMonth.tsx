@@ -1,7 +1,11 @@
+import { DndContext, useDroppable } from '@dnd-kit/core'
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
+import { type MoveEvent, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass, filledFocusClass } from '@repo/ui/lib/calendarColors'
-import { layoutBars, limitRows, monthWeeks } from '@repo/ui/lib/calendarLayout'
+import { type Bar, layoutBars, limitRows, monthWeeks } from '@repo/ui/lib/calendarLayout'
+import { daysBetween, moveByDays } from '@repo/ui/lib/calendarMove'
+import { draggableClass, draggedClass, previewClass } from '@repo/ui/lib/calendarColors'
 import { WEEKDAYS_SHORT, longDate, monthGridDayLabel, shortDate } from '@repo/ui/lib/calendarTime'
 import { cn } from '@repo/ui/lib/utils'
 
@@ -16,6 +20,7 @@ export function CalendarMonth({
     onSelectEmpty,
     onOpenDay,
     onShowMore,
+    onMoveEvent,
 }: {
     month: string
     today: string
@@ -24,11 +29,18 @@ export function CalendarMonth({
     onSelectEmpty?: SelectEmpty
     onOpenDay?: OpenDay
     onShowMore?: (day: string, element: HTMLElement) => void
+    onMoveEvent?: MoveEvent
 }) {
     const weeks = monthWeeks(month)
     const rows = weeks.length > 5 ? ROWS_IN_SIX_WEEK_MONTH : ROWS_IN_SHORT_MONTH
 
+    const { context, preview, draggedId, isMovable } = useCalendarDrag({
+        onMoveEvent,
+        periodFor: ({ event, grabbedDay, targetDay }) => moveByDays(event, daysBetween(grabbedDay, targetDay)),
+    })
+
     return (
+        <DndContext {...context}>
         <div data-slot="calendar-month" className="overflow-hidden rounded-xl border bg-card">
             <div className="grid grid-cols-7 text-center text-sm font-semibold text-muted-foreground">
                 {WEEKDAYS_SHORT.map((weekday) => (
@@ -43,17 +55,7 @@ export function CalendarMonth({
                     <div key={week[0]} data-slot="calendar-week" className="relative border-t">
                         <div className="absolute inset-0 grid grid-cols-7">
                             {week.map((day) => (
-                                <button
-                                    key={day}
-                                    type="button"
-                                    aria-label={`Veranstaltung am ${shortDate(day)} anlegen`}
-                                    onClick={(click) => onSelectEmpty?.({ day }, click.currentTarget)}
-                                    className={cn(
-                                        'border-l first:border-l-0 hover:bg-muted/50',
-                                        !day.startsWith(month) && 'bg-background',
-                                        calendarFocusClass,
-                                    )}
-                                />
+                                <DayCell key={day} day={day} isOutsideMonth={!day.startsWith(month)} onSelectEmpty={onSelectEmpty} />
                             ))}
                         </div>
                         <div
@@ -80,8 +82,21 @@ export function CalendarMonth({
                                 </button>
                             ))}
                             {visible.map((bar) => (
-                                <CalendarBar key={bar.event.id} bar={bar} firstRow={2} onSelectEvent={onSelectEvent} />
+                                <MonthBar
+                                    key={bar.event.id}
+                                    bar={bar}
+                                    days={week.slice(bar.column, bar.column + bar.span)}
+                                    isMovable={isMovable}
+                                    isDragged={bar.event.id === draggedId}
+                                    onSelectEvent={onSelectEvent}
+                                />
                             ))}
+                            {preview &&
+                                layoutBars([preview], week).map((bar) => (
+                                    <div key="preview" data-slot="calendar-move-preview" aria-hidden="true" inert className="contents">
+                                        <CalendarBar bar={bar} firstRow={2} className={previewClass} />
+                                    </div>
+                                ))}
                             {week.map((day, column) =>
                                 hiddenPerColumn[column] > 0 ? (
                                     <button
@@ -104,5 +119,49 @@ export function CalendarMonth({
                 )
             })}
         </div>
+        </DndContext>
+    )
+}
+
+function DayCell({ day, isOutsideMonth, onSelectEmpty }: { day: string; isOutsideMonth: boolean; onSelectEmpty?: SelectEmpty }) {
+    const { setNodeRef } = useDroppable({ id: day, data: { day } })
+
+    return (
+        <button
+            ref={setNodeRef}
+            type="button"
+            data-slot="calendar-day-cell"
+            data-day={day}
+            aria-label={`Veranstaltung am ${shortDate(day)} anlegen`}
+            onClick={(click) => onSelectEmpty?.({ day }, click.currentTarget)}
+            className={cn('border-l first:border-l-0 hover:bg-muted/50', isOutsideMonth && 'bg-background', calendarFocusClass)}
+        />
+    )
+}
+
+function MonthBar({
+    bar,
+    days,
+    isMovable,
+    isDragged,
+    onSelectEvent,
+}: {
+    bar: Bar
+    days: string[]
+    isMovable: boolean
+    isDragged: boolean
+    onSelectEvent?: SelectEvent
+}) {
+    const { ref, onPointerDown, isEnabled } = useDraggableEvent(bar.event, days, isMovable)
+
+    return (
+        <CalendarBar
+            ref={ref}
+            onPointerDown={onPointerDown}
+            bar={bar}
+            firstRow={2}
+            onSelectEvent={onSelectEvent}
+            className={cn(isEnabled && draggableClass, isDragged && draggedClass)}
+        />
     )
 }

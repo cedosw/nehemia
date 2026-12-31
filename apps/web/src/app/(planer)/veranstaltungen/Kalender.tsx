@@ -18,6 +18,7 @@ import { SegmentedControl } from '@repo/ui/components/SegmentedControl'
 import { Button } from '@repo/ui/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@repo/ui/components/ui/dialog'
 import type { CalendarEvent } from '@repo/ui/lib/calendarEvent'
+import type { CalendarPeriod } from '@repo/ui/lib/calendarMove'
 import { compareByStart, coversDay, dayOf, lastDayOf, longDate } from '@repo/ui/lib/calendarTime'
 import { Veranstaltungsartfilter } from './Veranstaltungsartfilter'
 import { draftEvent, draftEventId } from './formularwerte'
@@ -26,6 +27,7 @@ import { SonntageAnlegen } from './SonntageAnlegen'
 import { useKalenderPanel } from './useKalenderPanel'
 import { useVeranstaltungsartfilter } from './useVeranstaltungsartfilter'
 import { useSchmalesFenster } from './useSchmalesFenster'
+import { useVerschieben, type CalendarNotice } from './useVerschieben'
 import { VeranstaltungAnsehen } from './VeranstaltungAnsehen'
 import { Veranstaltungsformular } from './Veranstaltungsformular'
 
@@ -42,15 +44,16 @@ type Props = {
     mayManageEventTypes: boolean
 }
 
-export function Kalender({ view, date, today, now, events, eventTypes, mayManageEventTypes }: Props) {
+export function Kalender({ view, date, today, now, events: loadedEvents, eventTypes, mayManageEventTypes }: Props) {
     const isNarrow = useSchmalesFenster()
     const { hiddenTypeIds, setTypeShown } = useVeranstaltungsartfilter()
     const [isFilterOpen, setIsFilterOpen] = useState(false)
     const [shownMonth, setShownMonth] = useState({ date, month: date.slice(0, 7) })
+    const [notice, setNotice] = useState<CalendarNotice>()
+    const { shownEvents: events, moveEvent } = useVerschieben(loadedEvents, setNotice)
     const {
         panel,
         selectedEvent,
-        notice,
         isPending,
         explicitDate,
         calendarArea,
@@ -67,7 +70,8 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
         edit,
         changeValues,
         finishDeletion,
-    } = useKalenderPanel({ view, date, today, events, eventTypes, isNarrow })
+        refresh,
+    } = useKalenderPanel({ view, date, today, events, eventTypes, isNarrow, setNotice })
 
     if (shownMonth.date !== date) {
         setShownMonth({ date, month: date.slice(0, 7) })
@@ -89,6 +93,9 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
     const selectUnlessDraft = (event: CalendarEvent, element: HTMLElement) => {
         if (event.id !== draft?.id) selectEvent(event, element)
     }
+
+    // Am Handy gibt es kein Drag & Drop (ADR 0011).
+    const moveUnlessNarrow = isNarrow ? undefined : (event: CalendarEvent, period: CalendarPeriod) => moveEvent(event.id, period, refresh)
 
     const sundays = <SonntageAnlegen eventTypes={eventTypes} className="w-full" onCreated={finishChange} />
     const filter = (
@@ -130,6 +137,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                     onSelectEvent={selectUnlessDraft}
                     onSelectEmpty={createAt}
                     onOpenDay={openDay}
+                    onMoveEvent={moveUnlessNarrow}
                 />
             )
         }
@@ -161,6 +169,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                 onSelectEmpty={createAt}
                 onOpenDay={openDay}
                 onShowMore={showMore}
+                onMoveEvent={moveUnlessNarrow}
             />
         )
     }
@@ -268,7 +277,7 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                     </aside>
                 )}
                 <div ref={calendarArea} className="min-w-0 flex-1 space-y-4">
-                    {notice && <Notice role="status">{notice}</Notice>}
+                    {notice && <CalendarNoticeBanner notice={notice} />}
                     {isNarrow === undefined ? <LoadingState /> : renderCalendar()}
                     {isNarrow && (
                         <div className="pb-16">
@@ -305,5 +314,21 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
                 </AnchoredPanel>
             )}
         </>
+    )
+}
+
+function CalendarNoticeBanner({ notice: { text, isError, undo } }: { notice: CalendarNotice }) {
+    if (isError) return <Notice variant="fehler">{text}</Notice>
+    return (
+        <Notice role="status">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>{text}</span>
+                {undo && (
+                    <Button variant="outline" size="sm" onClick={undo}>
+                        Rückgängig
+                    </Button>
+                )}
+            </div>
+        </Notice>
     )
 }

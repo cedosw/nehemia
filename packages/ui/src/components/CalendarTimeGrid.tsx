@@ -1,9 +1,12 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
+import { DndContext, useDroppable } from '@dnd-kit/core'
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
 import { CalendarBlock } from '@repo/ui/components/CalendarBlock'
+import { type MoveEvent, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
-import { calendarFocusClass } from '@repo/ui/lib/calendarColors'
+import { calendarFocusClass, draggableClass, draggedClass, previewClass } from '@repo/ui/lib/calendarColors'
 import { type Block, layoutBars, layoutTimedDay, visibleSpan } from '@repo/ui/lib/calendarLayout'
+import { daysBetween, moveInTimeGrid } from '@repo/ui/lib/calendarMove'
 import {
     MINUTES_PER_DAY,
     WEEKDAYS_SHORT,
@@ -53,6 +56,7 @@ export function CalendarTimeGrid({
     onSelectEvent,
     onSelectEmpty,
     onOpenDay,
+    onMoveEvent,
     className,
 }: {
     view: 'day' | 'week'
@@ -62,6 +66,7 @@ export function CalendarTimeGrid({
     onSelectEvent?: SelectEvent
     onSelectEmpty?: SelectEmpty
     onOpenDay?: OpenDay
+    onMoveEvent?: MoveEvent
     className?: string
 }) {
     const days = view === 'week' ? weekOf(date) : [date]
@@ -72,6 +77,12 @@ export function CalendarTimeGrid({
     const header = useRef<HTMLDivElement>(null)
     const [tabStop, setTabStop] = useState<SlotPosition>({ column: 0, slot: OPENING_MINUTE / SLOT_MINUTES })
     const tabColumn = Math.min(tabStop.column, days.length - 1)
+
+    const { context, preview, draggedId, isMovable } = useCalendarDrag({
+        onMoveEvent,
+        periodFor: ({ event, grabbedDay, targetDay, distanceY }) =>
+            moveInTimeGrid(event, daysBetween(grabbedDay, targetDay), (distanceY / PIXELS_PER_HOUR) * 60),
+    })
 
     useEffect(() => {
         scrollArea.current!.scrollTop = pixels(OPENING_MINUTE)
@@ -91,6 +102,7 @@ export function CalendarTimeGrid({
     }
 
     return (
+        <DndContext {...context}>
         <div
             ref={scrollArea}
             data-slot="calendar-time-grid"
@@ -148,7 +160,7 @@ export function CalendarTimeGrid({
                     ))}
                 </div>
                 {days.map((day, column) => (
-                    <div key={day} data-slot="calendar-day-column" className="relative border-l">
+                    <DayColumn key={day} day={day}>
                         {Array.from({ length: SLOTS_PER_DAY }, (_, slot) => (
                             <button
                                 key={slot}
@@ -164,13 +176,22 @@ export function CalendarTimeGrid({
                             />
                         ))}
                         {layoutTimedDay(events, day).map((block) => (
-                            <TimeBlock
+                            <DraggableTimeBlock
                                 key={block.event.id}
                                 block={block}
+                                day={day}
                                 narrow={view === 'week' && block.columnCount > 1}
+                                isMovable={isMovable}
+                                isDragged={block.event.id === draggedId}
                                 onSelectEvent={onSelectEvent}
                             />
                         ))}
+                        {preview &&
+                            layoutTimedDay([preview], day).map((block) => (
+                                <div key="preview" data-slot="calendar-move-preview" aria-hidden="true" inert className="contents">
+                                    <TimeBlock block={block} narrow={false} className={cn('z-10', previewClass)} />
+                                </div>
+                            ))}
                         {day === today && (
                             <div
                                 aria-hidden="true"
@@ -179,25 +200,70 @@ export function CalendarTimeGrid({
                                 style={{ top: pixels(minutesSinceMidnight(now)) }}
                             />
                         )}
-                    </div>
+                    </DayColumn>
                 ))}
             </div>
+        </div>
+        </DndContext>
+    )
+}
+
+function DayColumn({ day, children }: { day: string; children: ReactNode }) {
+    const { setNodeRef } = useDroppable({ id: day, data: { day } })
+
+    return (
+        <div ref={setNodeRef} data-slot="calendar-day-column" data-day={day} className="relative border-l">
+            {children}
         </div>
     )
 }
 
-function TimeBlock({ block, narrow, onSelectEvent }: { block: Block; narrow: boolean; onSelectEvent?: SelectEvent }) {
+function DraggableTimeBlock({
+    day,
+    isMovable,
+    isDragged,
+    ...props
+}: {
+    block: Block
+    day: string
+    narrow: boolean
+    isMovable: boolean
+    isDragged: boolean
+    onSelectEvent?: SelectEvent
+}) {
+    const { ref, onPointerDown, isEnabled } = useDraggableEvent(props.block.event, [day], isMovable)
+
+    return <TimeBlock {...props} ref={ref} onPointerDown={onPointerDown} className={cn(isEnabled && draggableClass, isDragged && draggedClass)} />
+}
+
+function TimeBlock({
+    block,
+    narrow,
+    onSelectEvent,
+    className,
+    ref,
+    onPointerDown,
+}: {
+    block: Block
+    narrow: boolean
+    onSelectEvent?: SelectEvent
+    className?: string
+    ref?: Ref<HTMLButtonElement>
+    onPointerDown?: (event: PointerEvent) => void
+}) {
     const { event, startMinute, endMinute, column, columnCount } = block
     const { top, bottom } = visibleSpan({ startMinute, endMinute })
     const minutes = bottom - top
 
     return (
         <CalendarBlock
+            ref={ref}
+            onPointerDown={onPointerDown}
             event={event}
             minutes={minutes}
             narrow={narrow}
             onSelectEvent={onSelectEvent}
-            className={cn('absolute', belowHeaderClass)}
+            className={cn('absolute', belowHeaderClass, className)}
             style={{
                 top: pixels(top),
                 height: pixels(minutes),
