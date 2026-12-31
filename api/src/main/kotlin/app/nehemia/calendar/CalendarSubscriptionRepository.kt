@@ -6,19 +6,19 @@ import app.nehemia.user.UserTable
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
-import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.Uuid
 
 class CalendarSubscriptionRepository(private val cipher: PersonalLinkCipher, private val webUrl: String) {
     fun replaceForUser(userId: Uuid): CalendarSubscriptionModel = transaction {
-        UserTable.selectAll().where { UserTable.id eq userId }.forUpdate().toList()
+        lockUser(userId)
         CalendarSubscriptionTable.deleteWhere { CalendarSubscriptionTable.userId eq userId }
 
         val token = PersonalLinkToken.generate()
         val url = "${webUrl.trimEnd('/')}/api/v1/calendar/$token.ics"
-        CalendarSubscriptionTable.insert {
+        CalendarSubscriptionTable.insertAndGetId {
             it[CalendarSubscriptionTable.userId] = EntityID(userId, UserTable)
             it[tokenHash] = PersonalLinkToken.hash(token)
             it[encryptedUrl] = cipher.encrypt(url)
@@ -40,5 +40,9 @@ class CalendarSubscriptionRepository(private val cipher: PersonalLinkCipher, pri
             .firstOrNull()
             ?.get(CalendarSubscriptionTable.userId)
             ?.value
+    }
+
+    private fun lockUser(userId: Uuid) {
+        UserTable.selectAll().where { UserTable.id eq userId }.forUpdate().toList()
     }
 }

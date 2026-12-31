@@ -34,6 +34,7 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toKotlinLocalDate
 import net.fortuna.ical4j.data.CalendarBuilder
@@ -54,6 +55,7 @@ import strikt.assertions.doesNotContain
 import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
+import strikt.assertions.isGreaterThan
 import strikt.assertions.isNotEqualTo
 import strikt.assertions.isNotNull
 import strikt.assertions.none
@@ -153,7 +155,7 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
 
     @Test
     fun shouldDeliverFeedToAdminFromSetupWithoutStoredPermission() = testApp {
-        val url = httpClient.post(CalendarSubscriptions()).body<CalendarSubscriptionModel>().url
+        val url = httpClient.post(CalendarSubscriptions()).expectOk().body<CalendarSubscriptionModel>().url
 
         expectThat(fetchFeed(url).status).isEqualTo(HttpStatusCode.OK)
     }
@@ -208,6 +210,21 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
     }
 
     @Test
+    fun shouldAdvanceLastModifiedWhenEventChanges() = testApp {
+        val planner = createPlanner()
+        val event = createEvent(start = daysFromToday(3))
+        val url = planner.subscribe()
+        val before = lastModified(url, event)
+        delay(1_100)
+
+        httpClient.put(Events.Event(event.id, Events())) {
+            setBody(EventRequest("Neu", event.type.id, event.startTime, event.endTime))
+        }.also { expectThat(it.status).isEqualTo(HttpStatusCode.OK) }
+
+        expectThat(lastModified(url, event)).isGreaterThan(before)
+    }
+
+    @Test
     fun shouldNameCalendarAfterCongregation() = testApp(
         configOverrides = mapOf("nehemia.congregation.name" to "Gemeinde Saarufer"),
     ) {
@@ -248,6 +265,14 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
         expectThat(messages.filter { token in it }).isEmpty()
     }
 
+    private suspend fun ApplicationTestBuilder.lastModified(url: String, event: EventModel): String = checkNotNull(
+        parse(fetchFeed(url).bodyAsText()).components(Component.VEVENT)
+            .single { it.property("UID") == "${event.id}@nehemia" }
+            .property("LAST-MODIFIED"),
+    )
+
+    private fun HttpResponse.expectOk(): HttpResponse = also { expectThat(status).isEqualTo(HttpStatusCode.OK) }
+
     private class Planner(val person: PersonModel, val client: HttpClient)
 
     private suspend fun ApplicationTestBuilder.createPlanner(): Planner {
@@ -260,10 +285,10 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
                     emailAddresses = listOf(email),
                 ),
             )
-        }.body()
+        }.expectOk().body()
         val ministry: MinistryModel = httpClient.post(Ministries()) {
             setBody(MinistryRequest("Bereich " + Uuid.random()))
-        }.body()
+        }.expectOk().body()
         httpClient.put(PersonPermissions(person.id)) {
             setBody(PersonPermissionsRequest(false, listOf(ministry.id)))
         }.also { expectThat(it.status).isEqualTo(HttpStatusCode.OK) }
@@ -271,10 +296,12 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
     }
 
     private suspend fun Planner.subscribe(): String =
-        client.post(CalendarSubscriptions()).body<CalendarSubscriptionModel>().url
+        client.post(CalendarSubscriptions()).expectOk().body<CalendarSubscriptionModel>().url
 
     private suspend fun ApplicationTestBuilder.changeStatus(planner: Planner, status: UserStatus) {
-        val user = httpClient.get(Users()).body<List<UserModel>>().single { it.personId == planner.person.id }
+        val user = httpClient.get(Users()).expectOk().body<List<UserModel>>().single {
+            it.personId == planner.person.id
+        }
         val response = httpClient.put(Users.User(user.id, Users())) {
             setBody(UserRequest(planner.person.id, user.email, status))
         }
@@ -306,8 +333,7 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
                 ),
             )
         }
-        expectThat(response.status).isEqualTo(HttpStatusCode.OK)
-        return response.body()
+        return response.expectOk().body()
     }
 
     private fun parse(text: String): Calendar = CalendarBuilder().build(StringReader(text))

@@ -60,7 +60,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   dürfen der Admin und Planer mit „Bereich planen“ für mindestens einen Bereich, in dem die Person eine Rolle hat
   (`call.requirePlanningPermissionInAnyOf(ministryIds)`), eine Person ohne Rolle nur der Admin.
 - Kalenderabo (`calendar`): `GET` und `POST /users/current/calendar-subscription` für Kontozugänge mit Berechtigung, `POST`
-  ersetzt das Abo. Der Feed `GET /calendar/{token}.ics` läuft ohne Anmeldung (`authentication = NO_AUTHENTICATION`), ist mit
+  ersetzt das Abo. Der iCal-Endpunkt `GET /calendar/{token}.ics` läuft ohne Anmeldung (`authentication = NO_AUTHENTICATION`), ist mit
   `.hide()` nicht Teil der Spec und antwortet in jedem Ablehnungsfall gleich mit 404. Gespeichert werden SHA-256-Hash und die
   wie der persönliche Link verschlüsselte Adresse. Ob der Nutzer noch Veranstaltungen sehen darf, prüft `CalendarAudience`
   bei jedem Abruf. Das Geheimnis darf in kein Log: `String.withoutSecrets()` kürzt den Pfad, `betrieb/caddy/Caddyfile`
@@ -106,7 +106,8 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Funktionsname im Client (`listPersons`, `createUser`).
 - Der Compiler-Plugin von Ktor erkennt `@Resource`-Routen nicht von selbst, deshalb die ausdrückliche Beschreibung.
 - Ausnahme ohne `describeJson`: Eine mit `.hide()` versteckte Route, die nur fehlende Pflichtparameter mit 400 statt 405
-  beantwortet (`get<Events>`), gehört nicht in die Spec.
+  beantwortet (`get<Events>`), gehört nicht in die Spec. Ebenso der iCal-Endpunkt des Kalenderabos, den nur
+  Kalenderprogramme abrufen.
 
 ## Datenbank (Exposed)
 
