@@ -66,6 +66,9 @@ const textOnSurface: [surface: string, texts: string[]][] = [
     ['verfuegbar-wenn-noetig', ['verfuegbar-wenn-noetig-foreground']],
     ['verfuegbar-nein', ['verfuegbar-nein-foreground']],
     ['warnung', ['warnung-foreground']],
+    ...['salbei', 'himmel', 'ton', 'honig', 'flieder', 'rose', 'lagune', 'stein'].map(
+        (color): [string, string[]] => [color, [`${color}-foreground`]],
+    ),
 ]
 
 const pairs = textOnSurface.flatMap(([surface, texts]) => texts.map((text) => ({ surface, text })))
