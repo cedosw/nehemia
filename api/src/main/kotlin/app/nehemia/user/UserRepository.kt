@@ -25,7 +25,10 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.Uuid
 
-class UserRepository(private val personRepository: PersonRepository) {
+class UserRepository(
+    private val personRepository: PersonRepository,
+    private val userArchivedListener: UserArchivedListener,
+) {
     fun findAll(): List<UserModel> = transaction {
         UserTable.selectAll().map { it.toUser() }
     }
@@ -79,7 +82,10 @@ class UserRepository(private val personRepository: PersonRepository) {
         val existingUser = findById(id) ?: throw EntityNotFoundException("User", id)
         requirePersonExists(userRequest.personId)
         val isBeingArchived = userRequest.status == UserStatus.ARCHIVED && existingUser.status != UserStatus.ARCHIVED
-        if (isBeingArchived) revokeAccessesAndPermissions(id)
+        if (isBeingArchived) {
+            revokeAccessesAndPermissions(id)
+            userArchivedListener.onArchived(id)
+        }
         val updatedRows = UserTable.update(
             where = { UserTable.id eq id },
         ) { mapRequestToStatement(it, userRequest) }

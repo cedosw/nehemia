@@ -10,11 +10,10 @@ import strikt.assertions.all
 import strikt.assertions.contains
 import strikt.assertions.isEqualTo
 import strikt.assertions.isLessThanOrEqualTo
-import java.time.ZoneId
 import kotlin.uuid.Uuid
 
 class ICalendarDocumentTest {
-    private val document = ICalendarDocument("Gemeinde, Saar; Süd", ZoneId.of("Europe/Berlin"))
+    private val document = ICalendarDocument("Gemeinde, Saar; Süd")
 
     @Test
     fun shouldEscapeSpecialCharacters() {
@@ -50,8 +49,8 @@ class ICalendarDocumentTest {
             listOf(
                 "DTSTART:19810329T020000",
                 "DTSTART:19961027T030000",
-                "DTSTAMP:20260701T100000Z",
-                "LAST-MODIFIED:20260701T100000Z",
+                "DTSTAMP:20260701T120000Z",
+                "LAST-MODIFIED:20260701T120000Z",
                 "DTSTART;TZID=Europe/Berlin:20261224T170000",
                 "DTEND;TZID=Europe/Berlin:20261224T180000",
             ),

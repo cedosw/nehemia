@@ -1,5 +1,6 @@
 package app.nehemia.user
 
+import app.nehemia.core.SecretToken
 import java.security.SecureRandom
 import java.util.Base64
 
@@ -17,5 +18,5 @@ object DeviceToken {
 
     fun isDeviceToken(token: String): Boolean = token.startsWith(PREFIX)
 
-    fun hash(token: String): String = PersonalLinkToken.hash(token)
+    fun hash(token: String): String = SecretToken.hash(token)
 }

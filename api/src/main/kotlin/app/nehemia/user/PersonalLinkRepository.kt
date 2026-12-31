@@ -1,6 +1,8 @@
 package app.nehemia.user
 
 import app.nehemia.core.EntityNotFoundException
+import app.nehemia.core.SecretLinkCipher
+import app.nehemia.core.SecretToken
 import app.nehemia.person.PersonRepository
 import app.nehemia.person.PersonTable
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -22,7 +24,7 @@ class PersonalLinkRepository(
     private val personRepository: PersonRepository,
     private val userRepository: UserRepository,
     private val boundDeviceRepository: BoundDeviceRepository,
-    private val cipher: PersonalLinkCipher,
+    private val cipher: SecretLinkCipher,
     private val webUrl: String,
 ) {
     fun replaceForPerson(personId: Uuid, signOutDevices: Boolean): PersonalLinkModel = transaction {
@@ -39,11 +41,11 @@ class PersonalLinkRepository(
         revokeValidLinks(userId)
         if (signOutDevices) boundDeviceRepository.revokeAllOfUser(userId)
 
-        val token = PersonalLinkToken.generate()
+        val token = SecretToken.generate()
         val url = "${webUrl.trimEnd('/')}/l/$token"
         val insertedId = PersonalLinkTable.insertAndGetId {
             it[PersonalLinkTable.userId] = EntityID(userId, UserTable)
-            it[tokenHash] = PersonalLinkToken.hash(token)
+            it[tokenHash] = SecretToken.hash(token)
             it[encryptedLink] = cipher.encrypt(url)
         }
         val createdAt = PersonalLinkTable.selectAll().where { PersonalLinkTable.id eq insertedId.value }
@@ -85,7 +87,7 @@ class PersonalLinkRepository(
     }
 
     private fun isValidTokenCondition(token: String) =
-        (PersonalLinkTable.tokenHash eq PersonalLinkToken.hash(token)) and PersonalLinkTable.revokedAt.isNull()
+        (PersonalLinkTable.tokenHash eq SecretToken.hash(token)) and PersonalLinkTable.revokedAt.isNull()
 
     private fun findUserId(personId: Uuid): Uuid? =
         UserTable.selectAll().where { UserTable.personId eq personId }.firstOrNull()?.get(UserTable.id)?.value

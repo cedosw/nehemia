@@ -1,7 +1,10 @@
 package app.nehemia.calendar
 
-import app.nehemia.user.PersonalLinkCipher
-import app.nehemia.user.PersonalLinkToken
+import app.nehemia.core.API_PATH
+import app.nehemia.core.CALENDAR_FEED_PATH
+import app.nehemia.core.SecretLinkCipher
+import app.nehemia.core.SecretToken
+import app.nehemia.user.UserArchivedListener
 import app.nehemia.user.UserTable
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
@@ -11,16 +14,19 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.Uuid
 
-class CalendarSubscriptionRepository(private val cipher: PersonalLinkCipher, private val webUrl: String) {
+class CalendarSubscriptionRepository(private val cipher: SecretLinkCipher, private val webUrl: String) :
+    UserArchivedListener {
+    override fun onArchived(userId: Uuid): Unit = transaction { deleteOfUser(userId) }
+
     fun replaceForUser(userId: Uuid): CalendarSubscriptionModel = transaction {
         lockUser(userId)
-        CalendarSubscriptionTable.deleteWhere { CalendarSubscriptionTable.userId eq userId }
+        deleteOfUser(userId)
 
-        val token = PersonalLinkToken.generate()
-        val url = "${webUrl.trimEnd('/')}/api/v1/calendar/$token.ics"
+        val token = SecretToken.generate()
+        val url = "${webUrl.trimEnd('/')}$API_PATH$CALENDAR_FEED_PATH/$token.ics"
         CalendarSubscriptionTable.insertAndGetId {
             it[CalendarSubscriptionTable.userId] = EntityID(userId, UserTable)
-            it[tokenHash] = PersonalLinkToken.hash(token)
+            it[tokenHash] = SecretToken.hash(token)
             it[encryptedUrl] = cipher.encrypt(url)
         }
         CalendarSubscriptionModel(url)
@@ -36,10 +42,14 @@ class CalendarSubscriptionRepository(private val cipher: PersonalLinkCipher, pri
 
     fun findUserIdByToken(token: String): Uuid? = transaction {
         CalendarSubscriptionTable.selectAll()
-            .where { CalendarSubscriptionTable.tokenHash eq PersonalLinkToken.hash(token) }
+            .where { CalendarSubscriptionTable.tokenHash eq SecretToken.hash(token) }
             .firstOrNull()
             ?.get(CalendarSubscriptionTable.userId)
             ?.value
+    }
+
+    private fun deleteOfUser(userId: Uuid) {
+        CalendarSubscriptionTable.deleteWhere { CalendarSubscriptionTable.userId eq userId }
     }
 
     private fun lockUser(userId: Uuid) {

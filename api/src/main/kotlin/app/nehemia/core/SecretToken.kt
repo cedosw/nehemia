@@ -1,4 +1,4 @@
-package app.nehemia.user
+package app.nehemia.core
 
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -6,7 +6,7 @@ import java.util.Base64
 
 private const val TOKEN_BYTES = 32
 
-object PersonalLinkToken {
+object SecretToken {
     private val random = SecureRandom()
 
     fun generate(): String {

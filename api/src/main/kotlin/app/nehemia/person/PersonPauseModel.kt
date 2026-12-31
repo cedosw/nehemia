@@ -1,5 +1,6 @@
 package app.nehemia.person
 
+import app.nehemia.core.CHURCH_TIME_ZONE_ID
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -9,7 +10,7 @@ import kotlin.time.Clock
 @Serializable
 data class PersonPauseModel(val until: LocalDate?) {
     companion object {
-        private val zone = TimeZone.of("Europe/Berlin")
+        private val zone = TimeZone.of(CHURCH_TIME_ZONE_ID)
 
         fun today(): LocalDate = Clock.System.todayIn(zone)
 

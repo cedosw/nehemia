@@ -1,5 +1,6 @@
 package app.nehemia.notification
 
+import app.nehemia.core.CHURCH_TIME_ZONE_ID
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -9,7 +10,7 @@ import kotlinx.datetime.toInstant
 import kotlin.time.Instant
 
 object ReminderSchedule {
-    val zone: TimeZone = TimeZone.of("Europe/Berlin")
+    val zone: TimeZone = TimeZone.of(CHURCH_TIME_ZONE_ID)
 
     private val daysBeforeDeadline = listOf(7, 1)
     private val timeOfDay = LocalTime(20, 0)

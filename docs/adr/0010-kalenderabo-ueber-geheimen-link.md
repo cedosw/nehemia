@@ -1,6 +1,6 @@
 # Kalenderabo über einen geheimen Link ohne Anmeldung
 
-Veranstaltungen werden nur noch in Nehemia gepflegt, viele wollen sie aber weiter in Google Kalender oder auf dem Handy sehen. Kalenderprogramme rufen ein Abo regelmäßig im Hintergrund ab und können sich dabei nicht über Keycloak anmelden. Nehemia bietet deshalb pro Nutzer ein **Kalenderabo** an: einen iCal-Endpunkt ohne Anmeldung, den ein geheimer, zufälliger Link öffnet. Der Link gibt nur lesenden Zugriff auf die Veranstaltungen, ohne Diensteinteilungen. Er liefert nur etwas, solange sein Nutzer aktiv ist und Veranstaltungen sehen darf. Der Nutzer kann ihn unter „Mein Zugang“ jederzeit durch einen neuen ersetzen.
+Veranstaltungen werden nur noch in Nehemia gepflegt, viele wollen sie aber weiter in Google Kalender oder auf dem Handy sehen. Kalenderprogramme rufen ein Abo regelmäßig im Hintergrund ab und können sich dabei nicht über Keycloak anmelden. Nehemia bietet deshalb pro Nutzer ein **Kalenderabo** an: einen iCal-Endpunkt ohne Anmeldung, den ein geheimer, zufälliger Link öffnet. Der Link gibt nur lesenden Zugriff auf die Veranstaltungen, ohne Diensteinteilungen. Er liefert nur etwas, solange sein Nutzer aktiv ist und Veranstaltungen sehen darf. Der Nutzer kann ihn unter „Mein Zugang“ jederzeit durch einen neuen ersetzen. Wird der Nutzer archiviert, wird sein Kalenderabo gelöscht.
 
 ## Considered Options
 
