@@ -20,7 +20,7 @@ export function SegmentedControl<Value extends string>({
                     aria-pressed={option.value === value}
                     onClick={() => onChange(option.value)}
                     className={cn(
-                        'h-11 rounded-full px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                        'h-11 rounded-full px-3 md:px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                         option.value === value ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
                     )}
                 >

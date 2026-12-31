@@ -43,8 +43,8 @@ function BackLink({ link }: { link: LinkElement }) {
 function ToolbarPageHeader({ title, titleRef, toolbar }: WideProps & { toolbar: NonNullable<WideProps['toolbar']> }) {
     return (
         <div data-slot="page-header" className="relative overflow-hidden bg-saarwasser">
-            <CityWall fillsHeight className="inset-y-0 right-0 hidden h-full w-[325px] opacity-90 min-[1100px]:block" />
-            <div className="relative mx-auto flex min-h-26 w-full max-w-(--page-width) flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 md:px-6 min-[1100px]:pr-52">
+            <CityWall fillsHeight className="inset-y-0 right-0 hidden h-full w-[325px] opacity-90 lg:block" />
+            <div className="relative mx-auto flex min-h-26 w-full max-w-(--page-width) flex-wrap items-center gap-x-4 gap-y-3 py-4 pr-4 pl-4 md:pr-6 md:pl-6 lg:pr-52">
                 <div className="order-2 flex items-center gap-2 md:order-1">{toolbar.leading}</div>
                 <h1 ref={titleRef} tabIndex={titleRef ? -1 : undefined} className="order-1 min-w-0 flex-1 text-3xl leading-tight tracking-[-0.02em] hyphens-auto md:order-2">
                     {title}

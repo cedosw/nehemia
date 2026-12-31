@@ -18,6 +18,10 @@ export const router = {
         notifyUrlListeners()
         renderServerSide()
     }),
+    replace: vi.fn((url: string) => {
+        window.history.replaceState(null, '', url)
+        renderServerSide()
+    }),
     refresh: vi.fn(() => {
         renderServerSide()
     }),
