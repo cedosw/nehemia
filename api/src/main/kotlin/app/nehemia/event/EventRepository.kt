@@ -2,10 +2,12 @@ package app.nehemia.event
 
 import app.nehemia.core.EntityNotFoundException
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.exposed.v1.core.Coalesce
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.greater
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
@@ -19,10 +21,15 @@ import kotlin.uuid.Uuid
 
 @ExperimentalUuidApi
 class EventRepository {
-    fun findAll(): List<EventModel> = transaction {
+    fun findInPeriod(period: EventPeriod): List<EventModel> = transaction {
+        period.validate()
         EventTable
             .selectAll()
-            .toList()
+            .where { (EventTable.startTime less period.endsBefore) and (EventTable.endTime greater period.startsAt) }
+            .orderBy(
+                EventTable.startTime to SortOrder.ASC,
+                Coalesce(EventTable.name, EventTable.type) to SortOrder.ASC,
+            )
             .map { it.toEvent() }
     }
 

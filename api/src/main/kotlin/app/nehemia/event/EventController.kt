@@ -2,12 +2,14 @@ package app.nehemia.event
 
 import app.nehemia.core.Controller
 import app.nehemia.core.EntityNotFoundException
+import app.nehemia.core.InvalidRequestException
 import app.nehemia.core.describeJson
 import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.resources.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.openapi.hide
 import io.ktor.utils.io.ExperimentalKtorApi
 import org.koin.core.component.KoinComponent
 
@@ -17,10 +19,13 @@ class EventController(private val eventRepository: EventRepository) :
     Controller {
     override fun registerRoutes(route: Route) {
         route.apply {
+            get<Events.Period> { period ->
+                call.respond(eventRepository.findInPeriod(EventPeriod(period.from, period.to)))
+            }.describeJson<List<EventModel>>("listEvents", HttpStatusCode.BadRequest)
+
             get<Events> {
-                val eventList = eventRepository.findAll()
-                call.respond(eventList)
-            }.describeJson<List<EventModel>>("listEvents")
+                throw InvalidRequestException("The query parameters from and to are required.")
+            }.hide()
 
             get<Events.Event> { event ->
                 val foundEvent = eventRepository.findById(event.id)
