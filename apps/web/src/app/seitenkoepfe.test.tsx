@@ -32,14 +32,17 @@ const pageParams = { params: Promise.resolve({ id: 'a1', token: 'geheim' }), sea
 const personParams = { params: Promise.resolve({ id: 'p1' }), searchParams: Promise.resolve({}) }
 
 function stubAvailabilityRequest(overrides: Record<string, unknown> = {}) {
-    server.use(http.get(`${baseUrl}/availability-requests/a1`, () => HttpResponse.json({ ...availabilityRequest, ...overrides })))
+    const request = { ...availabilityRequest, ...overrides }
+    server.use(
+        http.get(`${baseUrl}/availability-requests/a1`, () => HttpResponse.json(request)),
+        http.get(`${baseUrl}/availability-requests/a1/planning`, () => HttpResponse.json({ request, events: [sunday], persons: [], assignments: [], warnings: [] }))
+    )
 }
 
 beforeEach(() => {
     stubAvailabilityRequest()
     server.use(
         http.get(`${baseUrl}/availability-requests`, () => HttpResponse.json([])),
-        http.get(`${baseUrl}/availability-requests/a1/planning`, () => HttpResponse.json({ request: availabilityRequest, events: [sunday], persons: [], assignments: [], warnings: [] })),
         http.get(`${baseUrl}/ministries`, () => HttpResponse.json([])),
         http.get(`${baseUrl}/ministries/m1/roles`, () => HttpResponse.json([])),
         http.get(`${baseUrl}/persons`, () => HttpResponse.json([])),
@@ -92,7 +95,7 @@ const linkToAbfragen = overviewLink('Abfragen')
 const subpageFailures: SubpageFailure[] = [
     ['/abfragen/neu', () => NeueAbfragePage(), '/ministries', linkToAbfragen],
     ['/abfragen/[id]', () => EinteilungPage(pageParams as Parameters<typeof EinteilungPage>[0]), '/availability-requests/a1/planning', linkToAbfragen],
-    ['/abfragen/[id]/bearbeiten', () => BearbeiteteAbfragePage(pageParams as Parameters<typeof BearbeiteteAbfragePage>[0]), '/availability-requests/a1', linkToAbfragen],
+    ['/abfragen/[id]/bearbeiten', () => BearbeiteteAbfragePage(pageParams as Parameters<typeof BearbeiteteAbfragePage>[0]), '/availability-requests/a1/planning', linkToAbfragen],
     ['/personen/neu', () => PersonAnlegenPage(), '/ministries', overviewLink('Personen')],
     ['/personen/[id]', () => PersonBearbeitenPage(personParams as Parameters<typeof PersonBearbeitenPage>[0]), '/persons/p1', overviewLink('Personen')],
     ['/veranstaltungen/[id]', () => VeranstaltungBearbeitenPage(pageParams as Parameters<typeof VeranstaltungBearbeitenPage>[0]), '/events/a1', overviewLink('Veranstaltungen')],

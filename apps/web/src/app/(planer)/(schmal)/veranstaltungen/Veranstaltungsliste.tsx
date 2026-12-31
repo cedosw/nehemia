@@ -87,7 +87,7 @@ export function Veranstaltungsliste({ initialEvents, today }: { initialEvents: E
     const [isPending, startTransition] = useTransition()
     const pageHeading = useRef<HTMLHeadingElement>(null)
 
-    const isUpcoming = (event: EventModel) => event.startTime.slice(0, 10) >= today
+    const isUpcoming = (event: EventModel) => event.endTime > `${today}T00:00:00`
     const shown = showPast ? events.filter((event) => !isUpcoming(event)).sort((a, b) => byStartTime(b, a)) : events.filter(isUpcoming).sort(byStartTime)
 
     const remove = (id: string) =>
