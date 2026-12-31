@@ -77,9 +77,11 @@ describe('Veranstaltungsarten', () => {
         expect((await screen.findByRole('status')).textContent).toContain('„Konzert“ ist archiviert.')
         expect(screen.getByRole('heading', { name: 'Archiviert (2)' })).toBeDefined()
 
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rückgängig' }))
         click('Rückgängig')
 
         await waitFor(() => expect(screen.queryByRole('status')).toBeNull())
+        expect(document.activeElement).toBe(screen.getByRole('list', { name: 'Aktive Veranstaltungsarten' }))
         expect(rowsOf('Aktive Veranstaltungsarten')).toHaveLength(3)
         expect(requests).toEqual([
             { name: 'Konzert', color: 'TON', isDefault: false, isArchived: true },

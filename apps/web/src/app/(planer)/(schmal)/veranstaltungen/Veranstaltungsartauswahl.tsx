@@ -6,7 +6,7 @@ export function defaultTypeId(eventTypes: EventTypeModel[]) {
     return eventTypes.find((type) => type.isDefault)?.id ?? ''
 }
 
-export function Artauswahl({ eventTypes, value, onChange, currentTypeId }: { eventTypes: EventTypeModel[]; value: string; onChange: (typeId: string) => void; currentTypeId?: string }) {
+export function Veranstaltungsartauswahl({ eventTypes, value, onChange, currentTypeId }: { eventTypes: EventTypeModel[]; value: string; onChange: (typeId: string) => void; currentTypeId?: string }) {
     const selectable = eventTypes.filter((type) => !type.isArchived || type.id === currentTypeId)
     const names = Object.fromEntries(selectable.map((type) => [type.id, type.name]))
     return (

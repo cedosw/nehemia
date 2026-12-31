@@ -16,6 +16,7 @@ import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.innerJoin
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
+import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -123,7 +124,10 @@ class EventRepository {
 private fun eventsWithType() = EventTable.innerJoin(EventTypeTable)
 
 private fun requireSelectableType(typeId: Uuid) {
-    val type = EventTypeTable.selectAll().where { EventTypeTable.id eq typeId }.firstOrNull()
+    val type = EventTypeTable.selectAll()
+        .where { EventTypeTable.id eq typeId }
+        .forUpdate(ForUpdateOption.PostgreSQL.ForShare)
+        .firstOrNull()
         ?: throw InvalidRequestException("Unknown event type $typeId.")
     if (type[EventTypeTable.isArchived]) {
         throw ProblemException(ProblemCode.VERANSTALTUNGSART_ARCHIVIERT, "Event type $typeId is archived.")

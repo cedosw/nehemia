@@ -4,7 +4,7 @@ import { callApi } from '@/api/callApi'
 import { ApiFehler } from '@/components/ApiFehler'
 import { KeineBerechtigung } from '@/components/KeineBerechtigung'
 import { overviewPages } from '@/components/overviewPages'
-import { Artenverwaltung } from './Artenverwaltung'
+import { Veranstaltungsartenverwaltung } from './Veranstaltungsartenverwaltung'
 import { calendarPage } from './calendarPage'
 
 export default async function VeranstaltungsartenPage() {
@@ -20,5 +20,5 @@ export default async function VeranstaltungsartenPage() {
     if (!typesOutcome.ok) {
         return <ApiFehler failure={typesOutcome.failure} backLink={calendarPage} />
     }
-    return <Artenverwaltung initialTypes={typesOutcome.data} />
+    return <Veranstaltungsartenverwaltung initialEventTypes={typesOutcome.data} />
 }

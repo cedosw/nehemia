@@ -8,7 +8,7 @@ import { Button } from '@repo/ui/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@repo/ui/components/ui/dialog'
 import { Input } from '@repo/ui/components/ui/input'
 import { createSundaysAction } from './actions'
-import { Artauswahl, defaultTypeId } from './Artauswahl'
+import { Veranstaltungsartauswahl, defaultTypeId } from './Veranstaltungsartauswahl'
 import { type SeriesFormValues } from './eventInput'
 import { Field } from '@repo/ui/components/Field'
 
@@ -94,7 +94,7 @@ export function SonntageAnlegen({ eventTypes, onCreated, children }: { eventType
                                     />
                                 </Field>
                             </div>
-                            <Artauswahl eventTypes={eventTypes} value={values.typeId} onChange={(typeId) => setValues((current) => ({ ...current, typeId }))} />
+                            <Veranstaltungsartauswahl eventTypes={eventTypes} value={values.typeId} onChange={(typeId) => setValues((current) => ({ ...current, typeId }))} />
                             <Field label="Titel">
                                 <Input value={values.name} onChange={change('name')} />
                             </Field>
