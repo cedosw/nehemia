@@ -38,19 +38,23 @@ class EventController(private val eventRepository: EventRepository) :
                 val createEventRequest = call.receive<EventRequest>()
                 val createdEvent = eventRepository.create(createEventRequest)
                 call.respond(createdEvent)
-            }.describeJson<EventRequest, EventModel>("createEvent")
+            }.describeJson<EventRequest, EventModel>("createEvent", HttpStatusCode.Conflict)
 
             post<Events.Series> {
                 val createEventSeriesRequest = call.receive<EventSeriesRequest>()
                 val createdSeries = eventRepository.createSeries(createEventSeriesRequest)
                 call.respond(createdSeries)
-            }.describeJson<EventSeriesRequest, EventSeriesModel>("createEventSeries")
+            }.describeJson<EventSeriesRequest, EventSeriesModel>("createEventSeries", HttpStatusCode.Conflict)
 
             put<Events.Event> { event ->
                 val updateEventRequest = call.receive<EventRequest>()
                 val updatedEvent = eventRepository.update(event.id, updateEventRequest)
                 call.respond(updatedEvent)
-            }.describeJson<EventRequest, EventModel>("updateEvent", HttpStatusCode.NotFound)
+            }.describeJson<EventRequest, EventModel>(
+                "updateEvent",
+                HttpStatusCode.NotFound,
+                HttpStatusCode.Conflict,
+            )
 
             delete<Events.Event> { event ->
                 val isDeleted = eventRepository.deleteById(event.id)

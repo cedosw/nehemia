@@ -13,6 +13,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlin.time.Duration.Companion.minutes
+import kotlin.uuid.Uuid
 
 @Serializable
 data class EventSeriesRequest(
@@ -21,7 +22,7 @@ data class EventSeriesRequest(
     val weekday: DayOfWeek,
     val startTime: LocalTime,
     val durationMinutes: Int,
-    val type: String,
+    val typeId: Uuid,
     val name: String?,
     val location: String? = null,
     val description: String? = null,
@@ -40,7 +41,7 @@ data class EventSeriesRequest(
 
     fun toEventRequest(startTime: LocalDateTime) = EventRequest(
         name = name,
-        type = type,
+        typeId = typeId,
         startTime = startTime,
         endTime = startTime.toInstant(TimeZone.UTC).plus(durationMinutes.minutes).toLocalDateTime(TimeZone.UTC),
         location = location,

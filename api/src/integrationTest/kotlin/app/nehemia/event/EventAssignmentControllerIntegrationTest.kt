@@ -230,7 +230,7 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
 
         val request = EventRequest(
             name = faker.app().name(),
-            type = listOf("SERVICE", "MEETING", "CONCERT", "OTHER").random(),
+            typeId = defaultEventTypeId(),
             startTime = start.toLocalDateTime(TimeZone.UTC),
             endTime = end.toLocalDateTime(TimeZone.UTC),
             location = faker.address().fullAddress(),
