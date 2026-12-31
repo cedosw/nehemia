@@ -59,6 +59,12 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Die Adresse der Web-App für `{url}/l/{token}` kommt aus `NEHEMIA_WEB_URL`. Erzeugen, Abrufen und Widerrufen eines Links
   dürfen der Admin und Planer mit „Bereich planen“ für mindestens einen Bereich, in dem die Person eine Rolle hat
   (`call.requirePlanningPermissionInAnyOf(ministryIds)`), eine Person ohne Rolle nur der Admin.
+- Kalenderabo (`calendar`): `GET` und `POST /users/current/calendar-subscription` für Kontozugänge mit Berechtigung, `POST`
+  ersetzt das Abo. Der Feed `GET /calendar/{token}.ics` läuft ohne Anmeldung (`authentication = NO_AUTHENTICATION`), ist mit
+  `.hide()` nicht Teil der Spec und antwortet in jedem Ablehnungsfall gleich mit 404. Gespeichert werden SHA-256-Hash und die
+  wie der persönliche Link verschlüsselte Adresse. Ob der Nutzer noch Veranstaltungen sehen darf, prüft `CalendarAudience`
+  bei jedem Abruf. Das Geheimnis darf in kein Log: `String.withoutSecrets()` kürzt den Pfad, `betrieb/caddy/Caddyfile`
+  filtert ihn ebenso. `X-WR-CALNAME` kommt aus `NEHEMIA_GEMEINDE_NAME`, sonst „Nehemia“.
 - Die Spec deklariert unter `components.securitySchemes` `account` (JWT) und `link` (Link oder Gerätetoken). Alle `/me`-Endpunkte tragen `link`, `OpenApiSpecIntegrationTest` prüft das. Neue Anforderungen brauchen ein Schema.
 - Gebundenes Gerät: `POST /me/devices` (nur mit Link) liefert einmalig den Gerätetoken (`device.<Base64-URL>`, gespeichert nur als
   Hash). Er gilt als Bearer auf allen `/me`-Endpunkten wie der Link (`LinkIdentity.deviceId`), ungültig oder widerrufen ist
@@ -147,6 +153,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Gebundenes Gerät | `user` | `BoundDevice…` (`bound_devices`), `DeviceToken`, `MeDevice…` (unter `/me/devices`), `PersonDevice…` (Planer) |
 | Bereich, Rolle, Pflichtrolle | `ministry` | `Ministry…`, `Role…` (`mandatory`) |
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |
+| Kalenderabo | `calendar` | `CalendarSubscription…` (`calendar_subscriptions`), `CalendarFeed…`, `CalendarAudience`, `ICalendarDocument` |
 | Veranstaltungsart | `event` | `EventType…` (`event_types`, `/event-types`), Farbschlüssel `EventTypeColor` |
 | Diensteinteilung | `event` | `EventAssignment…` (`event_assignments`, ohne Status) |
 | Verfügbarkeitsabfrage, Verfügbarkeit | `availability` | `AvailabilityRequest…` (`availability_requests`, `availability_request_events`, `availability_request_comments`), `Availability…` (`availabilities`), `Planning…` (Planungsansicht und Warnungen), `My…` (Endpunkte des Mitarbeiters unter `/me`, persönlicher Link) |

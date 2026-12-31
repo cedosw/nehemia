@@ -15,7 +15,7 @@ function ZweiterFaktorInhalt({ secondFactors }: { secondFactors: SecondFactorMod
         return (
             <>
                 <p>Mit einem zweiten Faktor genügt dein Passwort allein nicht zum Anmelden. Du gibst zusätzlich einen Einmalcode aus einer App auf deinem Handy ein.</p>
-                <AktionsLink action="CONFIGURE_TOTP" variant="default">
+                <AktionsLink action="CONFIGURE_TOTP">
                     Zweiten Faktor einrichten
                 </AktionsLink>
             </>

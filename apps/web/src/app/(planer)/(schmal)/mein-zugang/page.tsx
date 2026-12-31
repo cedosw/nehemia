@@ -1,4 +1,4 @@
-import { listCurrentUserSecondFactors } from '@repo/api-client'
+import { getCalendarSubscription, listCurrentUserSecondFactors } from '@repo/api-client'
 import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
@@ -8,11 +8,13 @@ import { auth } from '@/auth'
 import { actionParam, actionStatusParam } from '@/auth/accountActions'
 import { AktionsLink } from './AktionsLink'
 import { Aktionshinweis } from './Aktionshinweis'
+import { Kalenderabo } from './Kalenderabo'
 import { ZweiterFaktor } from './ZweiterFaktor'
 
 export default async function MeinZugangPage({ searchParams }: PageProps<'/mein-zugang'>) {
     const { [actionParam]: action, [actionStatusParam]: status } = await searchParams
-    const [session, secondFactorsOutcome] = await Promise.all([auth(), callApi(listCurrentUserSecondFactors(await apiOptions()))])
+    const options = await apiOptions()
+    const [session, secondFactorsOutcome, subscriptionOutcome] = await Promise.all([auth(), callApi(listCurrentUserSecondFactors(options)), callApi(getCalendarSubscription(options))])
     return (
         <>
             <PageHeader title="Mein Zugang" />
@@ -41,6 +43,7 @@ export default async function MeinZugangPage({ searchParams }: PageProps<'/mein-
                     </CardContent>
                 </Card>
                 <ZweiterFaktor outcome={secondFactorsOutcome} />
+                <Kalenderabo outcome={subscriptionOutcome} />
             </PageContent>
         </>
     )
