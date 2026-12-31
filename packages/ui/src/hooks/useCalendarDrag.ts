@@ -43,7 +43,16 @@ function dayUnderPointer(activator: Event, days: string[]) {
     return days[Math.min(Math.max(column, 0), days.length - 1)]
 }
 
-export function useCalendarDrag({ onMoveEvent, periodFor }: { onMoveEvent?: MoveEvent; periodFor: (drop: CalendarDrop) => CalendarPeriod }) {
+export function useCalendarDrag({
+    onMoveEvent,
+    periodFor,
+    isVisible = () => true,
+}: {
+    onMoveEvent?: MoveEvent
+    periodFor: (drop: CalendarDrop) => CalendarPeriod
+    /** Tagesflächen reichen über den sichtbaren Ausschnitt hinaus, dort lässt sich nichts ablegen. */
+    isVisible?: (point: { x: number; y: number }) => boolean
+}) {
     const id = useId()
     const sensors = useSensors(useSensor(MouseOrPenSensor, { activationConstraint: { distance: MINIMUM_DRAG_DISTANCE } }))
     const [grabbed, setGrabbed] = useState<{ event: CalendarEvent; day: string }>()
@@ -64,7 +73,8 @@ export function useCalendarDrag({ onMoveEvent, periodFor }: { onMoveEvent?: Move
     const context: DndContextProps = {
         id,
         sensors,
-        collisionDetection: pointerWithin,
+        collisionDetection: (collision) =>
+            collision.pointerCoordinates && isVisible(collision.pointerCoordinates) ? pointerWithin(collision) : [],
         accessibility: { announcements, container: detached, screenReaderInstructions: { draggable: '' } },
         onDragStart({ active, activatorEvent }) {
             const { event, days } = active.data.current as DraggedData
