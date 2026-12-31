@@ -2,6 +2,14 @@ package app.nehemia.event
 
 import app.nehemia.core.ProblemCode
 import app.nehemia.core.ProblemDetailsModel
+import app.nehemia.ministry.Ministries
+import app.nehemia.ministry.MinistryModel
+import app.nehemia.ministry.MinistryRequest
+import app.nehemia.ministry.RoleModel
+import app.nehemia.ministry.RoleRequest
+import app.nehemia.person.PersonModel
+import app.nehemia.person.PersonRequest
+import app.nehemia.person.Persons
 import app.nehemia.testApp
 import app.nehemia.testclasses.BaseTest
 import io.ktor.client.call.*
@@ -47,6 +55,27 @@ class EventControllerIntegrationTest : BaseTest() {
                 "ragt-hinaus",
                 "am-letzten-tag",
             )
+        }
+    }
+
+    @Test
+    fun shouldCountDistinctAssignedPersonsInTheEventList() = testApp {
+        val staffed = httpClient.post(Events()) { setBody(randomEventRequest()) }.body<EventModel>()
+        val unstaffed = httpClient.post(Events()) { setBody(randomEventRequest()) }.body<EventModel>()
+        val person = createPerson()
+        val role = createRole()
+        listOf(person to role, person to createRole(), createPerson() to role).forEach { (assignee, assignedRole) ->
+            httpClient.post(Events.Event.Assignments(Events.Event(staffed.id, Events()))) {
+                setBody(EventAssignmentCreateRequest(assignee.id, assignedRole.id))
+            }.apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
+        }
+
+        val date = staffed.startTime.date
+        httpClient.get(Events.Period(date, date)).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            val counts = body<List<EventModel>>().associate { it.id to it.assignedPersonCount }
+            expectThat(counts[staffed.id]).isEqualTo(2)
+            expectThat(counts[unstaffed.id]).isEqualTo(0)
         }
     }
 
@@ -169,6 +198,18 @@ class EventControllerIntegrationTest : BaseTest() {
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.NotFound)
             }
+    }
+
+    private suspend fun ApplicationTestBuilder.createPerson(): PersonModel =
+        httpClient.post(Persons()) { setBody(PersonRequest(faker.name().firstName(), faker.name().lastName())) }.body()
+
+    private suspend fun ApplicationTestBuilder.createRole(): RoleModel {
+        val ministry = httpClient.post(Ministries()) {
+            setBody(MinistryRequest("Bereich " + Uuid.random()))
+        }.body<MinistryModel>()
+        return httpClient.post(Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries()))) {
+            setBody(RoleRequest("Rolle " + Uuid.random()))
+        }.body()
     }
 
     private fun period(from: String, to: String) = Events.Period(LocalDate.parse(from), LocalDate.parse(to))

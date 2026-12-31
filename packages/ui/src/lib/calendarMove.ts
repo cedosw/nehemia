@@ -20,7 +20,3 @@ export function moveInTimeGrid(event: CalendarPeriod, days: number, minutes: num
     const snappedMinute = Math.round(minutes / SNAP_MINUTES) === 0 ? oldMinute : Math.round((oldMinute + minutes) / SNAP_MINUTES) * SNAP_MINUTES
     return startingAt(event, addMinutes(`${dayOf(event.start)}T00:00`, days * MINUTES_PER_DAY + snappedMinute))
 }
-
-export function daysBetween(from: string, to: string) {
-    return minutesBetween(from, to) / MINUTES_PER_DAY
-}

@@ -51,6 +51,10 @@ export function minutesBetween(start: string, end: string) {
     return toMinutes(end) - toMinutes(start)
 }
 
+export function daysBetween(from: string, to: string) {
+    return minutesBetween(from, to) / MINUTES_PER_DAY
+}
+
 export const isMultiDay = (event: CalendarEvent) => minutesBetween(event.start, event.end) >= MINUTES_PER_DAY
 
 export function lastDayOf(event: CalendarEvent) {

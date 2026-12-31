@@ -4,26 +4,22 @@ import { dayOf, shortDate, timeOf } from '@repo/ui/lib/calendarTime'
 import type { CalendarPeriod } from '@repo/ui/lib/calendarMove'
 import { errorMessageFor } from '@/api/errorMessages'
 import { updateEventAction } from './actions'
+import type { CalendarNotice, SetCalendarNotice } from './calendarNotice'
 import { formStateOf, toFormValues } from './formularwerte'
-
-export type CalendarNotice = { text?: string; error?: string; undo?: () => void }
 
 type Times = Pick<EventModel, 'startTime' | 'endTime'>
 
-/**
- * `moved` wird gezeigt, `saved` hat der Server bestätigt. Solange nichts mehr unterwegs ist, gilt `moved` nur,
- * bis der Server einen neueren Stand als `replaces` liefert.
- */
-type Move = { moved: EventModel; saved: EventModel; replaces: EventModel; pending: number }
+type Move = { shown: EventModel; confirmed: EventModel; loadedWhenMoved: EventModel; unansweredSaves: number }
 
-const applies = (move: Move | undefined, loaded: EventModel): move is Move => Boolean(move && (move.pending > 0 || move.replaces === loaded))
+const isStillShown = (move: Move | undefined, loaded: EventModel): move is Move =>
+    Boolean(move && (move.unansweredSaves > 0 || move.loadedWhenMoved === loaded))
 
 function movedMessage({ startTime, assignedPersonCount }: EventModel) {
     const moved = `Verschoben auf ${shortDate(dayOf(startTime))}, ${timeOf(startTime)} Uhr`
     return assignedPersonCount > 0 ? `${moved} · ${assignedPersonCount} Mitarbeiter eingeteilt` : moved
 }
 
-export function useVerschieben(events: EventModel[], setNotice: (update: (current: CalendarNotice | undefined) => CalendarNotice | undefined) => void) {
+export function useVerschieben(events: EventModel[], setNotice: SetCalendarNotice) {
     const [moves, setMoves] = useState<Record<string, Move>>({})
     const latest = useRef({ events, moves })
     const requestCount = useRef(0)
@@ -34,23 +30,27 @@ export function useVerschieben(events: EventModel[], setNotice: (update: (curren
 
     const shownEvents = events.map((event) => {
         const move = moves[event.id]
-        return applies(move, event) ? move.moved : event
+        return isStillShown(move, event) ? move.shown : event
     })
 
-    /** `known` dient als Stand, wenn die Veranstaltung nicht mehr zum geladenen Zeitraum gehört. */
-    async function save(known: EventModel, times: Times, onSaved: (from: EventModel, to: EventModel) => CalendarNotice, refresh: () => void) {
-        const { id } = known
-        const loaded = () => latest.current.events.find((event) => event.id === id) ?? known
+    async function save(fallbackIfUnloaded: EventModel, times: Times, onSaved: (from: EventModel, to: EventModel) => CalendarNotice, refresh: () => void) {
+        const { id } = fallbackIfUnloaded
+        const loaded = () => latest.current.events.find((event) => event.id === id) ?? fallbackIfUnloaded
         const earlier = latest.current.moves[id]
-        const from = applies(earlier, loaded()) ? earlier.moved : loaded()
+        const from = isStillShown(earlier, loaded()) ? earlier.shown : loaded()
         const to = { ...from, ...times }
         const request = ++requestCount.current
         setMoves((current) => {
             const previous = current[id]
-            const running = applies(previous, loaded())
+            const running = isStillShown(previous, loaded())
             return {
                 ...current,
-                [id]: { moved: to, saved: running ? previous.saved : loaded(), replaces: loaded(), pending: (running ? previous.pending : 0) + 1 },
+                [id]: {
+                    shown: to,
+                    confirmed: running ? previous.confirmed : loaded(),
+                    loadedWhenMoved: loaded(),
+                    unansweredSaves: (running ? previous.unansweredSaves : 0) + 1,
+                },
             }
         })
         setNotice(() => undefined)
@@ -59,9 +59,9 @@ export function useVerschieben(events: EventModel[], setNotice: (update: (curren
 
         setMoves((current) => {
             const move = current[id]
-            const saved = result.ok ? to : move.saved
-            const moved = !result.ok && move.moved === to ? saved : move.moved
-            return { ...current, [id]: { moved, saved, replaces: loaded(), pending: move.pending - 1 } }
+            const confirmed = result.ok ? to : move.confirmed
+            const shown = !result.ok && move.shown === to ? confirmed : move.shown
+            return { ...current, [id]: { shown, confirmed, loadedWhenMoved: loaded(), unansweredSaves: move.unansweredSaves - 1 } }
         })
         if (!result.ok) {
             setNotice((current) => ({ ...current, error: result.message }))

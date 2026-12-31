@@ -2,16 +2,18 @@ import { type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, useEff
 import { DndContext, useDroppable } from '@dnd-kit/core'
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
 import { CalendarBlock } from '@repo/ui/components/CalendarBlock'
-import { type MoveEvent, movePreviewClass, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
+import { CalendarMovePreview } from '@repo/ui/components/CalendarMovePreview'
+import { type MoveEvent, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass } from '@repo/ui/lib/calendarColors'
 import { type Block, layoutBars, layoutTimedDay, visibleSpan } from '@repo/ui/lib/calendarLayout'
-import { daysBetween, moveInTimeGrid } from '@repo/ui/lib/calendarMove'
+import { moveInTimeGrid } from '@repo/ui/lib/calendarMove'
 import {
     MINUTES_PER_DAY,
     WEEKDAYS_SHORT,
     dayNumber,
     dayOf,
+    daysBetween,
     isMultiDay,
     isoWeekNumber,
     longDate,
@@ -192,9 +194,9 @@ export function CalendarTimeGrid({
                             ))}
                             {preview &&
                                 layoutTimedDay([preview], day).map((block) => (
-                                    <div key="preview" data-slot="calendar-move-preview" aria-hidden="true" inert className="contents">
-                                        <TimeBlock block={block} narrow={false} className={cn('z-10', movePreviewClass)} />
-                                    </div>
+                                    <CalendarMovePreview key="preview">
+                                        {(className) => <TimeBlock block={block} narrow={false} className={cn('z-10', className)} />}
+                                    </CalendarMovePreview>
                                 ))}
                             {day === today && (
                                 <div

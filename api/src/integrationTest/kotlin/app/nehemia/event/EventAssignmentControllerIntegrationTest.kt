@@ -65,31 +65,6 @@ class EventAssignmentControllerIntegrationTest : BaseTest() {
     }
 
     @Test
-    fun shouldCountDistinctAssignedPersonsInTheEventList() = testApp {
-        val staffed = createEvent()
-        val unstaffed = createEvent()
-        val person = createPerson()
-        val leadership = createRole()
-        val assignments = Events.Event.Assignments(Events.Event(staffed.id, Events()))
-        listOf(
-            person to leadership,
-            person to createRole(),
-            createPerson() to leadership,
-        ).forEach { (personId, roleId) ->
-            httpClient.post(assignments) { setBody(EventAssignmentCreateRequest(personId, roleId)) }
-                .apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
-        }
-
-        val date = staffed.startTime.date
-        httpClient.get(Events.Period(date, date)).apply {
-            expectThat(status).isEqualTo(HttpStatusCode.OK)
-            val counts = body<List<EventModel>>().associate { it.id to it.assignedPersonCount }
-            expectThat(counts[staffed.id]).isEqualTo(2)
-            expectThat(counts[unstaffed.id]).isEqualTo(0)
-        }
-    }
-
-    @Test
     fun shouldCreateAssignmentForPersonWithoutUser() = testApp {
         val event = createEvent()
         val person = createPerson()
