@@ -22,7 +22,6 @@ import kotlin.uuid.Uuid
 @ExperimentalUuidApi
 class EventRepository {
     fun findInPeriod(period: EventPeriod): List<EventModel> = transaction {
-        period.validate()
         EventTable
             .selectAll()
             .where { (EventTable.startTime less period.endsBefore) and (EventTable.endTime greater period.startsAt) }
