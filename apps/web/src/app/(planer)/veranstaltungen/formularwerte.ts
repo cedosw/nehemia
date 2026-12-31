@@ -6,7 +6,7 @@ import { addMinutes } from './kalenderZeit'
 import { defaultTypeId } from './Veranstaltungsartauswahl'
 
 export const DEFAULT_START_TIME = '10:00'
-const DEFAULT_DURATION_MINUTES = 90
+export const DEFAULT_DURATION_MINUTES = 90
 
 export const draftEventId = 'entwurf'
 
@@ -61,5 +61,5 @@ export function draftEvent(state: FormState, id: string, eventTypes: EventTypeMo
     const type = eventTypes.find((candidate) => candidate.id === state.typeId)
     if (!start || !type) return undefined
     const end = endOf(state) > start ? endOf(state) : addMinutes(start, DEFAULT_DURATION_MINUTES)
-    return { id, title: state.name.trim() || '(Ohne Titel)', start, end, location: state.location.trim() || undefined, color: type.color, typeName: type.name }
+    return { id, isDraft: true, title: state.name.trim() || '(Ohne Titel)', start, end, location: state.location.trim() || undefined, color: type.color, typeName: type.name }
 }

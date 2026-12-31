@@ -18,9 +18,12 @@ export const router = {
         notifyUrlListeners()
         renderServerSide()
     }),
+    // Wie im App Router ändert sich die Adresse erst, wenn die Antwort des Servers da ist.
     replace: vi.fn((url: string) => {
-        window.history.replaceState(null, '', url)
-        renderServerSide()
+        setTimeout(() => {
+            window.history.replaceState(null, '', url)
+            renderServerSide()
+        }, 100)
     }),
     refresh: vi.fn(() => {
         renderServerSide()

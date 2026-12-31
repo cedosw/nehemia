@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
-export const hiddenTypesStorageKey = 'nehemia.kalender.ausgeblendeteArten'
-const changeEvent = 'nehemia:artenfilter'
+export const hiddenTypesStorageKey = 'nehemia.kalender.ausgeblendeteVeranstaltungsarten'
+const changeEvent = 'nehemia:veranstaltungsartfilter'
 
 function subscribe(onChange: () => void) {
     window.addEventListener(changeEvent, onChange)
@@ -21,7 +21,7 @@ function parseIds(stored: string | null): string[] {
     }
 }
 
-export function useArtenfilter() {
+export function useVeranstaltungsartfilter() {
     const stored = useSyncExternalStore(
         subscribe,
         () => window.localStorage.getItem(hiddenTypesStorageKey),

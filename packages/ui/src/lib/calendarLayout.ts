@@ -32,7 +32,7 @@ export type Bar = {
     continuesAfter: boolean
 }
 
-/** Balken über zusammenhängende Tage, mehrtägige zuerst, jeder in der obersten freien Zeile. */
+/** Balken über zusammenhängende Tage, jeder in der obersten freien Zeile: erst der Entwurf, damit er sichtbar bleibt, dann mehrtägige. */
 export function layoutBars(events: CalendarEvent[], days: string[]): Bar[] {
     const firstDay = days[0]
     const lastDay = days[days.length - 1]
@@ -40,7 +40,12 @@ export function layoutBars(events: CalendarEvent[], days: string[]): Bar[] {
 
     return events
         .filter((event) => dayOf(event.start) <= lastDay && lastDayOf(event) >= firstDay)
-        .sort((first, second) => Number(isMultiDay(second)) - Number(isMultiDay(first)) || compareByStart(first, second))
+        .sort(
+            (first, second) =>
+                Number(second.isDraft ?? false) - Number(first.isDraft ?? false) ||
+                Number(isMultiDay(second)) - Number(isMultiDay(first)) ||
+                compareByStart(first, second),
+        )
         .map((event) => {
             const continuesBefore = dayOf(event.start) < firstDay
             const continuesAfter = lastDayOf(event) > lastDay

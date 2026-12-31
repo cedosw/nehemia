@@ -10,13 +10,14 @@ import { Input } from '@repo/ui/components/ui/input'
 import { createSundaysAction } from './actions'
 import { Veranstaltungsartauswahl, defaultTypeId } from './Veranstaltungsartauswahl'
 import { type SeriesFormValues } from './eventInput'
+import { DEFAULT_DURATION_MINUTES, DEFAULT_START_TIME } from './formularwerte'
 import { Field } from '@repo/ui/components/Field'
 
 const defaultValues: Omit<SeriesFormValues, 'typeId'> = {
     from: '',
     to: '',
-    startTime: '10:00',
-    durationMinutes: 90,
+    startTime: DEFAULT_START_TIME,
+    durationMinutes: DEFAULT_DURATION_MINUTES,
     name: '',
     location: '',
 }

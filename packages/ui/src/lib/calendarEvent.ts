@@ -9,6 +9,7 @@ export type CalendarEvent = {
     location?: string
     color: CalendarColor
     typeName?: string
+    isDraft?: boolean
 }
 
 export type CalendarSlot = { day: string; time?: string }
