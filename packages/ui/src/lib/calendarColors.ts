@@ -33,4 +33,6 @@ export const calendarChipVariant = {
     STEIN: 'stein',
 } as const satisfies Record<CalendarColor, string>
 
-export const calendarFocusClass = 'outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+export const calendarFocusClass = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+/** Auf einer Fläche in `primary` wäre ein Rahmen innen nicht zu sehen. */
+export const filledFocusClass = 'focus-visible:outline-offset-2'

@@ -14,6 +14,7 @@ export function CalendarMonthCompact({
     selected,
     events,
     emptyText,
+    headingLevel,
     onSelectDay,
     onSelectEvent,
 }: {
@@ -22,12 +23,14 @@ export function CalendarMonthCompact({
     selected: string
     events: CalendarEvent[]
     emptyText: string
+    headingLevel: 2 | 3
     onSelectDay: OpenDay
     onSelectEvent?: SelectEvent
 }) {
     const sorted = [...events].sort(compareByStart)
     const eventsOn = (day: string) => sorted.filter((event) => coversDay(event, day))
     const selectedEvents = eventsOn(selected)
+    const DayHeading = `h${headingLevel}` as const
 
     return (
         <div data-slot="calendar-month-compact" className="flex flex-col gap-4">
@@ -82,7 +85,7 @@ export function CalendarMonthCompact({
                         })}
                 </div>
             </div>
-            <h2 className="text-xl">{longDate(selected)}</h2>
+            <DayHeading className="text-xl">{longDate(selected)}</DayHeading>
             <div className="@container rounded-xl border bg-card p-2">
                 {selectedEvents.length === 0 ? (
                     <EmptyState>{emptyText}</EmptyState>

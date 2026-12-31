@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@repo/ui/components/ui/button'
 import type { OpenDay } from '@repo/ui/lib/calendarEvent'
-import { calendarFocusClass } from '@repo/ui/lib/calendarColors'
+import { calendarFocusClass, filledFocusClass } from '@repo/ui/lib/calendarColors'
 import { WEEKDAYS_LONG, addDays, addMonths, dayNumber, longDate, monthName, weekOf } from '@repo/ui/lib/calendarTime'
 import { cn } from '@repo/ui/lib/utils'
 
@@ -59,6 +59,7 @@ export function CalendarMiniMonth({
                             day === today ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
                             day === today && day === selected && 'border-background ring-2 ring-primary',
                             calendarFocusClass,
+                            day === today && filledFocusClass,
                         )}
                     >
                         {dayNumber(day)}

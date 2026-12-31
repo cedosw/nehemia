@@ -12,6 +12,8 @@ export function CalendarBar({ bar, firstRow = 1, onSelectEvent }: { bar: Bar; fi
         <button
             type="button"
             data-slot="calendar-bar"
+            data-continues-before={continuesBefore || undefined}
+            data-continues-after={continuesAfter || undefined}
             aria-label={eventName(event)}
             onClick={(click) => onSelectEvent?.(event, click.currentTarget)}
             style={{ gridColumn: `${column + 1} / span ${span}`, gridRow: lane + firstRow }}

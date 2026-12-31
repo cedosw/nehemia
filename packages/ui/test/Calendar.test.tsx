@@ -39,13 +39,16 @@ describe('CalendarMonth', () => {
 
         const [week] = screen.getAllByRole('button', { name: /^Gebetswoche/ })
         expect(week.textContent).toBe('19:30 Gebetswochebis 20:30')
-        expect(week.className).not.toMatch(/rounded-[lr]-none/)
+        expect(week.dataset).not.toHaveProperty('continuesBefore')
+        expect(week.dataset).not.toHaveProperty('continuesAfter')
 
         const [first, second] = screen.getAllByRole('button', { name: /^Freizeit/ })
         expect(first.textContent).toBe('18:00 Freizeit')
-        expect(first.className).toContain('rounded-r-none')
+        expect(first.dataset).not.toHaveProperty('continuesBefore')
+        expect(first.dataset).toHaveProperty('continuesAfter')
         expect(second.textContent).toBe('Freizeitbis 12:00')
-        expect(second.className).toContain('rounded-l-none')
+        expect(second.dataset).toHaveProperty('continuesBefore')
+        expect(second.dataset).not.toHaveProperty('continuesAfter')
     })
 
     it('erreicht Termine und leere Zellen per Tastatur und meldet sie mit Element', async () => {
@@ -205,13 +208,14 @@ describe('CalendarMonthCompact', () => {
                 selected="2027-01-17"
                 events={many}
                 emptyText="leer"
+                headingLevel={3}
                 onSelectDay={onSelectDay}
             />,
         )
 
         const sunday = screen.getByRole('button', { name: 'Sonntag, 17. Januar 2027, 4 Veranstaltungen' })
         expect(sunday.querySelectorAll('[data-slot="calendar-dot"]')).toHaveLength(3)
-        expect(screen.getByRole('heading', { name: 'Sonntag, 17. Januar 2027' })).toBeDefined()
+        expect(screen.getByRole('heading', { level: 3, name: 'Sonntag, 17. Januar 2027' })).toBeDefined()
         expect(screen.getAllByRole('button', { name: /^Termin/ })).toHaveLength(4)
         await user.click(screen.getByRole('button', { name: 'Montag, 18. Januar 2027, 0 Veranstaltungen' }))
 

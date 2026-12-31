@@ -18,6 +18,7 @@ function Example() {
                 selected={selected}
                 events={exampleEvents}
                 emptyText="Keine Veranstaltungen an diesem Tag."
+                headingLevel={2}
                 onSelectDay={setSelected}
             />
         </div>

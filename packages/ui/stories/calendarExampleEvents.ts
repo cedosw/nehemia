@@ -28,3 +28,14 @@ export const exampleEvents: CalendarEvent[] = [
     sunday('2027-01-24'),
     event('Freizeit', '2027-01-29T17:00', '2027-02-02T13:00', 'LAGUNE', 'Freizeit', 'Jugendherberge'),
 ]
+
+export const sixWeekExampleEvents: CalendarEvent[] = [
+    sunday('2027-08-01'),
+    event('Sommerfreizeit', '2027-08-09T09:00', '2027-08-13T16:00', 'LAGUNE', 'Freizeit', 'Jugendherberge'),
+    sunday('2027-08-15'),
+    event('Gemeinsames Mittagessen', '2027-08-15T12:00', '2027-08-15T14:00', 'HONIG', 'Gemeindefest', 'Foyer'),
+    event('Gemeindeversammlung', '2027-08-15T14:30', '2027-08-15T16:30', 'STEIN', 'Versammlung'),
+    event('Kinderprogramm', '2027-08-15T14:30', '2027-08-15T16:30', 'ROSE', 'Kinder und Jugend', 'Jugendraum'),
+    event('Lobpreisabend', '2027-08-15T18:00', '2027-08-15T20:00', 'TON', 'Konzert'),
+    event('Gebetsabend', '2027-08-27T19:30', '2027-08-27T21:00', 'FLIEDER', 'Gebet'),
+]
