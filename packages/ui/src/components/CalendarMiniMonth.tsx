@@ -57,6 +57,7 @@ export function CalendarMiniMonth({
                             !day.startsWith(month) && 'text-muted-foreground',
                             day === selected && 'border-primary font-semibold',
                             day === today ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
+                            day === today && day === selected && 'border-background ring-2 ring-primary',
                             calendarFocusClass,
                         )}
                     >

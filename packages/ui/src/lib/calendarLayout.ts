@@ -57,8 +57,8 @@ export function layoutBars(events: CalendarEvent[], days: string[]): Bar[] {
 const touches = (bar: Bar, column: number) => bar.column <= column && column < bar.column + bar.span
 
 /** Passt ein Tag nicht in die Zeilen, gehört seine letzte Zeile dem Hinweis „+n weitere“. */
-export function limitRows(bars: Bar[], rows: number, columnCount = 7) {
-    const columns = Array.from({ length: columnCount }, (_, index) => index)
+export function limitRows(bars: Bar[], rows: number) {
+    const columns = Array.from({ length: 7 }, (_, index) => index)
     const hidden = new Set(bars.filter((bar) => bar.lane >= rows))
     const inLastRow = bars.filter((bar) => bar.lane === rows - 1)
 
@@ -84,8 +84,11 @@ export type Block = {
     columnCount: number
 }
 
-const visibleEnd = (block: Pick<Block, 'startMinute' | 'endMinute'>) =>
-    Math.max(block.endMinute, block.startMinute + MINIMUM_BLOCK_MINUTES)
+/** Wo der Block steht: mindestens so hoch wie die Mindesthöhe und nie über das Ende des Tages hinaus. */
+export function visibleSpan({ startMinute, endMinute }: Pick<Block, 'startMinute' | 'endMinute'>) {
+    const top = Math.min(startMinute, MINUTES_PER_DAY - MINIMUM_BLOCK_MINUTES)
+    return { top, bottom: Math.max(endMinute, top + MINIMUM_BLOCK_MINUTES) }
+}
 
 /** Die Blöcke eines Tages: Überschneidende teilen sich die Breite in Spalten. */
 export function layoutTimedDay(events: CalendarEvent[], day: string): Block[] {
@@ -110,10 +113,11 @@ export function layoutTimedDay(events: CalendarEvent[], day: string): Block[] {
         columnEnds = []
     }
     for (const block of blocks) {
-        if (columnEnds.every((end) => end <= block.startMinute)) closeCluster()
-        const free = columnEnds.findIndex((end) => end <= block.startMinute)
+        const { top, bottom } = visibleSpan(block)
+        if (columnEnds.every((end) => end <= top)) closeCluster()
+        const free = columnEnds.findIndex((end) => end <= top)
         block.column = free < 0 ? columnEnds.length : free
-        columnEnds[block.column] = visibleEnd(block)
+        columnEnds[block.column] = bottom
         cluster.push(block)
     }
     closeCluster()
