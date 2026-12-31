@@ -8,7 +8,7 @@ const MINUTES_FOR_ONE_LINE = 45
 const MINUTES_FOR_LOCATION = 90
 const MINUTES_FOR_WRAPPING_TITLE = 120
 
-/** Ein Block im Zeitraster. `minutes` ist die sichtbare Dauer und bestimmt, was hineinpasst, Lage und Größe kommen von außen. */
+/** `minutes` ist die sichtbare Dauer und bestimmt, was hineinpasst, Lage und Größe kommen von außen. */
 export function CalendarBlock({
     event,
     minutes,
