@@ -2,7 +2,7 @@
 FROM node:24.24.0-bookworm-slim AS node
 
 # Keycloakify packt das Theme mit Maven, deshalb Java als Basis und Node dazu.
-FROM maven:3.9.11-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 COPY --from=node /usr/local/bin/node /usr/local/bin/
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
