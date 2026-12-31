@@ -172,7 +172,8 @@ esac
 [[ $laeufe != fehler ]] || exit 1
 sha=""
 [[ $2 != *head_sha=* ]] || sha=${2##*head_sha=}
-while [[ $1 != --jq ]]; do shift; done
+while (($#)) && [[ $1 != --jq ]]; do shift; done
+(($#)) || { echo "gh-Ersatz: Aufruf ohne --jq" >&2; exit 1; }
 jq --raw-input --slurp --arg sha "$sha" '[split("\n")[] | select(length > 0) | split(" ")] | length as $anzahl
     | {workflow_runs: [to_entries[] | {run_number: ($anzahl - .key), head_sha: .value[0], status: .value[1],
         conclusion: .value[2], event: (.value[3] // "push"), head_branch: (.value[4] // "main")}
@@ -234,7 +235,8 @@ BETRIEB_LAEUFE="$rot pull_request"$'\n'"$vorfahr completed success" \
 
 BETRIEB_LAEUFE=$rot pruefe "sperrt bei rotem betrieb erneut" scheitert freigeben "" ""
 pruefe "und nennt den Neustart von betrieb" ausgabe_enthaelt "gh workflow run betrieb.yml --ref main"
-pruefe "und den des Deployments" ausgabe_enthaelt "gh workflow run deployment.yml"
+pruefe "und den des Deployments" ausgabe_enthaelt "gh run rerun"
+pruefe "oder einen neuen Lauf von deployment" ausgabe_enthaelt "gh workflow run deployment.yml"
 BETRIEB_LAEUFE="$zu_deployender_commit in_progress null" \
     pruefe "sperrt, wenn betrieb nicht fertig wird" scheitert freigeben "" ""
 pruefe "und nennt auch dann den Neustart" ausgabe_enthaelt "gh workflow run betrieb.yml --ref main"

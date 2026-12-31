@@ -33,14 +33,16 @@ juengster_gepruefter_commit() {
     awk 'NR == FNR { geprueft[$1]; next } $1 in geprueft { print; exit }' <(echo "$1") <(echo "$historie")
 }
 
+juengster_lauf_zu() { grep --max-count=1 "^$1 " <<<"$2"; }
+
 deployment_ablehnen() {
-    local neustart=""
+    local pruefung=$1 commit=$2 meldung=$3 neustart=""
     if [[ $pruefung == betrieb ]]; then
         neustart=" Neu starten: gh workflow run betrieb.yml --ref main. Ist der Lauf grün, das Deployment neu starten:
 gh run rerun ${GITHUB_RUN_ID:-<id>}. Steht main inzwischen weiter als $commit, stattdessen dessen Kennung deployen:
 gh workflow run deployment.yml -f version=<commit>."
     fi
-    abbrechen "$*, kein Deployment.$neustart"
+    abbrechen "$meldung, kein Deployment.$neustart"
 }
 
 for pruefung in api ts betrieb; do
@@ -50,18 +52,18 @@ for pruefung in api ts betrieb; do
         echo "Prüfung $pruefung lief bis $commit nie."
         continue
     fi
-    juengster_lauf=$(grep --max-count=1 "^$gepruefter_commit " <<<"$alle_laeufe")
+    juengster_lauf=$(juengster_lauf_zu "$gepruefter_commit" "$alle_laeufe")
     for ((versuch = 1; ; versuch++)); do
         if [[ $juengster_lauf == *" completed "* ]]; then
             [[ $juengster_lauf == *" completed success" ]] ||
-                deployment_ablehnen "Prüfung $pruefung ist für $gepruefter_commit nicht grün"
+                deployment_ablehnen "$pruefung" "$commit" "Prüfung $pruefung ist für $gepruefter_commit nicht grün"
             echo "Prüfung $pruefung ist für $gepruefter_commit grün."
             break
         fi
-        ((versuch < versuche)) || deployment_ablehnen "Prüfung $pruefung ist nicht fertig geworden"
+        ((versuch < versuche)) || deployment_ablehnen "$pruefung" "$commit" "Prüfung $pruefung ist nicht fertig geworden"
         sleep "$pause"
         laeufe=$(laeufe_auf_main "$pruefung" "&head_sha=$gepruefter_commit")
-        [[ -n $laeufe ]] || deployment_ablehnen "Die Läufe der Prüfung $pruefung sind verschwunden"
-        juengster_lauf=$(head --lines=1 <<<"$laeufe")
+        [[ -n $laeufe ]] || deployment_ablehnen "$pruefung" "$commit" "Die Läufe der Prüfung $pruefung sind verschwunden"
+        juengster_lauf=$(juengster_lauf_zu "$gepruefter_commit" "$laeufe")
     done
 done
