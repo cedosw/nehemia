@@ -317,18 +317,22 @@ export function Kalender({ view, date, today, now, events: loadedEvents, eventTy
     )
 }
 
-function CalendarNoticeBanner({ notice: { text, isError, undo } }: { notice: CalendarNotice }) {
-    if (isError) return <Notice variant="fehler">{text}</Notice>
+function CalendarNoticeBanner({ notice: { text, error, undo } }: { notice: CalendarNotice }) {
     return (
-        <Notice role="status">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <span>{text}</span>
-                {undo && (
-                    <Button variant="outline" size="sm" onClick={undo}>
-                        Rückgängig
-                    </Button>
-                )}
-            </div>
-        </Notice>
+        <>
+            {error && <Notice variant="fehler">{error}</Notice>}
+            {text && (
+                <Notice role="status">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>{text}</span>
+                        {undo && (
+                            <Button variant="outline" onClick={undo}>
+                                Rückgängig
+                            </Button>
+                        )}
+                    </div>
+                </Notice>
+            )}
+        </>
     )
 }

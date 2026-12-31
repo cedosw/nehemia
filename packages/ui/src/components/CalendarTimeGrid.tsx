@@ -2,9 +2,9 @@ import { type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, useEff
 import { DndContext, useDroppable } from '@dnd-kit/core'
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
 import { CalendarBlock } from '@repo/ui/components/CalendarBlock'
-import { type MoveEvent, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
+import { type MoveEvent, movePreviewClass, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
-import { calendarFocusClass, draggableClass, draggedClass, previewClass } from '@repo/ui/lib/calendarColors'
+import { calendarFocusClass } from '@repo/ui/lib/calendarColors'
 import { type Block, layoutBars, layoutTimedDay, visibleSpan } from '@repo/ui/lib/calendarLayout'
 import { daysBetween, moveInTimeGrid } from '@repo/ui/lib/calendarMove'
 import {
@@ -107,107 +107,107 @@ export function CalendarTimeGrid({
 
     return (
         <DndContext {...context}>
-        <div
-            ref={scrollArea}
-            data-slot="calendar-time-grid"
-            className={cn('h-[40rem] overflow-y-auto rounded-xl border bg-card', className)}
-        >
-            <div ref={header} className="sticky top-0 z-20 border-b bg-card">
-                <div className="grid" style={columns}>
-                    <span className="self-end px-2 pb-1 text-sm text-muted-foreground">
-                        {view === 'week' && `KW ${isoWeekNumber(days[0])}`}
-                    </span>
-                    {days.map((day) => (
-                        <button
-                            key={day}
-                            type="button"
-                            aria-label={`${longDate(day)} öffnen`}
-                            aria-current={day === today ? 'date' : undefined}
-                            onClick={() => onOpenDay?.(day)}
-                            className={cn('flex flex-col items-center py-2 hover:bg-muted', calendarFocusClass)}
-                        >
-                            <span className="text-sm font-semibold text-muted-foreground">{WEEKDAYS_SHORT[weekdayIndex(day)]}</span>
-                            <span
-                                className={cn(
-                                    'flex size-8 items-center justify-center rounded-full text-xl font-semibold',
-                                    day === today && 'bg-primary text-primary-foreground',
-                                )}
+            <div
+                ref={scrollArea}
+                data-slot="calendar-time-grid"
+                className={cn('h-[40rem] overflow-y-auto rounded-xl border bg-card', className)}
+            >
+                <div ref={header} className="sticky top-0 z-20 border-b bg-card">
+                    <div className="grid" style={columns}>
+                        <span className="self-end px-2 pb-1 text-sm text-muted-foreground">
+                            {view === 'week' && `KW ${isoWeekNumber(days[0])}`}
+                        </span>
+                        {days.map((day) => (
+                            <button
+                                key={day}
+                                type="button"
+                                aria-label={`${longDate(day)} öffnen`}
+                                aria-current={day === today ? 'date' : undefined}
+                                onClick={() => onOpenDay?.(day)}
+                                className={cn('flex flex-col items-center py-2 hover:bg-muted', calendarFocusClass)}
                             >
-                                {dayNumber(day)}
-                            </span>
-                        </button>
-                    ))}
-                </div>
-                <div className="grid pb-1" style={columns}>
-                    <span className="px-2 text-sm hyphens-manual text-muted-foreground">mehr&shy;tägig</span>
-                    <div
-                        data-slot="calendar-multi-day"
-                        className="grid min-h-6 auto-rows-min gap-y-0.5"
-                        style={{ gridColumn: `2 / span ${days.length}`, gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
-                    >
-                        {multiDayBars.map((bar) => (
-                            <CalendarBar key={bar.event.id} bar={bar} onSelectEvent={onSelectEvent} />
+                                <span className="text-sm font-semibold text-muted-foreground">{WEEKDAYS_SHORT[weekdayIndex(day)]}</span>
+                                <span
+                                    className={cn(
+                                        'flex size-8 items-center justify-center rounded-full text-xl font-semibold',
+                                        day === today && 'bg-primary text-primary-foreground',
+                                    )}
+                                >
+                                    {dayNumber(day)}
+                                </span>
+                            </button>
                         ))}
                     </div>
-                </div>
-            </div>
-            <div className="grid" style={columns}>
-                <div aria-hidden="true" className="relative" style={{ height: pixels(MINUTES_PER_DAY) }}>
-                    {HOURS.slice(1).map((hour) => (
-                        <span
-                            key={hour}
-                            className="absolute right-2 -translate-y-1/2 text-sm text-muted-foreground"
-                            style={{ top: hour * PIXELS_PER_HOUR }}
+                    <div className="grid pb-1" style={columns}>
+                        <span className="px-2 text-sm hyphens-manual text-muted-foreground">mehr&shy;tägig</span>
+                        <div
+                            data-slot="calendar-multi-day"
+                            className="grid min-h-6 auto-rows-min gap-y-0.5"
+                            style={{ gridColumn: `2 / span ${days.length}`, gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
                         >
-                            {twoDigits(hour)}:00
-                        </span>
+                            {multiDayBars.map((bar) => (
+                                <CalendarBar key={bar.event.id} bar={bar} onSelectEvent={onSelectEvent} />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <div className="grid" style={columns}>
+                    <div aria-hidden="true" className="relative" style={{ height: pixels(MINUTES_PER_DAY) }}>
+                        {HOURS.slice(1).map((hour) => (
+                            <span
+                                key={hour}
+                                className="absolute right-2 -translate-y-1/2 text-sm text-muted-foreground"
+                                style={{ top: hour * PIXELS_PER_HOUR }}
+                            >
+                                {twoDigits(hour)}:00
+                            </span>
+                        ))}
+                    </div>
+                    {days.map((day, column) => (
+                        <DayColumn key={day} day={day}>
+                            {Array.from({ length: SLOTS_PER_DAY }, (_, slot) => (
+                                <button
+                                    key={slot}
+                                    type="button"
+                                    data-position={`${column}-${slot}`}
+                                    tabIndex={column === tabColumn && slot === tabStop.slot ? 0 : -1}
+                                    aria-label={`Veranstaltung am ${shortDate(day)} um ${slotTime(slot)} anlegen`}
+                                    onFocus={() => setTabStop({ column, slot })}
+                                    onKeyDown={(keyDown) => moveFocus(keyDown, { column, slot })}
+                                    onClick={(click) => onSelectEmpty?.({ day, time: slotTime(slot) }, click.currentTarget)}
+                                    className={cn('block w-full hover:bg-muted/50', slot % 2 === 1 && 'border-b', belowHeaderClass, slotFocusClass)}
+                                    style={{ height: pixels(SLOT_MINUTES) }}
+                                />
+                            ))}
+                            {layoutTimedDay(events, day).map((block) => (
+                                <DraggableTimeBlock
+                                    key={block.event.id}
+                                    block={block}
+                                    day={day}
+                                    narrow={view === 'week' && block.columnCount > 1}
+                                    isMovable={isMovable}
+                                    isDragged={block.event.id === draggedId}
+                                    onSelectEvent={onSelectEvent}
+                                />
+                            ))}
+                            {preview &&
+                                layoutTimedDay([preview], day).map((block) => (
+                                    <div key="preview" data-slot="calendar-move-preview" aria-hidden="true" inert className="contents">
+                                        <TimeBlock block={block} narrow={false} className={cn('z-10', movePreviewClass)} />
+                                    </div>
+                                ))}
+                            {day === today && (
+                                <div
+                                    aria-hidden="true"
+                                    data-slot="calendar-now"
+                                    className="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-destructive"
+                                    style={{ top: pixels(minutesSinceMidnight(now)) }}
+                                />
+                            )}
+                        </DayColumn>
                     ))}
                 </div>
-                {days.map((day, column) => (
-                    <DayColumn key={day} day={day}>
-                        {Array.from({ length: SLOTS_PER_DAY }, (_, slot) => (
-                            <button
-                                key={slot}
-                                type="button"
-                                data-position={`${column}-${slot}`}
-                                tabIndex={column === tabColumn && slot === tabStop.slot ? 0 : -1}
-                                aria-label={`Veranstaltung am ${shortDate(day)} um ${slotTime(slot)} anlegen`}
-                                onFocus={() => setTabStop({ column, slot })}
-                                onKeyDown={(keyDown) => moveFocus(keyDown, { column, slot })}
-                                onClick={(click) => onSelectEmpty?.({ day, time: slotTime(slot) }, click.currentTarget)}
-                                className={cn('block w-full hover:bg-muted/50', slot % 2 === 1 && 'border-b', belowHeaderClass, slotFocusClass)}
-                                style={{ height: pixels(SLOT_MINUTES) }}
-                            />
-                        ))}
-                        {layoutTimedDay(events, day).map((block) => (
-                            <DraggableTimeBlock
-                                key={block.event.id}
-                                block={block}
-                                day={day}
-                                narrow={view === 'week' && block.columnCount > 1}
-                                isMovable={isMovable}
-                                isDragged={block.event.id === draggedId}
-                                onSelectEvent={onSelectEvent}
-                            />
-                        ))}
-                        {preview &&
-                            layoutTimedDay([preview], day).map((block) => (
-                                <div key="preview" data-slot="calendar-move-preview" aria-hidden="true" inert className="contents">
-                                    <TimeBlock block={block} narrow={false} className={cn('z-10', previewClass)} />
-                                </div>
-                            ))}
-                        {day === today && (
-                            <div
-                                aria-hidden="true"
-                                data-slot="calendar-now"
-                                className="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-destructive"
-                                style={{ top: pixels(minutesSinceMidnight(now)) }}
-                            />
-                        )}
-                    </DayColumn>
-                ))}
             </div>
-        </div>
         </DndContext>
     )
 }
@@ -235,9 +235,9 @@ function DraggableTimeBlock({
     isDragged: boolean
     onSelectEvent?: SelectEvent
 }) {
-    const { ref, onPointerDown, isEnabled } = useDraggableEvent(props.block.event, [day], isMovable)
+    const dragProps = useDraggableEvent(props.block.event, [day], { isMovable, isDragged })
 
-    return <TimeBlock {...props} ref={ref} onPointerDown={onPointerDown} className={cn(isEnabled && draggableClass, isDragged && draggedClass)} />
+    return <TimeBlock {...props} {...dragProps} />
 }
 
 function TimeBlock({

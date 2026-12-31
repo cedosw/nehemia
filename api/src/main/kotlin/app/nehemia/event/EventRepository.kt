@@ -18,6 +18,7 @@ import org.jetbrains.exposed.v1.core.innerJoin
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
+import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.select
@@ -37,7 +38,6 @@ class EventRepository {
                 EventTable.startTime to SortOrder.ASC,
                 Coalesce(EventTable.name, EventTypeTable.name) to SortOrder.ASC,
             )
-            .toList()
             .toEvents()
     }
 
@@ -45,7 +45,6 @@ class EventRepository {
         eventsWithType()
             .selectAll()
             .where { EventTable.id eq id }
-            .toList()
             .toEvents()
             .firstOrNull()
     }
@@ -55,7 +54,6 @@ class EventRepository {
             .selectAll()
             .where { EventTable.id inList ids }
             .orderBy(EventTable.startTime)
-            .toList()
             .toEvents()
     }
 
@@ -65,7 +63,6 @@ class EventRepository {
             .where { EventTable.startTime less startTime }
             .orderBy(EventTable.startTime, SortOrder.DESC)
             .limit(1)
-            .toList()
             .toEvents()
             .firstOrNull()
     }
@@ -111,7 +108,6 @@ class EventRepository {
     private fun findByTypeAndStartTime(typeId: Uuid, startTime: LocalDateTime): EventModel? = eventsWithType()
         .selectAll()
         .where { (EventTable.eventTypeId eq typeId) and (EventTable.startTime eq startTime) }
-        .toList()
         .toEvents()
         .firstOrNull()
 
@@ -139,9 +135,10 @@ private fun requireSelectableType(typeId: Uuid) {
     }
 }
 
-private fun List<ResultRow>.toEvents(): List<EventModel> {
-    val counts = assignedPersonCounts(map { it[EventTable.id].value })
-    return map { it.toEvent(counts[it[EventTable.id].value] ?: 0) }
+private fun Query.toEvents(): List<EventModel> {
+    val rows = toList()
+    val counts = assignedPersonCounts(rows.map { it[EventTable.id].value })
+    return rows.map { it.toEvent(counts[it[EventTable.id].value] ?: 0) }
 }
 
 private fun assignedPersonCounts(eventIds: List<Uuid>): Map<Uuid, Int> {

@@ -15,7 +15,9 @@ export function moveByDays(event: CalendarPeriod, days: number): CalendarPeriod 
 }
 
 export function moveInTimeGrid(event: CalendarPeriod, days: number, minutes: number): CalendarPeriod {
-    const snappedMinute = Math.round((minutesSinceMidnight(event.start) + minutes) / SNAP_MINUTES) * SNAP_MINUTES
+    const oldMinute = minutesSinceMidnight(event.start)
+    // Ein reiner Tageswechsel soll eine Uhrzeit neben dem Raster nicht nebenbei ändern.
+    const snappedMinute = Math.round(minutes / SNAP_MINUTES) === 0 ? oldMinute : Math.round((oldMinute + minutes) / SNAP_MINUTES) * SNAP_MINUTES
     return startingAt(event, addMinutes(`${dayOf(event.start)}T00:00`, days * MINUTES_PER_DAY + snappedMinute))
 }
 
