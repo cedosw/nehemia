@@ -252,6 +252,9 @@ Sichtbare Uhrzeiten stehen dort ohne „Uhr“ („10:00 bis 11:30“), die zug�
 
 **Kalenderbalken** (`CalendarBar`): eine Veranstaltung als Balken in seiner Farbe, für Monatsraster und Zeile „mehrtägig“.
 
+**Kalenderblock** (`CalendarBlock`): eine Veranstaltung als Block in seiner Farbe, mit so viel von Titel, Zeit und Ort, wie
+in die Dauer passt. Für das Zeitraster und die Farbvorschau.
+
 **Monatsraster** (`CalendarMonth`): Karte mit 5 oder 6 Wochen. Tage außerhalb des Monats auf `background`, heute als Kreis
 in `primary`, der 1. eines Monats mit Monatsnamen („1. Jan“). Veranstaltungen als Balken in ihrer Farbe mit Startzeit und Titel,
 mehrtägige durchgehend und oben, am Ende „bis HH:MM“. Über den Wochenrand hinaus ist die Ecke gerade und die Zeit
