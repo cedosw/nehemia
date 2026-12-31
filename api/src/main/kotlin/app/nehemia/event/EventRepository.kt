@@ -18,6 +18,7 @@ import org.jetbrains.exposed.v1.core.innerJoin
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
+import org.jetbrains.exposed.v1.datetime.CurrentDateTime
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -102,7 +103,10 @@ class EventRepository {
         if (eventRequest.typeId != current.type.id) requireSelectableType(eventRequest.typeId)
         EventTable.update(
             where = { EventTable.id eq id },
-        ) { mapRequestToStatement(it, eventRequest) }
+        ) {
+            mapRequestToStatement(it, eventRequest)
+            it[updatedAt] = CurrentDateTime
+        }
         findById(id) ?: error("Event not found after update.")
     }
 

@@ -58,6 +58,13 @@ class ICalendarDocumentTest {
         )
     }
 
+    @Test
+    fun shouldOmitEndThatIsNotAfterStart() {
+        val lines = unfoldedLines(event().copy(endTime = LocalDateTime(2026, 12, 24, 17, 0)))
+
+        expectThat(lines.filter { it.startsWith("DTEND") }).isEqualTo(emptyList())
+    }
+
     private fun unfoldedLines(event: EventModel): List<String> =
         document.render(listOf(event)).replace("\r\n ", "").split("\r\n")
 

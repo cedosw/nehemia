@@ -19,7 +19,7 @@ private val FORBIDDEN_CONTROL_CHARACTERS = Regex("[\\u0000-\\u0008\\u000B-\\u001
 
 private val BERLIN_TIME_ZONE = listOf(
     "BEGIN:VTIMEZONE",
-    "TZID:Europe/Berlin",
+    "TZID:${EVENT_ZONE.id}",
     "BEGIN:DAYLIGHT",
     "DTSTART:19810329T020000",
     "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU",
@@ -56,8 +56,8 @@ class ICalendarDocument(private val calendarName: String, private val storedTime
             "UID:${event.id}@nehemia",
             "DTSTAMP:$lastChange",
             "LAST-MODIFIED:$lastChange",
-            "DTSTART;TZID=Europe/Berlin:${local(event.startTime)}",
-            "DTEND;TZID=Europe/Berlin:${local(event.endTime)}",
+            "DTSTART;TZID=${EVENT_ZONE.id}:${local(event.startTime)}",
+            "DTEND;TZID=${EVENT_ZONE.id}:${local(event.endTime)}".takeIf { event.endTime > event.startTime },
             "SUMMARY:${escape(event.name?.takeIf { it.isNotBlank() } ?: event.type.name)}",
             event.location?.takeIf { it.isNotBlank() }?.let { "LOCATION:${escape(it)}" },
             event.description?.takeIf { it.isNotBlank() }?.let { "DESCRIPTION:${escape(it)}" },

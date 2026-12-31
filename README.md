@@ -94,7 +94,8 @@ Die API liest die Einstellungen aus Umgebungsvariablen:
 | `NEHEMIA_SMTP_FROM` | Absenderadresse | `nehemia@localhost` |
 | `NEHEMIA_EXPO_ACCESS_TOKEN` | Zugangstoken des Expo Push Service (Push-Benachrichtigungen an die App) | nicht gesetzt, der Dienst nimmt dann nur Pushes ohne erweiterte Sicherheit an |
 | `NEHEMIA_EXPO_PUSH_BASE_URL` | Basisadresse der Expo-API, die API hängt `/push/send` und `/push/getReceipts` an | `https://exp.host/--/api/v2` |
-| `NEHEMIA_WEB_URL` | Adresse der Web-App für persönliche Links (`…/l/{token}`) | `http://localhost:3000` |
+| `NEHEMIA_WEB_URL` | Adresse der Web-App für persönliche Links (`…/l/{token}`) und Kalenderabos (`…/api/v1/calendar/{token}.ics`) | `http://localhost:3000` |
+| `NEHEMIA_GEMEINDE_NAME` | Name der Gemeinde im Kalenderabo | nicht gesetzt, das Abo heißt dann „Nehemia“ |
 
 `directAccessGrantsEnabled` und `sslRequired: none` im Realm sind nur für die Entwicklung und müssen in Produktion aus
 sein.
