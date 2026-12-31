@@ -476,7 +476,8 @@ Die Anmeldeseite zeigt unter der Wortmarke den Anzeigenamen des Realms. Beim ers
 1. SSH-Tunnel wie unter „Erstes Konto in Keycloak“, in der Admin-Konsole den Realm `nehemia` wählen.
 2. Unter „Realm settings“, Reiter „General“, bei „Display name“ den Namen eintragen und speichern. Ohne Namen entfällt
    die Zeile.
-3. Den Namen auch in `/etc/nehemia/nehemia.env` eintragen, damit ein neu aufgesetzter Server ihn übernimmt.
+3. Den Namen auch in `/etc/nehemia/nehemia.env` eintragen, damit ein neu aufgesetzter Server ihn übernimmt. Das
+   Kalenderabo nimmt seinen Namen von dort, er ändert sich mit dem nächsten Deployment.
 
 ## Große Postgres-Version anheben
 

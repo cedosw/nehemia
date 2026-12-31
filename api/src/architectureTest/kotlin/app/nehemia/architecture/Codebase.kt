@@ -20,6 +20,7 @@ val FEATURE_DEPENDENCIES: Map<String, Set<String>> = mapOf(
     "notification" to setOf("availability", "person", "user"),
     "song" to emptySet(),
     "media" to emptySet(),
+    "calendar" to setOf("event", "user"),
 )
 
 val CORE_WIRING_FILES = setOf("configureDependencyInjection", "MigrationGeneratorMain")

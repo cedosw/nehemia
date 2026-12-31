@@ -43,12 +43,12 @@ class PersonalLinkCipher(base64Key: String?) {
         decrypt(encrypted)
     } catch (exception: GeneralSecurityException) {
         logger.error(
-            "A stored personal link cannot be decrypted, was NEHEMIA_LINK_KEY changed? It is treated as missing.",
+            "A stored secret link cannot be decrypted, was NEHEMIA_LINK_KEY changed? It is treated as missing.",
             exception,
         )
         null
     } catch (exception: IllegalArgumentException) {
-        logger.error("A stored personal link is not valid Base64. It is treated as missing.", exception)
+        logger.error("A stored secret link is not valid Base64. It is treated as missing.", exception)
         null
     }
 

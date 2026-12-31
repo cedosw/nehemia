@@ -88,6 +88,7 @@ testing {
                 implementation(libs.test.containers.postgres)
                 implementation(libs.mockk)
                 implementation(libs.greenmail)
+                implementation(libs.ical4j)
                 implementation(libs.strikt.core)
                 implementation(libs.strikt.mockk)
                 implementation(libs.datafaker)

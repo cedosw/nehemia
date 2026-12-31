@@ -25,6 +25,7 @@ import kotlin.uuid.Uuid
 
 const val ACCOUNT_AUTHENTICATION = "account"
 const val LINK_AUTHENTICATION = "link"
+const val NO_AUTHENTICATION = "none"
 
 const val ACCESS_TOKEN_TYPE = "Bearer"
 const val TOKEN_TYPE_CLAIM = "typ"

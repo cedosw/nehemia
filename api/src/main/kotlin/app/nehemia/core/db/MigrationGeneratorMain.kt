@@ -4,6 +4,7 @@ import app.nehemia.availability.AvailabilityRequestCommentTable
 import app.nehemia.availability.AvailabilityRequestEventTable
 import app.nehemia.availability.AvailabilityRequestTable
 import app.nehemia.availability.AvailabilityTable
+import app.nehemia.calendar.CalendarSubscriptionTable
 import app.nehemia.event.EventAssignmentTable
 import app.nehemia.event.EventTable
 import app.nehemia.event.EventTypeTable
@@ -61,6 +62,7 @@ fun main(args: Array<String>) {
             AvailabilityRequestEventTable,
             AvailabilityRequestTable,
             AvailabilityTable,
+            CalendarSubscriptionTable,
             EventTypeTable,
             EventTable,
             EventAssignmentTable,

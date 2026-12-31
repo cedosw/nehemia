@@ -1,3 +1,12 @@
+{
+	# Der Pfad eines Kalenderabos ist ein Geheimnis. Zugriffe protokolliert Caddy nicht, Fehler nennen aber die Adresse.
+	log default {
+		format filter {
+			request>uri regexp /api/v1/calendar/[^?]+ /api/v1/calendar/gekuerzt
+		}
+	}
+}
+
 {$NEHEMIA_HOST} {
 	route {
 		# Nur /api/v1, denn /api/auth gehört der Web-App (Auth.js).

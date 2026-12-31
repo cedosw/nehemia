@@ -23,7 +23,7 @@ fun Application.configureExceptionHandling() {
         }
         exception<Throwable> { call, cause ->
             call.application.log.error(
-                "Unexpected error on ${call.request.local.method.value} ${call.request.local.uri}",
+                "Unexpected error on ${call.request.local.method.value} ${call.request.local.uri.withoutSecrets()}",
                 cause,
             )
             call.respondProblem(ProblemCode.INTERNER_FEHLER, "An unexpected error occurred.")
