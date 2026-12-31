@@ -74,6 +74,7 @@ class ICalendarDocumentTest {
         startTime = LocalDateTime(2026, 12, 24, 17, 0),
         endTime = LocalDateTime(2026, 12, 24, 18, 0),
         description = description,
+        assignedPersonCount = 0,
         createdAt = LocalDateTime(2026, 7, 1, 12, 0),
         updatedAt = LocalDateTime(2026, 7, 1, 12, 0),
     )

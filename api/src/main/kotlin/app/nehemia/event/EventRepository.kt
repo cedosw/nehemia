@@ -50,7 +50,7 @@ class EventRepository {
             .selectAll()
             .where { EventTable.startTime greaterEq startTime }
             .orderBy(EventTable.startTime)
-            .map { it.toEvent() }
+            .toEvents()
     }
 
     fun findById(id: Uuid): EventModel? = transaction {
