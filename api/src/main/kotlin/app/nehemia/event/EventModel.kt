@@ -15,6 +15,7 @@ data class EventModel(
     val location: String? = null,
     val description: String? = null,
     val sequence: Map<String, JsonElement>? = null,
+    val assignedPersonCount: Int,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
 )

@@ -9,6 +9,7 @@ import org.jetbrains.exposed.v1.core.Coalesce
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.countDistinct
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
@@ -19,6 +20,7 @@ import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
@@ -35,14 +37,16 @@ class EventRepository {
                 EventTable.startTime to SortOrder.ASC,
                 Coalesce(EventTable.name, EventTypeTable.name) to SortOrder.ASC,
             )
-            .map { it.toEvent() }
+            .toList()
+            .toEvents()
     }
 
     fun findById(id: Uuid): EventModel? = transaction {
         eventsWithType()
             .selectAll()
             .where { EventTable.id eq id }
-            .map { it.toEvent() }
+            .toList()
+            .toEvents()
             .firstOrNull()
     }
 
@@ -51,7 +55,8 @@ class EventRepository {
             .selectAll()
             .where { EventTable.id inList ids }
             .orderBy(EventTable.startTime)
-            .map { it.toEvent() }
+            .toList()
+            .toEvents()
     }
 
     fun findLatestStartingBefore(startTime: LocalDateTime): EventModel? = transaction {
@@ -60,7 +65,8 @@ class EventRepository {
             .where { EventTable.startTime less startTime }
             .orderBy(EventTable.startTime, SortOrder.DESC)
             .limit(1)
-            .map { it.toEvent() }
+            .toList()
+            .toEvents()
             .firstOrNull()
     }
 
@@ -105,7 +111,8 @@ class EventRepository {
     private fun findByTypeAndStartTime(typeId: Uuid, startTime: LocalDateTime): EventModel? = eventsWithType()
         .selectAll()
         .where { (EventTable.eventTypeId eq typeId) and (EventTable.startTime eq startTime) }
-        .map { it.toEvent() }
+        .toList()
+        .toEvents()
         .firstOrNull()
 
     private fun EventTable.mapRequestToStatement(statement: UpdateBuilder<*>, eventRequest: EventRequest) {
@@ -132,7 +139,21 @@ private fun requireSelectableType(typeId: Uuid) {
     }
 }
 
-private fun ResultRow.toEvent(): EventModel = EventModel(
+private fun List<ResultRow>.toEvents(): List<EventModel> {
+    val counts = assignedPersonCounts(map { it[EventTable.id].value })
+    return map { it.toEvent(counts[it[EventTable.id].value] ?: 0) }
+}
+
+private fun assignedPersonCounts(eventIds: List<Uuid>): Map<Uuid, Int> {
+    val personCount = EventAssignmentTable.personId.countDistinct()
+    return EventAssignmentTable
+        .select(EventAssignmentTable.eventId, personCount)
+        .where { EventAssignmentTable.eventId inList eventIds }
+        .groupBy(EventAssignmentTable.eventId)
+        .associate { it[EventAssignmentTable.eventId].value to it[personCount].toInt() }
+}
+
+private fun ResultRow.toEvent(assignedPersonCount: Int): EventModel = EventModel(
     id = this[EventTable.id].value,
     name = this[EventTable.name],
     type = EventTypeSummaryModel(
@@ -145,6 +166,7 @@ private fun ResultRow.toEvent(): EventModel = EventModel(
     location = this[EventTable.location],
     description = this[EventTable.description],
     sequence = this[EventTable.sequence],
+    assignedPersonCount = assignedPersonCount,
     createdAt = this[EventTable.createdAt],
     updatedAt = this[EventTable.updatedAt],
 )
