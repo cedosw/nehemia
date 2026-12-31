@@ -1,17 +1,22 @@
 package app.nehemia.event
 
+import app.nehemia.core.ProblemCode
+import app.nehemia.core.ProblemDetailsModel
 import app.nehemia.testApp
 import app.nehemia.testclasses.BaseTest
 import io.ktor.client.call.*
 import io.ktor.client.plugins.resources.*
 import io.ktor.client.request.*
 import io.ktor.http.*
+import io.ktor.server.testing.ApplicationTestBuilder
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Test
 import strikt.api.expectThat
-import strikt.assertions.hasSize
+import strikt.assertions.containsExactly
 import strikt.assertions.isEqualTo
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
@@ -22,20 +27,71 @@ import kotlin.uuid.Uuid
 class EventControllerIntegrationTest : BaseTest() {
 
     @Test
-    fun shouldGetEventList() = testApp {
-        val initialSize = httpClient.get(Events()).body<List<EventModel>>().size
+    fun shouldListOnlyEventsOverlappingThePeriod() = testApp {
+        createEvent("endet-vorher", "2101-02-27T10:00", "2101-02-28T23:00")
+        createEvent("endet-zu-beginn", "2101-02-28T22:00", "2101-03-01T00:00")
+        createEvent("ragt-hinein", "2101-02-27T18:00", "2101-03-01T12:00")
+        createEvent("am-ersten-tag", "2101-03-01T00:00", "2101-03-01T01:00")
+        createEvent("am-letzten-tag", "2101-03-31T23:00", "2101-03-31T23:30")
+        createEvent("ragt-hinaus", "2101-03-31T20:00", "2101-04-02T10:00")
+        createEvent("umschliesst", "2101-02-01T10:00", "2101-05-01T10:00")
+        createEvent("beginnt-danach", "2101-04-01T00:00", "2101-04-01T10:00")
 
-        val eventCount = 3
+        httpClient.get(period("2101-03-01", "2101-03-31")).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<List<EventModel>>().map { it.name }).containsExactly(
+                "umschliesst",
+                "ragt-hinein",
+                "am-ersten-tag",
+                "ragt-hinaus",
+                "am-letzten-tag",
+            )
+        }
+    }
 
-        repeat(eventCount) {
-            httpClient.post(Events()) { setBody(randomEventRequest()) }
+    @Test
+    fun shouldSortByStartTimeAndThenByTitle() = testApp {
+        createEvent("Später", "2102-01-02T10:00", "2102-01-02T11:00")
+        createEvent("Zweiter", "2102-01-01T10:00", "2102-01-01T11:00")
+        createEvent(null, "2102-01-01T10:00", "2102-01-01T11:00", type = "Mittendrin")
+        createEvent("Erster", "2102-01-01T10:00", "2102-01-01T11:00")
+
+        httpClient.get(period("2102-01-01", "2102-01-02")).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<List<EventModel>>().map { it.name ?: it.type })
+                .containsExactly("Erster", "Mittendrin", "Zweiter", "Später")
+        }
+    }
+
+    @Test
+    fun shouldRequireBothBoundsOfThePeriod() = testApp {
+        listOf("events", "events?from=2103-01-01", "events?to=2103-01-01", "events?from=morgen&to=2103-01-01")
+            .forEach { url ->
+                httpClient.get(url).apply {
+                    expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+                    expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+                }
+            }
+    }
+
+    @Test
+    fun shouldRejectPeriodEndingBeforeItStarts() = testApp {
+        httpClient.get(period("2103-01-02", "2103-01-01")).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+        }
+    }
+
+    @Test
+    fun shouldAllowPeriodsOfAtMost400Days() = testApp {
+        httpClient.get(period("2103-01-01", "2104-02-04")).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
         }
 
-        httpClient.get(Events())
-            .apply {
-                expectThat(status).isEqualTo(HttpStatusCode.OK)
-                expectThat(body<List<EventModel>>()).hasSize(initialSize + eventCount)
-            }
+        httpClient.get(period("2103-01-01", "2104-02-05")).apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.ZEITRAUM_ZU_LANG)
+        }
     }
 
     @Test
@@ -109,6 +165,25 @@ class EventControllerIntegrationTest : BaseTest() {
             .apply {
                 expectThat(status).isEqualTo(HttpStatusCode.NotFound)
             }
+    }
+
+    private fun period(from: String, to: String) = Events.Period(LocalDate.parse(from), LocalDate.parse(to))
+
+    private suspend fun ApplicationTestBuilder.createEvent(
+        name: String?,
+        startTime: String,
+        endTime: String,
+        type: String = "Gottesdienst",
+    ) {
+        val request = EventRequest(
+            name = name,
+            type = type,
+            startTime = LocalDateTime.parse(startTime),
+            endTime = LocalDateTime.parse(endTime),
+        )
+        httpClient.post(Events()) { setBody(request) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+        }
     }
 
     private fun randomEventRequest(): EventRequest {
