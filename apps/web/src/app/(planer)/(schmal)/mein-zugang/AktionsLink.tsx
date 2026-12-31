@@ -3,8 +3,8 @@ import { cn } from '@repo/ui/lib/utils'
 import type { ComponentProps } from 'react'
 import { type KeycloakAction, signInForActionUrl } from '@/auth/accountActions'
 
-type AktionsLinkProps = Omit<ComponentProps<'a'>, 'href' | 'className'> & { action: KeycloakAction; variant?: 'default' | 'outline' }
+type AktionsLinkProps = Omit<ComponentProps<'a'>, 'href' | 'className'> & { action: KeycloakAction }
 
-export function AktionsLink({ action, variant = 'outline', ...props }: AktionsLinkProps) {
-    return <a {...props} href={signInForActionUrl(action)} className={cn(buttonVariants({ variant }))} />
+export function AktionsLink({ action, ...props }: AktionsLinkProps) {
+    return <a {...props} href={signInForActionUrl(action)} className={cn(buttonVariants({ variant: 'outline' }))} />
 }

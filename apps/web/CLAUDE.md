@@ -87,6 +87,9 @@ History-API, ohne neu zu laden, und haben dabei einen eigenen Eintrag im Verlauf
 `src/auth/passOnActionStatus.ts` ihn im Callback an `/mein-zugang` weiter. Die Konto-Konsole von Keycloak ist gesperrt.
 Lädt die Liste der zweiten Faktoren nicht, zeigt nur ihr Abschnitt den Fehler (`ErrorState` statt `ApiFehler`), damit „Passwort ändern“
 nutzbar bleibt.
+Das Kalenderabo (`Kalenderabo.tsx`) zeigt die Adresse, die die API liefert, 404 heißt „noch kein Abo“. Die Adresse zeigt
+auf `/api/v1` unter `NEHEMIA_WEB_URL`, das im Betrieb Caddy an die API reicht. Lokal gibt es diese Weiterleitung nicht,
+dort ruft man sie auf Port 8000 ab.
 
 ## Universal Links und App Links
 
