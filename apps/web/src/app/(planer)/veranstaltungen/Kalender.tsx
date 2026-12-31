@@ -120,8 +120,12 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
     }
 
     const finishChange = (message: string) => {
-        closePanel()
+        setPanel(undefined)
         setNotice(message)
+        // Ein `replaceState` vor `refresh` stellt den alten Stand der Seite wieder her, deshalb lädt hier eine Navigation neu.
+        if (selectedId) {
+            router.replace(calendarUrl({ view, date: explicitDate }), { scroll: false })
+        }
         router.refresh()
     }
 
