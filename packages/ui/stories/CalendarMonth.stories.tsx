@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CalendarMonth } from '@repo/ui/components/CalendarMonth'
-import { exampleEvents } from './calendarExampleEvents'
+import { exampleEvents, sixWeekExampleEvents } from './calendarExampleEvents'
 
 const meta = { title: 'Bausteine/CalendarMonth', component: CalendarMonth } satisfies Meta<typeof CalendarMonth>
 
@@ -19,7 +19,7 @@ export const MitWeiterenDunkel: StoryObj = { ...MitWeiteren, globals: { theme: '
 export const SechsWochen: StoryObj = {
     render: () => (
         <div className="p-4">
-            <CalendarMonth month="2027-08" today="2027-08-10" events={[]} />
+            <CalendarMonth month="2027-08" today="2027-08-10" events={sixWeekExampleEvents} />
         </div>
     ),
 }

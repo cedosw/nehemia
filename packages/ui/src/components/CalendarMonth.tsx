@@ -1,6 +1,6 @@
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
-import { calendarFocusClass } from '@repo/ui/lib/calendarColors'
+import { calendarFocusClass, filledFocusClass } from '@repo/ui/lib/calendarColors'
 import { layoutBars, limitRows, monthWeeks } from '@repo/ui/lib/calendarLayout'
 import { WEEKDAYS_SHORT, longDate, monthGridDayLabel, shortDate } from '@repo/ui/lib/calendarTime'
 import { cn } from '@repo/ui/lib/utils'
@@ -73,6 +73,7 @@ export function CalendarMonth({
                                         !day.startsWith(month) && 'font-normal text-muted-foreground',
                                         day === today ? 'bg-primary font-semibold text-primary-foreground' : 'hover:bg-muted',
                                         calendarFocusClass,
+                                        day === today && filledFocusClass,
                                     )}
                                 >
                                     {monthGridDayLabel(day)}

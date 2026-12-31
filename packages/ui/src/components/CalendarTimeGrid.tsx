@@ -29,6 +29,13 @@ const MINUTES_FOR_ONE_LINE = 45
 const MINUTES_FOR_LOCATION = 90
 const MINUTES_FOR_WRAPPING_TITLE = 120
 
+// Sonst bleibt ein fokussiertes Ziel hinter dem stehenden Kopf liegen. Als `scroll-padding` am Raster würde der Abstand
+// auch für den Kopf selbst gelten und beim Fokus darin nach 0:00 springen.
+const belowHeaderClass = 'scroll-mt-(--calendar-header-height)'
+// Der Rahmen liegt als eigene Ebene über den Blöcken, ohne dass die halbe Stunde ihnen die Klicks nimmt.
+const slotFocusClass =
+    'relative outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-10 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring'
+
 const pixels = (minutes: number) => (minutes / 60) * PIXELS_PER_HOUR
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 const slotTime = (slot: number) => `${twoDigits(Math.floor(slot / 2))}:${twoDigits((slot % 2) * SLOT_MINUTES)}`
@@ -74,9 +81,8 @@ export function CalendarTimeGrid({
         scrollArea.current!.scrollTop = pixels(OPENING_MINUTE)
     }, [])
 
-    // Sonst bleibt eine fokussierte halbe Stunde hinter dem stehenden Kopf liegen.
     useEffect(() => {
-        scrollArea.current!.style.scrollPaddingTop = `${header.current!.offsetHeight}px`
+        scrollArea.current!.style.setProperty('--calendar-header-height', `${header.current!.offsetHeight}px`)
     })
 
     function moveFocus(keyDown: KeyboardEvent, from: SlotPosition) {
@@ -157,7 +163,7 @@ export function CalendarTimeGrid({
                                 onFocus={() => setTabStop({ column, slot })}
                                 onKeyDown={(keyDown) => moveFocus(keyDown, { column, slot })}
                                 onClick={(click) => onSelectEmpty?.({ day, time: slotTime(slot) }, click.currentTarget)}
-                                className={cn('block w-full hover:bg-muted/50', slot % 2 === 1 && 'border-b', calendarFocusClass)}
+                                className={cn('block w-full hover:bg-muted/50', slot % 2 === 1 && 'border-b', belowHeaderClass, slotFocusClass)}
                                 style={{ height: pixels(SLOT_MINUTES) }}
                             />
                         ))}
@@ -206,6 +212,7 @@ function TimeBlock({ block, narrow, onSelectEvent }: { block: Block; narrow: boo
                 'absolute flex flex-col overflow-hidden rounded-md border border-card px-1.5 text-left text-sm hyphens-auto hover:brightness-95',
                 !oneLine && 'py-0.5',
                 calendarSurfaceClass[event.color],
+                belowHeaderClass,
                 calendarFocusClass,
             )}
         >
