@@ -12,6 +12,7 @@ RUN ln -s ../lib/node_modules/corepack/dist/corepack.js /usr/local/bin/corepack 
     && ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY patches patches
 COPY apps/keycloak/package.json apps/keycloak/
 COPY packages/design-tokens/package.json packages/design-tokens/
 COPY packages/eslint-config/package.json packages/eslint-config/

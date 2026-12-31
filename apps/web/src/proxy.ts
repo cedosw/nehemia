@@ -24,5 +24,5 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-    matcher: ['/((?!api/auth/|anmelden$|l/|\\.well-known/|_next/static/|_next/image|favicon.ico|icon\\.svg$).*)'],
+    matcher: ['/((?!api/auth/|anmelden$|anmeldung-wiederholen$|anmeldung-fehlgeschlagen$|l/|\\.well-known/|_next/static/|_next/image|favicon.ico|icon\\.svg$).*)'],
 }

@@ -1,11 +1,15 @@
 import NextAuth from 'next-auth'
 import Keycloak from 'next-auth/providers/keycloak'
+import { checkCookieOptions } from '@/auth/checkCookieOptions'
 import { keycloakConfig } from '@/auth/config'
+import { retrySignInPath } from '@/auth/signInRetry'
 import { endKeycloakSession, refreshTokenSet, renewIfExpired, type StoredTokens } from '@/auth/tokens'
 
 export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
     providers: [Keycloak({ ...keycloakConfig(), client: { token_endpoint_auth_method: 'none' } })],
     session: { strategy: 'jwt' },
+    pages: { error: retrySignInPath },
+    cookies: checkCookieOptions,
     callbacks: {
         async jwt({ token, account }) {
             if (account) {

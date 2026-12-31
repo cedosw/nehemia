@@ -1,4 +1,5 @@
 import { accountPagePath, actionStatusParam, isActionStatus } from './accountActions'
+import { withHeaders } from './withHeaders'
 
 const callbackPath = '/api/auth/callback/keycloak'
 
@@ -16,5 +17,5 @@ export function passOnActionStatus(requestUrl: URL, response: Response) {
     target.searchParams.set(actionStatusParam, status)
     const headers = new Headers(response.headers)
     headers.set('location', target.toString())
-    return new Response(response.body, { status: response.status, headers })
+    return withHeaders(response, headers)
 }

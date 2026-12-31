@@ -42,10 +42,16 @@ Basis-URL übergibst du als Option (`listPersons({ baseUrl })`).
 ## Anmeldung und API-Aufrufe
 
 - Anmeldung über Auth.js mit Keycloak (`src/auth.ts`, öffentlicher Client mit PKCE, Sitzung als verschlüsseltes Cookie).
-  `src/proxy.ts` verlangt sie für alle Routen außer `/anmelden`, `/api/auth/`, `/l/`, `/.well-known/` und statische Dateien (`/_next/static`, `/_next/image`, `favicon.ico`, ausgenommen über Präfix, nicht über die
+  `src/proxy.ts` verlangt sie für alle Routen außer `/anmelden`, `/anmeldung-wiederholen`, `/anmeldung-fehlgeschlagen`, `/api/auth/`, `/l/`, `/.well-known/` und statische Dateien (`/_next/static`, `/_next/image`, `favicon.ico`, ausgenommen über Präfix, nicht über die
   Endung) und das Favicon `/icon.svg`. `favicon.ico` braucht es neben `icon.svg` als Datei, weil Healthcheck und
   Prüfungen unter `betrieb/` es abrufen. Es wird aus Tokens und Zeichnung erzeugt (`packages/design-tokens/favicon.mjs`). Das Layout von `(planer)` leitet ohne Sitzung selbst zur Anmeldung.
   `/api/auth/session` ist gesperrt, weil die Sitzung das Access-Token enthält. Abmelden beendet auch die Keycloak-Sitzung.
+- Scheitert die Anmeldung, zeigt `pages.error` nicht auf die Seite von Auth.js, sondern auf `/anmeldung-wiederholen`. Meist fehlt
+  beim Rücksprung nur das PKCE-Cookie (Anmeldeseite zu lange offen, Callback-Adresse erneut aufgerufen), während die
+  Sitzung bei Keycloak schon besteht. Deshalb beginnt die Route einmal selbst eine neue Anmeldung und zeigt erst nach
+  einem weiteren Fehlschlag `/anmeldung-fehlgeschlagen`, sonst entstünde bei einem Konfigurationsfehler eine Schleife.
+  Damit die Check-Cookies so lange gelten wie die Anmeldeseite (30 Minuten), ist `@auth/core` gepatcht
+  (`patches/`): Ohne Patch läuft ihr Inhalt fest nach 15 Minuten ab. Vor einem Update von Auth.js den Patch prüfen.
 - Umleitungen des Proxys und der Auth-Callback nutzen den `Host` der Anfrage (`src/auth/requestOrigin.ts`), nicht den Host, an den Next gebunden ist. So läuft die App auch unter `devbox` statt `localhost`. `proxy.ts` exportiert eine benannte Funktion `proxy`, die das Promise von `auth(…)` (Lazy-Konfiguration) abwartet.
 - Umgebungsvariablen: `API_URL`, `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, `AUTH_SECRET` (siehe `.env.example`). Optional `APPLE_TEAM_ID` und `ANDROID_CERT_SHA256_FINGERPRINTS` für die App Links (siehe unten).
 - Serverseitige API-Aufrufe: `listPersons(await apiOptions())` (`src/api/apiOptions.ts`, setzt Basis-URL und Token),
