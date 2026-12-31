@@ -8,6 +8,7 @@ import io.ktor.client.call.*
 import io.ktor.client.plugins.resources.*
 import io.ktor.client.request.*
 import io.ktor.http.*
+import io.ktor.server.testing.*
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -35,7 +36,7 @@ class EventSeriesIntegrationTest : BaseTest() {
                     get { skipped }.isEmpty()
                     get { created }.hasSize(9)
                     get { created }.all {
-                        get { type }.isEqualTo(request.type)
+                        get { type.id }.isEqualTo(request.typeId)
                         get { name }.isEqualTo(request.name)
                         get { location }.isEqualTo(request.location)
                         get { description }.isEqualTo(request.description)
@@ -62,6 +63,39 @@ class EventSeriesIntegrationTest : BaseTest() {
                     get { skipped }.map { it.id }.isEqualTo(firstSeries.created.map { it.id })
                 }
             }
+    }
+
+    @Test
+    fun shouldOnlySkipWeeksWithSameTypeAtSameStartTime() = testApp {
+        val request = randomSeriesRequest()
+        httpClient.post(Events.Series(Events())) { setBody(request) }
+        val otherType = createEventType()
+
+        httpClient.post(Events.Series(Events())) { setBody(request.copy(typeId = otherType.id)) }.apply {
+            expectThat(body<EventSeriesModel>()) {
+                get { skipped }.isEmpty()
+                get { created }.hasSize(9)
+            }
+        }
+        httpClient.post(Events.Series(Events())) { setBody(request.copy(startTime = LocalTime(18, 0))) }.apply {
+            expectThat(body<EventSeriesModel>()) {
+                get { skipped }.isEmpty()
+                get { created }.hasSize(9)
+            }
+        }
+    }
+
+    @Test
+    fun shouldRejectArchivedTypeForSeries() = testApp {
+        val type = createEventType()
+        httpClient.put(EventTypes.EventType(type.id, EventTypes())) {
+            setBody(EventTypeRequest(type.name, type.color, isArchived = true))
+        }
+
+        httpClient.post(Events.Series(Events())) { setBody(randomSeriesRequest().copy(typeId = type.id)) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.Conflict)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.VERANSTALTUNGSART_ARCHIVIERT)
+        }
     }
 
     @Test
@@ -130,13 +164,17 @@ class EventSeriesIntegrationTest : BaseTest() {
             }
     }
 
-    private fun randomSeriesRequest() = EventSeriesRequest(
+    private suspend fun ApplicationTestBuilder.createEventType(): EventTypeModel = httpClient.post(EventTypes()) {
+        setBody(EventTypeRequest("Art " + Uuid.random(), EventTypeColor.HONIG))
+    }.body()
+
+    private suspend fun ApplicationTestBuilder.randomSeriesRequest() = EventSeriesRequest(
         from = LocalDate(2026, 4, 1),
         to = LocalDate(2026, 5, 31),
         weekday = DayOfWeek.SUNDAY,
         startTime = LocalTime(10, 0),
         durationMinutes = 90,
-        type = Uuid.random().toString(),
+        typeId = createEventType().id,
         name = faker.app().name(),
         location = faker.address().city(),
         description = faker.lorem().sentence(),

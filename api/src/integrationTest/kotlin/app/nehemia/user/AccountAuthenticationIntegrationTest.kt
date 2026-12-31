@@ -7,6 +7,10 @@ import app.nehemia.core.ProblemDetailsModel
 import app.nehemia.event.EventAssignmentCreateRequest
 import app.nehemia.event.EventModel
 import app.nehemia.event.EventRequest
+import app.nehemia.event.EventTypeColor
+import app.nehemia.event.EventTypeModel
+import app.nehemia.event.EventTypeRequest
+import app.nehemia.event.EventTypes
 import app.nehemia.event.Events
 import app.nehemia.ministry.Ministries
 import app.nehemia.ministry.MinistryModel
@@ -479,6 +483,22 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
         expectThat(httpClient.get(userResource).body<UserModel>().status).isEqualTo(UserStatus.ACTIVE)
     }
 
+    @Test
+    fun shouldAllowOnlyAdminToChangeEventTypesButPlannerToReadThem() = testApp {
+        val planner = httpClientWithToken(createAccountUser(UserStatus.ACTIVE, listOf(createMinistry())).token())
+        val request = EventTypeRequest("Art " + Uuid.random(), EventTypeColor.ROSE)
+        val type = httpClient.post(EventTypes()) { setBody(request) }.body<EventTypeModel>()
+        val typeResource = EventTypes.EventType(type.id, EventTypes())
+
+        planner.get(EventTypes()).apply { expectThat(status).isEqualTo(HttpStatusCode.OK) }
+        planner.post(EventTypes()) { setBody(request) }.apply { expectForbiddenWithoutPermission() }
+        planner.put(typeResource) { setBody(request.copy(isArchived = true)) }
+            .apply { expectForbiddenWithoutPermission() }
+        planner.delete(typeResource).apply { expectForbiddenWithoutPermission() }
+
+        httpClient.delete(typeResource)
+    }
+
     private suspend fun HttpResponse.expectForbiddenWithoutPermission() {
         expectThat(status).isEqualTo(HttpStatusCode.Forbidden)
         expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.KEINE_BERECHTIGUNG)
@@ -490,11 +510,11 @@ class AccountAuthenticationIntegrationTest : BaseTest() {
         }
             .body()
 
-    private fun newEventRequest(): EventRequest {
+    private suspend fun ApplicationTestBuilder.newEventRequest(): EventRequest {
         val start = Clock.System.now() + 1.hours
         return EventRequest(
             name = faker.app().name(),
-            type = "SERVICE",
+            typeId = defaultEventTypeId(),
             startTime = start.toLocalDateTime(TimeZone.UTC),
             endTime = (start + 2.hours).toLocalDateTime(TimeZone.UTC),
             location = faker.address().fullAddress(),

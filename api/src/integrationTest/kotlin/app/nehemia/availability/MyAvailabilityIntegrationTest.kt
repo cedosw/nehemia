@@ -93,6 +93,7 @@ class MyAvailabilityIntegrationTest : BaseTest() {
                 get { this.events.map { it.comment } }.containsExactly("Gern", null)
                 get { this.events.first().name }.isEqualTo(events[1].name)
                 get { this.events.first().description }.isEqualTo(events[1].description)
+                get { this.events.first().type }.isEqualTo(events[1].type.name)
             }
         }
     }
@@ -313,7 +314,7 @@ class MyAvailabilityIntegrationTest : BaseTest() {
             setBody(
                 EventRequest(
                     name = faker.app().name(),
-                    type = "SERVICE",
+                    typeId = defaultEventTypeId(),
                     description = faker.lorem().sentence(),
                     startTime = start.toLocalDateTime(TimeZone.UTC),
                     endTime = (start + 2.hours).toLocalDateTime(TimeZone.UTC),

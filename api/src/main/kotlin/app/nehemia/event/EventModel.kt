@@ -9,7 +9,7 @@ import kotlin.uuid.Uuid
 data class EventModel(
     val id: Uuid,
     val name: String?,
-    val type: String,
+    val type: EventTypeSummaryModel,
     val startTime: LocalDateTime,
     val endTime: LocalDateTime,
     val location: String? = null,

@@ -253,7 +253,7 @@ class ReminderIntegrationTest : BaseTest() {
             setBody(
                 EventRequest(
                     name = faker.app().name(),
-                    type = "SERVICE",
+                    typeId = defaultEventTypeId(),
                     startTime = start.toLocalDateTime(TimeZone.UTC),
                     endTime = (start + 2.hours).toLocalDateTime(TimeZone.UTC),
                 ),

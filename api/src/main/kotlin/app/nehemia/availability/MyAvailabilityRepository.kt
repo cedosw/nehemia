@@ -172,7 +172,7 @@ class MyAvailabilityRepository(
 private fun EventModel.toMyEvent(answer: AvailabilityAnswerWithComment?) = MyAvailabilityEventModel(
     eventId = id,
     name = name,
-    type = type,
+    type = type.name,
     startTime = startTime,
     endTime = endTime,
     description = description,

@@ -16,6 +16,8 @@ import app.nehemia.event.EventAssignmentController
 import app.nehemia.event.EventAssignmentRepository
 import app.nehemia.event.EventController
 import app.nehemia.event.EventRepository
+import app.nehemia.event.EventTypeController
+import app.nehemia.event.EventTypeRepository
 import app.nehemia.ministry.MinistryController
 import app.nehemia.ministry.MinistryRepository
 import app.nehemia.ministry.RoleController
@@ -96,6 +98,9 @@ val appModule = module {
 
     singleOf(::EventController) { bind<Controller>() }
     singleOf(::EventRepository)
+
+    singleOf(::EventTypeController) { bind<Controller>() }
+    singleOf(::EventTypeRepository)
 
     singleOf(::EventAssignmentController) { bind<Controller>() }
     singleOf(::EventAssignmentRepository)

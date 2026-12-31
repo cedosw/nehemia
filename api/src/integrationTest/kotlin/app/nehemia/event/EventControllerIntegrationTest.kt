@@ -7,8 +7,9 @@ import app.nehemia.testclasses.BaseTest
 import io.ktor.client.call.*
 import io.ktor.client.plugins.resources.*
 import io.ktor.client.request.*
+import io.ktor.client.statement.*
 import io.ktor.http.*
-import io.ktor.server.testing.ApplicationTestBuilder
+import io.ktor.server.testing.*
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -53,12 +54,15 @@ class EventControllerIntegrationTest : BaseTest() {
     fun shouldSortByStartTimeAndThenByTitle() = testApp {
         createEvent("Später", "2102-01-02T10:00", "2102-01-02T11:00")
         createEvent("Zweiter", "2102-01-01T10:00", "2102-01-01T11:00")
-        createEvent(null, "2102-01-01T10:00", "2102-01-01T11:00", type = "Mittendrin")
+        val type = httpClient.post(EventTypes()) {
+            setBody(EventTypeRequest("Mittendrin", EventTypeColor.STEIN))
+        }.body<EventTypeModel>()
+        createEvent(null, "2102-01-01T10:00", "2102-01-01T11:00", typeId = type.id)
         createEvent("Erster", "2102-01-01T10:00", "2102-01-01T11:00")
 
         httpClient.get(period("2102-01-01", "2102-01-02")).apply {
             expectThat(status).isEqualTo(HttpStatusCode.OK)
-            expectThat(body<List<EventModel>>().map { it.name ?: it.type })
+            expectThat(body<List<EventModel>>().map { it.name ?: it.type.name })
                 .containsExactly("Erster", "Mittendrin", "Zweiter", "Später")
         }
     }
@@ -103,7 +107,7 @@ class EventControllerIntegrationTest : BaseTest() {
                 expectThat(status).isEqualTo(HttpStatusCode.OK)
                 expectThat(body<EventModel>()) {
                     get { name }.isEqualTo(eventRequest.name)
-                    get { type }.isEqualTo(eventRequest.type)
+                    get { type.id }.isEqualTo(eventRequest.typeId)
                     get { startTime }.isEqualTo(eventRequest.startTime)
                     get { endTime }.isEqualTo(eventRequest.endTime)
                     get { location }.isEqualTo(eventRequest.location)
@@ -119,7 +123,7 @@ class EventControllerIntegrationTest : BaseTest() {
 
         val updateEventRequest = createEventRequest.copy(
             name = faker.app().name(),
-            type = "CONCERT",
+            typeId = createEventType().id,
             location = faker.address().fullAddress(),
         )
 
@@ -128,7 +132,7 @@ class EventControllerIntegrationTest : BaseTest() {
                 expectThat(status).isEqualTo(HttpStatusCode.OK)
                 expectThat(body<EventModel>()) {
                     get { name }.isEqualTo(updateEventRequest.name)
-                    get { type }.isEqualTo(updateEventRequest.type)
+                    get { type.id }.isEqualTo(updateEventRequest.typeId)
                     get { location }.isEqualTo(updateEventRequest.location)
                     get { startTime }.isEqualTo(updateEventRequest.startTime)
                     get { endTime }.isEqualTo(updateEventRequest.endTime)
@@ -173,11 +177,11 @@ class EventControllerIntegrationTest : BaseTest() {
         name: String?,
         startTime: String,
         endTime: String,
-        type: String = "Gottesdienst",
+        typeId: Uuid? = null,
     ) {
         val request = EventRequest(
             name = name,
-            type = type,
+            typeId = typeId ?: defaultEventTypeId(),
             startTime = LocalDateTime.parse(startTime),
             endTime = LocalDateTime.parse(endTime),
         )
@@ -186,14 +190,56 @@ class EventControllerIntegrationTest : BaseTest() {
         }
     }
 
-    private fun randomEventRequest(): EventRequest {
+    @Test
+    fun shouldRejectArchivedTypeForNewEventsButKeepItOnExistingOnes() = testApp {
+        val type = createEventType()
+        val request = randomEventRequest().copy(typeId = type.id)
+        val event = httpClient.post(Events()) { setBody(request) }.body<EventModel>()
+        val otherEvent = httpClient.post(Events()) { setBody(randomEventRequest()) }.body<EventModel>()
+        archive(type)
+
+        httpClient.post(Events()) { setBody(request) }.apply { expectArchivedType() }
+        httpClient.put(Events.Event(otherEvent.id, Events())) { setBody(request) }.apply { expectArchivedType() }
+        httpClient.put(Events.Event(event.id, Events())) { setBody(request.copy(name = "Neuer Name")) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.OK)
+            expectThat(body<EventModel>()) {
+                get { name }.isEqualTo("Neuer Name")
+                get { this.type.id }.isEqualTo(type.id)
+            }
+        }
+    }
+
+    @Test
+    fun shouldRespondBadRequestForUnknownType() = testApp {
+        httpClient.post(Events()) { setBody(randomEventRequest().copy(typeId = Uuid.random())) }.apply {
+            expectThat(status).isEqualTo(HttpStatusCode.BadRequest)
+            expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.UNGUELTIGE_ANFRAGE)
+        }
+    }
+
+    private suspend fun HttpResponse.expectArchivedType() {
+        expectThat(status).isEqualTo(HttpStatusCode.Conflict)
+        expectThat(body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.VERANSTALTUNGSART_ARCHIVIERT)
+    }
+
+    private suspend fun ApplicationTestBuilder.createEventType(): EventTypeModel = httpClient.post(EventTypes()) {
+        setBody(EventTypeRequest("Art " + Uuid.random(), EventTypeColor.STEIN))
+    }.body()
+
+    private suspend fun ApplicationTestBuilder.archive(type: EventTypeModel) {
+        httpClient.put(EventTypes.EventType(type.id, EventTypes())) {
+            setBody(EventTypeRequest(type.name, type.color, isArchived = true))
+        }
+    }
+
+    private suspend fun ApplicationTestBuilder.randomEventRequest(): EventRequest {
         val nowInWholeSecondsAsPostgresStoresNoNanoseconds = Instant.fromEpochSeconds(Clock.System.now().epochSeconds)
         val start = nowInWholeSecondsAsPostgresStoresNoNanoseconds + 1.hours
         val end = start + 2.hours
 
         return EventRequest(
             name = faker.app().name(),
-            type = listOf("SERVICE", "MEETING", "CONCERT", "OTHER").random(),
+            typeId = defaultEventTypeId(),
             startTime = start.toLocalDateTime(TimeZone.UTC),
             endTime = end.toLocalDateTime(TimeZone.UTC),
             location = faker.address().fullAddress(),

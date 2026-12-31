@@ -353,6 +353,16 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -577,6 +587,16 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "content": {
@@ -721,6 +741,16 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4179,6 +4209,324 @@
                 ]
             }
         },
+        "/api/v1/event-types": {
+            "post": {
+                "operationId": "createEventType",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EventTypeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EventTypeModel"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
+            },
+            "get": {
+                "operationId": "listEventTypes",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/EventTypeModel"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/event-types/{id}": {
+            "put": {
+                "operationId": "updateEventType",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EventTypeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EventTypeModel"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
+            },
+            "delete": {
+                "operationId": "deleteEventType",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetails"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "account": []
+                    }
+                ]
+            }
+        },
         "/api/v1/songs": {
             "post": {
                 "operationId": "createSong",
@@ -5317,6 +5665,10 @@
                             "ROLLE_IN_VERWENDUNG",
                             "ROLLE_EXISTIERT_BEREITS",
                             "DIENSTEINTEILUNG_EXISTIERT_BEREITS",
+                            "VERANSTALTUNGSART_EXISTIERT",
+                            "VERANSTALTUNGSART_IN_VERWENDUNG",
+                            "VERANSTALTUNGSART_ARCHIVIERT",
+                            "VERANSTALTUNGSART_IST_STANDARD",
                             "ABFRAGE_ABGESCHLOSSEN",
                             "EMAIL_ADRESSE_FEHLT",
                             "EMAIL_ADRESSE_VERGEBEN",
@@ -5372,7 +5724,34 @@
                         ]
                     },
                     "type": {
-                        "type": "string"
+                        "type": "object",
+                        "title": "app.nehemia.event.EventTypeSummaryModel",
+                        "required": [
+                            "id",
+                            "name",
+                            "color"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "color": {
+                                "type": "string",
+                                "enum": [
+                                    "SALBEI",
+                                    "HIMMEL",
+                                    "TON",
+                                    "HONIG",
+                                    "FLIEDER",
+                                    "ROSE",
+                                    "LAGUNE",
+                                    "STEIN"
+                                ]
+                            }
+                        }
                     },
                     "startTime": {
                         "type": "string"
@@ -5411,7 +5790,7 @@
                 "type": "object",
                 "title": "app.nehemia.event.EventRequest",
                 "required": [
-                    "type",
+                    "typeId",
                     "startTime",
                     "endTime"
                 ],
@@ -5422,7 +5801,7 @@
                             "null"
                         ]
                     },
-                    "type": {
+                    "typeId": {
                         "type": "string"
                     },
                     "startTime": {
@@ -5461,7 +5840,7 @@
                     "weekday",
                     "startTime",
                     "durationMinutes",
-                    "type"
+                    "typeId"
                 ],
                 "properties": {
                     "from": {
@@ -5488,7 +5867,7 @@
                     "durationMinutes": {
                         "type": "integer"
                     },
-                    "type": {
+                    "typeId": {
                         "type": "string"
                     },
                     "name": {
@@ -5543,7 +5922,34 @@
                                     ]
                                 },
                                 "type": {
-                                    "type": "string"
+                                    "type": "object",
+                                    "title": "app.nehemia.event.EventTypeSummaryModel",
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "color"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "color": {
+                                            "type": "string",
+                                            "enum": [
+                                                "SALBEI",
+                                                "HIMMEL",
+                                                "TON",
+                                                "HONIG",
+                                                "FLIEDER",
+                                                "ROSE",
+                                                "LAGUNE",
+                                                "STEIN"
+                                            ]
+                                        }
+                                    }
                                 },
                                 "startTime": {
                                     "type": "string"
@@ -5603,7 +6009,34 @@
                                     ]
                                 },
                                 "type": {
-                                    "type": "string"
+                                    "type": "object",
+                                    "title": "app.nehemia.event.EventTypeSummaryModel",
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "color"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "color": {
+                                            "type": "string",
+                                            "enum": [
+                                                "SALBEI",
+                                                "HIMMEL",
+                                                "TON",
+                                                "HONIG",
+                                                "FLIEDER",
+                                                "ROSE",
+                                                "LAGUNE",
+                                                "STEIN"
+                                            ]
+                                        }
+                                    }
                                 },
                                 "startTime": {
                                     "type": "string"
@@ -6464,7 +6897,34 @@
                                     ]
                                 },
                                 "type": {
-                                    "type": "string"
+                                    "type": "object",
+                                    "title": "app.nehemia.event.EventTypeSummaryModel",
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "color"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "color": {
+                                            "type": "string",
+                                            "enum": [
+                                                "SALBEI",
+                                                "HIMMEL",
+                                                "TON",
+                                                "HONIG",
+                                                "FLIEDER",
+                                                "ROSE",
+                                                "LAGUNE",
+                                                "STEIN"
+                                            ]
+                                        }
+                                    }
                                 },
                                 "startTime": {
                                     "type": "string"
@@ -6660,7 +7120,34 @@
                                                 ]
                                             },
                                             "type": {
-                                                "type": "string"
+                                                "type": "object",
+                                                "title": "app.nehemia.event.EventTypeSummaryModel",
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "color"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "color": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "SALBEI",
+                                                            "HIMMEL",
+                                                            "TON",
+                                                            "HONIG",
+                                                            "FLIEDER",
+                                                            "ROSE",
+                                                            "LAGUNE",
+                                                            "STEIN"
+                                                        ]
+                                                    }
+                                                }
                                             },
                                             "startTime": {
                                                 "type": "string"
@@ -6855,6 +7342,80 @@
                             "LOCKED",
                             "ARCHIVED"
                         ]
+                    }
+                }
+            },
+            "EventTypeModel": {
+                "type": "object",
+                "title": "app.nehemia.event.EventTypeModel",
+                "required": [
+                    "id",
+                    "name",
+                    "color",
+                    "isDefault",
+                    "isArchived",
+                    "eventCount"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "color": {
+                        "type": "string",
+                        "enum": [
+                            "SALBEI",
+                            "HIMMEL",
+                            "TON",
+                            "HONIG",
+                            "FLIEDER",
+                            "ROSE",
+                            "LAGUNE",
+                            "STEIN"
+                        ]
+                    },
+                    "isDefault": {
+                        "type": "boolean"
+                    },
+                    "isArchived": {
+                        "type": "boolean"
+                    },
+                    "eventCount": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "EventTypeRequest": {
+                "type": "object",
+                "title": "app.nehemia.event.EventTypeRequest",
+                "required": [
+                    "name",
+                    "color"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "color": {
+                        "type": "string",
+                        "enum": [
+                            "SALBEI",
+                            "HIMMEL",
+                            "TON",
+                            "HONIG",
+                            "FLIEDER",
+                            "ROSE",
+                            "LAGUNE",
+                            "STEIN"
+                        ]
+                    },
+                    "isDefault": {
+                        "type": "boolean"
+                    },
+                    "isArchived": {
+                        "type": "boolean"
                     }
                 }
             },

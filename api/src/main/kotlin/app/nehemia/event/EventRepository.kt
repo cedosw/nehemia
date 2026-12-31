@@ -1,14 +1,19 @@
 package app.nehemia.event
 
 import app.nehemia.core.EntityNotFoundException
+import app.nehemia.core.InvalidRequestException
+import app.nehemia.core.ProblemCode
+import app.nehemia.core.ProblemException
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.exposed.v1.core.Coalesce
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.innerJoin
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
@@ -22,18 +27,18 @@ import kotlin.uuid.Uuid
 @ExperimentalUuidApi
 class EventRepository {
     fun findInPeriod(period: EventPeriod): List<EventModel> = transaction {
-        EventTable
+        eventsWithType()
             .selectAll()
             .where { (EventTable.startTime less period.endsBefore) and (EventTable.endTime greater period.startsAt) }
             .orderBy(
                 EventTable.startTime to SortOrder.ASC,
-                Coalesce(EventTable.name, EventTable.type) to SortOrder.ASC,
+                Coalesce(EventTable.name, EventTypeTable.name) to SortOrder.ASC,
             )
             .map { it.toEvent() }
     }
 
     fun findById(id: Uuid): EventModel? = transaction {
-        EventTable
+        eventsWithType()
             .selectAll()
             .where { EventTable.id eq id }
             .map { it.toEvent() }
@@ -41,7 +46,7 @@ class EventRepository {
     }
 
     fun findByIds(ids: Collection<Uuid>): List<EventModel> = transaction {
-        EventTable
+        eventsWithType()
             .selectAll()
             .where { EventTable.id inList ids }
             .orderBy(EventTable.startTime)
@@ -49,7 +54,7 @@ class EventRepository {
     }
 
     fun findLatestStartingBefore(startTime: LocalDateTime): EventModel? = transaction {
-        EventTable
+        eventsWithType()
             .selectAll()
             .where { EventTable.startTime less startTime }
             .orderBy(EventTable.startTime, SortOrder.DESC)
@@ -59,6 +64,7 @@ class EventRepository {
     }
 
     fun create(eventRequest: EventRequest): EventModel = transaction {
+        requireSelectableType(eventRequest.typeId)
         val insertedId = EventTable.insertAndGetId { mapRequestToStatement(it, eventRequest) }
 
         findById(insertedId.value) ?: error("Event not found after insert.")
@@ -66,11 +72,12 @@ class EventRepository {
 
     fun createSeries(request: EventSeriesRequest): EventSeriesModel = transaction {
         request.validate()
+        requireSelectableType(request.typeId)
         val created = mutableListOf<EventModel>()
         val skipped = mutableListOf<EventModel>()
         request.occurrenceDates().forEach { date ->
             val startTime = LocalDateTime(date, request.startTime)
-            val existing = findByTypeAndStartTime(request.type, startTime)
+            val existing = findByTypeAndStartTime(request.typeId, startTime)
             if (existing != null) {
                 skipped += existing
             } else {
@@ -81,6 +88,8 @@ class EventRepository {
     }
 
     fun update(id: Uuid, eventRequest: EventRequest): EventModel = transaction {
+        val current = findById(id) ?: throw EntityNotFoundException("Event", id)
+        if (eventRequest.typeId != current.type.id) requireSelectableType(eventRequest.typeId)
         val updatedRows = EventTable.update(
             where = { EventTable.id eq id },
         ) { mapRequestToStatement(it, eventRequest) }
@@ -94,32 +103,46 @@ class EventRepository {
         deletedRows == 1
     }
 
-    private fun findByTypeAndStartTime(type: String, startTime: LocalDateTime): EventModel? = EventTable
+    private fun findByTypeAndStartTime(typeId: Uuid, startTime: LocalDateTime): EventModel? = eventsWithType()
         .selectAll()
-        .where { (EventTable.type eq type) and (EventTable.startTime eq startTime) }
+        .where { (EventTable.eventTypeId eq typeId) and (EventTable.startTime eq startTime) }
         .map { it.toEvent() }
         .firstOrNull()
 
     private fun EventTable.mapRequestToStatement(statement: UpdateBuilder<*>, eventRequest: EventRequest) {
         statement[name] = eventRequest.name
-        statement[type] = eventRequest.type
+        statement[eventTypeId] = EntityID(eventRequest.typeId, EventTypeTable)
         statement[startTime] = eventRequest.startTime
         statement[endTime] = eventRequest.endTime
         statement[location] = eventRequest.location
         statement[description] = eventRequest.description
         statement[sequence] = eventRequest.sequence
     }
-
-    private fun ResultRow.toEvent(): EventModel = EventModel(
-        id = this[EventTable.id].value,
-        name = this[EventTable.name],
-        type = this[EventTable.type],
-        startTime = this[EventTable.startTime],
-        endTime = this[EventTable.endTime],
-        location = this[EventTable.location],
-        description = this[EventTable.description],
-        sequence = this[EventTable.sequence],
-        createdAt = this[EventTable.createdAt],
-        updatedAt = this[EventTable.updatedAt],
-    )
 }
+
+private fun eventsWithType() = EventTable.innerJoin(EventTypeTable)
+
+private fun requireSelectableType(typeId: Uuid) {
+    val type = EventTypeTable.selectAll().where { EventTypeTable.id eq typeId }.firstOrNull()
+        ?: throw InvalidRequestException("Unknown event type $typeId.")
+    if (type[EventTypeTable.isArchived]) {
+        throw ProblemException(ProblemCode.VERANSTALTUNGSART_ARCHIVIERT, "Event type $typeId is archived.")
+    }
+}
+
+private fun ResultRow.toEvent(): EventModel = EventModel(
+    id = this[EventTable.id].value,
+    name = this[EventTable.name],
+    type = EventTypeSummaryModel(
+        id = this[EventTypeTable.id].value,
+        name = this[EventTypeTable.name],
+        color = this[EventTypeTable.color],
+    ),
+    startTime = this[EventTable.startTime],
+    endTime = this[EventTable.endTime],
+    location = this[EventTable.location],
+    description = this[EventTable.description],
+    sequence = this[EventTable.sequence],
+    createdAt = this[EventTable.createdAt],
+    updatedAt = this[EventTable.updatedAt],
+)

@@ -8,6 +8,8 @@ import app.nehemia.availability.AvailabilityRequests
 import app.nehemia.availability.NotificationChannel
 import app.nehemia.event.EventModel
 import app.nehemia.event.EventRequest
+import app.nehemia.event.EventTypeModel
+import app.nehemia.event.EventTypes
 import app.nehemia.event.Events
 import app.nehemia.ministry.Ministries
 import app.nehemia.ministry.MinistryModel
@@ -52,6 +54,9 @@ import kotlin.uuid.Uuid
 class NotificationFixtures(private val httpClient: HttpClient, private val faker: Faker) {
     class Setup(val ministry: MinistryModel, val role: RoleModel, val event: EventModel)
 
+    private suspend fun defaultEventTypeId(): Uuid =
+        httpClient.get(EventTypes()).body<List<EventTypeModel>>().single { it.isDefault }.id
+
     fun uniqueEmail(): String = "${Uuid.random()}@mail.test"
 
     fun notificationsOf(
@@ -85,7 +90,7 @@ class NotificationFixtures(private val httpClient: HttpClient, private val faker
             setBody(
                 EventRequest(
                     name = faker.app().name(),
-                    type = "SERVICE",
+                    typeId = defaultEventTypeId(),
                     startTime = start.toLocalDateTime(TimeZone.UTC),
                     endTime = (start + 2.hours).toLocalDateTime(TimeZone.UTC),
                 ),

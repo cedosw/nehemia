@@ -6,6 +6,7 @@ import app.nehemia.availability.AvailabilityRequestTable
 import app.nehemia.availability.AvailabilityTable
 import app.nehemia.event.EventAssignmentTable
 import app.nehemia.event.EventTable
+import app.nehemia.event.EventTypeTable
 import app.nehemia.media.MediaAssetTable
 import app.nehemia.ministry.MinistryTable
 import app.nehemia.ministry.RoleTable
@@ -60,6 +61,7 @@ fun main(args: Array<String>) {
             AvailabilityRequestEventTable,
             AvailabilityRequestTable,
             AvailabilityTable,
+            EventTypeTable,
             EventTable,
             EventAssignmentTable,
             MediaAssetTable,
