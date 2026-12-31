@@ -5822,6 +5822,7 @@
                     "type",
                     "startTime",
                     "endTime",
+                    "assignedPersonCount",
                     "createdAt",
                     "updatedAt"
                 ],
@@ -5889,6 +5890,9 @@
                             "null"
                         ],
                         "additionalProperties": {}
+                    },
+                    "assignedPersonCount": {
+                        "type": "integer"
                     },
                     "createdAt": {
                         "type": "string"
@@ -6020,6 +6024,7 @@
                                 "type",
                                 "startTime",
                                 "endTime",
+                                "assignedPersonCount",
                                 "createdAt",
                                 "updatedAt"
                             ],
@@ -6087,6 +6092,9 @@
                                         "null"
                                     ],
                                     "additionalProperties": {}
+                                },
+                                "assignedPersonCount": {
+                                    "type": "integer"
                                 },
                                 "createdAt": {
                                     "type": "string"
@@ -6107,6 +6115,7 @@
                                 "type",
                                 "startTime",
                                 "endTime",
+                                "assignedPersonCount",
                                 "createdAt",
                                 "updatedAt"
                             ],
@@ -6174,6 +6183,9 @@
                                         "null"
                                     ],
                                     "additionalProperties": {}
+                                },
+                                "assignedPersonCount": {
+                                    "type": "integer"
                                 },
                                 "createdAt": {
                                     "type": "string"
@@ -7077,6 +7089,7 @@
                                 "type",
                                 "startTime",
                                 "endTime",
+                                "assignedPersonCount",
                                 "createdAt",
                                 "updatedAt"
                             ],
@@ -7144,6 +7157,9 @@
                                         "null"
                                     ],
                                     "additionalProperties": {}
+                                },
+                                "assignedPersonCount": {
+                                    "type": "integer"
                                 },
                                 "createdAt": {
                                     "type": "string"
@@ -7300,6 +7316,7 @@
                                             "type",
                                             "startTime",
                                             "endTime",
+                                            "assignedPersonCount",
                                             "createdAt",
                                             "updatedAt"
                                         ],
@@ -7367,6 +7384,9 @@
                                                     "null"
                                                 ],
                                                 "additionalProperties": {}
+                                            },
+                                            "assignedPersonCount": {
+                                                "type": "integer"
                                             },
                                             "createdAt": {
                                                 "type": "string"
