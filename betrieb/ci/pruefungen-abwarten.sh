@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Wartet auf die Prüfungen `api`, `ts` und `betrieb` und scheitert, wenn eine nicht grün ist. Je Prüfung zählt der jüngste
-# Lauf auf main bis zum Commit, ob durch Push oder von Hand gestartet: Hat ihr Pfadfilter den Commit ausgeschlossen, steckt der zuletzt geprüfte Code
-# trotzdem in seinen Images (bei `betrieb` nur Konfiguration und Images, der Stack läuft nicht bei jeder Codeänderung).
+# Lauf auf main bis zum Commit, ob durch Push oder von Hand gestartet: Hat ihr Pfadfilter den Commit ausgeschlossen,
+# steckt der zuletzt geprüfte Code trotzdem in seinen Images (bei `betrieb` nur Konfiguration und Images, der Stack läuft
+# nicht bei jeder Codeänderung).
 # Aufruf nach dem Bauen der Images, dann sind die Läufe zum Push sicher angelegt.
 # Läuft in einem Checkout mit vollständiger Historie.
 set -euo pipefail
@@ -32,7 +33,7 @@ juengster_gepruefter_commit() {
     awk 'NR == FNR { geprueft[$1]; next } $1 in geprueft { print; exit }' <(echo "$1") <(echo "$historie")
 }
 
-ablehnen() {
+deployment_ablehnen() {
     local neustart=""
     if [[ $pruefung == betrieb ]]; then
         neustart=" Neu starten: gh workflow run betrieb.yml --ref main. Ist der Lauf grün, das Deployment neu starten:
@@ -53,14 +54,14 @@ for pruefung in api ts betrieb; do
     for ((versuch = 1; ; versuch++)); do
         if [[ $juengster_lauf == *" completed "* ]]; then
             [[ $juengster_lauf == *" completed success" ]] ||
-                ablehnen "Prüfung $pruefung ist für $gepruefter_commit nicht grün"
+                deployment_ablehnen "Prüfung $pruefung ist für $gepruefter_commit nicht grün"
             echo "Prüfung $pruefung ist für $gepruefter_commit grün."
             break
         fi
-        ((versuch < versuche)) || ablehnen "Prüfung $pruefung ist nicht fertig geworden"
+        ((versuch < versuche)) || deployment_ablehnen "Prüfung $pruefung ist nicht fertig geworden"
         sleep "$pause"
         laeufe=$(laeufe_auf_main "$pruefung" "&head_sha=$gepruefter_commit")
-        [[ -n $laeufe ]] || ablehnen "Die Läufe der Prüfung $pruefung sind verschwunden"
+        [[ -n $laeufe ]] || deployment_ablehnen "Die Läufe der Prüfung $pruefung sind verschwunden"
         juengster_lauf=$(head --lines=1 <<<"$laeufe")
     done
 done
