@@ -85,7 +85,7 @@ export function CalendarMonthCompact({
                         })}
                 </div>
             </div>
-            <DayHeading className="text-xl">{longDate(selected)}</DayHeading>
+            <DayHeading className="font-heading text-xl font-semibold">{longDate(selected)}</DayHeading>
             <div className="@container rounded-xl border bg-card p-2">
                 {selectedEvents.length === 0 ? (
                     <EmptyState>{emptyText}</EmptyState>
