@@ -3,7 +3,7 @@
 import type { EventModel, EventTypeModel } from '@repo/api-client'
 import { ChevronLeft, ChevronRight, ListFilter, Plus, X } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { AnchoredPanel } from '@repo/ui/components/AnchoredPanel'
 import { CalendarList, CalendarListEntry } from '@repo/ui/components/CalendarList'
 import { CalendarMiniMonth } from '@repo/ui/components/CalendarMiniMonth'
@@ -20,11 +20,11 @@ import { Button } from '@repo/ui/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@repo/ui/components/ui/dialog'
 import type { CalendarEvent, CalendarSlot } from '@repo/ui/lib/calendarEvent'
 import { compareByStart, coversDay, dayOf, eventName, lastDayOf, longDate } from '@repo/ui/lib/calendarTime'
-import { Artenfilter } from './Artenfilter'
+import { Veranstaltungsartfilter } from './Veranstaltungsartfilter'
 import { draftEvent, draftEventId, formStateOf, newFormState, type FormState } from './formularwerte'
 import { calendarUrl, effectiveView, monthPeriod, parseDate, periodTitle, shiftDate, toCalendarEvent, viewLabels, type CalendarView } from './kalenderZeit'
 import { SonntageAnlegen } from './SonntageAnlegen'
-import { useArtenfilter } from './useArtenfilter'
+import { useVeranstaltungsartfilter } from './useVeranstaltungsartfilter'
 import { useSchmalesFenster } from './useSchmalesFenster'
 import { VeranstaltungAnsehen } from './VeranstaltungAnsehen'
 import { Veranstaltungsformular } from './Veranstaltungsformular'
@@ -48,8 +48,9 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
     const router = useRouter()
     const searchParams = useSearchParams()
     const isNarrow = useSchmalesFenster()
-    const { hiddenTypeIds, setTypeShown } = useArtenfilter()
+    const { hiddenTypeIds, setTypeShown } = useVeranstaltungsartfilter()
     const [panel, setPanel] = useState<Panel>()
+    const [dismissedId, setDismissedId] = useState<string>()
     const [notice, setNotice] = useState<string>()
     const [isFilterOpen, setIsFilterOpen] = useState(false)
     const [isPending, startTransition] = useTransition()
@@ -70,7 +71,10 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
     const shownView = effectiveView(view, isNarrow ?? false)
     const explicitDate = parseDate(searchParams.get('datum'))
     const selectedId = searchParams.get('veranstaltung')
-    const selectedEvent = panel ? undefined : events.find((event) => event.id === selectedId)
+    if (dismissedId && selectedId !== dismissedId) {
+        setDismissedId(undefined)
+    }
+    const selectedEvent = panel || selectedId === dismissedId ? undefined : events.find((event) => event.id === selectedId)
     const editedEvent = panel?.kind === 'formular' ? events.find((event) => event.id === panel.eventId) : undefined
 
     const filterableTypes = eventTypes.filter((type) => !type.isArchived || events.some((event) => event.type.id === type.id))
@@ -89,11 +93,14 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
     const showDate = (next: string | undefined) => navigate({ view, date: next })
     const openDay = (day: string) => navigate({ view: 'tag', date: day })
 
-    const replaceUrl = (eventId?: string) => window.history.replaceState(null, '', calendarUrl({ view, date: eventId ? date : explicitDate, eventId }))
+    // Das Öffnen schreibt auch heute als Datum in die Adresse, ohne offene Veranstaltung soll wieder „heute“ gelten.
+    const closedUrl = () => calendarUrl({ view, date: explicitDate === today ? undefined : explicitDate })
+    const replaceUrl = (eventId?: string) => window.history.replaceState(null, '', eventId ? calendarUrl({ view, date, eventId }) : closedUrl())
 
     const openEvent = (eventId: string) => {
         setPanel(undefined)
         setNotice(undefined)
+        setDismissedId(undefined)
         replaceUrl(eventId)
     }
     const selectEvent = (event: CalendarEvent, element: HTMLElement) => {
@@ -124,7 +131,9 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
         setNotice(message)
         // Ein `replaceState` vor `refresh` stellt den alten Stand der Seite wieder her, deshalb lädt hier eine Navigation neu.
         if (selectedId) {
-            router.replace(calendarUrl({ view, date: explicitDate }), { scroll: false })
+            // Die Adresse ändert sich erst mit der Antwort des Servers, so lange bliebe die Veranstaltung sonst offen.
+            setDismissedId(selectedId)
+            router.replace(closedUrl(), { scroll: false })
         }
         router.refresh()
     }
@@ -137,10 +146,20 @@ export function Kalender({ view, date, today, now, events, eventTypes, mayManage
     }
     const triggerElement = () => (anchorElement.current?.isConnected ? anchorElement.current : elementOfSelectedEvent())
 
+    // Ein geteilter Link kann eine Veranstaltung außerhalb des sichtbaren Teils vom Zeitraster öffnen.
+    useEffect(() => {
+        // Erst im nächsten Bild, sonst setzt das Zeitraster seine Anfangsposition danach.
+        const frame = requestAnimationFrame(() => {
+            if (!anchorElement.current) elementOfSelectedEvent()?.scrollIntoView?.({ block: 'nearest' })
+        })
+        return () => cancelAnimationFrame(frame)
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- nur beim ersten Anzeigen der Ansicht
+    }, [isNarrow])
+
     const createButton = (element: HTMLElement) => openForm(newFormState(eventTypes, explicitDate ?? today), element, 'neu')
     const sundays = <SonntageAnlegen eventTypes={eventTypes} className="w-full" onCreated={(message) => finishChange(message)} />
     const filter = (
-        <Artenfilter eventTypes={filterableTypes} hiddenTypeIds={hiddenTypeIds} mayManageEventTypes={mayManageEventTypes} onTypeShownChange={setTypeShown} />
+        <Veranstaltungsartfilter eventTypes={filterableTypes} hiddenTypeIds={hiddenTypeIds} mayManageEventTypes={mayManageEventTypes} onTypeShownChange={setTypeShown} />
     )
 
     const todayButton = (

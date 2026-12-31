@@ -15,7 +15,6 @@ export function AnchoredPanel({
     children,
 }: {
     label: string
-    /** Im schmalen Fenster ein Blatt von unten statt eines Popovers neben dem Anker. */
     asSheet: boolean
     anchor: ElementLookup
     returnFocusTo: ElementLookup

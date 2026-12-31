@@ -102,7 +102,7 @@ describe('Adresse und Zeitraum', () => {
 
         click('Schließen')
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-        expect(address()).toBe('/veranstaltungen?datum=2027-01-10')
+        expect(address()).toBe('/veranstaltungen')
     })
 
     it('öffnet das Popover zu der Veranstaltung aus der Adresse', async () => {
@@ -196,9 +196,10 @@ describe('Ansehen', () => {
         click('Löschen')
 
         expect((await screen.findByRole('status')).textContent).toContain('Veranstaltung gelöscht')
+        expect(screen.queryByRole('dialog')).toBeNull()
         expect(deleted).toEqual(['e1'])
         await waitFor(() => expect(screen.queryByRole('button', { name: eventButton })).toBeNull())
-        expect(address()).toBe('/veranstaltungen?datum=2027-01-10')
+        await waitFor(() => expect(address()).toBe('/veranstaltungen'))
     })
 
     it('zeigt bei „+n weitere“ die Veranstaltungen des Tages', async () => {
@@ -249,6 +250,16 @@ describe('Anlegen und Bearbeiten', () => {
             description: null,
         })
         expect(loadedPeriods).toHaveLength(2)
+    })
+
+    it('zeigt den Entwurf auch an einem vollen Tag', async () => {
+        const many = Array.from({ length: 6 }, (_, index) => event(`m${index}`, `2027-01-21T0${index}:00:00`, { name: `Treffen ${index}`, endTime: `2027-01-21T0${index}:30:00` }))
+        stubApi({ events: many })
+        await openCalendar()
+
+        click('Veranstaltung am Do., 21. Januar anlegen')
+
+        expect(await screen.findByRole('button', { name: /^\(Ohne Titel\), Donnerstag, 21\. Januar/ })).toBeTruthy()
     })
 
     it('nimmt im Monat 10:00 Uhr an', async () => {
