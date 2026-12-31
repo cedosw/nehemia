@@ -10,3 +10,9 @@ export type CalendarEvent = {
     color: CalendarColor
     typeName?: string
 }
+
+export type CalendarSlot = { day: string; time?: string }
+
+export type SelectEvent = (event: CalendarEvent, element: HTMLElement) => void
+export type SelectEmpty = (slot: CalendarSlot, element: HTMLElement) => void
+export type OpenDay = (day: string) => void
