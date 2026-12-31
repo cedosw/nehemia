@@ -21,6 +21,18 @@ VALUES (gen_random_uuid(), 'Gottesdienst', 'SALBEI', TRUE, FALSE),
        (gen_random_uuid(), 'Feiertag', 'FLIEDER', FALSE, FALSE);
 
 ALTER TABLE events
+    ADD COLUMN event_type_id uuid;
+
+UPDATE events
+SET event_type_id = event_types.id
+FROM event_types
+WHERE lower(event_types."name") = lower(events."type");
+
+UPDATE events
+SET event_type_id = (SELECT id FROM event_types WHERE is_default)
+WHERE event_type_id IS NULL;
+
+ALTER TABLE events
+    ALTER COLUMN event_type_id SET NOT NULL,
     DROP COLUMN "type",
-    ADD COLUMN event_type_id uuid NOT NULL,
     ADD CONSTRAINT fk_events_event_type_id__id FOREIGN KEY (event_type_id) REFERENCES event_types (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
