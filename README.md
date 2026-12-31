@@ -115,3 +115,6 @@ Copyright (C) 2026 Cedric Oswald und Christian Oswald
 Nehemia ist freie Software unter der GNU Affero General Public License, Version 3 oder einer späteren Version
 (`AGPL-3.0-or-later`), siehe [`LICENSE`](LICENSE). Wer Nehemia verändert und anderen zur Verfügung stellt, auch als
 Webdienst, muss ihnen den Quellcode seiner Fassung unter derselben Lizenz anbieten.
+
+Die meisten Skills unter `.claude/skills/` stammen aus [mattpocock/skills](https://github.com/mattpocock/skills) und
+stehen unter der MIT-Lizenz, siehe [`.claude/skills/THIRD_PARTY.md`](.claude/skills/THIRD_PARTY.md).
