@@ -13,8 +13,6 @@ import type { CalendarEvent } from '@repo/ui/lib/calendarEvent'
 import type { CalendarPeriod } from '@repo/ui/lib/calendarMove'
 import { cn } from '@repo/ui/lib/utils'
 
-export const movePreviewClass = 'outline-2 -outline-offset-2 outline-dashed outline-ring'
-
 export type MoveEvent = (event: CalendarEvent, period: CalendarPeriod) => void
 
 export type CalendarDrop = { event: CalendarEvent; grabbedDay: string; targetDay: string; distanceY: number }

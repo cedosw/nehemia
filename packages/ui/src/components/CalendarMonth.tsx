@@ -1,11 +1,12 @@
 import { DndContext, useDroppable } from '@dnd-kit/core'
 import { CalendarBar } from '@repo/ui/components/CalendarBar'
-import { type MoveEvent, movePreviewClass, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
+import { CalendarMovePreview } from '@repo/ui/components/CalendarMovePreview'
+import { type MoveEvent, useCalendarDrag, useDraggableEvent } from '@repo/ui/hooks/useCalendarDrag'
 import type { CalendarEvent, OpenDay, SelectEmpty, SelectEvent } from '@repo/ui/lib/calendarEvent'
 import { calendarFocusClass, filledFocusClass } from '@repo/ui/lib/calendarColors'
 import { type Bar, layoutBars, limitRows, monthWeeks } from '@repo/ui/lib/calendarLayout'
-import { daysBetween, moveByDays } from '@repo/ui/lib/calendarMove'
-import { WEEKDAYS_SHORT, longDate, monthGridDayLabel, shortDate } from '@repo/ui/lib/calendarTime'
+import { moveByDays } from '@repo/ui/lib/calendarMove'
+import { WEEKDAYS_SHORT, daysBetween, longDate, monthGridDayLabel, shortDate } from '@repo/ui/lib/calendarTime'
 import { cn } from '@repo/ui/lib/utils'
 
 const ROWS_IN_SHORT_MONTH = 4
@@ -92,9 +93,9 @@ export function CalendarMonth({
                                 ))}
                                 {preview &&
                                     layoutBars([preview], week).map((bar) => (
-                                        <div key="preview" data-slot="calendar-move-preview" aria-hidden="true" inert className="contents">
-                                            <CalendarBar bar={bar} firstRow={2} className={movePreviewClass} />
-                                        </div>
+                                        <CalendarMovePreview key="preview">
+                                            {(className) => <CalendarBar bar={bar} firstRow={2} className={className} />}
+                                        </CalendarMovePreview>
                                     ))}
                                 {week.map((day, column) =>
                                     hiddenPerColumn[column] > 0 ? (

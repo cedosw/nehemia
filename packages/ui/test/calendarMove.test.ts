@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { daysBetween, moveByDays, moveInTimeGrid } from '@repo/ui/lib/calendarMove'
+import { moveByDays, moveInTimeGrid } from '@repo/ui/lib/calendarMove'
+import { daysBetween } from '@repo/ui/lib/calendarTime'
 
 const service = { start: '2027-01-17T10:00', end: '2027-01-17T11:30' }
 

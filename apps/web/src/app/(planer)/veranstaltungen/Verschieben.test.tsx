@@ -86,6 +86,7 @@ describe('Verschieben im Monat', () => {
         await openCalendar()
         dragToTuesday()
         await screen.findByText(/^Verschoben auf/)
+        await untilClicksArriveAgain()
 
         click('Rückgängig')
 
@@ -143,6 +144,17 @@ describe('Verschieben im Monat', () => {
         expect(savedBodies.at(-1)).toMatchObject({ startTime: '2027-01-17T10:00:00' })
     })
 
+    it('zieht einen mehrtägigen Balken von der gegriffenen Stelle aus', async () => {
+        stored = { ...service, startTime: '2027-01-18T18:00:00', endTime: '2027-01-20T12:00:00' }
+        await openCalendar()
+        const onSecondDay = { x: centerOfDay('2027-01-19').x, y: 10 }
+
+        drag(serviceButton(), onSecondDay, centerOfDay('2027-01-21'))
+
+        expect(await screen.findByText(/^Verschoben auf Mi\., 20\. Januar, 18:00 Uhr/)).toBeTruthy()
+        expect(savedBodies).toMatchObject([{ startTime: '2027-01-20T18:00:00', endTime: '2027-01-22T12:00:00' }])
+    })
+
     it('zeigt während des Ziehens eine Vorschau an der neuen Stelle', async () => {
         await openCalendar()
 
@@ -179,6 +191,26 @@ describe('Verschieben im Zeitraster', () => {
 
         expect(await screen.findByText(/^Verschoben auf Mi\., 13\. Januar, 11:30 Uhr/)).toBeTruthy()
         expect(savedBodies).toMatchObject([{ startTime: '2027-01-13T11:30:00', endTime: '2027-01-13T13:00:00' }])
+    })
+
+    it('rechnet ab der gegriffenen Stelle im Block, der Block springt nicht zum Zeiger', async () => {
+        await openCalendar('/veranstaltungen?ansicht=tag&datum=2027-01-17')
+        const nearTheEndOfTheBlock = { x: 50, y: 11.25 * PIXELS_PER_HOUR }
+
+        drag(serviceButton(), nearTheEndOfTheBlock, { x: 50, y: nearTheEndOfTheBlock.y + PIXELS_PER_HOUR })
+
+        expect(await screen.findByText(/^Verschoben auf So\., 17\. Januar, 11:00 Uhr/)).toBeTruthy()
+        expect(savedBodies).toMatchObject([{ startTime: '2027-01-17T11:00:00', endTime: '2027-01-17T12:30:00' }])
+    })
+
+    it('zieht in der Zeile „mehrtägig“ nicht', async () => {
+        stored = { ...service, startTime: '2027-01-18T18:00:00', endTime: '2027-01-20T12:00:00' }
+        await openCalendar('/veranstaltungen?ansicht=woche&datum=2027-01-18')
+
+        drag(serviceButton(), { x: 50, y: 10 }, { x: 350, y: 500 })
+
+        expect(document.querySelector('[data-slot="calendar-move-preview"]')).toBeNull()
+        expect(savedBodies).toEqual([])
     })
 
     it('legt außerhalb des sichtbaren Rasters nichts ab', async () => {

@@ -2,9 +2,9 @@ import type { EventModel, EventTypeModel } from '@repo/api-client'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react'
 import type { CalendarEvent, CalendarSlot } from '@repo/ui/lib/calendarEvent'
+import type { SetCalendarNotice } from './calendarNotice'
 import { formStateOf, newFormState, type FormState } from './formularwerte'
 import { calendarUrl, parseDate, type CalendarView } from './kalenderZeit'
-import type { CalendarNotice } from './useVerschieben'
 import { useKalenderVerlauf } from './useKalenderVerlauf'
 
 type Panel = { kind: 'formular'; eventId?: string; values: FormState; key: string } | { kind: 'mehr'; day: string }
@@ -16,7 +16,7 @@ type Props = {
     events: EventModel[]
     eventTypes: EventTypeModel[]
     isNarrow: boolean | undefined
-    setNotice: (notice: CalendarNotice | undefined) => void
+    setNotice: SetCalendarNotice
 }
 
 export function useKalenderPanel({ view, date, today, events, eventTypes, isNarrow, setNotice }: Props) {
