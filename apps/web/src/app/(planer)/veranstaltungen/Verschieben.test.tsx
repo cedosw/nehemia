@@ -209,7 +209,7 @@ describe('Verschieben im Zeitraster', () => {
 
         drag(serviceButton(), { x: 50, y: 10 }, { x: 350, y: 500 })
 
-        expect(document.querySelector('[data-slot="calendar-move-preview"]')).toBeNull()
+        expect(serviceName()).toContain('Montag, 18. Januar 2027, 18:00')
         expect(savedBodies).toEqual([])
     })
 
