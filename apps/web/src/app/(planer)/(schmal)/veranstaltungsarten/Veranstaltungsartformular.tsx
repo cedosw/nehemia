@@ -15,7 +15,7 @@ import { createEventTypeAction, updateEventTypeAction } from './actions'
 
 const colorOptions = Object.entries(eventTypeColors).map(([value, { label, color }]) => ({ value: value as EventTypeModel['color'], label, color }))
 
-export function Artformular({ eventType, onSaved }: { eventType?: EventTypeModel; onSaved: (saved: EventTypeModel) => void }) {
+export function Veranstaltungsartformular({ eventType, onSaved }: { eventType?: EventTypeModel; onSaved: (saved: EventTypeModel) => void }) {
     const [values, setValues] = useState<Required<EventTypeRequest>>({
         name: eventType?.name ?? '',
         color: eventType?.color ?? 'SALBEI',

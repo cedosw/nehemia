@@ -12,7 +12,7 @@ import { Textarea } from '@repo/ui/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
 import { toInputValue } from '@/lib/localDateTime'
 import { createEventAction, deleteEventAction, updateEventAction } from './actions'
-import { Artauswahl, defaultTypeId } from './Artauswahl'
+import { Veranstaltungsartauswahl, defaultTypeId } from './Veranstaltungsartauswahl'
 import { type EventFormValues } from './eventInput'
 import { eventSubject } from './eventSubject'
 
@@ -83,7 +83,7 @@ export function Veranstaltungsformular({ event, eventTypes }: { event?: EventMod
                     <Field label="Titel">
                         <Input value={values.name} onChange={change('name')} placeholder="z. B. Christi Himmelfahrt" />
                     </Field>
-                    <Artauswahl eventTypes={eventTypes} currentTypeId={event?.type.id} value={values.typeId} onChange={(typeId) => setValues((current) => ({ ...current, typeId }))} />
+                    <Veranstaltungsartauswahl eventTypes={eventTypes} currentTypeId={event?.type.id} value={values.typeId} onChange={(typeId) => setValues((current) => ({ ...current, typeId }))} />
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Beginn">
                             <Input type="datetime-local" value={values.startTime} onChange={change('startTime')} required />

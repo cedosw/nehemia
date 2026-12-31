@@ -15,7 +15,7 @@ import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from '@
 import { backLinkTo } from '@/components/backLinkTo'
 import { eventTypeColors } from '@/lib/eventTypeColors'
 import { deleteEventTypeAction, updateEventTypeAction } from './actions'
-import { Artformular } from './Artformular'
+import { Veranstaltungsartformular } from './Veranstaltungsartformular'
 import { calendarPage } from './calendarPage'
 
 function byName(first: EventTypeModel, second: EventTypeModel) {
@@ -26,7 +26,7 @@ function eventCountText(count: number) {
     return count === 1 ? '1 Veranstaltung' : `${count} Veranstaltungen`
 }
 
-function TypeRow({ eventType, children }: { eventType: EventTypeModel; children: ReactNode }) {
+function EventTypeRow({ eventType, children }: { eventType: EventTypeModel; children: ReactNode }) {
     return (
         <li className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
             <Chip variant={eventTypeColors[eventType.color].color}>{eventType.name}</Chip>
@@ -37,7 +37,7 @@ function TypeRow({ eventType, children }: { eventType: EventTypeModel; children:
     )
 }
 
-function TypeList({ label, listRef, children }: { label: string; listRef?: RefObject<HTMLUListElement | null>; children: ReactNode }) {
+function EventTypeList({ label, listRef, children }: { label: string; listRef?: RefObject<HTMLUListElement | null>; children: ReactNode }) {
     return (
         <Card className="py-0">
             <ul ref={listRef} tabIndex={-1} aria-label={label} className="divide-y divide-border">
@@ -47,19 +47,19 @@ function TypeList({ label, listRef, children }: { label: string; listRef?: RefOb
     )
 }
 
-export function Artenverwaltung({ initialTypes }: { initialTypes: EventTypeModel[] }) {
-    const [types, setTypes] = useState(initialTypes)
+export function Veranstaltungsartenverwaltung({ initialEventTypes }: { initialEventTypes: EventTypeModel[] }) {
+    const [eventTypes, setEventTypes] = useState(initialEventTypes)
     const [editing, setEditing] = useState<EventTypeModel | 'new'>()
-    const [archived, setArchived] = useState<EventTypeModel>()
+    const [justArchived, setJustArchived] = useState<EventTypeModel>()
     const [errorMessage, setErrorMessage] = useState<string>()
     const [isPending, startTransition] = useTransition()
     const activeList = useRef<HTMLUListElement>(null)
 
-    const active = types.filter((type) => !type.isArchived).sort(byName)
-    const inactive = types.filter((type) => type.isArchived).sort(byName)
+    const active = eventTypes.filter((type) => !type.isArchived).sort(byName)
+    const inactive = eventTypes.filter((type) => type.isArchived).sort(byName)
 
     const keep = (saved: EventTypeModel) =>
-        setTypes((current) => [
+        setEventTypes((current) => [
             ...current.filter((type) => type.id !== saved.id).map((type) => (saved.isDefault ? { ...type, isDefault: false } : type)),
             saved,
         ])
@@ -70,8 +70,9 @@ export function Artenverwaltung({ initialTypes }: { initialTypes: EventTypeModel
             const result = await updateEventTypeAction(id, { name, color, isDefault, isArchived })
             if (result.ok) {
                 setErrorMessage(undefined)
-                setArchived(isArchived ? result.data : undefined)
+                setJustArchived(isArchived ? result.data : undefined)
                 keep(result.data)
+                if (!isArchived) activeList.current?.focus()
             } else {
                 setErrorMessage(result.message)
             }
@@ -82,8 +83,8 @@ export function Artenverwaltung({ initialTypes }: { initialTypes: EventTypeModel
             const result = await deleteEventTypeAction(id)
             if (result.ok) {
                 setErrorMessage(undefined)
-                setArchived((current) => (current?.id === id ? undefined : current))
-                setTypes((current) => current.filter((type) => type.id !== id))
+                setJustArchived((current) => (current?.id === id ? undefined : current))
+                setEventTypes((current) => current.filter((type) => type.id !== id))
             } else {
                 setErrorMessage(result.message)
             }
@@ -107,10 +108,10 @@ export function Artenverwaltung({ initialTypes }: { initialTypes: EventTypeModel
             />
             <PageContent className="space-y-4" aria-busy={isPending}>
                 {errorMessage && <Notice variant="fehler">{errorMessage}</Notice>}
-                {archived && (
-                    <Notice role="status">
-                        <p>„{archived.name}“ ist archiviert.</p>
-                        <Button variant="outline" autoFocus onClick={() => setArchivedState(archived, false)}>
+                {justArchived && (
+                    <Notice key={justArchived.id} role="status">
+                        <p>„{justArchived.name}“ ist archiviert.</p>
+                        <Button variant="outline" autoFocus onClick={() => setArchivedState(justArchived, false)}>
                             Rückgängig
                         </Button>
                     </Notice>
@@ -118,9 +119,9 @@ export function Artenverwaltung({ initialTypes }: { initialTypes: EventTypeModel
                 {active.length === 0 ? (
                     <EmptyState>Keine Veranstaltungsarten.</EmptyState>
                 ) : (
-                    <TypeList label="Aktive Veranstaltungsarten" listRef={activeList}>
+                    <EventTypeList label="Aktive Veranstaltungsarten" listRef={activeList}>
                         {active.map((eventType) => (
-                            <TypeRow key={eventType.id} eventType={eventType}>
+                            <EventTypeRow key={eventType.id} eventType={eventType}>
                                 <Button variant="ghost" aria-label={`${eventType.name} bearbeiten`} onClick={() => setEditing(eventType)}>
                                     Bearbeiten
                                 </Button>
@@ -130,9 +131,9 @@ export function Artenverwaltung({ initialTypes }: { initialTypes: EventTypeModel
                                     </Button>
                                 )}
                                 {deleteButton(eventType)}
-                            </TypeRow>
+                            </EventTypeRow>
                         ))}
-                    </TypeList>
+                    </EventTypeList>
                 )}
                 <p className="text-sm text-muted-foreground">
                     Löschen lässt sich eine Veranstaltungsart nur, solange keine Veranstaltung sie hat. Sonst archivierst du sie: Dann ist sie für neue Veranstaltungen nicht mehr wählbar, bestehende
@@ -143,16 +144,16 @@ export function Artenverwaltung({ initialTypes }: { initialTypes: EventTypeModel
                         <summary className="min-h-11 cursor-pointer content-center">
                             <h2 className="inline text-xl">Archiviert ({inactive.length})</h2>
                         </summary>
-                        <TypeList label="Archivierte Veranstaltungsarten">
+                        <EventTypeList label="Archivierte Veranstaltungsarten">
                             {inactive.map((eventType) => (
-                                <TypeRow key={eventType.id} eventType={eventType}>
+                                <EventTypeRow key={eventType.id} eventType={eventType}>
                                     <Button variant="ghost" aria-label={`${eventType.name} wiederherstellen`} disabled={isPending} onClick={() => setArchivedState(eventType, false)}>
                                         Wiederherstellen
                                     </Button>
                                     {deleteButton(eventType)}
-                                </TypeRow>
+                                </EventTypeRow>
                             ))}
-                        </TypeList>
+                        </EventTypeList>
                     </details>
                 )}
             </PageContent>
@@ -165,11 +166,11 @@ export function Artenverwaltung({ initialTypes }: { initialTypes: EventTypeModel
                         </DialogClose>
                     </DialogHeader>
                     {editing !== undefined && (
-                        <Artformular
+                        <Veranstaltungsartformular
                             eventType={editing === 'new' ? undefined : editing}
                             onSaved={(saved) => {
                                 keep(saved)
-                                setArchived(undefined)
+                                setJustArchived(undefined)
                                 setEditing(undefined)
                             }}
                         />

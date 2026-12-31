@@ -30,7 +30,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Nur Access-Tokens (`typ` `Bearer`) des Clients aus `nehemia.auth.clientId` (`KEYCLOAK_CLIENT_ID`, lokal
   `nehemia-web`) werden angenommen, ID-Tokens und fremde Clients bekommen 401. Für Endpunkte eines Bereichs ruft der
   Controller zusätzlich `call.requirePlanningPermission(ministryId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle, Personenrollen die Bereiche der hinzukommenden und wegfallenden Rollen.
-  Schreibwege auf `/users`, Lesen und Setzen der Berechtigungen (`/persons/{personId}/permissions`) das Anlegen von Bereichen (`POST /ministries`) und das Pflegen der Veranstaltungsarten (`POST`, `PUT`, `DELETE /event-types`) verlangen alle Berechtigungen
+  Schreibwege auf `/users`, Lesen und Setzen der Berechtigungen (`/persons/{personId}/permissions`), das Anlegen von Bereichen (`POST /ministries`) und das Pflegen der Veranstaltungsarten (`POST`, `PUT`, `DELETE /event-types`) verlangen alle Berechtigungen
   (`call.requireAllPermissions()`, nur Admins), Lesen reicht mit einer Berechtigung. `/openapi.json` ist bewusst ohne Anmeldung erreichbar.
   Archivieren (`status` `ARCHIVED` über `PUT /users/{id}`) widerruft in derselben Transaktion persönlichen Link und gebundene Geräte, löscht beide Arten von Berechtigungen und löst `keycloakId`, Zurückholen stellt nichts davon wieder her. `LOCKED` und `ARCHIVED` sind `isBlocked`. Der angemeldete Nutzer darf sich nicht selbst sperren oder archivieren (`409` `KONFLIKT`), sonst wäre der Admin ohne Rückweg ausgesperrt.
   `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für
