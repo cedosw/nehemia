@@ -32,9 +32,9 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   Controller zusätzlich `call.requirePlanningPermission(ministryId)` auf, Diensteinteilungen prüfen den Bereich ihrer Rolle, Personenrollen die Bereiche der hinzukommenden und wegfallenden Rollen.
   Schreibwege auf `/users`, Lesen und Setzen der Berechtigungen (`/persons/{personId}/permissions`), das Anlegen von Bereichen (`POST /ministries`) und das Pflegen der Veranstaltungsarten (`POST`, `PUT`, `DELETE /event-types`) verlangen alle Berechtigungen
   (`call.requireAllPermissions()`, nur Admins), Lesen reicht mit einer Berechtigung. `/openapi.json` ist bewusst ohne Anmeldung erreichbar.
-  Archivieren (`status` `ARCHIVED` über `PUT /users/{id}`) widerruft in derselben Transaktion persönlichen Link und gebundene Geräte, löscht beide Arten von Berechtigungen und löst `keycloakId`, Zurückholen stellt nichts davon wieder her. `LOCKED` und `ARCHIVED` sind `isBlocked`. Der angemeldete Nutzer darf sich nicht selbst sperren oder archivieren (`409` `KONFLIKT`), sonst wäre der Admin ohne Rückweg ausgesperrt.
+  Archivieren (`status` `ARCHIVED` über `PUT /users/{id}`) widerruft in derselben Transaktion persönlichen Link und gebundene Geräte, löscht beide Arten von Berechtigungen und das Kalenderabo (`UserArchivedListener`, implementiert in `calendar`) und löst `keycloakId`, Zurückholen stellt nichts davon wieder her. `LOCKED` und `ARCHIVED` sind `isBlocked`. Der angemeldete Nutzer darf sich nicht selbst sperren oder archivieren (`409` `KONFLIKT`), sonst wäre der Admin ohne Rückweg ausgesperrt.
   `UserAccountResolver` (`user`) findet den Nutzer über `users.keycloak_id`, setzt `INVITED` auf `ACTIVE` und legt für
-  `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Admin ist, wer „Nehemia verwalten“ gespeichert hat (`administration_permissions`) oder wessen bestätigte E-Mail `NEHEMIA_ADMIN_EMAIL` ist (erster Admin, `SetupAdmin`). Berechtigungen werden bei jedem Aufruf gelesen.
+  `NEHEMIA_ADMIN_EMAIL` Person und Nutzer an. Admin ist, wer „Nehemia verwalten“ gespeichert hat (`administration_permissions`) oder wessen bestätigte E-Mail `NEHEMIA_ADMIN_EMAIL` ist (erster Admin, `SetupAdmin`). Berechtigungen werden bei jedem Aufruf gelesen, die Regel steht in `EffectivePermissions`.
   `PUT /persons/{personId}/permissions` setzt sie vollständig, legt bei der ersten den Nutzer an (`INVITED`) und setzt ohne gebundenes Konto `users.email` auf die erste E-Mail der Person (409 `EMAIL_ADRESSE_FEHLT`, `EMAIL_ADRESSE_VERGEBEN`, `EIGENE_VERWALTUNG_NICHT_ENTZIEHBAR`). Ein unbekannter Kontozugang wird nur bei bestätigter E-Mail an genau einen
   ungebundenen Nutzer mit gleicher E-Mail gebunden (haben mehrere dieselbe, zählt der einzige mit Berechtigung), und nur wenn dieser eine Berechtigung hat oder der Admin aus der Einrichtung ist (gesperrt:
   nie, 403 `NUTZER_GESPERRT`). Tests nutzen `TestTokens` (eigener Schlüssel, `nehemia.auth.publicKey`),
@@ -54,7 +54,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
   (`UserLinkResolver`) auf (`call.linkIdentity()`, 401 `LINK_UNGUELTIG`, 403 `NUTZER_GESPERRT`, erste Nutzung setzt
   `INVITED` auf `ACTIVE`). Ein gültiger Link-Token auf einem Endpunkt mit JWT antwortet 403 `KEINE_BERECHTIGUNG`
   (Challenge in `configureAuthentication.kt`). Gespeichert werden nur SHA-256-Hash und der mit AES-GCM verschlüsselte
-  Link (`PersonalLinkCipher`, Schlüssel `NEHEMIA_LINK_KEY`, 32 Byte als Base64, Pflicht beim Start).
+  Link (`SecretToken` und `SecretLinkCipher` aus `core`, Schlüssel `NEHEMIA_LINK_KEY`, 32 Byte als Base64, Pflicht beim Start).
   Lässt sich ein gespeicherter Link nicht entschlüsseln (anderer Schlüssel), loggt die API einen Fehler und behandelt ihn beim Abrufen als nicht vorhanden. Der Token gilt weiter.
   Die Adresse der Web-App für `{url}/l/{token}` kommt aus `NEHEMIA_WEB_URL`. Erzeugen, Abrufen und Widerrufen eines Links
   dürfen der Admin und Planer mit „Bereich planen“ für mindestens einen Bereich, in dem die Person eine Rolle hat
@@ -62,9 +62,10 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 - Kalenderabo (`calendar`): `GET` und `POST /users/current/calendar-subscription` für Kontozugänge mit Berechtigung, `POST`
   ersetzt das Abo. Der iCal-Endpunkt `GET /calendar/{token}.ics` läuft ohne Anmeldung (`authentication = NO_AUTHENTICATION`), ist mit
   `.hide()` nicht Teil der Spec und antwortet in jedem Ablehnungsfall gleich mit 404. Gespeichert werden SHA-256-Hash und die
-  wie der persönliche Link verschlüsselte Adresse. Ob der Nutzer noch Veranstaltungen sehen darf, prüft `CalendarAudience`
+  wie der persönliche Link verschlüsselte Adresse. Die Antwort trägt `Cache-Control: private, max-age=300`. Ob der Nutzer noch Veranstaltungen sehen darf, prüft `CalendarAudience`
   bei jedem Abruf. Das Geheimnis darf in kein Log: `String.withoutSecrets()` kürzt den Pfad, `betrieb/caddy/Caddyfile`
-  filtert ihn ebenso. `X-WR-CALNAME` kommt aus `NEHEMIA_GEMEINDE_NAME`, sonst „Nehemia“.
+  filtert ihn ebenso (`CALENDAR_FEED_PATH`, geprüft von `CaddySecretFilterTest`). `LAST-MODIFIED` setzt voraus, dass
+  `EventRepository` `created_at` und `updated_at` in UTC schreibt. `X-WR-CALNAME` kommt aus `NEHEMIA_GEMEINDE_NAME`, sonst „Nehemia“.
 - Die Spec deklariert unter `components.securitySchemes` `account` (JWT) und `link` (Link oder Gerätetoken). Alle `/me`-Endpunkte tragen `link`, `OpenApiSpecIntegrationTest` prüft das. Neue Anforderungen brauchen ein Schema.
 - Gebundenes Gerät: `POST /me/devices` (nur mit Link) liefert einmalig den Gerätetoken (`device.<Base64-URL>`, gespeichert nur als
   Hash). Er gilt als Bearer auf allen `/me`-Endpunkten wie der Link (`LinkIdentity.deviceId`), ungültig oder widerrufen ist
@@ -150,7 +151,7 @@ Verbindlich sind die automatisierten Regeln, nicht diese Datei: Architektur in `
 | Nutzer, Kontozugang, Berechtigung | `user` | `User…`, `PlanningPermission…` (Berechtigung „Bereich planen“), `AdministrationPermission…` (`administration_permissions`, „Nehemia verwalten“), `PersonPermission…` (`/persons/{personId}/permissions`), `SetupAdmin` |
 | Kontozugang (Konto in Keycloak) | `user` | `AccountAccess…` (Controller, Service, Repository, Lock, `AccountAccessPasswordModel`, `PersonAccountAccess`), `Keycloak…`, `TemporaryPasswordGenerator` |
 | Angemeldeter Nutzer für die Oberfläche (darf Nutzer verwalten, eigene Authenticator-Apps) | `user` | `CurrentUser…` (`GET /users/current` und `…/second-factors`, auch ohne Berechtigung 200, `Controller.requireAnyPermission = false`), `SecondFactorModel` |
-| Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model, Cipher, Token), `Me…` (Endpunkte unter `/me`) |
+| Persönlicher Link | `user` | `PersonalLink…` (Table, Repository, Controller, Model), `Me…` (Endpunkte unter `/me`) |
 | Gebundenes Gerät | `user` | `BoundDevice…` (`bound_devices`), `DeviceToken`, `MeDevice…` (unter `/me/devices`), `PersonDevice…` (Planer) |
 | Bereich, Rolle, Pflichtrolle | `ministry` | `Ministry…`, `Role…` (`mandatory`) |
 | Veranstaltung, Ablauf | `event` | `Event…` (`sequence`) |

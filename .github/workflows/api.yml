@@ -3,7 +3,7 @@ name: api
 on:
   push:
     branches: [main]
-    paths: ["api/**", "betrieb/compose.yml", ".github/workflows/api.yml"]
+    paths: ["api/**", "betrieb/compose.yml", "betrieb/caddy/Caddyfile", ".github/workflows/api.yml"]
   pull_request:
 
 concurrency:

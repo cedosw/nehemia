@@ -37,7 +37,7 @@ Ein Nutzer, dessen Zugänge vorübergehend nicht wirken, z. B. weil sein Konto g
 _Im Code_: `UserStatus.LOCKED`
 
 **Archiviert**:
-Ein Nutzer, der endgültig keinen Zugriff mehr haben soll, z. B. nach einem Wegzug. Alle Zugänge werden widerrufen und alle Berechtigungen entzogen. Der Admin kann ihn zurückholen, er braucht dann neue Zugänge und Berechtigungen. Die Person bleibt erhalten und wird dadurch weder pausiert noch verliert sie Rollen.
+Ein Nutzer, der endgültig keinen Zugriff mehr haben soll, z. B. nach einem Wegzug. Alle Zugänge werden widerrufen, alle Berechtigungen entzogen und das Kalenderabo gelöscht. Der Admin kann ihn zurückholen, er braucht dann neue Zugänge, Berechtigungen und gegebenenfalls ein neues Kalenderabo. Die Person bleibt erhalten und wird dadurch weder pausiert noch verliert sie Rollen.
 _Im Code_: `UserStatus.ARCHIVED`
 _Avoid_: gelöscht, deaktiviert
 

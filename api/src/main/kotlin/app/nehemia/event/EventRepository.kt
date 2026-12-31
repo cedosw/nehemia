@@ -5,6 +5,8 @@ import app.nehemia.core.InvalidRequestException
 import app.nehemia.core.ProblemCode
 import app.nehemia.core.ProblemException
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.exposed.v1.core.Coalesce
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
@@ -18,12 +20,12 @@ import org.jetbrains.exposed.v1.core.innerJoin
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
-import org.jetbrains.exposed.v1.datetime.CurrentDateTime
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
+import kotlin.time.Clock
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -76,7 +78,12 @@ class EventRepository {
 
     fun create(eventRequest: EventRequest): EventModel = transaction {
         requireSelectableType(eventRequest.typeId)
-        val insertedId = EventTable.insertAndGetId { mapRequestToStatement(it, eventRequest) }
+        val insertedId = EventTable.insertAndGetId {
+            mapRequestToStatement(it, eventRequest)
+            val now = nowInUtc()
+            it[createdAt] = now
+            it[updatedAt] = now
+        }
 
         findById(insertedId.value) ?: error("Event not found after insert.")
     }
@@ -105,7 +112,7 @@ class EventRepository {
             where = { EventTable.id eq id },
         ) {
             mapRequestToStatement(it, eventRequest)
-            it[updatedAt] = CurrentDateTime
+            it[updatedAt] = nowInUtc()
         }
         findById(id) ?: error("Event not found after update.")
     }
@@ -131,6 +138,8 @@ class EventRepository {
         statement[sequence] = eventRequest.sequence
     }
 }
+
+private fun nowInUtc(): LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC)
 
 private fun eventsWithType() = EventTable.innerJoin(EventTypeTable)
 

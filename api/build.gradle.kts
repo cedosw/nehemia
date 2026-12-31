@@ -73,6 +73,11 @@ testing {
     suites {
         val test by getting(JvmTestSuite::class) {
             useJUnit()
+            targets.all {
+                testTask.configure {
+                    inputs.file("../betrieb/caddy/Caddyfile").withPropertyName("productionProxy")
+                }
+            }
         }
 
         register<JvmTestSuite>("integrationTest") {

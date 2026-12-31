@@ -4,6 +4,7 @@ package app.nehemia.user
 
 import app.nehemia.core.ProblemCode
 import app.nehemia.core.ProblemDetailsModel
+import app.nehemia.core.SecretToken
 import app.nehemia.ministry.Ministries
 import app.nehemia.ministry.MinistryModel
 import app.nehemia.ministry.MinistryRequest
@@ -80,7 +81,7 @@ class PersonalLinkIntegrationTest : BaseTest() {
         val rows = transaction {
             PersonalLinkTable.selectAll().map { it[PersonalLinkTable.tokenHash] to it[PersonalLinkTable.encryptedLink] }
         }
-        val (hash, encryptedLink) = rows.single { (storedHash, _) -> storedHash == PersonalLinkToken.hash(token) }
+        val (hash, encryptedLink) = rows.single { (storedHash, _) -> storedHash == SecretToken.hash(token) }
         expectThat(hash).not().contains(token)
         expectThat(encryptedLink).not().contains(token)
         expectThat(encryptedLink).isNotEqualTo(link.url)
@@ -227,7 +228,7 @@ class PersonalLinkIntegrationTest : BaseTest() {
         val validLinks =
             transaction { PersonalLinkTable.selectAll().where { PersonalLinkTable.revokedAt.isNull() }.toList() }
         val validLinksOfPerson = validLinks.filter {
-            PersonalLinkToken.hash(tokenOf(httpClient.get(PersonalLinks(person.id)).body())) ==
+            SecretToken.hash(tokenOf(httpClient.get(PersonalLinks(person.id)).body())) ==
                 it[PersonalLinkTable.tokenHash]
         }
         expectThat(validLinksOfPerson).hasSize(1)

@@ -1,5 +1,6 @@
 package app.nehemia.calendar
 
+import app.nehemia.core.CHURCH_TIME_ZONE_ID
 import app.nehemia.event.EventRepository
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toKotlinLocalDateTime
@@ -18,10 +19,10 @@ class CalendarFeedService(
         val userId = subscriptionRepository.findUserIdByToken(token)
         if (userId == null || !audience.maySeeEvents(userId)) return null
         val events = eventRepository.findStartingFrom(startOfHistory())
-        return ICalendarDocument(calendarName, ZoneId.systemDefault()).render(events)
+        return ICalendarDocument(calendarName).render(events)
     }
 
-    private fun startOfHistory(): LocalDateTime = LocalDate.now(EVENT_ZONE)
+    private fun startOfHistory(): LocalDateTime = LocalDate.now(ZoneId.of(CHURCH_TIME_ZONE_ID))
         .minusMonths(MONTHS_OF_HISTORY)
         .atStartOfDay()
         .toKotlinLocalDateTime()

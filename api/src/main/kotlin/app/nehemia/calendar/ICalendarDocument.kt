@@ -1,13 +1,10 @@
 package app.nehemia.calendar
 
+import app.nehemia.core.CHURCH_TIME_ZONE_ID
 import app.nehemia.event.EventModel
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-
-val EVENT_ZONE: ZoneId = ZoneId.of("Europe/Berlin")
 
 private const val MAX_LINE_OCTETS = 75
 
@@ -19,7 +16,7 @@ private val FORBIDDEN_CONTROL_CHARACTERS = Regex("[\\u0000-\\u0008\\u000B-\\u001
 
 private val BERLIN_TIME_ZONE = listOf(
     "BEGIN:VTIMEZONE",
-    "TZID:${EVENT_ZONE.id}",
+    "TZID:$CHURCH_TIME_ZONE_ID",
     "BEGIN:DAYLIGHT",
     "DTSTART:19810329T020000",
     "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU",
@@ -37,7 +34,7 @@ private val BERLIN_TIME_ZONE = listOf(
     "END:VTIMEZONE",
 )
 
-class ICalendarDocument(private val calendarName: String, private val storedTimestampZone: ZoneId) {
+class ICalendarDocument(private val calendarName: String) {
     fun render(events: List<EventModel>): String {
         val lines = listOf(
             "BEGIN:VCALENDAR",
@@ -56,8 +53,8 @@ class ICalendarDocument(private val calendarName: String, private val storedTime
             "UID:${event.id}@nehemia",
             "DTSTAMP:$lastChange",
             "LAST-MODIFIED:$lastChange",
-            "DTSTART;TZID=${EVENT_ZONE.id}:${local(event.startTime)}",
-            "DTEND;TZID=${EVENT_ZONE.id}:${local(event.endTime)}".takeIf { event.endTime > event.startTime },
+            "DTSTART;TZID=$CHURCH_TIME_ZONE_ID:${local(event.startTime)}",
+            "DTEND;TZID=$CHURCH_TIME_ZONE_ID:${local(event.endTime)}".takeIf { event.endTime > event.startTime },
             "SUMMARY:${escape(event.name?.takeIf { it.isNotBlank() } ?: event.type.name)}",
             event.location?.takeIf { it.isNotBlank() }?.let { "LOCATION:${escape(it)}" },
             event.description?.takeIf { it.isNotBlank() }?.let { "DESCRIPTION:${escape(it)}" },
@@ -68,9 +65,7 @@ class ICalendarDocument(private val calendarName: String, private val storedTime
 
     private fun local(dateTime: LocalDateTime): String = LOCAL_FORMAT.format(dateTime.toJavaLocalDateTime())
 
-    private fun utc(storedTimestamp: LocalDateTime): String = UTC_FORMAT.format(
-        storedTimestamp.toJavaLocalDateTime().atZone(storedTimestampZone).withZoneSameInstant(ZoneOffset.UTC),
-    )
+    private fun utc(utcDateTime: LocalDateTime): String = UTC_FORMAT.format(utcDateTime.toJavaLocalDateTime())
 
     private fun escape(text: String): String = text
         .replace("\\", "\\\\")

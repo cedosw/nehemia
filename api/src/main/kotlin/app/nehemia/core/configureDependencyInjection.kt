@@ -58,6 +58,7 @@ import app.nehemia.user.AdministrationPermissionRepository
 import app.nehemia.user.BoundDevicePushRepository
 import app.nehemia.user.BoundDeviceRepository
 import app.nehemia.user.CurrentUserController
+import app.nehemia.user.EffectivePermissions
 import app.nehemia.user.KeycloakClient
 import app.nehemia.user.KeycloakSettings
 import app.nehemia.user.MeController
@@ -65,12 +66,12 @@ import app.nehemia.user.MeDeviceController
 import app.nehemia.user.PersonDeviceController
 import app.nehemia.user.PersonPermissionController
 import app.nehemia.user.PersonPermissionRepository
-import app.nehemia.user.PersonalLinkCipher
 import app.nehemia.user.PersonalLinkController
 import app.nehemia.user.PersonalLinkRepository
 import app.nehemia.user.PlanningPermissionRepository
 import app.nehemia.user.SetupAdmin
 import app.nehemia.user.UserAccountResolver
+import app.nehemia.user.UserArchivedListener
 import app.nehemia.user.UserController
 import app.nehemia.user.UserLinkResolver
 import app.nehemia.user.UserRepository
@@ -79,6 +80,7 @@ import io.ktor.server.config.*
 import kotlinx.coroutines.cancel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import org.koin.ktor.plugin.Koin
@@ -179,7 +181,7 @@ val appModule = module {
     singleOf(::AccountAccessService)
     singleOf(::AccountAccessController) { bind<Controller>() }
     single { SetupAdmin(get<ApplicationConfig>().propertyOrNull("auth.adminEmail")?.getString()) }
-    single { PersonalLinkCipher(get<ApplicationConfig>().propertyOrNull("link.key")?.getString()) }
+    single { SecretLinkCipher(get<ApplicationConfig>().propertyOrNull("link.key")?.getString()) }
     single {
         PersonalLinkRepository(
             personRepository = get(),
@@ -195,7 +197,7 @@ val appModule = module {
             cipher = get(),
             webUrl = get<ApplicationConfig>().property("web.url").getString(),
         )
-    }
+    } bind UserArchivedListener::class
     singleOf(::CalendarAudience)
     single {
         val congregationName = get<ApplicationConfig>().propertyOrNull("congregation.name")?.getString()
@@ -216,11 +218,11 @@ val appModule = module {
     singleOf(::MeDeviceController) { bind<Controller>() }
     singleOf(::PersonDeviceController) { bind<Controller>() }
     singleOf(::UserLinkResolver) { bind<LinkResolver>() }
+    singleOf(::EffectivePermissions)
     single<AccountResolver> {
         UserAccountResolver(
             userRepository = get(),
-            planningPermissionRepository = get(),
-            administrationPermissionRepository = get(),
+            effectivePermissions = get(),
             setupAdmin = get(),
         )
     }

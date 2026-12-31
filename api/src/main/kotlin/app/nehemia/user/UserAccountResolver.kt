@@ -8,8 +8,7 @@ import app.nehemia.core.TokenIdentity
 
 class UserAccountResolver(
     private val userRepository: UserRepository,
-    private val planningPermissionRepository: PlanningPermissionRepository,
-    private val administrationPermissionRepository: AdministrationPermissionRepository,
+    private val effectivePermissions: EffectivePermissions,
     private val setupAdmin: SetupAdmin,
 ) : AccountResolver {
     override fun resolve(identity: TokenIdentity): AuthenticatedUser {
@@ -21,10 +20,6 @@ class UserAccountResolver(
             throw ForbiddenException(ProblemCode.NUTZER_GESPERRT, "The user is locked.")
         }
 
-        return AuthenticatedUser(
-            userId = user.id,
-            plannableMinistryIds = planningPermissionRepository.findPlannableMinistryIds(user.id),
-            hasAllPermissions = isAdminBySetup || administrationPermissionRepository.isGrantedTo(user.id),
-        )
+        return effectivePermissions.of(user.id, isAdminBySetup)
     }
 }

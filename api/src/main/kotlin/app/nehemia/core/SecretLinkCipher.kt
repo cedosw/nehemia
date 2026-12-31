@@ -1,4 +1,4 @@
-package app.nehemia.user
+package app.nehemia.core
 
 import org.slf4j.LoggerFactory
 import java.security.GeneralSecurityException
@@ -12,9 +12,9 @@ private const val KEY_BYTES = 32
 private const val IV_BYTES = 12
 private const val TAG_BITS = 128
 
-private val logger = LoggerFactory.getLogger(PersonalLinkCipher::class.java)
+private val logger = LoggerFactory.getLogger(SecretLinkCipher::class.java)
 
-class PersonalLinkCipher(base64Key: String?) {
+class SecretLinkCipher(base64Key: String?) {
     private val key: SecretKeySpec
 
     init {

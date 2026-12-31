@@ -15,16 +15,14 @@ fun Application.configureRouting() {
     val linkResolver: LinkResolver = getKoin().get()
 
     routing {
-        route("/api") {
-            route("/v1") {
-                registerAccountControllers(controllers, accountResolver, requireAnyPermission = true)
-                registerAccountControllers(controllers, accountResolver, requireAnyPermission = false)
-                controllers.filter { it.authentication == NO_AUTHENTICATION }.forEach { it.registerRoutes(this) }
-                authenticate(LINK_AUTHENTICATION) {
-                    install(RequireLink) { this.linkResolver = linkResolver }
-                    controllers.filter { it.authentication == LINK_AUTHENTICATION }.forEach {
-                        it.registerRoutes(this)
-                    }
+        route(API_PATH) {
+            registerAccountControllers(controllers, accountResolver, requireAnyPermission = true)
+            registerAccountControllers(controllers, accountResolver, requireAnyPermission = false)
+            controllers.filter { it.authentication == NO_AUTHENTICATION }.forEach { it.registerRoutes(this) }
+            authenticate(LINK_AUTHENTICATION) {
+                install(RequireLink) { this.linkResolver = linkResolver }
+                controllers.filter { it.authentication == LINK_AUTHENTICATION }.forEach {
+                    it.registerRoutes(this)
                 }
             }
         }

@@ -1,13 +1,17 @@
 package app.nehemia.calendar
 
+import app.nehemia.core.CHURCH_TIME_ZONE_ID
 import app.nehemia.core.ProblemCode
 import app.nehemia.core.ProblemDetailsModel
+import app.nehemia.event.EventAssignmentCreateRequest
 import app.nehemia.event.EventModel
 import app.nehemia.event.EventRequest
 import app.nehemia.event.Events
 import app.nehemia.ministry.Ministries
 import app.nehemia.ministry.MinistryModel
 import app.nehemia.ministry.MinistryRequest
+import app.nehemia.ministry.RoleModel
+import app.nehemia.ministry.RoleRequest
 import app.nehemia.person.PersonModel
 import app.nehemia.person.PersonRequest
 import app.nehemia.person.Persons
@@ -56,18 +60,27 @@ import strikt.assertions.hasSize
 import strikt.assertions.isEmpty
 import strikt.assertions.isEqualTo
 import strikt.assertions.isGreaterThan
+import strikt.assertions.isLessThan
 import strikt.assertions.isNotEqualTo
 import strikt.assertions.isNotNull
 import strikt.assertions.none
 import strikt.assertions.startsWith
 import java.io.StringReader
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.TimeZone
 import kotlin.jvm.optionals.getOrNull
 import kotlin.uuid.Uuid
 
 private const val BASE_URL = "http://web.test/api/v1/calendar/"
 private const val MIN_TOKEN_LENGTH = 22
 private const val CONCURRENT_CREATIONS = 5
+private val UTC_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
 
 class CalendarSubscriptionIntegrationTest : BaseTest() {
 
@@ -151,6 +164,78 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
             expectThat(response.bodyAsText()).isEqualTo(unknownBody)
         }
         expectThat(unknown.body<ProblemDetailsModel>().code).isEqualTo(ProblemCode.NICHT_GEFUNDEN)
+    }
+
+    @Test
+    fun shouldDeleteSubscriptionWhenUserIsArchived() = testApp {
+        val planner = createPlanner()
+        val old = planner.subscribe()
+
+        changeStatus(planner, UserStatus.ARCHIVED)
+        changeStatus(planner, UserStatus.ACTIVE)
+        grantPlanningPermission(planner.person, createMinistry())
+        val returned = signInAgain(planner)
+
+        expectThat(fetchFeed(old).status).isEqualTo(HttpStatusCode.NotFound)
+        expectThat(returned.client.get(CalendarSubscriptions()).status).isEqualTo(HttpStatusCode.NotFound)
+        expectThat(fetchFeed(returned.subscribe()).status).isEqualTo(HttpStatusCode.OK)
+    }
+
+    @Test
+    fun shouldKeepSubscriptionOfLockedUserForLater() = testApp {
+        val planner = createPlanner()
+        val url = planner.subscribe()
+
+        changeStatus(planner, UserStatus.LOCKED)
+        expectThat(fetchFeed(url).status).isEqualTo(HttpStatusCode.NotFound)
+        changeStatus(planner, UserStatus.ACTIVE)
+
+        expectThat(fetchFeed(url).status).isEqualTo(HttpStatusCode.OK)
+    }
+
+    @Test
+    fun shouldForbidSharedCachesToStoreTheFeed() = testApp {
+        val response = fetchFeed(createPlanner().subscribe())
+
+        expectThat(response.headers[HttpHeaders.CacheControl]).isEqualTo("private, max-age=300")
+    }
+
+    @Test
+    fun shouldDeliverNeitherPersonsNorRolesOfAssignments() = testApp {
+        val planner = createPlanner()
+        val event = createEvent(start = daysFromToday(3))
+        val ministry = createMinistry()
+        val role: RoleModel = httpClient.post(
+            Ministries.Ministry.Roles(Ministries.Ministry(ministry.id, Ministries())),
+        ) { setBody(RoleRequest("Dienst-" + Uuid.random())) }.expectOk().body()
+        httpClient.post(Events.Event.Assignments(Events.Event(event.id, Events()))) {
+            setBody(EventAssignmentCreateRequest(planner.person.id, role.id))
+        }.expectOk()
+
+        val feed = fetchFeed(planner.subscribe()).bodyAsText().replace("\r\n ", "")
+
+        expectThat(feed).contains("${event.id}@nehemia")
+        expectThat(feed).not().contains(planner.person.lastName)
+        expectThat(feed).not().contains(role.name)
+    }
+
+    @Test
+    fun shouldGiveLastModifiedInUtcWhateverTheTimeZoneOfTheServer() {
+        val serverTimeZone = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Kiritimati"))
+        try {
+            testApp {
+                val planner = createPlanner()
+                val event = createEvent(start = daysFromToday(3))
+
+                val lastModified = LocalDateTime.parse(lastModified(planner.subscribe(), event), UTC_FORMAT)
+                    .toInstant(ZoneOffset.UTC)
+
+                expectThat(Duration.between(lastModified, Instant.now()).abs()).isLessThan(Duration.ofMinutes(5))
+            }
+        } finally {
+            TimeZone.setDefault(serverTimeZone)
+        }
     }
 
     @Test
@@ -286,13 +371,24 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
                 ),
             )
         }.expectOk().body()
-        val ministry: MinistryModel = httpClient.post(Ministries()) {
-            setBody(MinistryRequest("Bereich " + Uuid.random()))
-        }.expectOk().body()
+        grantPlanningPermission(person, createMinistry())
+        return Planner(person, clientFor(email))
+    }
+
+    private fun ApplicationTestBuilder.clientFor(email: String): HttpClient =
+        httpClientWithToken(TestTokens.tokenFor(Uuid.random(), email))
+
+    private fun ApplicationTestBuilder.signInAgain(planner: Planner): Planner =
+        Planner(planner.person, clientFor(planner.person.emailAddresses.single()))
+
+    private suspend fun ApplicationTestBuilder.createMinistry(): MinistryModel = httpClient.post(Ministries()) {
+        setBody(MinistryRequest("Bereich " + Uuid.random()))
+    }.expectOk().body()
+
+    private suspend fun ApplicationTestBuilder.grantPlanningPermission(person: PersonModel, ministry: MinistryModel) {
         httpClient.put(PersonPermissions(person.id)) {
             setBody(PersonPermissionsRequest(false, listOf(ministry.id)))
-        }.also { expectThat(it.status).isEqualTo(HttpStatusCode.OK) }
-        return Planner(person, httpClientWithToken(TestTokens.tokenFor(Uuid.random(), email)))
+        }.expectOk()
     }
 
     private suspend fun Planner.subscribe(): String =
@@ -315,9 +411,10 @@ class CalendarSubscriptionIntegrationTest : BaseTest() {
 
     private fun randomEmail() = "person-${Uuid.random()}@example.org"
 
-    private fun daysFromToday(days: Long): LocalDate = LocalDate.now(EVENT_ZONE).plusDays(days)
+    private fun daysFromToday(days: Long): LocalDate = LocalDate.now(ZoneId.of(CHURCH_TIME_ZONE_ID)).plusDays(days)
 
-    private fun monthsFromToday(months: Long): LocalDate = LocalDate.now(EVENT_ZONE).plusMonths(months)
+    private fun monthsFromToday(months: Long): LocalDate =
+        LocalDate.now(ZoneId.of(CHURCH_TIME_ZONE_ID)).plusMonths(months)
 
     private suspend fun ApplicationTestBuilder.createEvent(name: String? = "Titel", start: LocalDate): EventModel {
         val date = start.toKotlinLocalDate()
