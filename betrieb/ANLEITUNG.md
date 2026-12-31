@@ -314,10 +314,15 @@ nachziehen und `nehemia up --detach --no-build --wait` ausführen.
 Bis zum Livegang deployt jeder Merge auf main von selbst, sobald die Prüfungen `api`, `ts` und `betrieb` grün sind. Je Prüfung
 zählt der jüngste Lauf auf main bis zu diesem Commit, denn ein Merge, den der Pfadfilter ausschließt, enthält den zuletzt
 geprüften Code. Für `betrieb` gilt das nur für die Konfiguration und den Bau der Images: Den Stack startet die Prüfung
-nicht bei jeder Änderung am Code von API und Web-App. Lief eine Prüfung bis dahin nie, steht sie nicht im Weg. Von Hand geht es jederzeit über Actions,
-„deployment“, „Run workflow“ mit der Kennung eines Commits, auch für eine ältere Version. Es läuft immer nur ein
-Deployment. Ein Start von Hand, der noch wartet, wird durch einen neuen Merge abgebrochen und lässt sich danach
-wiederholen.
+nicht bei jeder Änderung am Code von API und Web-App. Lief eine Prüfung bis dahin nie, steht sie nicht im Weg.
+
+Scheitert `betrieb` an Code unter `api/` oder `apps/web/`, startet die Korrektur die Prüfung nicht, und der rote Lauf
+sperrt weiter. Dann `gh workflow run betrieb.yml --ref main` ausführen und nach dem grünen Lauf das abgelehnte Deployment
+mit `gh run rerun <id>` neu starten. Ist main inzwischen weiter, stattdessen den neuen Stand von Hand deployen.
+
+Von Hand geht es jederzeit über Actions, „deployment“, „Run workflow“ mit der Kennung eines Commits, auch für eine
+ältere Version. Es läuft immer nur ein Deployment. Ein Start von Hand, der noch wartet, wird durch einen neuen Merge
+abgebrochen und lässt sich danach wiederholen.
 
 Zum Livegang entfernt man in `.github/workflows/deployment.yml` beim Job `freigabe` die Zeile mit `'push'`. Die Images
 werden dann weiter bei jedem Merge gebaut.
