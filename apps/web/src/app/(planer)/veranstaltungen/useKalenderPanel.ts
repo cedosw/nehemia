@@ -1,12 +1,12 @@
 import type { EventModel, EventTypeModel } from '@repo/api-client'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react'
 import type { CalendarEvent, CalendarSlot } from '@repo/ui/lib/calendarEvent'
 import { formStateOf, newFormState, type FormState } from './formularwerte'
 import { calendarUrl, parseDate, type CalendarView } from './kalenderZeit'
 import { useKalenderVerlauf } from './useKalenderVerlauf'
 
-export type Panel = { kind: 'formular'; eventId?: string; values: FormState; key: string } | { kind: 'mehr'; day: string }
+type Panel = { kind: 'formular'; eventId?: string; values: FormState; key: string } | { kind: 'mehr'; day: string }
 
 type Props = {
     view: CalendarView | undefined
@@ -28,7 +28,7 @@ export function useKalenderPanel({ view, date, today, events, eventTypes, isNarr
     const anchorElement = useRef<HTMLElement | null>(null)
     const calendarArea = useRef<HTMLDivElement>(null)
     const pageHeading = useRef<HTMLHeadingElement>(null)
-    const history = useKalenderVerlauf(() => setPanel(undefined))
+    const verlauf = useKalenderVerlauf(() => setPanel(undefined))
 
     if (shownPeriod !== `${view} ${date}`) {
         setShownPeriod(`${view} ${date}`)
@@ -42,40 +42,48 @@ export function useKalenderPanel({ view, date, today, events, eventTypes, isNarr
     }
     const selectedEvent = panel || selectedId === dismissedId ? undefined : events.find((event) => event.id === selectedId)
 
+    const shownId = selectedId === dismissedId ? undefined : (selectedId ?? undefined)
+    const panelId = panel?.kind === 'formular' ? panel.key : panel ? `mehr ${panel.day}` : shownId
+    // Speichern und Löschen antworten erst später, bis dahin kann längst etwas anderes offen sein.
+    const latest = useRef({ panelId, selectedId, closedUrl: '' })
+
     const navigate = (target: { view?: CalendarView; date?: string }) => {
         setPanel(undefined)
         setNotice(undefined)
-        history.whenSettled(() => {
+        verlauf.whenSettled(() => {
             const url = calendarUrl(target)
-            const replacesPanelEntry = history.ownsEntry()
-            history.forgetEntry()
+            const replacesPanelEntry = verlauf.ownsEntry()
+            verlauf.forgetEntry()
             startTransition(() => (replacesPanelEntry ? router.replace(url) : router.push(url)))
         })
     }
 
     // Das Öffnen schreibt auch heute als Datum in die Adresse, ohne offene Veranstaltung soll wieder „heute“ gelten.
     const closedUrl = () => calendarUrl({ view, date: explicitDate === today ? undefined : explicitDate })
-    const dismissSelected = () => setDismissedId(selectedId ?? undefined)
 
     const open = (next: Panel | undefined, eventId?: string) =>
-        history.whenSettled(() => {
+        verlauf.whenSettled(() => {
             setDismissedId(undefined)
             setNotice(undefined)
             setPanel(next)
             // Ein geteilter Link hat keinen Eintrag davor, zu dem „Zurück“ die Veranstaltung schließen könnte.
-            if (selectedId && !history.ownsEntry()) window.history.replaceState(null, '', closedUrl())
-            history.showEntry(eventId ? calendarUrl({ view, date, eventId }) : closedUrl())
+            if (selectedId && !verlauf.ownsEntry()) verlauf.replaceUrl(closedUrl())
+            verlauf.showEntry(eventId ? calendarUrl({ view, date, eventId }) : closedUrl())
         })
+
+    useLayoutEffect(() => {
+        latest.current = { panelId, selectedId, closedUrl: closedUrl() }
+    })
 
     const openEvent = (eventId: string) => open(undefined, eventId)
 
     const close = () => {
         setPanel(undefined)
-        if (history.ownsEntry()) {
-            dismissSelected()
-            history.goBack()
+        if (verlauf.ownsEntry()) {
+            setDismissedId(selectedId ?? undefined)
+            verlauf.goBack()
         } else if (selectedId) {
-            window.history.replaceState(null, '', closedUrl())
+            verlauf.replaceUrl(closedUrl())
         }
     }
 
@@ -85,17 +93,20 @@ export function useKalenderPanel({ view, date, today, events, eventTypes, isNarr
     }
 
     const finishChange = (message: string) => {
-        setPanel(undefined)
+        const now = latest.current
         setNotice(message)
-        // Die Adresse ändert sich erst später, so lange bliebe die Veranstaltung sonst offen.
-        dismissSelected()
-        if (history.ownsEntry()) {
-            history.goBack()
-        } else if (selectedId) {
-            // Ein `replaceState` vor `refresh` stellt den alten Stand der Seite wieder her, deshalb lädt hier eine Navigation neu.
-            router.replace(closedUrl(), { scroll: false })
+        if (now.panelId === panelId) {
+            setPanel(undefined)
+            // Die Adresse ändert sich erst später, so lange bliebe die Veranstaltung sonst offen.
+            setDismissedId(now.selectedId ?? undefined)
+            if (verlauf.ownsEntry()) {
+                verlauf.goBack()
+            } else if (now.selectedId) {
+                // Ein `replaceState` vor `refresh` stellt den alten Stand der Seite wieder her, deshalb lädt hier eine Navigation neu.
+                router.replace(now.closedUrl, { scroll: false })
+            }
         }
-        history.whenSettled(() => router.refresh())
+        verlauf.whenSettled(() => router.refresh())
     }
 
     const elementOfSelectedEvent = () => {
@@ -142,13 +153,13 @@ export function useKalenderPanel({ view, date, today, events, eventTypes, isNarr
             open({ kind: 'mehr', day })
         },
         edit(event: EventModel) {
-            setPanel({ kind: 'formular', values: formStateOf(event), key: event.id, eventId: event.id })
+            open({ kind: 'formular', values: formStateOf(event), key: event.id, eventId: event.id }, event.id)
         },
         changeValues(values: FormState) {
             setPanel((current) => (current?.kind === 'formular' ? { ...current, values } : current))
         },
         finishDeletion() {
-            anchorElement.current = pageHeading.current
+            if (latest.current.panelId === panelId) anchorElement.current = pageHeading.current
             finishChange('Veranstaltung gelöscht')
         },
     }

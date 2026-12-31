@@ -28,6 +28,9 @@ export function useKalenderVerlauf(onBack: () => void) {
 
     return {
         ownsEntry,
+        replaceUrl(url: string) {
+            window.history.replaceState(null, '', url)
+        },
         showEntry(url: string) {
             if (ownsEntry()) {
                 window.history.replaceState(panelEntry(), '', url)

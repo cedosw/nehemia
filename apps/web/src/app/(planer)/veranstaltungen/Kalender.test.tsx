@@ -141,6 +141,18 @@ describe('Adresse und Zeitraum', () => {
         expect(address()).toBe('/veranstaltungen?datum=2027-01-10&veranstaltung=e2')
     })
 
+    it('schließt nach „Bearbeiten“ aus einem geteilten Link mit „Zurück“ nur das Formular', async () => {
+        await openCalendar('/veranstaltungen?datum=2027-01-17&veranstaltung=e2')
+        await screen.findByRole('dialog')
+
+        click('Bearbeiten')
+        await screen.findByRole('form', { name: 'Veranstaltung bearbeiten' })
+        window.history.back()
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+        expect(address()).toBe('/veranstaltungen?datum=2027-01-17')
+    })
+
     it('öffnet das Popover zu der Veranstaltung aus der Adresse', async () => {
         await openCalendar('/veranstaltungen?datum=2027-01-17&veranstaltung=e2')
 
@@ -369,6 +381,32 @@ describe('Anlegen und Bearbeiten', () => {
             description: 'Mit Kinderchor',
             sequence: { items: ['Predigt'] },
         })
+    })
+
+    it('lässt beim späten Speichern die inzwischen gewählte Ansicht stehen', async () => {
+        let answer = () => {}
+        server.use(
+            http.put(`${baseUrl}/events/e1`, async () => {
+                await new Promise<void>((resolve) => (answer = resolve))
+                return HttpResponse.json(gottesdienst)
+            })
+        )
+        await openCalendar()
+        click(eventButton)
+        await screen.findByRole('dialog')
+        click('Bearbeiten')
+        await screen.findByRole('form', { name: 'Veranstaltung bearbeiten' })
+
+        click('Veranstaltung speichern')
+        click('Schließen')
+        await waitFor(() => expect(address()).toBe('/veranstaltungen'))
+        click('Weiter blättern')
+        await waitForTitle('Februar 2027')
+        answer()
+
+        expect((await screen.findByRole('status')).textContent).toContain('Veranstaltung gespeichert')
+        expect(title()).toBe('Februar 2027')
+        expect(address()).toBe('/veranstaltungen?datum=2027-02-10')
     })
 
     it('legt Sonntage mit Art an und meldet das Ergebnis', async () => {
