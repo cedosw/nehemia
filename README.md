@@ -79,8 +79,20 @@ Storybook (`pnpm --filter @repo/ui storybook`, „Anmeldeseite“).
 1. Prüfen, dass Keycloakify die neue Version unterstützt (Releases von Keycloakify), bei Bedarf Keycloakify mit anheben.
 2. Die Version in `apps/keycloak/Dockerfile` und im Tag des Images in `betrieb/compose.yml` anheben,
    `betrieb/tests/deployment-test.sh` prüft, dass beide übereinstimmen.
-3. Neue Texte von Keycloak mit „Sie“ in `apps/keycloak/src/login/i18n.ts` überschreiben.
-4. Image bauen und die Seiten durchklicken, auch „Passwort vergessen“ und den zweiten Faktor.
+3. Neue Texte von Keycloak mit „Sie“ überschreiben, die der Anmeldeseite in `apps/keycloak/src/login/i18n.ts`, die des
+   E-Mail-Themes in `apps/keycloak/src/email/messages/messages_de.properties`. Dafür zuerst die deutschen E-Mail-Texte
+   der neuen Version nach `apps/keycloak/test/` holen und den Ordner der alten Version löschen, dann nennt der Test
+   fehlende Texte (`<version>` ist der Tag im Dockerfile, der Ordner und das JAR heißen ohne dessen Nachsatz `-<n>`):
+
+   ```bash
+   mkdir apps/keycloak/test/keycloak-26.8.4
+   docker run --rm --entrypoint cat quay.io/keycloak/keycloak:<version> \
+     /opt/keycloak/lib/lib/main/org.keycloak.keycloak-themes-26.8.4.jar > themes.jar
+   unzip -p themes.jar theme/base/email/messages/messages_de.properties \
+     > apps/keycloak/test/keycloak-26.8.4/email_messages_de.properties
+   rm themes.jar
+   ```
+4. Image bauen und die Seiten durchklicken, auch „Passwort vergessen“ samt E-Mail in Mailpit und den zweiten Faktor.
 
 Die API liest die Einstellungen aus Umgebungsvariablen:
 
