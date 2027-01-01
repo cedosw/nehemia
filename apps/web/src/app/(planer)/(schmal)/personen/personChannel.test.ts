@@ -6,7 +6,7 @@ import { personChannel } from './personChannel'
 const withEmail = person('p1', 'Anna', 'Muster', { emailAddresses: ['anna@example.org'] }) as unknown as PersonModel
 const withoutEmail = person('p2', 'Ben', 'Beispiel') as unknown as PersonModel
 
-describe('personenkanal', () => {
+describe('personChannel', () => {
     it('ist App, wenn ein Gerät Push erlaubt', () => {
         expect(personChannel(withEmail, 'valid', true)).toBe('app')
     })

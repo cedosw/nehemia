@@ -45,7 +45,7 @@ function SaveNotice({ status, focusBeforeRetry }: { status: SaveStatus | undefin
     return <ErrorState onRetry={retry}>Nicht gespeichert: {status.message}</ErrorState>
 }
 
-export function MyAvailabilityView({ token, request, children }: { token: string; request: MyAvailabilityRequestModel; children?: ReactNode }) {
+export function MyAvailabilityRequestView({ token, request, children }: { token: string; request: MyAvailabilityRequestModel; children?: ReactNode }) {
     const [entries, setEntries] = useState(() => Object.fromEntries(request.events.map((event) => [event.eventId, toEntry(event)])))
     const [openCommentIds, setOpenCommentIds] = useState(() => new Set(request.events.filter((event) => event.comment).map((event) => event.eventId)))
     const [generalComment, setGeneralComment] = useState(request.generalComment ?? '')

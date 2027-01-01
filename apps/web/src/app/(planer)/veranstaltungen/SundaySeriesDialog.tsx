@@ -22,7 +22,7 @@ const defaultValues: Omit<SeriesFormValues, 'typeId'> = {
     location: '',
 }
 
-export function CreateSundays({ eventTypes, onCreated, className }: { eventTypes: EventTypeModel[]; onCreated: (message: string) => void; className?: string }) {
+export function SundaySeriesDialog({ eventTypes, onCreated, className }: { eventTypes: EventTypeModel[]; onCreated: (message: string) => void; className?: string }) {
     const [isOpen, setIsOpen] = useState(false)
     const [values, setValues] = useState<SeriesFormValues>(() => ({ ...defaultValues, typeId: defaultTypeId(eventTypes) }))
     const [errorMessage, setErrorMessage] = useState<string>()

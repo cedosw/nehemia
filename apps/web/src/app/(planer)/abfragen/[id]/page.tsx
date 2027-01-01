@@ -5,7 +5,7 @@ import { ApiFailureView } from '@/components/ApiFailureView'
 import { overviewPages } from '@/components/overviewPages'
 import { AssignmentOverview } from './AssignmentOverview'
 
-export default async function AvailabilityPage({ params }: PageProps<'/abfragen/[id]'>) {
+export default async function AssignmentPage({ params }: PageProps<'/abfragen/[id]'>) {
     const { id } = await params
     const options = await apiOptions()
     const planning = await callApi(getAvailabilityPlanning({ ...options, path: { id } }))

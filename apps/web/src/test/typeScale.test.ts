@@ -74,11 +74,11 @@ describe("Lint-Regel schriftskala", () => {
     });
 
     it("erlaubt text-xs in den kleinen Größen von Button", async () => {
-      expect(await messages(`export const groessen = { size: { xs: "h-6 text-xs" } };`, BUTTON)).toStrictEqual([]);
+      expect(await messages(`export const sizes = { size: { xs: "h-6 text-xs" } };`, BUTTON)).toStrictEqual([]);
     });
 
     it("meldet text-xs in den übrigen Größen von Button", async () => {
-      expect(await messages(`export const groessen = { size: { default: "h-11 text-xs" } };`, BUTTON)).toHaveLength(1);
+      expect(await messages(`export const sizes = { size: { default: "h-11 text-xs" } };`, BUTTON)).toHaveLength(1);
     });
   });
 

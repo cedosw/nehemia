@@ -24,7 +24,7 @@ import type { CalendarNotice } from './calendarNotice'
 import { EventTypeFilter } from './EventTypeFilter'
 import { draftEvent, draftEventId } from './formValues'
 import { effectiveView, monthPeriod, periodTitle, shiftDate, toCalendarEvent, viewLabels, type CalendarView } from './calendarView'
-import { CreateSundays } from './CreateSundays'
+import { SundaySeriesDialog } from './SundaySeriesDialog'
 import { useCalendarPanel } from './useCalendarPanel'
 import { useEventTypeFilter } from './useEventTypeFilter'
 import { useNarrowWindow } from './useNarrowWindow'
@@ -99,7 +99,7 @@ export function EventCalendar({ view, date, today, now, events: loadedEvents, ev
     const unlessNarrow = (change: typeof moveEvent) =>
         isNarrow ? undefined : (event: CalendarEvent, period: CalendarPeriod) => change(event.id, period, refresh)
 
-    const sundays = <CreateSundays eventTypes={eventTypes} className="w-full" onCreated={finishChange} />
+    const sundays = <SundaySeriesDialog eventTypes={eventTypes} className="w-full" onCreated={finishChange} />
     const filter = (
         <EventTypeFilter eventTypes={filterableTypes} hiddenTypeIds={hiddenTypeIds} mayManageEventTypes={mayManageEventTypes} onTypeShownChange={setTypeShown} />
     )

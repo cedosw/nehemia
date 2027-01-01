@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseUrl, event, person, problem } from '@/test/apiFixtures'
 import { server } from '@/test/server'
-import EditedRequestPage from './(planer)/(schmal)/abfragen/[id]/bearbeiten/page'
+import EditRequestPage from './(planer)/(schmal)/abfragen/[id]/bearbeiten/page'
 import NewRequestPage from './(planer)/(schmal)/abfragen/neu/page'
 import AvailabilityRequestsPage from './(planer)/(schmal)/abfragen/page'
 import MinistriesPage from './(planer)/(schmal)/bereiche/page'
@@ -75,7 +75,7 @@ const pages: Expectation[] = [
     ['/abfragen', () => AvailabilityRequestsPage(), 'Verfügbarkeitsabfragen'],
     ['/abfragen/neu', () => NewRequestPage(), 'Neue Verfügbarkeitsabfrage', overviewLink('Abfragen')],
     ['/abfragen/[id]', () => AssignmentPage(pageParams as Parameters<typeof AssignmentPage>[0]), 'Musik Januar', overviewLink('Abfragen')],
-    ['/abfragen/[id]/bearbeiten', () => EditedRequestPage(pageParams as Parameters<typeof EditedRequestPage>[0]), 'Abfrage bearbeiten', overviewLink('Abfragen')],
+    ['/abfragen/[id]/bearbeiten', () => EditRequestPage(pageParams as Parameters<typeof EditRequestPage>[0]), 'Abfrage bearbeiten', overviewLink('Abfragen')],
     ['/bereiche', () => MinistriesPage(), 'Bereiche und Rollen'],
     ['/mein-zugang', () => MyAccessPage(pageParams as Parameters<typeof MyAccessPage>[0]), 'Mein Zugang'],
     ['/personen', () => PersonsPage(), 'Personen'],
@@ -96,7 +96,7 @@ const linkToRequests = overviewLink('Abfragen')
 const subpageFailures: SubpageFailure[] = [
     ['/abfragen/neu', () => NewRequestPage(), '/ministries', linkToRequests],
     ['/abfragen/[id]', () => AssignmentPage(pageParams as Parameters<typeof AssignmentPage>[0]), '/availability-requests/a1/planning', linkToRequests],
-    ['/abfragen/[id]/bearbeiten', () => EditedRequestPage(pageParams as Parameters<typeof EditedRequestPage>[0]), '/availability-requests/a1/planning', linkToRequests],
+    ['/abfragen/[id]/bearbeiten', () => EditRequestPage(pageParams as Parameters<typeof EditRequestPage>[0]), '/availability-requests/a1/planning', linkToRequests],
     ['/personen/neu', () => CreatePersonPage(), '/ministries', overviewLink('Personen')],
     ['/personen/[id]', () => EditPersonPage(personParams as Parameters<typeof EditPersonPage>[0]), '/persons/p1', overviewLink('Personen')],
     ['/veranstaltungen/[id]', () => EventPage(pageParams as Parameters<typeof EventPage>[0]), '/events/a1', overviewLink('Veranstaltungen')],
@@ -127,7 +127,7 @@ describe('Seitenköpfe', () => {
     it('zeigt auch bei einer abgeschlossenen Abfrage genau eine h1', async () => {
         stubAvailabilityRequest({ closedAt: '2026-12-21T10:00:00' })
 
-        render(await EditedRequestPage(pageParams as Parameters<typeof EditedRequestPage>[0]))
+        render(await EditRequestPage(pageParams as Parameters<typeof EditRequestPage>[0]))
 
         expect(headingTexts()).toEqual(['Musik Januar'])
     })

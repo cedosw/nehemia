@@ -88,8 +88,8 @@ describe('Mein Zugang', () => {
         ['CONFIGURE_TOTP', 'error', 'alert', 'Der zweite Faktor konnte nicht eingerichtet werden.'],
         ['delete_credential', 'success', 'status', 'Die Authenticator-App wurde entfernt.'],
         ['delete_credential', 'error', 'alert', 'Die Authenticator-App konnte nicht entfernt werden.'],
-    ])('meldet nach %s das Ergebnis %s', async (aktion, status, role, message) => {
-        await renderPage({ searchParams: { aktion, kc_action_status: status } })
+    ])('meldet nach %s das Ergebnis %s', async (action, status, role, message) => {
+        await renderPage({ searchParams: { aktion: action, kc_action_status: status } })
 
         expect(screen.getByRole(role).textContent).toBe(message)
     })

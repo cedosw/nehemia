@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseUrl, event } from '@/test/apiFixtures'
 import { server } from '@/test/server'
-import EditedRequestPage from './[id]/bearbeiten/page'
+import EditRequestPage from './[id]/bearbeiten/page'
 import NewRequestPage from './neu/page'
 
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
@@ -59,7 +59,7 @@ describe('Seiten der Verfügbarkeitsabfragen', () => {
             })
         )
 
-        render(await EditedRequestPage({ params: Promise.resolve({ id: 'q1' }), searchParams: Promise.resolve({}) }))
+        render(await EditRequestPage({ params: Promise.resolve({ id: 'q1' }), searchParams: Promise.resolve({}) }))
 
         expect(requestedPeriods).toEqual([['2026-03-01', '2027-03-01']])
         expect(eventCheckboxes()).toEqual([

@@ -38,7 +38,7 @@ function confirmDeletion() {
 
 describe('Bereichsverwaltung', () => {
     it('legt den Bereich Musik mit den Rollen Leitung, Piano, Gesang an und markiert Leitung als Pflichtrolle', async () => {
-        let leadRequest: unknown
+        let leadRoleRequest: unknown
         server.use(
             http.post(`${baseUrl}/ministries`, async ({ request }) => {
                 expect(await request.json()).toEqual({ name: 'Musik' })
@@ -49,7 +49,7 @@ describe('Bereichsverwaltung', () => {
                 return HttpResponse.json(role(`r-${name}`, 'm1', name), { status: 201 })
             }),
             http.put(`${baseUrl}/ministries/m1/roles/r-Leitung`, async ({ request }) => {
-                leadRequest = await request.json()
+                leadRoleRequest = await request.json()
                 return HttpResponse.json(role('r-Leitung', 'm1', 'Leitung', true))
             })
         )
@@ -67,7 +67,7 @@ describe('Bereichsverwaltung', () => {
         click(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' }))
 
         await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Leitung ist Pflichtrolle' })).toHaveProperty('checked', true))
-        expect(leadRequest).toEqual({ name: 'Leitung', mandatory: true })
+        expect(leadRoleRequest).toEqual({ name: 'Leitung', mandatory: true })
         expect(screen.getByRole('checkbox', { name: 'Piano ist Pflichtrolle' })).toHaveProperty('checked', false)
         expect(screen.getByRole('checkbox', { name: 'Gesang ist Pflichtrolle' })).toHaveProperty('checked', false)
     })
