@@ -71,8 +71,8 @@ ein), Selbstregistrierung aus, Testkonto
 Das Login-Theme `nehemia` entsteht mit Keycloakify in `apps/keycloak` aus den Bausteinen von `@repo/ui` (ADR 0007).
 `apps/keycloak/Dockerfile` baut daraus ein Keycloak-Image, das `docker compose` und der Betrieb nutzen. Nach einer
 Änderung am Theme baut `docker compose up -d --build keycloak` neu. Weil der Import einen vorhandenen Realm nicht
-ändert, trägt `/starten` Theme und Sprache in einem älteren Realm nach. Ansehen ohne Keycloak: alle Seiten stehen im
-Storybook (`pnpm --filter @repo/ui storybook`, „Anmeldeseite“).
+ändert, trägt `/starten` in einem älteren Realm die Einstellungen für Anmeldeseite und E-Mails nach. Ansehen ohne
+Keycloak: alle Seiten stehen im Storybook (`pnpm --filter @repo/ui storybook`, „Anmeldeseite“).
 
 ### Keycloak anheben
 

@@ -54,8 +54,8 @@ danach nur über diesen Host, nicht zusätzlich über `localhost`.
 
 ## Grenzen
 
-- Laufen Postgres und Keycloak schon, bleibt das Keycloak-Image, wie es ist. Ändert der Ref die Anmeldeseite, zeigt
-  erst `docker compose up -d --build keycloak` im Worktree des Containers den neuen Stand. Den Nutzer darauf hinweisen.
+- Laufen Postgres und Keycloak schon, bleibt das Keycloak-Image, wie es ist. Ändert der Ref die Anmeldeseite oder die
+  E-Mails, zeigt erst `docker compose up -d --build keycloak` im Worktree des Containers den neuen Stand. Den Nutzer darauf hinweisen.
 
 - Die Expo-App startet nicht mit, sie braucht ein Gerät oder einen Emulator.
 - Docker-Container werden nie gestoppt oder entfernt, Docker bleibt beim Beenden unverändert.
