@@ -7,7 +7,7 @@ import { defaultTypeId } from './EventTypeSelect'
 export const DEFAULT_START_TIME = '10:00'
 export const DEFAULT_DURATION_MINUTES = 90
 
-export const draftEventId = 'entwurf'
+export const draftEventId = 'draft'
 
 export type FormState = {
     name: string
