@@ -36,6 +36,10 @@ API-Änderungen bleiben abwärtskompatibel.
 
 Namen statt Kommentare: Variablen, Funktionen und Klassen werden so benannt, dass sie sich selbst erklären. Ein Kommentar steht nur dort, wo etwas ohne ihn nicht zu verstehen wäre und ein Name dafür unzumutbar lang würde, z. B. ein nicht offensichtlicher Grund. Kommentare, die den Code nacherzählen, gibt es nicht.
 
+Code-Namen sind Englisch: Variablen, Funktionen, Klassen, Komponenten, Hooks, Dateien und Pakete, in allen Teilen des
+Repos einschließlich `betrieb/`. Für Fachbegriffe gilt der Name unter _Im Code_ in `CONTEXT.md`. Deutsch bleiben Texte
+für Nutzer, Ausgaben im Log, Doku, Commits, Issues und die Routen der Web-App.
+
 ## Sprache
 
 Keine Gender-Sonderzeichen im gesamten Projekt, weder in Code, UI-Texten und Fehlermeldungen noch in Dokumentation,
