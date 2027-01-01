@@ -107,21 +107,23 @@ add_api_client_to_keycloak() {
 # Leer bei einem Stand, der noch kein eigenes Login-Theme hat.
 expected_login_theme() { jq -r '.loginTheme // empty' "$worktree/keycloak/nehemia-realm.json"; }
 
-# Der Import ändert einen vorhandenen Realm nicht, deshalb werden Theme, Sprache und Mailserver nachgetragen.
-apply_login_page_settings() {
+# Der Import ändert einen vorhandenen Realm nicht, deshalb werden diese Einstellungen nachgetragen.
+apply_realm_settings() {
     local realm settings
     [ -n "$(expected_login_theme)" ] || return 0
     realm=$(curl -sf -H "Authorization: Bearer $keycloak_token" http://localhost:8180/admin/realms/nehemia)
     settings=$(jq --argjson realm "$realm" '{
             loginTheme,
+            emailTheme,
+            actionTokenGeneratedByUserLifespan,
             internationalizationEnabled,
             supportedLocales,
             defaultLocale,
             smtpServer: (if ($realm.smtpServer // {}) == {} then .smtpServer else $realm.smtpServer end)
-        }' "$worktree/keycloak/nehemia-realm.json")
+        } | with_entries(select(.value != null))' "$worktree/keycloak/nehemia-realm.json")
     curl -sf -X PUT -H "Authorization: Bearer $keycloak_token" -H 'Content-Type: application/json' --data "$settings" \
         http://localhost:8180/admin/realms/nehemia
-    echo "Keycloak hat Theme und Sprache der Anmeldeseite"
+    echo "Keycloak hat die Einstellungen für Anmeldeseite und E-Mails"
 }
 
 prepare() {
@@ -137,7 +139,7 @@ prepare() {
     sign_in_to_keycloak
     allow_host_in_keycloak "$host"
     add_api_client_to_keycloak
-    apply_login_page_settings
+    apply_realm_settings
     (cd "$worktree" && pnpm install --frozen-lockfile > /dev/null && pnpm --filter @repo/api-client generate > /dev/null)
     echo "Vorbereitet. Jetzt 'api $host' und 'web' im Hintergrund starten."
 }

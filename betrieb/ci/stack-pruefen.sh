@@ -176,11 +176,11 @@ mail_id=$(intern --fail --retry 10 --retry-delay 2 --retry-all-errors http://mai
     jq -er .ID) || fail "Die E-Mail zum Zurücksetzen des Passworts ist nicht angekommen"
 intern "http://mailpit:8025/api/v1/message/$mail_id" >"$tmp/mail"
 for part in Text HTML; do
-    jq -er ".$part" "$tmp/mail" >"$tmp/mailteil"
+    jq -er ".$part" "$tmp/mail" >"$tmp/mail_part"
     for expected in 'Du möchtest dein Passwort für Nehemia zurücksetzen?' '30 Minuten gültig'; do
-        grep -qF -- "$expected" "$tmp/mailteil" || fail "Im $part-Teil der E-Mail fehlt: $expected"
+        grep -qF -- "$expected" "$tmp/mail_part" || fail "Im $part-Teil der E-Mail fehlt: $expected"
     done
-    ! grep -qF 'Prüfstadt' "$tmp/mailteil" || fail "Der $part-Teil der E-Mail nennt den Namen des Realms"
+    ! grep -qF 'Prüfstadt' "$tmp/mail_part" || fail "Der $part-Teil der E-Mail nennt den Namen des Realms"
 done
 echo "ok: Die E-Mail zum Zurücksetzen des Passworts kommt aus dem Theme nehemia"
 
