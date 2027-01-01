@@ -2,7 +2,7 @@ import { listPersons } from '@repo/api-client'
 import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
-import { ApiFehler } from '@/components/ApiFehler'
+import { ApiFailureView } from '@/components/ApiFailureView'
 import { server } from '@/test/server'
 import { callApi, type ApiOutcome } from './callApi'
 
@@ -30,7 +30,7 @@ describe('API-Fehler', () => {
         server.use(http.get(`${baseUrl}/api/v1/persons`, () => problem(403, 'KEINE_BERECHTIGUNG')))
 
         const failure = await failureOf(callApi(listPersons({ baseUrl })))
-        render(<ApiFehler failure={failure} />)
+        render(<ApiFailureView failure={failure} />)
 
         expect(screen.getByRole('heading', { name: 'Keine Berechtigung' })).toBeDefined()
     })
@@ -39,7 +39,7 @@ describe('API-Fehler', () => {
         server.use(http.get(`${baseUrl}/api/v1/persons`, () => problem(409, 'CODE_OHNE_TEXT')))
 
         const failure = await failureOf(callApi(listPersons({ baseUrl })))
-        render(<ApiFehler failure={failure} />)
+        render(<ApiFailureView failure={failure} />)
 
         expect(screen.getByRole('alert').textContent).toBe('Das hat nicht geklappt. Bitte später erneut versuchen.')
     })
@@ -48,7 +48,7 @@ describe('API-Fehler', () => {
         server.use(http.get(`${baseUrl}/api/v1/persons`, () => problem(409, 'ROLLE_IN_VERWENDUNG')))
 
         const failure = await failureOf(callApi(listPersons({ baseUrl })))
-        render(<ApiFehler failure={failure} />)
+        render(<ApiFailureView failure={failure} />)
 
         expect(screen.getByRole('alert').textContent).toBe('Die Rolle ist Personen oder Diensteinteilungen zugeordnet.')
     })
@@ -57,7 +57,7 @@ describe('API-Fehler', () => {
         server.use(http.get(`${baseUrl}/api/v1/persons`, () => new HttpResponse('Bad Gateway', { status: 502 })))
 
         const failure = await failureOf(callApi(listPersons({ baseUrl })))
-        render(<ApiFehler failure={failure} />)
+        render(<ApiFailureView failure={failure} />)
 
         expect(screen.getByRole('alert').textContent).toBe('Das hat nicht geklappt. Bitte später erneut versuchen.')
     })
@@ -66,7 +66,7 @@ describe('API-Fehler', () => {
         server.use(http.get(`${baseUrl}/api/v1/persons`, () => HttpResponse.error()))
 
         const failure = await failureOf(callApi(listPersons({ baseUrl })))
-        render(<ApiFehler failure={failure} />)
+        render(<ApiFailureView failure={failure} />)
 
         expect(screen.getByRole('alert').textContent).toBe('Das hat nicht geklappt. Bitte später erneut versuchen.')
     })

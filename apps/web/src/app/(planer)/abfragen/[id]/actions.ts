@@ -3,7 +3,7 @@
 import { closeAvailabilityRequest, createEventAssignment, deleteEventAssignment, getAvailabilityPlanning, remindAvailabilityRequest, type ReminderModel } from '@repo/api-client'
 import { toActionResult, type ActionResult } from '@/api/actionResult'
 import { apiOptions } from '@/api/apiOptions'
-import type { Planning } from './planungsansicht'
+import type { Planning } from './planningView'
 
 async function loadPlanning(requestId: string): Promise<ActionResult<Planning>> {
     return toActionResult(getAvailabilityPlanning({ ...(await apiOptions()), path: { id: requestId } }))

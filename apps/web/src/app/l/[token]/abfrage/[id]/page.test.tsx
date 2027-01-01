@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
-import AbfragePage from './page'
+import AvailabilityPage from './page'
 
 vi.stubEnv('API_URL', 'http://api.test')
 
@@ -53,7 +53,7 @@ function recordAvailabilitySaves(saved: SavedAvailability[], respond: (eventId: 
 }
 
 async function renderPage() {
-    render(await AbfragePage({ params: Promise.resolve({ token: 'geheim', id: 'a1' }) } as Parameters<typeof AbfragePage>[0]))
+    render(await AvailabilityPage({ params: Promise.resolve({ token: 'geheim', id: 'a1' }) } as Parameters<typeof AvailabilityPage>[0]))
 }
 
 const startOfFourthAdvent = 'So., 20. Dezember 2026, 10:00 Uhr'

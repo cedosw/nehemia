@@ -1,13 +1,13 @@
 import { getCurrentUser, listEvents, listEventTypes } from '@repo/api-client'
 import { apiOptions } from '@/api/apiOptions'
 import { callApi } from '@/api/callApi'
-import { ApiFehler } from '@/components/ApiFehler'
+import { ApiFailureView } from '@/components/ApiFailureView'
 import { berlinLocalDateTime } from '@/lib/berlinLocalDateTime'
 import { todayInBerlin } from '@/lib/todayInBerlin'
-import { Kalender } from './Kalender'
-import { loadedPeriod, parseDate, parseView } from './kalenderZeit'
+import { EventCalendar } from './EventCalendar'
+import { loadedPeriod, parseDate, parseView } from './calendarView'
 
-export default async function VeranstaltungenPage({ searchParams }: PageProps<'/veranstaltungen'>) {
+export default async function EventsPage({ searchParams }: PageProps<'/veranstaltungen'>) {
     const parameters = await searchParams
     const today = todayInBerlin()
     const view = parseView(parameters.ansicht)
@@ -19,16 +19,16 @@ export default async function VeranstaltungenPage({ searchParams }: PageProps<'/
         callApi(getCurrentUser(options)),
     ])
     if (!events.ok) {
-        return <ApiFehler failure={events.failure} />
+        return <ApiFailureView failure={events.failure} />
     }
     if (!types.ok) {
-        return <ApiFehler failure={types.failure} />
+        return <ApiFailureView failure={types.failure} />
     }
     if (!currentUser.ok) {
-        return <ApiFehler failure={currentUser.failure} />
+        return <ApiFailureView failure={currentUser.failure} />
     }
     return (
-        <Kalender
+        <EventCalendar
             view={view}
             date={date}
             today={today}

@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { baseUrl, eventType, problem } from '@/test/apiFixtures'
 import { server } from '@/test/server'
-import VeranstaltungsartenPage from './page'
+import EventTypesPage from './page'
 
 vi.mock('next/navigation', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/navigation')>()), useRouter: () => ({ push: vi.fn() }) }))
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
@@ -11,12 +11,12 @@ vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 
 vi.stubEnv('API_URL', 'http://api.test')
 
-const gottesdienst = eventType('t1', 'Gottesdienst', { isDefault: true, eventCount: 22 })
-const konzert = eventType('t2', 'Konzert', { color: 'TON', eventCount: 1 })
-const gebet = eventType('t3', 'Gebet', { color: 'FLIEDER' })
-const freizeit = eventType('t4', 'Freizeit', { color: 'LAGUNE', isArchived: true })
+const worshipService = eventType('t1', 'Gottesdienst', { isDefault: true, eventCount: 22 })
+const concert = eventType('t2', 'Konzert', { color: 'TON', eventCount: 1 })
+const prayer = eventType('t3', 'Gebet', { color: 'FLIEDER' })
+const retreat = eventType('t4', 'Freizeit', { color: 'LAGUNE', isArchived: true })
 
-async function renderPage({ mayManageUsers = true, types = [gottesdienst, konzert, gebet, freizeit] } = {}) {
+async function renderPage({ mayManageUsers = true, types = [worshipService, concert, prayer, retreat] } = {}) {
     let typeRequests = 0
     server.use(
         http.get(`${baseUrl}/users/current`, () => HttpResponse.json({ mayManageUsers })),
@@ -25,7 +25,7 @@ async function renderPage({ mayManageUsers = true, types = [gottesdienst, konzer
             return HttpResponse.json(types)
         })
     )
-    render(await VeranstaltungsartenPage())
+    render(await EventTypesPage())
     return { typeRequests: () => typeRequests }
 }
 
@@ -68,7 +68,7 @@ describe('Veranstaltungsarten', () => {
             http.put(`${baseUrl}/event-types/t2`, async ({ request }) => {
                 const body = (await request.json()) as { isArchived: boolean }
                 requests.push(body)
-                return HttpResponse.json({ ...konzert, ...body })
+                return HttpResponse.json({ ...concert, ...body })
             })
         )
         await renderPage()

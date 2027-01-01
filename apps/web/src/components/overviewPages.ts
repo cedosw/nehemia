@@ -1,6 +1,6 @@
 export const overviewPages = {
-    abfragen: { href: '/abfragen', label: 'Abfragen' },
-    veranstaltungen: { href: '/veranstaltungen', label: 'Veranstaltungen' },
-    personen: { href: '/personen', label: 'Personen' },
-    bereiche: { href: '/bereiche', label: 'Bereiche' },
+    requests: { href: '/abfragen', label: 'Abfragen' },
+    events: { href: '/veranstaltungen', label: 'Veranstaltungen' },
+    persons: { href: '/personen', label: 'Personen' },
+    ministries: { href: '/bereiche', label: 'Bereiche' },
 }

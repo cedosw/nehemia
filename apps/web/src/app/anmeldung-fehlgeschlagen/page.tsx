@@ -3,7 +3,7 @@ import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
 import { Button } from '@repo/ui/components/ui/button'
 
-export default function AnmeldungFehlgeschlagenPage() {
+export default function SignInFailedPage() {
     return (
         <>
             <PageHeader variant="compact" title="Anmeldung" />

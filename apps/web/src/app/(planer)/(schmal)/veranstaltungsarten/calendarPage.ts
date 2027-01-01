@@ -1,3 +1,3 @@
 import { overviewPages } from '@/components/overviewPages'
 
-export const calendarPage = { href: overviewPages.veranstaltungen.href, label: 'Kalender' }
+export const calendarPage = { href: overviewPages.events.href, label: 'Kalender' }

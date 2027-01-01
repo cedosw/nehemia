@@ -17,12 +17,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components/ui/
 import { cn } from '@repo/ui/lib/utils'
 import { Logo } from '@repo/ui/components/Logo'
 import type { Theme } from '@repo/ui/components/ThemeChoice'
-import { Darstellungswahl } from './Darstellungswahl'
+import { ThemeSelection } from './ThemeSelection'
 import { overviewPages } from './overviewPages'
 
 const links = Object.values(overviewPages)
 
-const subPagesOutsideTheirPath: Record<string, string[]> = { [overviewPages.veranstaltungen.href]: ['/veranstaltungsarten'] }
+const subPagesOutsideTheirPath: Record<string, string[]> = { [overviewPages.events.href]: ['/veranstaltungsarten'] }
 
 type Props = { userName: string; theme: Theme; signOutAction: () => Promise<void> }
 
@@ -49,7 +49,7 @@ function ThemeMenu({ theme }: { theme: Theme }) {
                 <SunMoon className="size-6" aria-hidden="true" />
             </PopoverTrigger>
             <PopoverContent align="end" aria-label="Darstellung" className="w-auto">
-                <Darstellungswahl initialTheme={theme} optionsClassName="flex-col items-stretch" />
+                <ThemeSelection initialTheme={theme} optionsClassName="flex-col items-stretch" />
             </PopoverContent>
         </Popover>
     )
@@ -87,7 +87,7 @@ function MobileMenu({ userName, theme, signOutAction }: Props) {
                     </ul>
                 </nav>
                 <div className="border-t border-border px-3 pt-2">
-                    <Darstellungswahl initialTheme={theme} />
+                    <ThemeSelection initialTheme={theme} />
                 </div>
                 <div className="space-y-2 border-t border-border pt-2">
                     <p className="px-3 text-muted-foreground">{userName}</p>

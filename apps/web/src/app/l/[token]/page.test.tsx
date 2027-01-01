@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
-import UebersichtPage from './page'
+import OverviewPage from './page'
 
 vi.mock('next/headers', () => ({ cookies: async () => new Map() }))
 vi.stubEnv('API_URL', 'http://api.test')
@@ -14,7 +14,7 @@ function problem(status: number, code: string) {
 }
 
 async function renderPage() {
-    render(await UebersichtPage({ params: Promise.resolve({ token: 'geheim' }) } as Parameters<typeof UebersichtPage>[0]))
+    render(await OverviewPage({ params: Promise.resolve({ token: 'geheim' }) } as Parameters<typeof OverviewPage>[0]))
 }
 
 afterEach(() => vi.stubEnv('APP_STORE_URL', ''))
