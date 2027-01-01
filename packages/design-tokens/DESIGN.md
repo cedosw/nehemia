@@ -361,7 +361,7 @@ Das Login-Theme liegt in `apps/keycloak` und nutzt `@repo/ui`. Anmelden, Passwor
 Fehler, Sitzung abgelaufen, Abmelden sowie zweiter Faktor, dessen Einrichtung und Entfernen sind eigene Seiten. Alle übrigen kommen
 von Keycloakify und bekommen ihren Rahmen und die Klassen aus `src/login/classes.ts`. Das gilt auch für die
 Anmeldung mit Passkeys (`enableWebAuthnConditionalUI`). Alle Texte mit „du“ stehen in
-`src/login/i18n.ts`. Die Seite lädt nichts von fremden Servern.
+`src/login/i18n.ts`, die der E-Mails von Keycloak in `src/email/messages/`. Die Seite lädt nichts von fremden Servern.
 
 ## Texte
 

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { formalAddress } from './formalAddress'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
@@ -34,13 +35,7 @@ const unusedByNehemia = [
     /^emailVerificationBodyCode/,
 ]
 
-const formalAddress = /\b(Sie|Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihres|Ihnen)\b/
-const realmNamePlaceholder: Record<string, string> = {
-    passwordReset: '{2}',
-    executeActions: '{2}',
-    emailVerification: '{2}',
-}
-
+const realmName = '{2}'
 const placeholders = (text: string) => new Set(text.match(/\{\d+\}/g) ?? [])
 
 describe('E-Mail-Texte', () => {
@@ -61,9 +56,9 @@ describe('E-Mail-Texte', () => {
     })
 
     it.each(emailTexts)('%s nutzt nur Platzhalter, die Keycloak dafür füllt, und nicht den Namen des Realms', (key) => {
-        const email = key.replace(/(Subject|Body|BodyHtml)$/, '')
         const available = placeholders(keycloak.get(key)!)
-        available.delete(realmNamePlaceholder[email]!)
+        // Die Testmail hat als einziges Argument den Namen des Realms, an erster Stelle.
+        available.delete(key.startsWith('emailTest') ? '{0}' : realmName)
 
         expect([...placeholders(own.get(key)!)].filter((placeholder) => !available.has(placeholder))).toEqual([])
     })
