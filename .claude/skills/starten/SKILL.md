@@ -32,8 +32,8 @@ danach nur über diesen Host, nicht zusätzlich über `localhost`.
    - trägt `http://<host>:3000` in Keycloak beim Client `nehemia-web` als erlaubte Weiterleitung und als Ziel von
      „Zurück zu Nehemia“ ein,
    - legt in einem schon vorhandenen Realm den Client `nehemia-api` samt Rechten an, mit dem die API Konten einrichtet,
-   - trägt in einem schon vorhandenen Realm Theme und Sprache der Anmeldeseite und, falls keiner eingestellt ist, den
-     Mailserver (Mailpit) ein,
+   - trägt in einem schon vorhandenen Realm Theme und Sprache der Anmeldeseite, Theme der E-Mails, Gültigkeit des
+     Links zum Zurücksetzen und, falls keiner eingestellt ist, den Mailserver (Mailpit) ein,
    - installiert die Abhängigkeiten und generiert `@repo/api-client`.
    Bricht es mit `FEHLER:` ab, die Meldung dem Nutzer weitergeben, besonders den Hinweis zu `/etc/hosts`, der `sudo`
    braucht.
@@ -54,8 +54,8 @@ danach nur über diesen Host, nicht zusätzlich über `localhost`.
 
 ## Grenzen
 
-- Laufen Postgres und Keycloak schon, bleibt das Keycloak-Image, wie es ist. Ändert der Ref die Anmeldeseite, zeigt
-  erst `docker compose up -d --build keycloak` im Worktree des Containers den neuen Stand. Den Nutzer darauf hinweisen.
+- Laufen Postgres und Keycloak schon, bleibt das Keycloak-Image, wie es ist. Ändert der Ref die Anmeldeseite oder die
+  E-Mails, zeigt erst `docker compose up -d --build keycloak` im Worktree des Containers den neuen Stand. Den Nutzer darauf hinweisen.
 
 - Die Expo-App startet nicht mit, sie braucht ein Gerät oder einen Emulator.
 - Docker-Container werden nie gestoppt oder entfernt, Docker bleibt beim Beenden unverändert.

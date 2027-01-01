@@ -1,5 +1,9 @@
 # Auf dem Rechner, der prüft, können 80 und 443 belegt sein, auf den Runnern von GitHub ist es 443.
 services:
+  # Fängt die E-Mail von Keycloak ab, stack-pruefen.sh stellt den Realm darauf um.
+  mailpit:
+    image: axllent/mailpit
+
   caddy:
     ports: !override
       - "127.0.0.1:${PRUEFUNG_HTTPS_PORT:?}:443"

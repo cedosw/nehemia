@@ -71,16 +71,28 @@ ein), Selbstregistrierung aus, Testkonto
 Das Login-Theme `nehemia` entsteht mit Keycloakify in `apps/keycloak` aus den Bausteinen von `@repo/ui` (ADR 0007).
 `apps/keycloak/Dockerfile` baut daraus ein Keycloak-Image, das `docker compose` und der Betrieb nutzen. Nach einer
 Änderung am Theme baut `docker compose up -d --build keycloak` neu. Weil der Import einen vorhandenen Realm nicht
-ändert, trägt `/starten` Theme und Sprache in einem älteren Realm nach. Ansehen ohne Keycloak: alle Seiten stehen im
-Storybook (`pnpm --filter @repo/ui storybook`, „Anmeldeseite“).
+ändert, trägt `/starten` in einem älteren Realm die Einstellungen für Anmeldeseite und E-Mails nach. Ansehen ohne
+Keycloak: alle Seiten stehen im Storybook (`pnpm --filter @repo/ui storybook`, „Anmeldeseite“).
 
 ### Keycloak anheben
 
 1. Prüfen, dass Keycloakify die neue Version unterstützt (Releases von Keycloakify), bei Bedarf Keycloakify mit anheben.
 2. Die Version in `apps/keycloak/Dockerfile` und im Tag des Images in `betrieb/compose.yml` anheben,
    `betrieb/tests/deployment-test.sh` prüft, dass beide übereinstimmen.
-3. Neue Texte von Keycloak mit „Sie“ in `apps/keycloak/src/login/i18n.ts` überschreiben.
-4. Image bauen und die Seiten durchklicken, auch „Passwort vergessen“ und den zweiten Faktor.
+3. Neue Texte von Keycloak mit „Sie“ überschreiben, die der Anmeldeseite in `apps/keycloak/src/login/i18n.ts`, die des
+   E-Mail-Themes in `apps/keycloak/src/email/messages/messages_de.properties`. Dafür zuerst die deutschen E-Mail-Texte
+   der neuen Version nach `apps/keycloak/test/` holen und den Ordner der alten Version löschen, dann nennt der Test
+   fehlende Texte. `<tag>` ist der Tag im Dockerfile, `<version>` derselbe ohne den Nachsatz `-<n>`:
+
+   ```bash
+   mkdir apps/keycloak/test/keycloak-<version>
+   docker run --rm --entrypoint cat quay.io/keycloak/keycloak:<tag> \
+     /opt/keycloak/lib/lib/main/org.keycloak.keycloak-themes-<version>.jar > themes.jar
+   unzip -p themes.jar theme/base/email/messages/messages_de.properties \
+     > apps/keycloak/test/keycloak-<version>/email_messages_de.properties
+   rm themes.jar
+   ```
+4. Image bauen und die Seiten durchklicken, auch „Passwort vergessen“ samt E-Mail in Mailpit und den zweiten Faktor.
 
 Die API liest die Einstellungen aus Umgebungsvariablen:
 

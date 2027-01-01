@@ -140,6 +140,60 @@ erwarte_keycloak 204 POST "/admin/realms/nehemia/users/$konto_id/logout"
 erwarte_keycloak 403 PUT /admin/realms/nehemia '{"registrationAllowed":true}'
 erwarte_keycloak 403 GET /admin/realms/master
 
+# „Passwort vergessen“ bis zum neuen Passwort, die E-Mail geht an Mailpit statt an den SMTP-Server aus der Umgebung.
+fail() { echo "FEHLER: $*"; exit 1; }
+
+admin_password=$(sed -n 's/^KEYCLOAK_ADMIN_PASSWORD=//p' "$tmp/nehemia.env")
+admin_token=$(intern --data grant_type=password --data client_id=admin-cli --data username=admin \
+    --data "password=$admin_password" "$keycloak/realms/master/protocol/openid-connect/token" | jq -er .access_token)
+status=$(intern --output /dev/null --write-out '%{http_code}' --request PUT \
+    --header "Authorization: Bearer $admin_token" --header 'Content-Type: application/json' \
+    --data "{\"smtpServer\":{\"host\":\"mailpit\",\"port\":\"1025\",\"from\":\"nehemia@$host\"}}" \
+    "$keycloak/admin/realms/nehemia")
+[[ $status == 204 ]] || fail "Der Realm lässt sich nicht auf Mailpit umstellen, Status $status"
+
+browse() {
+    local path=$1
+    shift
+    curl --silent --show-error --max-time 10 --cacert "$tmp/ca.crt" --connect-to "$host:443:127.0.0.1:$https_port" \
+        --cookie "$tmp/cookies" --cookie-jar "$tmp/cookies" --output "$tmp/inhalt" --write-out '%{http_code} %{redirect_url}' \
+        "$@" "https://$host$path"
+}
+
+path_from_page() {
+    local raw
+    raw=$(grep -oP "\"$1\": *\"\K[^\"]+" "$tmp/inhalt" | head -n 1) || fail "Auf der Seite fehlt $1" >&2
+    jq -rn "\"$raw\"" | sed "s|^https://$host||; s/&amp;/\&/g"
+}
+
+browse "$anmeldung" >/dev/null
+next=$(path_from_page loginResetCredentialsUrl)
+browse "$next" >/dev/null
+next=$(path_from_page loginAction)
+browse "$next" --data-urlencode "username=$konto" >/dev/null
+
+mail_id=$(intern --fail --retry 10 --retry-delay 2 --retry-all-errors http://mailpit:8025/api/v1/message/latest |
+    jq -er .ID) || fail "Die E-Mail zum Zurücksetzen des Passworts ist nicht angekommen"
+intern "http://mailpit:8025/api/v1/message/$mail_id" >"$tmp/mail"
+for part in Text HTML; do
+    jq -er ".$part" "$tmp/mail" >"$tmp/mail_part"
+    for expected in 'Du möchtest dein Passwort für Nehemia zurücksetzen?' '30 Minuten gültig'; do
+        grep -qF -- "$expected" "$tmp/mail_part" || fail "Im $part-Teil der E-Mail fehlt: $expected"
+    done
+    ! grep -qF 'Prüfstadt' "$tmp/mail_part" || fail "Der $part-Teil der E-Mail nennt den Namen des Realms"
+done
+echo "ok: Die E-Mail zum Zurücksetzen des Passworts kommt aus dem Theme nehemia"
+
+link=$(jq -er .Text "$tmp/mail" | grep -m 1 -oE "https://$host/auth/[^[:space:]]+") || fail "Die E-Mail nennt keinen Link"
+browse "${link#"https://$host"}" --location >/dev/null
+grep -qF 'login-update-password.ftl' "$tmp/inhalt" || fail "Der Link der E-Mail führt nicht zum Setzen eines neuen Passworts"
+new_password=$(zufall)
+next=$(path_from_page loginAction)
+answer=$(browse "$next" --data "password-new=$new_password" --data "password-confirm=$new_password")
+[[ $answer == "302 https://$host/api/auth/callback/keycloak?"* ]] ||
+    fail "Das neue Passwort wird nicht angenommen, Antwort ${answer%% *}"
+echo "ok: Über den Link der E-Mail lässt sich ein neues Passwort setzen"
+
 # Der Realm wird nur einmal importiert, für den leeren Namen deshalb neu mit leeren Datenbanken.
 compose down --volumes >/dev/null 2>&1
 sed -i 's/^NEHEMIA_GEMEINDE_NAME=.*/NEHEMIA_GEMEINDE_NAME=/' "$tmp/nehemia.env"
