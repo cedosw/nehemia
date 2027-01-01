@@ -14,8 +14,7 @@ PRs von Forks starten die Prüfungen erst, wenn ein Betreuer sie freigibt.
 
 ## Regeln
 
-- Projektsprache ist Deutsch: Oberfläche, Doku, Commits und Issues. Code-Bezeichner sind Englisch,
-  ausgenommen die Skripte unter `betrieb/`, die durchgehend deutsch benannt sind.
+- Projektsprache ist Deutsch: Oberfläche, Doku, Commits und Issues. Code-Bezeichner sind Englisch.
 - Verbindliche Begriffe stehen in [`CONTEXT.md`](CONTEXT.md), Entscheidungen in [`docs/adr/`](docs/adr/).
 - Vor Änderungen an einem Teil dessen `CLAUDE.md` lesen (`api/`, `apps/web/`, `apps/mobile/`). Die Dateien richten
   sich an Claude Code, gelten aber genauso für Menschen.
