@@ -215,13 +215,12 @@ class NotificationIntegrationTest : BaseTest() {
         }
         val mails = TestMailServer.messagesTo(person.emailAddresses.single())
         expectThat(mails).hasSize(1)
-        listOf(mails.single().plainText(), mails.single().htmlText()).forEach {
-            expectThat(it) {
-                contains("über deinen persönlichen Link gibst du an, wann du Zeit hast.")
-                contains("Der Link gehört nur dir.")
-                contains(link.url)
-            }
-        }
+        expectInTextAndHtml(
+            mails.single(),
+            "über deinen persönlichen Link gibst du an, wann du Zeit hast.",
+            "Der Link gehört nur dir.",
+            link.url,
+        )
     }
 
     @Test
@@ -230,7 +229,7 @@ class NotificationIntegrationTest : BaseTest() {
         val person = fixtures.createPerson(fixtures.createSetup().role, email = fixtures.uniqueEmail())
         fixtures.createLink(person)
 
-        httpClient.post(PersonalLinkMails(person.id))
+        expectThat(httpClient.post(PersonalLinkMails(person.id)).status).isEqualTo(HttpStatusCode.OK)
 
         val mail = TestMailServer.messagesTo(person.emailAddresses.single()).single()
         val sender = mail.from.single() as InternetAddress
@@ -247,24 +246,22 @@ class NotificationIntegrationTest : BaseTest() {
         val request = fixtures.createRequest(setup)
         fixtures.notificationsOf(person, expectedCount = 1)
 
-        httpClient.post(AvailabilityRequestReminders(request.id))
+        expectThat(httpClient.post(AvailabilityRequestReminders(request.id)).status).isEqualTo(HttpStatusCode.OK)
 
         fixtures.notificationsOf(person, expectedCount = 2)
         val mails = TestMailServer.messagesTo(person.emailAddresses.single())
         val (reminder, requestStarted) = mails.partition { it.subject.startsWith("Erinnerung") }
-        listOf(requestStarted.single().plainText(), requestStarted.single().htmlText()).forEach {
-            expectThat(it) {
-                contains("möchte für „${request.title}“ wissen, wann du Zeit hast.")
-                contains("ob du beim Termin dabei sein kannst.")
-                contains("Der Link gehört nur dir.")
-            }
-        }
-        listOf(reminder.single().plainText(), reminder.single().htmlText()).forEach {
-            expectThat(it) {
-                contains("du hast noch nicht alle Verfügbarkeiten für „${request.title}“ angegeben.")
-                contains("Der Link gehört nur dir.")
-            }
-        }
+        expectInTextAndHtml(
+            requestStarted.single(),
+            "möchte für „${request.title}“ wissen, wann du Zeit hast.",
+            "ob du beim Termin dabei sein kannst.",
+            "Der Link gehört nur dir.",
+        )
+        expectInTextAndHtml(
+            reminder.single(),
+            "du hast noch nicht alle Verfügbarkeiten für „${request.title}“ angegeben.",
+            "Der Link gehört nur dir.",
+        )
     }
 
     @Test
@@ -325,6 +322,12 @@ class NotificationIntegrationTest : BaseTest() {
                 withoutEmail.id to NotificationChannel.MANUAL,
             ),
         )
+    }
+
+    private fun expectInTextAndHtml(mail: MimeMessage, vararg fragments: String) {
+        listOf(mail.plainText(), mail.htmlText()).forEach { body ->
+            expectThat(body) { fragments.forEach { contains(it) } }
+        }
     }
 
     private fun pauseOf(person: PersonModel) = Persons.Person.Pause(Persons.Person(person.id, Persons()))
