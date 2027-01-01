@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
 import { Navigation } from '@/components/Navigation'
 import { currentTheme } from '@/theme/currentTheme'
-import { signOutEverywhere } from './signOutEverywhere'
+import { signOutAction } from './signOutAction'
 
 export default async function PlannerLayout({ children }: LayoutProps<'/'>) {
     const session = await auth()
@@ -12,7 +12,7 @@ export default async function PlannerLayout({ children }: LayoutProps<'/'>) {
     const userName = session.user?.name ?? session.user?.email ?? ''
     return (
         <div className="contents has-data-narrow-page:[--page-width:72rem]">
-            <Navigation userName={userName} theme={await currentTheme()} signOutAction={signOutEverywhere} />
+            <Navigation userName={userName} theme={await currentTheme()} signOutAction={signOutAction} />
             <main className="w-full flex-1">{children}</main>
         </div>
     )

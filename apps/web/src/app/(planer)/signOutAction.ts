@@ -2,6 +2,6 @@
 
 import { signOut } from '@/auth'
 
-export async function signOutEverywhere() {
+export async function signOutAction() {
     await signOut({ redirectTo: '/' })
 }

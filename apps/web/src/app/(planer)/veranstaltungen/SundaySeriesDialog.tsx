@@ -7,7 +7,7 @@ import { Notice } from '@repo/ui/components/Notice'
 import { Button } from '@repo/ui/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@repo/ui/components/ui/dialog'
 import { Input } from '@repo/ui/components/ui/input'
-import { createSundaysAction } from './actions'
+import { createSundaySeriesAction } from './actions'
 import { EventTypeSelect, defaultTypeId } from './EventTypeSelect'
 import { type SeriesFormValues } from './eventInput'
 import { DEFAULT_DURATION_MINUTES, DEFAULT_START_TIME } from './formValues'
@@ -53,7 +53,7 @@ export function SundaySeriesDialog({ eventTypes, onCreated, className }: { event
                     onSubmit={(event) => {
                         event.preventDefault()
                         startTransition(async () => {
-                            const result = await createSundaysAction(values)
+                            const result = await createSundaySeriesAction(values)
                             if (!result.ok) {
                                 setErrorMessage(result.message)
                                 return

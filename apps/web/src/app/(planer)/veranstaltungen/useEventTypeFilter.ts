@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
-export const hiddenTypesStorageKey = 'nehemia.kalender.ausgeblendeteVeranstaltungsarten'
-const changeEvent = 'nehemia:veranstaltungsartfilter'
+export const hiddenTypesStorageKey = 'nehemia.calendar.hiddenEventTypes'
+const changeEvent = 'nehemia:event-type-filter'
 
 function subscribe(onChange: () => void) {
     window.addEventListener(changeEvent, onChange)
