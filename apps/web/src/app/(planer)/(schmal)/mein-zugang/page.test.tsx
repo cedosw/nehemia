@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseUrl, problem } from '@/test/apiFixtures'
 import { server } from '@/test/server'
-import MeinZugangPage from './page'
+import MyAccessPage from './page'
 
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token', user: { name: 'Anna Muster', email: 'anna@example.org' } }) }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
@@ -28,7 +28,7 @@ function serveSubscription(url?: string) {
 }
 
 async function renderWith(searchParams: Record<string, string>) {
-    render(await MeinZugangPage({ params: Promise.resolve({}), searchParams: Promise.resolve(searchParams) } as Parameters<typeof MeinZugangPage>[0]))
+    render(await MyAccessPage({ params: Promise.resolve({}), searchParams: Promise.resolve(searchParams) } as Parameters<typeof MyAccessPage>[0]))
 }
 
 const linkTarget = (name: string) => screen.getByRole('link', { name }).getAttribute('href')
@@ -88,8 +88,8 @@ describe('Mein Zugang', () => {
         ['CONFIGURE_TOTP', 'error', 'alert', 'Der zweite Faktor konnte nicht eingerichtet werden.'],
         ['delete_credential', 'success', 'status', 'Die Authenticator-App wurde entfernt.'],
         ['delete_credential', 'error', 'alert', 'Die Authenticator-App konnte nicht entfernt werden.'],
-    ])('meldet nach %s das Ergebnis %s', async (aktion, status, role, message) => {
-        await renderPage({ searchParams: { aktion, kc_action_status: status } })
+    ])('meldet nach %s das Ergebnis %s', async (action, status, role, message) => {
+        await renderPage({ searchParams: { aktion: action, kc_action_status: status } })
 
         expect(screen.getByRole(role).textContent).toBe(message)
     })

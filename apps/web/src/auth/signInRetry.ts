@@ -7,7 +7,7 @@ export const retrySignInPath = '/anmeldung-wiederholen'
 
 export const signInFailedPath = '/anmeldung-fehlgeschlagen'
 
-export const signInRetriedCookie = 'nehemia.anmeldung-wiederholt'
+export const signInRetriedCookie = 'nehemia.sign-in-retried'
 
 const signInRetriedSeconds = 5 * 60
 

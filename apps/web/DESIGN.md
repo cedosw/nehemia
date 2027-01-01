@@ -28,7 +28,7 @@ Die Web-App baut auf [shadcn/ui](https://ui.shadcn.com) (Stil `base-nova`, Base 
 - **Keine `dark:`-Klassen in `packages/ui/src/components/ui/`.** Die Tokens schalten selbst um. Die `dark:`-Klassen, die shadcn
   mitbringt, überschreiben z. B. die Fläche einer gewählten Antwort und werden nach `shadcn add` entfernt.
 - **Theme:** `data-theme="light"` oder `"dark"` am `html`-Element legt es gegen die Geräteeinstellung fest. Die Werte
-  für `theme-color` kommen beim Build aus `theme.css` (`next.config.ts`). Die Wahl (`src/components/Darstellungswahl.tsx`)
+  für `theme-color` kommen beim Build aus `theme.css` (`next.config.ts`). Die Wahl (`src/components/ThemeSelection.tsx`)
   liegt im Cookie `theme` (`src/theme/theme.ts`), den zusätzlich eine Server Action setzt, weil Safari im Browser gesetzte
   Cookies nach 7 Tagen löscht. Das Root-Layout liest ihn für `data-theme` und `theme-color`.
 - **Größen:** Buttons und Felder sind 44 px hoch (Standardgröße). `sm` und `xs` nur in der Einteilungsübersicht.

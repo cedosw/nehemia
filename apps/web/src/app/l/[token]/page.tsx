@@ -4,24 +4,24 @@ import { callApiWithoutSignIn } from '@/api/callApi'
 import { EmptyState } from '@repo/ui/components/EmptyState'
 import { ListCard } from '@repo/ui/components/ListCard'
 import { ProgressBar } from '@repo/ui/components/ProgressBar'
-import { Darstellungswahl } from '@/components/Darstellungswahl'
+import { ThemeSelection } from '@/components/ThemeSelection'
 import { currentTheme } from '@/theme/currentTheme'
 import { countWaitingRequests, formatDateWithWeekday, waitingRequestsText } from '@repo/availability'
-import { AppHinweis } from './AppHinweis'
-import { LinkFehler } from './LinkFehler'
+import { AppHint } from './AppHint'
+import { LinkFailure } from './LinkFailure'
 import { linkOptions } from './linkOptions'
 import { PageContent } from '@repo/ui/components/PageContent'
 import { PageHeader } from '@repo/ui/components/PageHeader'
 
-export default async function UebersichtPage({ params }: PageProps<'/l/[token]'>) {
+export default async function OverviewPage({ params }: PageProps<'/l/[token]'>) {
     const { token } = await params
     const options = linkOptions(token)
     const [me, requests] = await Promise.all([callApiWithoutSignIn(getMe(options)), callApiWithoutSignIn(listMyAvailabilityRequests(options))])
     if (!me.ok) {
-        return <LinkFehler failure={me.failure} />
+        return <LinkFailure failure={me.failure} />
     }
     if (!requests.ok) {
-        return <LinkFehler failure={requests.failure} />
+        return <LinkFailure failure={requests.failure} />
     }
     return (
         <>
@@ -46,8 +46,8 @@ export default async function UebersichtPage({ params }: PageProps<'/l/[token]'>
                         ))}
                     </ul>
                 )}
-                <AppHinweis />
-                <Darstellungswahl initialTheme={await currentTheme()} />
+                <AppHint />
+                <ThemeSelection initialTheme={await currentTheme()} />
             </PageContent>
         </>
     )

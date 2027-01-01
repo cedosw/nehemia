@@ -1,17 +1,17 @@
 import { getAvailabilityPlanning, listAvailabilityRequests, listMinistries } from '@repo/api-client'
 import { apiOptions } from '@/api/apiOptions'
 import { callApi } from '@/api/callApi'
-import { ApiFehler } from '@/components/ApiFehler'
-import { Abfrageliste, type RequestWithProgress } from './Abfrageliste'
+import { ApiFailureView } from '@/components/ApiFailureView'
+import { AvailabilityRequestList, type RequestWithProgress } from './AvailabilityRequestList'
 
-export default async function AbfragenPage() {
+export default async function AvailabilityRequestsPage() {
     const options = await apiOptions()
     const [requestsOutcome, ministriesOutcome] = await Promise.all([callApi(listAvailabilityRequests(options)), callApi(listMinistries(options))])
     if (!requestsOutcome.ok) {
-        return <ApiFehler failure={requestsOutcome.failure} />
+        return <ApiFailureView failure={requestsOutcome.failure} />
     }
     if (!ministriesOutcome.ok) {
-        return <ApiFehler failure={ministriesOutcome.failure} />
+        return <ApiFailureView failure={ministriesOutcome.failure} />
     }
     const requests: RequestWithProgress[] = await Promise.all(
         requestsOutcome.data.map(async (request) => {
@@ -26,5 +26,5 @@ export default async function AbfragenPage() {
             return { request, progress: { complete: persons.filter((person) => person.responseStatus === 'COMPLETE').length, total: persons.length } }
         })
     )
-    return <Abfrageliste requests={requests} ministries={ministriesOutcome.data} />
+    return <AvailabilityRequestList requests={requests} ministries={ministriesOutcome.data} />
 }

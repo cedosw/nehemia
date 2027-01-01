@@ -1,7 +1,7 @@
 import { listMinistries, listRoles } from '@repo/api-client'
 import { apiOptions } from '@/api/apiOptions'
 import { callApi, type ApiOutcome } from '@/api/callApi'
-import type { MinistryWithRoles } from './Bereichsverwaltung'
+import type { MinistryWithRoles } from './MinistryManagement'
 
 export async function loadMinistriesWithRoles(): Promise<ApiOutcome<MinistryWithRoles[]>> {
     const options = await apiOptions()

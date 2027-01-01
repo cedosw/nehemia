@@ -29,7 +29,7 @@ export async function deleteEventAction(id: string): Promise<ActionResult> {
     return withoutData(await toActionResult(deleteEvent({ ...(await apiOptions()), path: { id } })))
 }
 
-export async function createSundaysAction(values: SeriesFormValues): Promise<ActionResult<EventSeriesModel>> {
+export async function createSundaySeriesAction(values: SeriesFormValues): Promise<ActionResult<EventSeriesModel>> {
     return toActionResult(
         createEventSeries({
             ...(await apiOptions()),

@@ -20,18 +20,18 @@ describe('signInRequestFrom', () => {
         expect(request.redirectTo).toBe('/')
     })
 
-    it.each(['UPDATE_PASSWORD', 'CONFIGURE_TOTP'])('gibt die Aktion %s an Keycloak weiter und kehrt zu „Mein Zugang“ zurück', (aktion) => {
-        const request = signInRequestFrom(new URLSearchParams({ aktion, callbackUrl: '/personen' }))
+    it.each(['UPDATE_PASSWORD', 'CONFIGURE_TOTP'])('gibt die Aktion %s an Keycloak weiter und kehrt zu „Mein Zugang“ zurück', (action) => {
+        const request = signInRequestFrom(new URLSearchParams({ aktion: action, callbackUrl: '/personen' }))
 
-        expect(request).toEqual({ redirectTo: `/mein-zugang?aktion=${aktion}`, authorizationParams: { kc_action: aktion } })
+        expect(request).toEqual({ redirectTo: `/mein-zugang?aktion=${action}`, authorizationParams: { kc_action: action } })
     })
 
     it('gibt das Entfernen mit der Kennung weiter', () => {
-        const aktion = 'delete_credential:0b9a3c1e-5f2d-4a7b-9c10-2e8d6f4a1b35'
+        const action = 'delete_credential:0b9a3c1e-5f2d-4a7b-9c10-2e8d6f4a1b35'
 
-        const request = signInRequestFrom(new URLSearchParams({ aktion }))
+        const request = signInRequestFrom(new URLSearchParams({ aktion: action }))
 
-        expect(request).toEqual({ redirectTo: '/mein-zugang?aktion=delete_credential', authorizationParams: { kc_action: aktion } })
+        expect(request).toEqual({ redirectTo: '/mein-zugang?aktion=delete_credential', authorizationParams: { kc_action: action } })
     })
 
     it.each([
@@ -43,8 +43,8 @@ describe('signInRequestFrom', () => {
         'delete_credential:abc',
         'delete_credential:0b9a3c1e-5f2d-4a7b-9c10-2e8d6f4a1b35 UPDATE_EMAIL',
         'UPDATE_PASSWORD:x',
-    ])('ignoriert die unbekannte Aktion %s', (aktion) => {
-        const request = signInRequestFrom(new URLSearchParams({ aktion, callbackUrl: '/personen' }))
+    ])('ignoriert die unbekannte Aktion %s', (action) => {
+        const request = signInRequestFrom(new URLSearchParams({ aktion: action, callbackUrl: '/personen' }))
 
         expect(request).toEqual({ redirectTo: '/personen', authorizationParams: {} })
     })

@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { baseUrl, person, problem } from '@/test/apiFixtures'
 import { server } from '@/test/server'
-import PersonBearbeitenPage from './page'
+import EditPersonPage from './page'
 
 vi.mock('next/navigation', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/navigation')>()), useRouter: () => ({ push: vi.fn() }) }))
 vi.mock('@/auth', () => ({ auth: async () => ({ accessToken: 'token' }) }))
@@ -30,7 +30,7 @@ async function renderPageAs({ mayManageUsers }: { mayManageUsers: boolean }) {
             })
         })
     )
-    render(await PersonBearbeitenPage({ params: Promise.resolve({ id: 'p1' }) } as Parameters<typeof PersonBearbeitenPage>[0]))
+    render(await EditPersonPage({ params: Promise.resolve({ id: 'p1' }) } as Parameters<typeof EditPersonPage>[0]))
     return { permissionRequests: () => permissionRequests }
 }
 

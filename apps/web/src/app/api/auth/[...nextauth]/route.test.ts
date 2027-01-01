@@ -71,7 +71,7 @@ describe('Auth-Route', () => {
     })
 
     describe('gemerkter zweiter Versuch', () => {
-        const callback = new NextRequest('http://devbox:3000/api/auth/callback/keycloak?code=abc', { headers: { cookie: 'nehemia.anmeldung-wiederholt=1' } })
+        const callback = new NextRequest('http://devbox:3000/api/auth/callback/keycloak?code=abc', { headers: { cookie: 'nehemia.sign-in-retried=1' } })
 
         function answersWith(...cookies: string[]) {
             const headers = new Headers({ location: 'http://devbox:3000/personen' })
@@ -84,7 +84,7 @@ describe('Auth-Route', () => {
 
             const response = await GET(callback)
 
-            expect(response.headers.getSetCookie()).toEqual([`${session}; Path=/; HttpOnly`, 'nehemia.anmeldung-wiederholt=; Path=/; Max-Age=0'])
+            expect(response.headers.getSetCookie()).toEqual([`${session}; Path=/; HttpOnly`, 'nehemia.sign-in-retried=; Path=/; Max-Age=0'])
         })
 
         it('bleibt nach einem Fehlschlag bestehen', async () => {
@@ -92,7 +92,7 @@ describe('Auth-Route', () => {
 
             const response = await GET(callback)
 
-            expect(response.headers.getSetCookie().join()).not.toContain('nehemia.anmeldung-wiederholt')
+            expect(response.headers.getSetCookie().join()).not.toContain('nehemia.sign-in-retried')
         })
     })
 })

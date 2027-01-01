@@ -6,12 +6,12 @@ import { apiOptions } from '@/api/apiOptions'
 import { callApi } from '@/api/callApi'
 import { auth } from '@/auth'
 import { actionParam, actionStatusParam } from '@/auth/accountActions'
-import { AktionsLink } from './AktionsLink'
-import { Aktionshinweis } from './Aktionshinweis'
-import { Kalenderabo } from './Kalenderabo'
-import { ZweiterFaktor } from './ZweiterFaktor'
+import { AccountActionLink } from './AccountActionLink'
+import { AccountActionNotice } from './AccountActionNotice'
+import { CalendarSubscriptionSection } from './CalendarSubscriptionSection'
+import { SecondFactorSection } from './SecondFactorSection'
 
-export default async function MeinZugangPage({ searchParams }: PageProps<'/mein-zugang'>) {
+export default async function MyAccessPage({ searchParams }: PageProps<'/mein-zugang'>) {
     const { [actionParam]: action, [actionStatusParam]: status } = await searchParams
     const options = await apiOptions()
     const [session, secondFactorsOutcome, subscriptionOutcome] = await Promise.all([auth(), callApi(listCurrentUserSecondFactors(options)), callApi(getCalendarSubscription(options))])
@@ -19,7 +19,7 @@ export default async function MeinZugangPage({ searchParams }: PageProps<'/mein-
         <>
             <PageHeader title="Mein Zugang" />
             <PageContent className="space-y-6">
-                <Aktionshinweis action={action} status={status} />
+                <AccountActionNotice action={action} status={status} />
                 <Card>
                     <CardContent>
                         <dl className="space-y-2">
@@ -34,16 +34,16 @@ export default async function MeinZugangPage({ searchParams }: PageProps<'/mein-
                         </dl>
                     </CardContent>
                 </Card>
-                <Card role="region" aria-labelledby="passwort-titel">
+                <Card role="region" aria-labelledby="password-title">
                     <CardHeader>
-                        <CardTitle id="passwort-titel">Passwort</CardTitle>
+                        <CardTitle id="password-title">Passwort</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <AktionsLink action="UPDATE_PASSWORD">Passwort ändern</AktionsLink>
+                        <AccountActionLink action="UPDATE_PASSWORD">Passwort ändern</AccountActionLink>
                     </CardContent>
                 </Card>
-                <ZweiterFaktor outcome={secondFactorsOutcome} />
-                <Kalenderabo outcome={subscriptionOutcome} />
+                <SecondFactorSection outcome={secondFactorsOutcome} />
+                <CalendarSubscriptionSection outcome={subscriptionOutcome} />
             </PageContent>
         </>
     )

@@ -23,7 +23,7 @@ describe('Anmeldung wiederholen', () => {
         const redirect = redirectOf(response)
         expect(redirect.origin + redirect.pathname).toBe(`http://${host}/anmelden`)
         expect(redirect.searchParams.get('callbackUrl')).toBe('/personen?seite=2')
-        expect(response.headers.get('set-cookie')).toMatch(/^nehemia\.anmeldung-wiederholt=1;.*Max-Age=300;.*HttpOnly;.*SameSite=lax/i)
+        expect(response.headers.get('set-cookie')).toMatch(/^nehemia\.sign-in-retried=1;.*Max-Age=300;.*HttpOnly;.*SameSite=lax/i)
     })
 
     it('findet das Ziel auch unter HTTPS und setzt das Cookie dann als sicher', () => {
@@ -36,7 +36,7 @@ describe('Anmeldung wiederholen', () => {
     })
 
     it('zeigt nach einem zweiten Fehlschlag die Fehlerseite, ohne erneut anzumelden', () => {
-        const response = GET(failedSignIn({ 'nehemia.anmeldung-wiederholt': '1' }))
+        const response = GET(failedSignIn({ 'nehemia.sign-in-retried': '1' }))
 
         expect(response.headers.get('location')).toBe(`http://${host}/anmeldung-fehlgeschlagen`)
     })
