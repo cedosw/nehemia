@@ -12,6 +12,7 @@ import jakarta.mail.internet.MimeMultipart
 import java.util.Properties
 
 private const val TIMEOUT_MILLISECONDS = "10000"
+private const val SENDER_NAME = "Nehemia"
 
 class SmtpMailSender(private val settings: SmtpSettings) : MailSender {
     private val session: Session = Session.getInstance(sessionProperties(), authenticator())
@@ -25,7 +26,7 @@ class SmtpMailSender(private val settings: SmtpSettings) : MailSender {
     }
 
     private fun toMimeMessage(message: MailMessage): MimeMessage = MimeMessage(session).apply {
-        setFrom(InternetAddress(settings.from))
+        setFrom(sender())
         setRecipient(jakarta.mail.Message.RecipientType.TO, InternetAddress(message.to))
         setSubject(message.subject, Charsets.UTF_8.name())
         setContent(
@@ -35,6 +36,9 @@ class SmtpMailSender(private val settings: SmtpSettings) : MailSender {
             },
         )
     }
+
+    private fun sender(): InternetAddress =
+        InternetAddress(settings.from).apply { setPersonal(SENDER_NAME, Charsets.UTF_8.name()) }
 
     private fun sessionProperties(): Properties = Properties().apply {
         put("mail.smtp.host", settings.host)

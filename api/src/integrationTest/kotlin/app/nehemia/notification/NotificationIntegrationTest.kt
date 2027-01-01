@@ -42,6 +42,7 @@ import io.ktor.client.plugins.resources.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.server.testing.ApplicationTestBuilder
+import jakarta.mail.internet.InternetAddress
 import jakarta.mail.internet.MimeMessage
 import jakarta.mail.internet.MimeMultipart
 import kotlinx.datetime.LocalDateTime
@@ -89,7 +90,7 @@ class NotificationIntegrationTest : BaseTest() {
         expectThat(mails.single().plainText()) {
             contains(link.url)
             contains(request.title)
-            contains("1 Veranstaltung")
+            contains("beim Termin dabei sein kannst")
             contains(withEmailAndLink.firstName)
         }
     }
@@ -214,7 +215,53 @@ class NotificationIntegrationTest : BaseTest() {
         }
         val mails = TestMailServer.messagesTo(person.emailAddresses.single())
         expectThat(mails).hasSize(1)
-        expectThat(mails.single().plainText()).contains(link.url)
+        expectInTextAndHtml(
+            mails.single(),
+            "über deinen persönlichen Link gibst du an, wann du Zeit hast.",
+            "Der Link gehört nur dir.",
+            link.url,
+        )
+    }
+
+    @Test
+    fun shouldSendMailsWithSenderNameNehemiaAndConfiguredAddress() = testApp {
+        val fixtures = fixtures()
+        val person = fixtures.createPerson(fixtures.createSetup().role, email = fixtures.uniqueEmail())
+        fixtures.createLink(person)
+
+        expectThat(httpClient.post(PersonalLinkMails(person.id)).status).isEqualTo(HttpStatusCode.OK)
+
+        val mail = TestMailServer.messagesTo(person.emailAddresses.single()).single()
+        val sender = mail.from.single() as InternetAddress
+        expectThat(sender.personal).isEqualTo("Nehemia")
+        expectThat(sender.address).isEqualTo("nehemia@web.test")
+    }
+
+    @Test
+    fun shouldAddressRecipientInLowerCaseInRequestStartedAndReminderMail() = testApp {
+        val fixtures = fixtures()
+        val setup = fixtures.createSetup()
+        val person = fixtures.createPerson(setup.role, email = fixtures.uniqueEmail())
+        fixtures.createLink(person)
+        val request = fixtures.createRequest(setup)
+        fixtures.notificationsOf(person, expectedCount = 1)
+
+        expectThat(httpClient.post(AvailabilityRequestReminders(request.id)).status).isEqualTo(HttpStatusCode.OK)
+
+        fixtures.notificationsOf(person, expectedCount = 2)
+        val mails = TestMailServer.messagesTo(person.emailAddresses.single())
+        val (reminder, requestStarted) = mails.partition { it.subject.startsWith("Erinnerung") }
+        expectInTextAndHtml(
+            requestStarted.single(),
+            "möchte für „${request.title}“ wissen, wann du Zeit hast.",
+            "ob du beim Termin dabei sein kannst.",
+            "Der Link gehört nur dir.",
+        )
+        expectInTextAndHtml(
+            reminder.single(),
+            "du hast noch nicht alle Verfügbarkeiten für „${request.title}“ angegeben.",
+            "Der Link gehört nur dir.",
+        )
     }
 
     @Test
@@ -277,9 +324,17 @@ class NotificationIntegrationTest : BaseTest() {
         )
     }
 
+    private fun expectInTextAndHtml(mail: MimeMessage, vararg fragments: String) {
+        listOf(mail.plainText(), mail.htmlText()).forEach { body ->
+            expectThat(body) { fragments.forEach { contains(it) } }
+        }
+    }
+
     private fun pauseOf(person: PersonModel) = Persons.Person.Pause(Persons.Person(person.id, Persons()))
 
     private fun MimeMessage.plainText(): String = ((content as MimeMultipart).getBodyPart(0).content as String)
+
+    private fun MimeMessage.htmlText(): String = ((content as MimeMultipart).getBodyPart(1).content as String)
 
     private fun answer(person: PersonModel, event: EventModel) {
         transaction {
