@@ -163,17 +163,21 @@ echo "== Bei roter Prüfung kein Deployment"
 mkdir "$tmp/bin"
 cat >"$tmp/bin/gh" <<'GH'
 #!/usr/bin/env bash
+# Je Lauf eine Zeile "sha status conclusion [event [branch]]", der jüngste zuerst. Der Filter aus --jq läuft wirklich.
 case $2 in
     */api.yml/*) laeufe=$API_LAEUFE ;;
     */ts.yml/*) laeufe=$TS_LAEUFE ;;
     */betrieb.yml/*) laeufe=$BETRIEB_LAEUFE ;;
 esac
 [[ $laeufe != fehler ]] || exit 1
-if [[ $2 == *head_sha=* ]]; then
-    grep "^${2##*head_sha=} " <<<"$laeufe"
-else
-    printf '%s' "$laeufe"
-fi
+sha=""
+[[ $2 != *head_sha=* ]] || sha=${2##*head_sha=}
+while (($#)) && [[ $1 != --jq ]]; do shift; done
+(($#)) || { echo "gh-Ersatz: Aufruf ohne --jq" >&2; exit 1; }
+jq --raw-input --slurp --arg sha "$sha" '[split("\n")[] | select(length > 0) | split(" ")] | length as $anzahl
+    | {workflow_runs: [to_entries[] | {run_number: ($anzahl - .key), head_sha: .value[0], status: .value[1],
+        conclusion: .value[2], event: (.value[3] // "push"), head_branch: (.value[4] // "main")}
+        | select($sha == "" or .head_sha == $sha)]}' <<<"$laeufe" | jq --raw-output "$2"
 GH
 chmod +x "$tmp/bin/gh"
 
@@ -211,6 +215,33 @@ pruefe "ein roter jüngerer Nachfahr sperrt die ältere Version nicht" \
     freigeben "$nachfahr completed failure"$'\n'"$gruen" ""
 pruefe "sperrt, wenn die Läufe nicht abrufbar sind" scheitert freigeben fehler ""
 pruefe "sperrt bei unbekanntem Commit" scheitert freigeben "" "" "$(printf '%040d' 1)"
+
+echo "== Start von Hand zählt wie ein Push"
+von_hand="workflow_dispatch"
+BETRIEB_LAEUFE="$gruen $von_hand"$'\n'"$vorfahr completed failure" \
+    pruefe "ein grüner Lauf von Hand überstimmt den roten Push-Lauf zu einem älteren Commit" freigeben "" ""
+BETRIEB_LAEUFE="$gruen $von_hand"$'\n'"$rot" \
+    pruefe "ein grüner Lauf von Hand überstimmt den roten Push-Lauf zum selben Commit" freigeben "" ""
+BETRIEB_LAEUFE="$rot $von_hand"$'\n'"$vorfahr completed success" \
+    pruefe "ein roter Lauf von Hand sperrt" scheitert freigeben "" ""
+BETRIEB_LAEUFE="$rot $von_hand"$'\n'"$gruen" \
+    pruefe "ein roter Lauf von Hand sperrt auch nach grünem Push zum selben Commit" scheitert freigeben "" ""
+BETRIEB_LAEUFE="$gruen $von_hand zweig"$'\n'"$vorfahr completed failure" \
+    pruefe "ein grüner Lauf von Hand auf einem anderen Branch zählt nicht" scheitert freigeben "" ""
+BETRIEB_LAEUFE="$rot $von_hand zweig"$'\n'"$vorfahr completed success" \
+    pruefe "ein roter Lauf von Hand auf einem anderen Branch zählt nicht" freigeben "" ""
+BETRIEB_LAEUFE="$rot pull_request"$'\n'"$vorfahr completed success" \
+    pruefe "ein Lauf eines anderen Ereignisses zählt nicht" freigeben "" ""
+
+BETRIEB_LAEUFE=$rot pruefe "sperrt bei rotem betrieb erneut" scheitert freigeben "" ""
+pruefe "und nennt den Neustart von betrieb" ausgabe_enthaelt "gh workflow run betrieb.yml --ref main"
+pruefe "und den des Deployments" ausgabe_enthaelt "gh run rerun"
+pruefe "oder einen neuen Lauf von deployment" ausgabe_enthaelt "gh workflow run deployment.yml"
+BETRIEB_LAEUFE="$zu_deployender_commit in_progress null" \
+    pruefe "sperrt, wenn betrieb nicht fertig wird" scheitert freigeben "" ""
+pruefe "und nennt auch dann den Neustart" ausgabe_enthaelt "gh workflow run betrieb.yml --ref main"
+pruefe "sperrt bei roter api erneut" scheitert freigeben "$rot" ""
+pruefe "ohne den Neustart von betrieb zu nennen" scheitert ausgabe_enthaelt "betrieb.yml"
 
 echo "== Gemeinsame Versionen und begrenzte Logs"
 gleiche_version() {

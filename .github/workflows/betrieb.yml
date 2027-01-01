@@ -16,6 +16,8 @@ on:
       - ".github/workflows/betrieb.yml"
       - ".github/workflows/deployment.yml"
   pull_request:
+  # Gibt nach einer Korrektur außerhalb der Pfade das Deployment wieder frei (betrieb/ANLEITUNG.md).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,7 +35,7 @@ jobs:
         with:
           fetch-depth: 2
       # Das Skript kommt vom Basis-Branch, damit ein im Pull Request eingebauter Fehler nicht dessen Prüfungen überspringt.
-      # Ohne Ausgabe läuft alles, auch bei push auf main.
+      # Ohne Ausgabe läuft alles, auch bei push auf main und beim Start von Hand.
       - id: pfade
         if: github.event_name == 'pull_request'
         run: |
